@@ -166,8 +166,11 @@ def measure(path):
     return parse_measure(proc.stderr)
 
 
-def decode_mono(path, rate=ENV_RATE):
-    raw = run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(rate),
+def decode_mono(path, rate=ENV_RATE, channels=1):
+    """The average of the channels, as 16-bit samples. ffmpeg's own `-ac 1` keeps energy rather than
+    amplitude, which would read a centred stereo sound 3 dB hot."""
+    mix = "+".join(f"{1 / channels:.6f}*c{i}" for i in range(channels))
+    raw = run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-af", f"pan=mono|c0={mix}", "-ar", str(rate),
                "-f", "s16le", "-"], binary=True).stdout
     samples = array.array("h")
     samples.frombytes(raw[: len(raw) // 2 * 2])
@@ -332,7 +335,7 @@ def listen(target, out_dir=None, do_transcribe=False, model="base", language=Non
         except RuntimeError as exc:
             report["errors"][name] = str(exc)
     try:
-        samples = decode_mono(path)
+        samples = decode_mono(path, channels=max(1, report["file"]["channels"]))
         report["envelope"] = envelope(samples)
         report["onsets"] = onsets(samples)
     except RuntimeError as exc:
