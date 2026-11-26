@@ -74,12 +74,27 @@ Mastodon. Run `ve publish plan` first; it sends nothing.
 - [x] Which copy is maintained: the owner decided this plugin is, and the standalone Video-Editor repository is a
       secondary copy. Whether to archive that repository is still the owner's call.
 
+## `ve resound`: checked by numbers and pictures only
+Run on five real sound effects (a bell, crickets by water, a drum hit, a long distorted texture, a cat): every way
+of breaking, every op, both auto modes and a kit through `ve compose --kit`. Renders are byte-identical when
+repeated, nothing clips (a crushed sound's true peak can sit above its sample peak: normalise it to -3 dB),
+and the before/after spectrograms show what each op was meant to do. Not yet checked:
+- [ ] By ear: every op's artefacts (PaulStretch's smeared edges, crushed aliasing, the WORLD envelope swaps on
+      non-voice material), and whether the auto modes' choices are musically useful.
+- [ ] `match` on a large corpus: the cost matrix is target steps x units in memory (fine for minutes of corpus,
+      not for hours), and its features follow brightness and level, not pitch or harmonic lines.
+- [ ] The `stem:<name>` layers through real Demucs (the code path is shared with `ve separate`; no test runs it).
+- [ ] A pitched kit slot from an inharmonic sound (a bell): YIN's root is a guess; give the root instead.
+- Deferred: multichannel sources (everything is mono), cut-list editing in a GUI, MIDI-driven placement.
+
 ## `ve compose`: not yet heard by anyone
 The checks (null test -89 dB, peak -1 dBFS, -12 to -14 LUFS, lead 100% on the key's notes, byte-identical
 re-render) pass on every style, and the pictures look as intended. Not yet checked:
 - [ ] By ear: the balance between parts, the synth timbres (the rock "power" chords are a saw with a fifth and
       soft clipping, not a guitar), the reverb, and whether the generated melodies are worth keeping.
 - [ ] `song.mid` opened in a DAW (it reads back with a test parser and follows the format; no DAW has opened it).
+- [ ] `--kit` by ear: the balance of sampled slots against each other (each is normalised, then given the
+      synth's part gains), and resampling far from the root (a sample played two octaves up is a quarter as long).
 - Deferred: 3/4 and other metres, more than one chord per bar, key changes, a vocal or vocal-like lead,
   rendering the MIDI with a SoundFont when one is installed.
 

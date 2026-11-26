@@ -117,6 +117,67 @@ tracked from its stem with `ve tune`'s YIN, as the share on the key's notes and 
 programmed synth arrangement, not a produced record, and has no vocals: sing over it and `ve tune` the take
 with the same `--key`.
 
+`--kit kit.json` plays local WAVs instead of the synth for the slots it names: `kick`, `snare`, `hat`, `ohat`,
+`crash` replace those drum hits; `bass`, `chords`, `lead` are pitched slots, each resampled from its `root` note
+to every note it plays (so a higher note is also shorter, as in a sampler without time-stretch). Each file's
+sha256 is recorded, so a kit whose file has changed is refused, and `song.json` records the kit. `ve resound kit`
+writes one; a pitched slot's root is measured with YIN when it is not given. Pass `--kit` again when re-rendering
+with `--spec`.
+
+## Breaking sounds apart and rebuilding them (`ve resound`)
+
+Not a recipe: a standalone audio command for sound design. It takes sounds apart, stresses the pieces and
+splices them into new sounds, and every step is written into a cut list. It takes file paths only; choosing
+sounds from a library by name belongs to whatever calls it. numpy and ffmpeg; pyworld (extra `tune`) for the
+WORLD parts and Demucs (extra `stems`) for stems, both optional.
+
+```
+ve resound break hit.wav -o hit-broken             # every piece its own WAV, plus cuts.json and spectrogram.png
+ve resound render cuts.json                        # outputs, slices, before/after pictures, lineage.png
+ve resound match --corpus a.wav b.wav --target voice.wav -o m/cuts.json --render m
+ve resound match --corpus a.wav b.wav --contour '{"centroid": [200, 4000, 300]}' --length 6 -o c/cuts.json
+ve resound sort --corpus a.wav b.wav --by centroid -o s/cuts.json --render s
+ve resound kit kit.json kick=k.wav snare=s.wav bass=drone.wav:A1 lead=meow.wav
+ve resound features hit.wav
+```
+
+**Break** cuts a sound every way at once. *Time*: segments at the onsets and level rises (given with
+`--analysis`, a JSON with `onsets` and `envelope`, or found from the spectral flux), each split into hit (onset
+to 6 dB below the peak), body and tail (from 24 dB below). *Bands*: frequency bands that each hold an equal share
+of the energy. *Regions*: the loudest time x frequency blobs of the STFT, as rectangles. *HPSS*: the harmonic and
+percussive layers (median filtering). *WORLD*: for a sound with a clear pitch in 10 % or more of it, the pitch
+curve, the spectral envelope, the harmonic part and the noise part. *Stems* with `--stems`. Breaking writes a cut
+list and renders it, so every piece traces back to the source's sha256.
+
+**Cut list** (`kind: resound-cutlist`). `files` maps a sha256 to a path relative to the cut list. Each slice
+gives its source `id`, `sha256`, `t` [start, end] s, `band` [lo, hi] Hz or null, `layer` (`full`, `harmonic`,
+`percussive`, `world-pitch`, `world-envelope`, `world-harmonic`, `world-noise`, `stem:<name>`) and `ops` in
+order. Ops: `gain`, `reverse`, `stretch` (phase vocoder; PaulStretch from 3x), `freeze` (one frame held into a
+drone), `pitch` (semitones, any distance), `crush` (bits, sample-and-hold rate), `granulate`, `cross` (another
+slice's spectral envelope on this one, or on its harmonic or noise layer), `world` (pitch curve, envelope or
+aperiodicity from other slices), `band`, `fade`, `trim`, `loop`, `normalize`. Each output places slices `at`
+times with a gain and fades, then its own ops and a peak. Rendering checks every file's sha256 first, and is
+deterministic: the randomness of each op is seeded from the cut list's seed, the slice and the op's place, so
+the same cut list gives the same bytes. An output never clips: one that would is scaled to -1 dBFS and the
+report says by how much.
+
+**Render** writes `outputs/<name>.wav`, its spectrogram and a JSON with its lineage (every slice, its source id,
+sha256, times, band and ops, and the donors of `cross` and `world`); `slices/<name>.wav`; `pictures/<slice>.png`,
+one spectrogram row per stage, before and after every op; and `lineage.png`, the sources with their cut regions
+boxed, the slices and their ops, and the outputs they made.
+
+**Auto.** `match` is corpus-based concatenative synthesis: every corpus sound is cut into 80 ms units (40 ms
+hop) measured for brightness (centroid), noisiness (flatness), level, onset strength and band-energy shape; a
+target sound, or a drawn contour of breakpoints, is measured the same way; a Viterbi pass picks a unit for every
+step, preferring to play on through a source over jumping (`--jump-cost`); runs of consecutive units become
+slices, level-matched with a gain op. `sort` breaks the corpus at its onsets and lays the hit, body or tail
+pieces out in order of one feature. Both write an ordinary cut list (mode `auto-match` or `auto-sort`, with an
+`auto` block recording the settings and choices), to render, read and edit like a hand-written one.
+
+**Guided.** Read a break's `spectrogram.png` (hit/body/tail strips, regions boxed, bands at the right edge),
+name regions by time and band as slices, give them ops, place them, render, Read the output's spectrogram and
+the before/after pictures, and adjust. Describe what the pictures and numbers show; they are not listening.
+
 ## Publishing (`ve publish`)
 
 Official platform APIs only: no passwords, cookies, headless login or user-agent spoofing. **Dry run by default;

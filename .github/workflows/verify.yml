@@ -45,7 +45,11 @@ jobs:
       - name: studio library tests
         run: python -m unittest discover -s studio/library/tests
       - name: sound library tests
-        run: python -m unittest discover -s sound-library/tests
+        # numpy and Pillow for resound.py (which uses the video-editor plugin's `ve resound`); its listen
+        # steps need ffmpeg, installed further down, so they skip here and the plugin's own tests cover them.
+        run: |
+          python -m pip install numpy pillow
+          python -m unittest discover -s sound-library/tests
       - name: docs tests
         run: python -m unittest discover -s docs/tests
       - name: blender-gemini tests

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- `ve resound`: breaks sounds apart and splices new ones, every step in a cut list (JSON, deterministic, each
+  slice tracing back to its source's id and sha256). `break`: time (onsets and level rises into hit, body,
+  tail), equal-energy bands, STFT regions, HPSS, WORLD parts (pitch curve, envelope, harmonic, noise; pyworld)
+  and Demucs stems, each piece its own WAV. Ops: stretch (phase vocoder, PaulStretch), spectral freeze, pitch,
+  bit-crush and sample-rate reduction, reverse, granulation, cross-synthesis, WORLD swaps, band, fade, trim,
+  loop, normalize. `render` writes the outputs, a before-and-after spectrogram per slice and a lineage diagram.
+  Auto modes: `match` (concatenative synthesis by Viterbi over unit features: centroid, flatness, level, onset,
+  band shape, from a target sound or a drawn contour) and `sort` (pieces ordered by a feature). `kit` writes a
+  kit for `ve compose --kit`. Tests: `tests/test_resound.py` (synthetic sounds).
+- `ve compose --kit kit.json`: local WAVs for drum slots and pitched slots (resampled from a root note); the kit
+  is recorded in `song.json`, and a file whose sha256 changed is refused.
 - `ve compose`: writes a short song (drums, bass, chords, lead; styles pop, lofi, rock, ambient; chord symbols or
   numerals; seeded) and renders each part as its own stem with a numpy synthesiser (band-limited wavetables,
   synthesised drums, convolution reverb), plus `mix.wav`, `song.mid`, per-part MIDI and `song.json` (hand-edited

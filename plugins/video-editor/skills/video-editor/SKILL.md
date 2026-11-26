@@ -68,7 +68,8 @@ use tools from other recipes.
 | Music under speech | `ve transcribe --clean-speech` (or `ve separate --stems vocals no_vocals`) | `stems` |
 | Action footage with a soundtrack | `ve find --stem drums` | `stems` |
 | Pitch-correct a sung vocal (a song: add `--separate`) | `ve tune <file> --key "A minor" [--speed 0 robotic, 40-120 natural] [--report]` | `tune` (`--separate`: also `stems`) |
-| Make backing music, or a song as separate stems + MIDI | `ve compose -o <dir> [--style pop/lofi/rock/ambient] [--key "A minor"] [--progression "Am F C G"] [--seed N] [--spec song.json]` | none |
+| Make backing music, or a song as separate stems + MIDI | `ve compose -o <dir> [--style pop/lofi/rock/ambient] [--key "A minor"] [--progression "Am F C G"] [--seed N] [--spec song.json] [--kit kit.json]` | none |
+| Break sounds apart and splice new ones (sound design) | `ve resound break <wav> -o <dir>`, then a cut list and `ve resound render <cuts.json>`; auto: `ve resound match` / `sort`; a compose kit: `ve resound kit` | none (`tune` for WORLD parts, `stems` for stems) |
 | Titles or caption pages as an overlay | `ve overlay "Title" --engine remotion [--captions-from edl.json] [--transparent]` | Node, and a Remotion licence check |
 
 whisperX still gives untimed words for tokens like "$13.60"; they are interpolated, so treat their timing as
@@ -82,6 +83,11 @@ otherwise the defaults are fine. Read its `scope.png` and `spectrum.png`, and qu
 loudness, the lead on the key's notes); never claim to have heard it. To change notes, edit the part in
 `song.json` and re-run with `--spec` (that part is kept; the rest follow the flags). To write a melody yourself,
 replace a part's `notes` the same way.
+`ve resound` is not a recipe either, and takes file paths only. Break first and Read the annotated
+`spectrogram.png`; write slices by the times and bands you read there (`t` in seconds, `band` in Hz), render, then
+Read the output spectrograms and `pictures/<slice>.png` (before and after each op) and adjust the cut list.
+Quote the render's numbers (peak, RMS, centroid, flatness, `scaled_down_db`), and say what the pictures show;
+never claim to have heard a sound. The cut list is the record: edit it rather than the WAVs.
 Manim overlays: read `${CLAUDE_PLUGIN_ROOT}/skills/manim-video/SKILL.md` (needs LaTeX and `pip install manim`).
 
 ## 4. Publishing (only when the user asks; read `${CLAUDE_PLUGIN_ROOT}/src/videoeditor/recipes/playbooks/publish.md` first)
@@ -99,7 +105,7 @@ It uses official platform APIs only, and nothing in it has been run against a li
 
 ## 5. Command reference
 
-`ve ask | plan | doctor | transcribe | pack | find | separate | tune | compose | verify | cut | reframe | edl | captions | render |
+`ve ask | plan | doctor | transcribe | pack | find | separate | tune | compose | resound | verify | cut | reframe | edl | captions | render |
 grade | timeline | overlay | finish | publish` (`ve <cmd> --help` for flags; `render`, `grade`, `timeline` pass extra
 flags through, for example `ve render edl.json -o out.mp4 --preview`).
 

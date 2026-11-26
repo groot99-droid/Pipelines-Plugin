@@ -76,7 +76,9 @@ films/              finished films made with the video editor, one folder per fi
                      pass (finish.py), narration script and subtitles; media goes to a GitHub release
 sound-library/       the author's sound effects: catalog.json (versioned), library.py (ingest,
                      search, fetch, verify), listen.py (a sound as a report and pictures Claude can
-                     read), tests/; files/ holds the WAVs and .listen/ the reports, neither versioned
+                     read), resound.py (break sounds apart and rebuild them by catalog id, through the
+                     video-editor plugin's `ve resound`), tests/; files/ holds the WAVs, .listen/ the
+                     reports and rebuilt/ the derived sounds and cut lists, none versioned
 brushes/             the brush tool: the Procreate brush library (library/, originals through Git LFS),
                      the catalog built from it (catalog/), a search engine and Obsidian vault
                      (vault/), the pipeline scripts (pipeline/: codec, ingest, previews, notes, MCP
@@ -328,7 +330,11 @@ its sha256 before placing it. The `sound-library` skill drives it from a session
   spectrogram and waveform to Read, and with `--transcribe` a transcript. It needs ffmpeg; faster-whisper
   is optional and lazy-imported. It writes only under `.listen/` (or `--out`) and sends nothing anywhere;
   the hosted routes in the README (Gemini, Adobe) do, so offer them only for sounds the author agrees to send.
-- Stdlib only, tests on temporary folders:
+- `resound.py` reads originals and never writes them: broken pieces, rebuilt sounds, cut lists and pictures go to
+  `sound-library/rebuilt/` (git-ignored). Each slice of a cut list names its source's id and sha256, checked
+  against the catalog before a render. It needs numpy and imports `ve resound` from
+  `plugins/video-editor/src`; the plugin side takes file paths only and must not name the catalog.
+- `library.py` and `listen.py` are stdlib only; tests on temporary folders:
   `python -m unittest discover -s sound-library/tests`.
 
 ## Working on the blender plugin

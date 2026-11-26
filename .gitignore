@@ -177,6 +177,8 @@ desktop.ini
 sound-library/files/
 # `listen.py` writes its pictures, report and clip under .listen/ by default.
 sound-library/.listen/
+# `resound.py` writes broken pieces, rebuilt sounds, cut lists and pictures under rebuilt/.
+sound-library/rebuilt/
 
 # ── Teardowns (udgt) ─────────────────────────────────────────────────────────
 # `udgt.py build` regenerates a teardown's explorer/ (page, theme, copied fonts).

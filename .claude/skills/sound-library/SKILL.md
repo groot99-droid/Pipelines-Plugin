@@ -56,6 +56,25 @@ onsets. The spectrogram shows pitch, partials, noise and tails, with axes in Hz 
 do not claim to have heard it. The Gemini and Adobe routes in the README send the sound away: offer
 them, do not use them unasked.
 
+## Break sounds apart and rebuild them
+
+When the author wants new sounds made from theirs (not their sounds played back as samples), use
+`sound-library/resound.py`, the catalog side of the video-editor plugin's `ve resound`:
+
+1. Fetch the sources (`library.py fetch --id <id> --dry-run`, then without).
+2. `python -I sound-library/resound.py break <id> ...` and **Read** each `rebuilt/broken/<id>/spectrogram.png`
+   (h/b/t strips, regions boxed R1.., bands at the right edge B1..) with its `break.json`.
+3. Guided: `resound.py init <name> --id ...`, then write the slices into `rebuilt/<name>/cuts.json` by the
+   times (s) and bands (Hz) you read, with their ops in order, and place them in outputs. Auto:
+   `resound.py match` (a target id or a contour) or `sort`.
+4. `resound.py render <cuts.json>`; Read the outputs' spectrograms, `pictures/<slice>.png` (before and after
+   each op) and `lineage.png`, and the listen checks (true peak, clipping, silences); adjust the cut list and
+   render again. Crushed sounds can have true peaks above their sample peak: normalise them to -3 dB.
+5. For music, `resound.py kit` and `ve compose --kit` (step 4 of the plugin's README section).
+
+Describe what the pictures and numbers show; never claim to have heard a result. Originals are only read;
+everything goes to `sound-library/rebuilt/` (git-ignored). Cut lists are the record: edit them, not the WAVs.
+
 ## Add a batch the author uploads
 
 1. Each upload is a zip named `<Category>_Pt<N>.zip`, with a harness prefix of
@@ -106,4 +125,5 @@ and the WAVs are never committed to git.
   recorded.
 - Never rename a sound: the name is the author's. The id is derived from it.
 - Never edit `catalog.json` by hand, never commit a file under
-  `sound-library/files/`, never write into `studio/vault/`.
+  `sound-library/files/` or `sound-library/rebuilt/`, never write into `studio/vault/`.
+- Never write a rebuilt sound over an original or into `files/`.

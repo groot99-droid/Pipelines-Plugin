@@ -127,6 +127,41 @@ author is content to send:
 - **Adobe `media_summarize`**: upload the clip with `asset_initialize_file_upload`, a PUT and
   `asset_finalize_file_upload`, then pass the asset id. It summarizes spoken content only.
 
+## Break sounds apart and rebuild them
+
+`resound.py` is the catalog side of `ve resound` (the video-editor plugin, which takes only file paths). It
+takes sounds apart, stresses the pieces and splices them into new sounds, choosing sources by catalog id, and
+every step is written into a cut list (JSON) in which each slice carries its source's id and sha256:
+
+```
+python -I sound-library/resound.py break gym-boxing/boxing-bell hits/drums-hit   # every piece its own WAV
+python -I sound-library/resound.py init my-sound --id gym-boxing/boxing-bell --id animals-cats/cute-cat-miauw
+python -I sound-library/resound.py render sound-library/rebuilt/my-sound/cuts.json
+python -I sound-library/resound.py match cat-from-others --corpus <ids> --target animals-cats/cute-cat-miauw
+python -I sound-library/resound.py match sweep --corpus <ids> --contour '{"centroid": [80, 4000, 300]}' --length 6
+python -I sound-library/resound.py sort dark-to-bright --corpus <ids> --by centroid
+python -I sound-library/resound.py kit sound-library/rebuilt/kit/kit.json kick=<wav> bass=<wav>:A1 lead=<wav>
+```
+
+- `break` runs `listen.py` on the source first and hands its onsets and envelope to the breaker, so the time
+  cuts come from the same analysis; then it cuts every way (time into hit, body and tail; equal-energy bands;
+  the loudest spectrogram regions; harmonic and percussive layers; WORLD pitch, envelope, harmonic and noise
+  parts for a pitched sound; Demucs stems with `--stems`), and runs `listen.py` on every piece (`checks.json`).
+  Its `spectrogram.png` marks the segments, regions and bands to cut from.
+- `init` writes a guided cut list to fill in: the sources' files and sha256 and their break spectrograms.
+- `render` checks every slice's id and sha256 against the catalog, renders, and runs `listen.py` on every
+  output: loudness (none for a sound under 0.4 s), true peak, clipped samples, silences. It writes each output
+  with its spectrogram, a before-and-after picture of every op per slice, and `lineage.png`.
+- `match` and `sort` are the auto modes (concatenative synthesis toward a target or contour, and pieces in
+  order of a feature); they write the same kind of cut list, then render it.
+- `kit` writes a kit for `ve compose --kit` (drum slots, and pitched slots with a root note, measured if not
+  given): `python plugins/video-editor/bin/ve.py compose -o <dir> --kit <kit.json>`.
+
+The ops and the cut-list format are in the video-editor plugin's README. The sounds must be on disk first
+(`library.py fetch --id <id> --dry-run`, then without). Originals are only read: everything goes under
+`sound-library/rebuilt/` (not versioned). Needs numpy and ffmpeg; pyworld for the WORLD parts and Demucs for
+stems are optional. Nothing is sent anywhere.
+
 ## What it keeps, and what it does not
 
 - Names are the author's, verbatim; the id is derived from them

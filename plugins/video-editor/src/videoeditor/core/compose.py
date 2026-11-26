@@ -8,8 +8,10 @@
              is kept as written (each part carries a digest of the notes it was generated with), the others are
              generated again from the settings, so a changed key or seed still applies to them
     render   a small numpy synthesiser: band-limited wavetables (so no aliasing), envelopes, synthesised drums,
-             a constant-power pan and a convolution reverb from a seeded noise tail. No samples, no SoundFont,
-             no network, no model
+             a constant-power pan and a convolution reverb from a seeded noise tail. No SoundFont, no network,
+             no model. With --kit kit.json, chosen slots play local WAVs instead: a drum slot (kick, snare, hat,
+             ohat, crash) replaces that synthesised hit; a pitched slot (bass, chords, lead) is resampled from
+             its root note to every pitch it plays
     stems    stems/<part>.wav (stereo, all the same length, all starting at 0, so they line up in any DAW),
              mix.wav (exactly their sum), song.mid (one track per part, drums on channel 10) and midi/<part>.mid
     check    the "scope": every stem is read back from disk and measured (peak, RMS, clipped samples, silence);
@@ -18,7 +20,7 @@
              and compared with the one asked for; and scope.png draws the arrangement as a piano roll, each stem's
              waveform and a goniometer of the mix. Read scope.png and spectrum.png: they are how you hear it.
 
-4/4 only. It sounds like a well-programmed synth arrangement, not a produced record. Needs only the base
+4/4 only. Without a kit it sounds like a well-programmed synth arrangement, not a produced record. Needs only the base
 install (numpy, Pillow, ffmpeg).
 """
 from __future__ import annotations
@@ -663,8 +665,82 @@ def _convolve(x: np.ndarray, ir: np.ndarray) -> np.ndarray:
     return np.stack([np.fft.irfft(M * np.fft.rfft(ir[:, c], nfft), nfft)[:n] for c in range(2)], axis=1)
 
 
+KIT_DRUMS = tuple(DRUM_NOTES)
+KIT_PITCHED = ("bass", "chords", "lead")
+
+
+def load_kit(path: Path, sr: int) -> dict:
+    """A kit.json: {"version": 1, "slots": {slot: {"wav": path relative to the kit, "sha256"?: hex,
+    "root"?: "A2" | midi, "root_hz"?: Hz, "gain_db"?: dB}}}. A pitched slot needs a root (note or Hz).
+    Returns {"slots": {slot: {"audio", "root_hz", "gain", "wav", "sha256"}}} with every file checked."""
+    import hashlib as _h
+
+    path = Path(path)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ComposeError(f"cannot read the kit {path}: {exc}") from None
+    slots = data.get("slots") if isinstance(data, dict) else None
+    if not isinstance(slots, dict) or not slots:
+        raise ComposeError(f"{path}: a kit needs a non-empty \"slots\" object")
+    out = {}
+    for slot, d in slots.items():
+        if slot not in KIT_DRUMS + KIT_PITCHED:
+            raise ComposeError(f"kit slot {slot!r}: slots are {', '.join(KIT_DRUMS + KIT_PITCHED)}")
+        if not isinstance(d, dict) or not isinstance(d.get("wav"), str):
+            raise ComposeError(f"kit slot {slot!r} needs \"wav\": a path to a local file")
+        wav = (path.parent / d["wav"]).resolve()
+        if not wav.is_file():
+            raise ComposeError(f"kit slot {slot!r}: {wav} does not exist")
+        sha = _h.sha256(wav.read_bytes()).hexdigest()
+        if d.get("sha256") and d["sha256"] != sha:
+            raise ComposeError(f"kit slot {slot!r}: {wav} has changed since the kit was written (sha256 differs)")
+        root_hz = None
+        if slot in KIT_PITCHED:
+            if d.get("root_hz") is not None:
+                root_hz = float(d["root_hz"])
+            elif d.get("root") is not None:
+                root_hz = 440.0 * 2.0 ** ((note_to_midi(d["root"]) - 69) / 12.0)
+            if not root_hz or not 20.0 <= root_hz <= 5000.0:
+                raise ComposeError(f"kit slot {slot!r} is pitched: give \"root\" (e.g. \"A2\") or \"root_hz\"")
+        y = T.load_mono(wav, sr)
+        pk = float(np.max(np.abs(y))) if y.size else 0.0
+        if pk <= 0:
+            raise ComposeError(f"kit slot {slot!r}: {wav} is silent")
+        out[slot] = {"audio": y / pk, "root_hz": root_hz, "gain": 10 ** (float(d.get("gain_db", 0.0)) / 20),
+                     "wav": str(wav), "sha256": sha}
+    return {"path": str(path.resolve()), "slots": out}
+
+
+def sampled_note(slot: dict, midi: int, dur_s: float, vel: float, sr: int, ref: float = 440.0,
+                 release_s: float = 0.12, cache: dict | None = None) -> np.ndarray:
+    """A kit sample played at `midi`: resampled from its root (so it also speeds up or slows down, as a
+    sampler without time-stretch does), held for the note and released over `release_s`; never longer than
+    the sample itself."""
+    f = ref * 2.0 ** ((midi - 69) / 12.0)
+    key = (id(slot), midi)
+    y = cache.get(key) if cache is not None else None
+    if y is None:
+        ratio = f / slot["root_hz"]
+        x = slot["audio"]
+        n = max(1, int(round(x.size / ratio)))
+        y = np.interp(np.arange(n) * ratio, np.arange(x.size), x, right=0.0)
+        if cache is not None:
+            cache[key] = y
+    n_on = int(dur_s * sr)
+    n_rel = int(release_s * sr)
+    y = y[: n_on + n_rel].copy()
+    if y.size > n_on:
+        r = y.size - n_on
+        y[n_on:] *= np.linspace(1.0, 0.0, r)
+    a = min(y.size, int(0.002 * sr))
+    if a:
+        y[:a] *= np.linspace(0.0, 1.0, a)
+    return y * vel * slot["gain"] * 0.5
+
+
 def render_parts(song: Song, notes: dict[str, list[Note]], parts: list[str], sr: int, tail_s: float = 3.0,
-                 total_beats: float | None = None) -> dict[str, np.ndarray]:
+                 total_beats: float | None = None, kit: dict | None = None) -> dict[str, np.ndarray]:
     spb = 60.0 / song.tempo
     last = max([n.start + n.dur for p in parts for n in notes[p]] or [0.0])
     beats = max(total_beats or 0.0, last)
@@ -673,15 +749,21 @@ def render_parts(song: Song, notes: dict[str, list[Note]], parts: list[str], sr:
     inst = {"bass": "bass", "chords": st["chord_inst"], "lead": st["lead_inst"]}
     wet_scale = 1.6 if song.style == "ambient" else 1.0
     ir = reverb_ir(sr, st["rt60"])
-    kit = drum_kit(sr) if "drums" in parts else {}
+    slots = (kit or {}).get("slots", {})
+    drums = drum_kit(sr) if "drums" in parts else {}
+    for name, num in DRUM_NOTES.items():
+        if name in slots and "drums" in parts:
+            sl = slots[name]
+            drums[num] = (sl["audio"] * sl["gain"] * (1.0 if num in (36, 38) else 0.5), drums[num][1])
+    cache: dict = {}
     out = {}
     for part in parts:
         buf = np.zeros((length, 2))
         if part == "drums":
             for n in notes[part]:
-                if n.pitch not in kit:
+                if n.pitch not in drums:
                     continue
-                y, pan = kit[n.pitch]
+                y, pan = drums[n.pitch]
                 s = int(round(n.start * spb * sr))
                 e = min(length, s + y.size)
                 if s < length:
@@ -689,7 +771,10 @@ def render_parts(song: Song, notes: dict[str, list[Note]], parts: list[str], sr:
         else:
             mono = np.zeros(length)
             for n in notes[part]:
-                y = render_note(inst[part], n.pitch, n.dur * spb, n.vel, sr, song.ref)
+                if part in slots:
+                    y = sampled_note(slots[part], n.pitch, n.dur * spb, n.vel, sr, song.ref, cache=cache)
+                else:
+                    y = render_note(inst[part], n.pitch, n.dur * spb, n.vel, sr, song.ref)
                 s = int(round(n.start * spb * sr))
                 e = min(length, s + y.size)
                 if s < length:
@@ -720,6 +805,7 @@ class Options:
     parts: str | None = None
     sr: int = 44100
     peak_db: float = -1.0
+    kit: Path | None = None
 
 
 def build_song(opts: Options) -> Song:
@@ -907,7 +993,8 @@ def compose(out_dir: Path, opts: Options) -> dict:
         raise ComposeError("no part has any notes")
     sr = int(opts.sr)
     total_beats = len(bars) * 4.0
-    raw = render_parts(song, notes, parts, sr, total_beats=total_beats)
+    kit = load_kit(opts.kit, sr) if opts.kit else None
+    raw = render_parts(song, notes, parts, sr, total_beats=total_beats, kit=kit)
     peak = float(np.max(np.abs(sum(raw.values()))))
     g = 10 ** (opts.peak_db / 20) / peak if peak > 0 else 1.0
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -930,6 +1017,10 @@ def compose(out_dir: Path, opts: Options) -> dict:
         mp.write_bytes(midi_file(song, notes, [p]))
         files["midi"][p] = str(mp)
     sj = song_json(song, notes, kept)
+    if kit:
+        sj["kit"] = {"path": kit["path"], "slots": {k: {"wav": v["wav"], "sha256": v["sha256"],
+                                                         **({"root_hz": round(v["root_hz"], 3)} if v["root_hz"] else {})}
+                                                     for k, v in kit["slots"].items()}}
     (out_dir / "song.json").write_text(json.dumps(sj, indent=1) + "\n", encoding="utf-8")
     files["song_json"] = str(out_dir / "song.json")
 
@@ -976,7 +1067,7 @@ def compose(out_dir: Path, opts: Options) -> dict:
             "ref": song.ref, "seed": song.seed, "swing": song.swing, "seconds": round(n / sr, 2),
             "bars": len(bars), "progression": song.progression,
             "sections": [{"name": s["name"], "bars": s["bars"], "parts": s["parts"]} for s in song.sections],
-            "kept_by_hand": kept, "files": files, "stems": stems_meas, "mix": mix_meas,
+            "kept_by_hand": kept, "kit": sorted(kit["slots"]) if kit else [], "files": files, "stems": stems_meas, "mix": mix_meas,
             "null_test": {"residual_db": resid_db, "ok": resid_db is None or resid_db <= -60},
             "stem_lengths_equal": len(set(lengths.values())) == 1, "key_check": kc,
             "notes_out_of_key": out_of_key, "warnings": warnings}
@@ -989,6 +1080,8 @@ def render_report(r: dict) -> str:
              "  progression: " + " ".join(r["progression"])]
     if r["kept_by_hand"]:
         lines.append("  kept as edited: " + ", ".join(r["kept_by_hand"]))
+    if r.get("kit"):
+        lines.append("  kit (local WAVs instead of the synth): " + ", ".join(r["kit"]))
     lines.append("  stems:")
     for p, m in r["stems"].items():
         lines.append(f"    {p:7s} {m['notes']:4d} notes  peak {m['peak_db']} dB  rms {m['rms_db']} dB"

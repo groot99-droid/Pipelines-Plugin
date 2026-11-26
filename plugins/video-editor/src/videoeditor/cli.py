@@ -149,12 +149,67 @@ def cmd_compose(a) -> None:
 
     opts = C.Options(spec=a.spec.resolve() if a.spec else None, title=a.title, style=a.style, tempo=a.tempo,
                      key=a.key, ref=a.ref, seed=a.seed, swing=a.swing, bars=a.bars, progression=a.progression,
-                     parts=a.parts, sr=a.sr)
+                     parts=a.parts, sr=a.sr, kit=a.kit.resolve() if a.kit else None)
     try:
         rep = C.compose(a.output.resolve(), opts)
     except C.ComposeError as exc:
         sys.exit(f"ve compose: {exc}")
     print(json.dumps(rep, indent=2) if a.json else C.render_report(rep))
+
+
+def _corpus(items) -> list:
+    out = []
+    for it in items or []:
+        sid, _, path = it.rpartition("=") if "=" in it else ("", "", it)
+        path = Path(path)
+        out.append((path, sid or path.stem))
+    return out
+
+
+def cmd_resound(a) -> None:
+    from videoeditor.core.resound import auto, breaker, cutlist as CL, dsp, kit as K
+
+    try:
+        if a.action == "break":
+            analysis = json.loads(a.analysis.read_text(encoding="utf-8")) if a.analysis else None
+            ways = tuple(w.strip() for w in a.ways.split(",") if w.strip())
+            if a.stems and "stems" not in ways:
+                ways += ("stems",)
+            out = a.output or Path(f"{a.sound.stem}-broken")
+            info = breaker.break_sound(a.sound, out.resolve(), a.id, ways=ways, analysis=analysis,
+                                       n_bands=a.bands, n_regions=a.regions, seed=a.seed)
+            print(json.dumps(info, indent=2) if a.json else breaker.render_report(info))
+        elif a.action == "render":
+            out = a.output or a.cutlist.parent
+            rep = CL.render(a.cutlist.resolve(), out.resolve(), write_slices=not a.no_slices,
+                            slice_pictures=not a.no_pictures)
+            print(json.dumps(rep, indent=2) if a.json else CL.render_report(rep))
+        elif a.action == "match":
+            contour = json.loads(a.contour) if a.contour else None
+            weights = json.loads(a.weights) if a.weights else None
+            cl = auto.match(_corpus(a.corpus), a.output, target=a.target, contour=contour, length=a.length,
+                            grain_ms=a.grain_ms, hop_ms=a.hop_ms, weights=weights, jump_cost=a.jump_cost,
+                            name=a.name, seed=a.seed, target_id=a.target_id)
+            print(json.dumps(cl["auto"], indent=2))
+            if a.render:
+                rep = CL.render(a.output.resolve(), a.render.resolve())
+                print(CL.render_report(rep))
+        elif a.action == "sort":
+            cl = auto.sort(_corpus(a.corpus), a.output, by=a.by, parts=tuple(a.parts.split(",")),
+                           descending=a.descending, gap_s=a.gap, name=a.name, seed=a.seed)
+            print(json.dumps({k: v for k, v in cl["auto"].items() if k != "order"}, indent=2)
+                  + f"\n{len(cl['slices'])} pieces in order")
+            if a.render:
+                rep = CL.render(a.output.resolve(), a.render.resolve())
+                print(CL.render_report(rep))
+        elif a.action == "kit":
+            kit = K.write_kit(a.kit, [K.parse_slot(s) for s in a.slots])
+            print(json.dumps(kit, indent=2))
+        elif a.action == "features":
+            x = CL._load_audio(a.sound, 44100)
+            print(json.dumps(dsp.summarise(dsp.frame_features(x, 44100)), indent=2))
+    except (CL.ResoundError, json.JSONDecodeError, OSError) as exc:
+        sys.exit(f"ve resound {a.action}: {exc}")
 
 
 def cmd_edl(a) -> None:
@@ -378,9 +433,61 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--swing", type=float, help="0.5 straight to 0.75 (default: the style's)")
     p.add_argument("--ref", type=float, help="A4 in Hz (default 440)")
     p.add_argument("--title")
+    p.add_argument("--kit", type=Path, help="kit.json: local WAVs for slots kick, snare, hat, ohat, crash, bass, chords, "
+                                            "lead (pitched slots carry a root note); see ve resound kit")
     p.add_argument("--sr", type=int, default=44100, help=argparse.SUPPRESS)
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_compose)
+
+    p = sub.add_parser("resound", help="break sounds apart, stress them and splice them into new ones from a cut list")
+    rs = p.add_subparsers(dest="action", required=True)
+    q = rs.add_parser("break", help="take one sound apart every way, each piece its own WAV, plus cuts.json")
+    q.add_argument("sound", type=Path)
+    q.add_argument("-o", "--output", type=Path, help="folder (default ./<name>-broken)")
+    q.add_argument("--id", help="the source's id, written into every slice (default: the file name)")
+    q.add_argument("--ways", default="time,bands,regions,hpss,world", help="comma list of time,bands,regions,hpss,world,stems")
+    q.add_argument("--stems", action="store_true", help="also Demucs stems (extra: stems)")
+    q.add_argument("--analysis", type=Path, help="a JSON with onsets [s] and envelope [{t, db}] (e.g. a listen report)")
+    q.add_argument("--bands", type=int, default=4)
+    q.add_argument("--regions", type=int, default=4)
+    q.add_argument("--seed", type=int, default=1)
+    q.add_argument("--json", action="store_true")
+    q = rs.add_parser("render", help="render a cut list: outputs, slices, before/after pictures, lineage.png")
+    q.add_argument("cutlist", type=Path)
+    q.add_argument("-o", "--output", type=Path, help="folder (default: beside the cut list)")
+    q.add_argument("--no-slices", action="store_true", help="do not write slices/*.wav")
+    q.add_argument("--no-pictures", action="store_true", help="no before/after picture per slice")
+    q.add_argument("--json", action="store_true")
+    q = rs.add_parser("match", help="auto: rebuild a target sound or contour from grains of a corpus (writes a cut list)")
+    q.add_argument("--corpus", nargs="+", required=True, help="WAVs, each PATH or ID=PATH")
+    q.add_argument("--target", type=Path, help="the sound to imitate")
+    q.add_argument("--target-id")
+    q.add_argument("--contour", help='JSON breakpoints, e.g. \'{"centroid": [200, 4000], "level": [-30, -10]}\'')
+    q.add_argument("--length", type=float, help="seconds (a contour needs it; trims a target)")
+    q.add_argument("--grain-ms", type=float, default=80.0)
+    q.add_argument("--hop-ms", type=float, default=40.0)
+    q.add_argument("--weights", help='JSON, e.g. \'{"centroid": 2, "onset": 0}\'')
+    q.add_argument("--jump-cost", type=float, default=0.6, help="higher keeps longer runs of one source")
+    q.add_argument("--name", default="match")
+    q.add_argument("--seed", type=int, default=1)
+    q.add_argument("-o", "--output", type=Path, required=True, help="the cut list to write")
+    q.add_argument("--render", type=Path, help="also render it into this folder")
+    q = rs.add_parser("sort", help="auto: break a corpus at its onsets and lay the pieces out in order of a feature")
+    q.add_argument("--corpus", nargs="+", required=True, help="WAVs, each PATH or ID=PATH")
+    q.add_argument("--by", default="centroid", choices=["centroid", "flatness", "level", "onset"])
+    q.add_argument("--parts", default="hit,body,tail")
+    q.add_argument("--descending", action="store_true")
+    q.add_argument("--gap", type=float, default=0.05)
+    q.add_argument("--name", default="sorted")
+    q.add_argument("--seed", type=int, default=1)
+    q.add_argument("-o", "--output", type=Path, required=True)
+    q.add_argument("--render", type=Path)
+    q = rs.add_parser("kit", help="write a kit.json for ve compose --kit from SLOT=PATH[:ROOT] pairs")
+    q.add_argument("kit", type=Path)
+    q.add_argument("slots", nargs="+")
+    q = rs.add_parser("features", help="a sound's measured features (centroid, flatness, onsets, bands)")
+    q.add_argument("sound", type=Path)
+    p.set_defaults(fn=cmd_resound)
 
     p = sub.add_parser("edl", help="build edl.json from sources and a ranges JSON list")
     p.add_argument("--source", action="append", required=True, metavar="NAME=PATH")
