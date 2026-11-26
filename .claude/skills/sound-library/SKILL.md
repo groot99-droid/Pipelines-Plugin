@@ -1,6 +1,6 @@
 ---
 name: sound-library
-description: Find and retrieve the author's own sound effects from sound-library/ for a project, or add a new batch of sounds to its catalog. Use when the author asks for a sound effect (a horn, an engine, a bell, an ambience), asks what sounds the library has, uploads zips of sounds to add, or asks how to send more. Searches the catalog, fetches originals from the repo's GitHub Releases or from uploaded zips, and ingests new batches. Not for generating audio, and not a studio run.
+description: Find, retrieve and listen to the author's own sound effects from sound-library/ for a project, or add a new batch of sounds to its catalog. Use when the author asks for a sound effect (a horn, an engine, a bell, an ambience), asks what sounds the library has, uploads zips of sounds to add, or asks how to send more. Searches the catalog, fetches originals from the repo's GitHub Releases or from uploaded zips, and ingests new batches, and turns any audio file into a report, a spectrogram and a transcript Claude can read (listen.py). Not for generating audio, and not a studio run.
 ---
 
 # Sound library
@@ -40,6 +40,21 @@ in the game's design and what the owner said about it; read it before choosing.
    Who Did It game, `docs/round6/media.md` in that repo lists the ids it needs
    (its section 4), the release its own uploads go in (section 1) and the rows
    it writes for a sound (section 7); the game cites a sound by this catalog id.
+
+## Listen to a sound
+
+You cannot hear audio; `listen.py` is how you listen. Before you describe, choose or compare
+sounds, run it and **Read the spectrogram PNG** it names, not just the numbers:
+
+```
+python -I sound-library/listen.py <id or file> [--transcribe] [--clip]
+```
+
+Read the report for loudness, clipping (`clipped samples`), silences, the envelope bar line and
+onsets. The spectrogram shows pitch, partials, noise and tails, with axes in Hz and seconds. Use
+`--transcribe` when there is speech. Say what you measured and what you inferred from the picture;
+do not claim to have heard it. The Gemini and Adobe routes in the README send the sound away: offer
+them, do not use them unasked.
 
 ## Add a batch the author uploads
 

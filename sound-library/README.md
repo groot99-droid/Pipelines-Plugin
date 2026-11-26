@@ -92,6 +92,41 @@ project that needs it; this folder is not versioned and is never added to git.
 In a Claude Code session on this repo, the `sound-library` skill does steps 3
 and 4 from uploaded zips and tells the author which release to attach them to.
 
+## Listen to a sound
+
+Claude cannot hear. `listen.py` turns a sound into a report it can read and two pictures it can
+look at, all on this machine:
+
+```
+python sound-library/listen.py bicycle/bicycle-bell          # a catalog id, once fetched
+python sound-library/listen.py path/to/take.wav --clip       # any file ffmpeg reads
+python sound-library/listen.py interview.wav --transcribe    # add a timestamped transcript
+```
+
+| Part | From | What it tells |
+|---|---|---|
+| file | ffprobe | codec, duration, sample rate, channels, bit depth |
+| loudness, levels | ffmpeg `ebur128`, `astats` | LUFS, loudness range, true peak, RMS, crest, DC offset, samples at full scale |
+| silences | ffmpeg `silencedetect` | spans below -50 dBFS for 0.3 s or more |
+| envelope, onsets | `listen.py` (stdlib) | 60 windows of level and rough brightness, a bar line, the moments the level jumps |
+| `spectrogram.png`, `waveform.png` | ffmpeg | frequency over time (log scale, with axes), and the waveform per channel |
+| speech (`--transcribe`) | faster-whisper, optional | segments with start and end times; `--model tiny/base/small`, `--language` |
+| `clip.mp3` (`--clip`) | ffmpeg | the first 60 s as small mono MP3, for a hosted model that takes audio |
+
+Output goes to `sound-library/.listen/<slug>/` (not versioned), or `--out`. Needs ffmpeg and
+ffprobe; `pip install faster-whisper` for `--transcribe`, whose first use of a model downloads its
+weights from Hugging Face. Nothing else touches the network. Exit codes: 0 done, 1 a step failed
+(the report says which), 2 usage error.
+
+Two hosted routes take audio too, and both send the sound away, so use them only for a sound the
+author is content to send:
+
+- **Gemini**, through the `gemini` MCP server (`ask-gemini` with `@<path>` to the clip). It needs
+  the Gemini CLI on PATH and `GEMINI_API_KEY` (see `blender-gemini/README.md`); cloud sessions have
+  neither unless the author sets them up, and `ask-gemini` then fails with `spawn gemini ENOENT`.
+- **Adobe `media_summarize`**: upload the clip with `asset_initialize_file_upload`, a PUT and
+  `asset_finalize_file_upload`, then pass the asset id. It summarizes spoken content only.
+
 ## What it keeps, and what it does not
 
 - Names are the author's, verbatim; the id is derived from them

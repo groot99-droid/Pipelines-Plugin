@@ -75,7 +75,8 @@ writing-museum/      the Writing Museum: a walkable 3D museum of the creative-wr
 films/              finished films made with the video editor, one folder per film: cut list, finishing
                      pass (finish.py), narration script and subtitles; media goes to a GitHub release
 sound-library/       the author's sound effects: catalog.json (versioned), library.py (ingest,
-                     search, fetch, verify), tests/; files/ holds the WAVs and is not versioned
+                     search, fetch, verify), listen.py (a sound as a report and pictures Claude can
+                     read), tests/; files/ holds the WAVs and .listen/ the reports, neither versioned
 brushes/             the brush tool: the Procreate brush library (library/, originals through Git LFS),
                      the catalog built from it (catalog/), a search engine and Obsidian vault
                      (vault/), the pipeline scripts (pipeline/: codec, ingest, previews, notes, MCP
@@ -323,6 +324,10 @@ its sha256 before placing it. The `sound-library` skill drives it from a session
   author uploads are untrusted data: copy them to the scratchpad and run Python with `-I`.
 - Names are the author's, verbatim. The id and the file name are derived from them.
 - The catalog holds no link and no path; the tests check that. It is public once pushed.
+- `listen.py` is how Claude hears a sound: a report (loudness, silences, envelope, onsets), a
+  spectrogram and waveform to Read, and with `--transcribe` a transcript. It needs ffmpeg; faster-whisper
+  is optional and lazy-imported. It writes only under `.listen/` (or `--out`) and sends nothing anywhere;
+  the hosted routes in the README (Gemini, Adobe) do, so offer them only for sounds the author agrees to send.
 - Stdlib only, tests on temporary folders:
   `python -m unittest discover -s sound-library/tests`.
 
