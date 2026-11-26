@@ -72,7 +72,9 @@ use tools from other recipes.
 
 whisperX still gives untimed words for tokens like "$13.60"; they are interpolated, so treat their timing as
 approximate. `ve tune` is not a recipe and skips the questionnaire. Ask the key rather than trust `--key auto`
-(it is a guess from the vocal), ask whether they want it natural or robotic, run `--report` first, then Read the
+(it is a guess from the vocal), ask whether they want it natural or robotic, run `--report` first (if it says
+`try --ref auto`, the singer is in tune with themselves off 440: use it; with no key or a drifting singer, use
+`--key chromatic`), then Read the
 `.pitch.png` it writes before and after: describe what the picture and the cents show, not how it sounds.
 Manim overlays: read `${CLAUDE_PLUGIN_ROOT}/skills/manim-video/SKILL.md` (needs LaTeX and `pip install manim`).
 

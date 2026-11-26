@@ -6,7 +6,10 @@
   vibrato-averaged pitch with hysteresis, a retune-speed curve (0 ms robotic to natural), WORLD resynthesis
   (new extra `tune` = pyworld) that keeps timbre, level matching, `--separate` through Demucs and a remix,
   and a report: cents off the key before and after, `<name>.tune.json` and a pitch picture. `--report`
-  needs no extra. Tests: `tests/test_tune.py` (synthetic voices; Demucs faked).
+  needs no extra. `--ref` (A4 in Hz, or auto: the singer's own reference from their held notes), a flag on a
+  weak key guess, and the output keeps the input's channel count and loudness. Tests: `tests/test_tune.py`
+  (synthetic voices; Demucs faked). First real take (11.7 s phone video, a cappella): the singer sat 38 c below
+  A440; `--ref auto --key chromatic` took it from 23 c median off to 2.5 c at `--speed 0`.
 - Command `/ve-doctor`; agent `video-editor-render-qa` (read-only render check); `manim-video` creative direction moved to `references/creative-direction.md`, non-standard `version:` dropped.
 - UTF-8 on all text I/O, no `fc-match` assumption, and console output that survives cp1252 (`c46e693`, `33de76f`); CI runs the tests on Linux, Windows and macOS.
 - The HyperFrames overlay option, which the CLI never accepted, is gone from the questionnaire (`c46e693`).

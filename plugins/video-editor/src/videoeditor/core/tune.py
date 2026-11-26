@@ -2,6 +2,9 @@
 
     analyse  ffmpeg decodes to mono; YIN (numpy) tracks the pitch every 10 ms
     key      the key you name ("A minor", "F# major", "C D E G A"), or one detected from the vocal
+    ref      the tuning reference: A4 = 440 Hz by default, a number you give, or auto: the singer's own,
+             estimated from their held notes. A cappella singers often sit a fraction of a semitone off 440;
+             pulling them onto it moves every note. The report always says where their own reference sits
     target   each voiced frame is pulled toward the nearest note of that scale; the pull is smoothed with a
              time constant, the retune speed: 0 ms snaps every frame (flat, robotic), 40-120 ms follows the
              note but leaves vibrato and scoops alone. --amount scales the pull (1.0 = all the way)
@@ -44,6 +47,9 @@ _KK_MAJOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66
 _KK_MINOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
 
 
+WEAK_KEY = 0.6                     # a detected key correlating less than this is reported as a guess
+
+
 class TuneError(Exception):
     pass
 
@@ -62,25 +68,34 @@ def _channels(path: Path) -> int:
 def load_mono(path: Path, sr: int = 44100) -> np.ndarray:
     """The average of the channels. ffmpeg's own `-ac 1` keeps energy, not amplitude (+3 dB on a centred
     stereo vocal), which would shift the level of everything mixed back."""
+    return load_channels(path, sr).mean(axis=1)
+
+
+def load_channels(path: Path, sr: int = 44100) -> np.ndarray:
+    """Every channel, as (samples, channels) floats."""
     ch = _channels(path)
     raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-vn", "-ar", str(sr),
                           "-f", "f32le", "-"], capture_output=True)
     if raw.returncode != 0:
         raise TuneError(f"ffmpeg could not read {path}: {raw.stderr.decode('utf-8', 'replace').strip()[-300:]}")
     x = np.frombuffer(raw.stdout, dtype="<f4").astype(np.float64)
-    x = x[: x.size // ch * ch].reshape(-1, ch).mean(axis=1)
+    x = x[: x.size // ch * ch].reshape(-1, ch)
     if x.size == 0:
         raise TuneError(f"{path} has no audio")
     return x
 
 
-def save_wav(x: np.ndarray, sr: int, path: Path) -> None:
+def save_wav(x: np.ndarray, sr: int, path: Path, channels: int = 1) -> None:
+    """16-bit WAV. A mono signal is written into `channels` identical channels, at full level in each."""
     import wave
 
     path.parent.mkdir(parents=True, exist_ok=True)
+    x = np.asarray(x)
+    if x.ndim == 1 and channels > 1:
+        x = np.repeat(x[:, None], channels, axis=1)
     pcm = (np.clip(x, -1.0, 1.0) * 32767.0).round().astype("<i2")
     with wave.open(str(path), "wb") as w:
-        w.setnchannels(1)
+        w.setnchannels(1 if x.ndim == 1 else x.shape[1])
         w.setsampwidth(2)
         w.setframerate(sr)
         w.writeframes(pcm.tobytes())
@@ -319,6 +334,39 @@ def cents_off(f0: np.ndarray, pcs: tuple[int, ...]) -> dict:
             "worst_cents": round(float(c[np.argmax(a)]), 1)}
 
 
+def estimate_reference(f0: np.ndarray, steady: float = 0.08, min_frames: int = 30) -> tuple[float, int]:
+    """How far the singer's own tuning sits from A440, in cents (-50..50), from the frames where the pitch is
+    steady (it moves less than `steady` semitones per 10 ms): held notes count, slides between them do not.
+    A circular mean, so -49 and +49 agree. Returns (cents, frames used)."""
+    m = hz_to_midi(f0)
+    d = np.abs(np.diff(m, prepend=np.nan))
+    held = ~np.isnan(m) & (d < steady)
+    if held.sum() < min_frames:
+        held = ~np.isnan(m)
+    if held.sum() < min_frames:
+        raise TuneError("too little voiced audio to estimate a reference; give --ref in Hz")
+    frac = m[held] - np.round(m[held])
+    ang = np.angle(np.mean(np.exp(2j * np.pi * frac)))
+    return round(float(ang / (2 * np.pi) * 100.0), 1), int(held.sum())
+
+
+def ref_hz(cents: float) -> float:
+    return round(440.0 * 2.0 ** (cents / 1200.0), 2)
+
+
+def parse_ref(spec: str) -> float | None:
+    """'auto' -> None (estimate it); a number is A4 in Hz (415 to 466, a semitone either side of 440)."""
+    if str(spec).strip().lower() == "auto":
+        return None
+    try:
+        hz = float(spec)
+    except ValueError:
+        raise TuneError(f"--ref is a frequency for A4 in Hz, or auto: {spec!r}") from None
+    if not 415.0 <= hz <= 466.2:
+        raise TuneError("--ref is between 415 and 466 Hz (A4); for a bigger shift, transpose instead")
+    return round(1200.0 * math.log2(hz / 440.0), 1)
+
+
 # ── rendering (WORLD) ────────────────────────────────────────────────────────
 
 def _pyworld():
@@ -331,7 +379,7 @@ def _pyworld():
 
 
 def world_retune(x: np.ndarray, sr: int, pcs: tuple[int, ...], speed_ms: float, amount: float,
-                 fmin: float = FMIN, fmax: float = FMAX) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                 fmin: float = FMIN, fmax: float = FMAX, ref_cents: float = 0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Analyse with WORLD (Harvest f0, CheapTrick envelope, D4C aperiodicity), retarget the f0 and resynthesise.
     Returns (audio, WORLD's f0, the target f0), both f0 tracks every 10 ms."""
     pw = _pyworld()
@@ -339,7 +387,8 @@ def world_retune(x: np.ndarray, sr: int, pcs: tuple[int, ...], speed_ms: float, 
     f0, t = pw.harvest(x, sr, f0_floor=fmin, f0_ceil=fmax, frame_period=HOP_S * 1000)
     sp = pw.cheaptrick(x, f0, t, sr)
     ap = pw.d4c(x, f0, t, sr)
-    target = target_curve(f0, pcs, speed_ms, amount)
+    shift = 2.0 ** (ref_cents / 1200.0)          # the scale's notes sit `ref_cents` off the A440 grid
+    target = target_curve(f0 / shift, pcs, speed_ms, amount) * shift
     y = pw.synthesize(np.ascontiguousarray(target), sp, ap, sr, frame_period=HOP_S * 1000)
     y = y[: len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
     # Unvoiced frames come back as WORLD noise; keep the original there so breaths and consonants stay exact.
@@ -434,6 +483,7 @@ class Options:
     report_only: bool = False
     sr: int = 44100
     stems_dir: Path | None = None
+    ref: str = "440"
 
 
 def _mix(vocal: Path, backing: Path, out: Path) -> None:
@@ -468,22 +518,37 @@ def tune(src: Path, out: Path | None, opts: Options) -> dict:
         vocal_path, backing_path = got["vocals"], got["no_vocals"]
         report["stems"] = {k: str(v) for k, v in got.items()}
 
-    x = load_mono(vocal_path, opts.sr)
+    multi = load_channels(vocal_path, opts.sr)
+    x = multi.mean(axis=1)
+    # Two mics that differ average quieter than either; aim the output at the level of the channels themselves.
+    level = float(np.sqrt(np.mean(multi ** 2)))
+    out_channels = multi.shape[1]
     f0_in, _ = yin(x, opts.sr)
+    ref_cents = parse_ref(opts.ref)
+    est, held = estimate_reference(f0_in) if (f0_in > 0).sum() >= 30 else (0.0, 0)
+    report["reference"] = {"estimated_cents": est, "estimated_hz": ref_hz(est), "held_frames": held}
+    if ref_cents is None:
+        ref_cents = est
+    report["reference"].update({"used_cents": ref_cents, "used_hz": ref_hz(ref_cents), "auto": opts.ref == "auto"})
+    shift = 2.0 ** (ref_cents / 1200.0)
+    f0_in_ref = f0_in / shift                     # measured against the reference in use
     if opts.key == "auto":
-        name, pcs, conf = detect_key(f0_in)
+        name, pcs, conf = detect_key(f0_in_ref)
         report["key"] = {"name": name, "detected": True, "confidence": conf}
     else:
         name, pcs = parse_key(opts.key)
         report["key"] = {"name": name, "detected": False}
     report["key"]["notes"] = [NOTE_NAMES[p] for p in pcs]
-    report["before"] = cents_off(f0_in, pcs)
+    report["before"] = cents_off(f0_in_ref, pcs)
 
     f0_out = None
     if not opts.report_only:
-        y, _, _ = world_retune(x, opts.sr, pcs, opts.speed_ms, opts.amount)
+        y, _, _ = world_retune(x, opts.sr, pcs, opts.speed_ms, opts.amount, ref_cents=ref_cents)
+        rms_y = float(np.sqrt(np.mean(y ** 2)))
+        if rms_y > 0 and level > 0:
+            y = soft_limit(y * (level / rms_y), min(0.891, max(float(np.max(np.abs(multi))), 1e-9) * 1.122))
         f0_out, _ = yin(y, opts.sr)
-        report["after"] = cents_off(f0_out, pcs)
+        report["after"] = cents_off(f0_out / shift, pcs)
         if backing_path is not None:
             with tempfile.TemporaryDirectory() as td:
                 v = Path(td) / "vocal.wav"
@@ -493,10 +558,11 @@ def tune(src: Path, out: Path | None, opts: Options) -> dict:
             save_wav(y, opts.sr, vocal_out)
             report["vocal"] = str(vocal_out)
         else:
-            save_wav(y, opts.sr, out)
+            save_wav(y, opts.sr, out, channels=out_channels)
         report["output"] = str(out)
-    report["picture"] = str(pitch_picture(f0_in, f0_out, pcs, base.with_name(base.name + ".pitch.png"),
-                                          title=f"{src.name}  {name}  speed {opts.speed_ms:g} ms"))
+    report["picture"] = str(pitch_picture(f0_in_ref, None if f0_out is None else f0_out / shift, pcs,
+                                          base.with_name(base.name + ".pitch.png"),
+                                          title=f"{src.name}  {name}  A={ref_hz(ref_cents):g} Hz  speed {opts.speed_ms:g} ms"))
     rep_path = base.with_name(base.name + ".tune.json")
     rep_path.parent.mkdir(parents=True, exist_ok=True)
     rep_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -507,7 +573,15 @@ def tune(src: Path, out: Path | None, opts: Options) -> dict:
 def render_report(r: dict) -> str:
     k = r["key"]
     key = f"{k['name']} ({' '.join(k['notes'])})" + (f", detected, r={k['confidence']}" if k.get("detected") else "")
+    if k.get("detected") and k["confidence"] < WEAK_KEY:
+        key += "  -> a weak guess: name the key, or use --key chromatic"
     lines = [f"tune: {r['source']}", f"key: {key}", f"speed {r['speed_ms']:g} ms, amount {r['amount']:g}"]
+    ref = r.get("reference")
+    if ref:
+        lines.append(f"reference: A={ref['used_hz']:g} Hz ({ref['used_cents']:+g} c)"
+                     + ("" if ref["auto"] else f"; the singer's own sits at A={ref['estimated_hz']:g} Hz "
+                        f"({ref['estimated_cents']:+g} c)"
+                        + ("  -> try --ref auto" if abs(ref["estimated_cents"] - ref["used_cents"]) > 15 else "")))
 
     def row(label, s):
         if s["median_abs_cents"] is None:

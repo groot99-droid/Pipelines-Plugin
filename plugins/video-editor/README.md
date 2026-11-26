@@ -64,7 +64,15 @@ ve tune vocal.wav --key "A minor"                    # natural: 60 ms retune spe
 ve tune vocal.wav --key "A minor" --speed 0          # the hard, robotic snap
 ve tune song.wav --separate --key C --speed 30       # a full song: Demucs takes the vocal out, then remixes
 ve tune vocal.wav --report                           # analyse only: cents off the key, a pitch picture
+ve tune a_cappella.wav --ref auto --key chromatic    # the singer's own tuning, no scale imposed
 ```
+
+`--ref` is the tuning reference (A4 in Hz, default 440). Singers without accompaniment often sit a fraction of a
+semitone off 440; pulling them onto it moves every note. `--ref auto` estimates their own reference from the held
+notes (slides are ignored), and every report says where it sits and suggests `--ref auto` when it is more than
+15 cents away. `--key chromatic` snaps to the nearest semitone and is the safe choice when the key is unknown or
+the singer drifts; a detected key that correlates weakly (r < 0.6) is flagged as a guess. The output keeps the
+input's channel count and loudness.
 
 YIN tracks the pitch every 10 ms; each note is chosen from the pitch averaged over about one vibrato cycle,
 with hysteresis, and the correction toward it is smoothed by the retune speed (`--speed` ms) and scaled by

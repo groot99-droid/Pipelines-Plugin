@@ -78,8 +78,10 @@ Mastodon. Run `ve publish plan` first; it sends nothing.
 Tested on synthetic sung vowels (formant-shaped harmonics, detuned and with vibrato), on espeak-ng speech, and on
 a synthetic song through real Demucs (htdemucs, CPU): the numbers and pitch pictures come out as intended. Not
 yet checked:
-- [ ] A real sung vocal, by ear: WORLD artefacts on breathy, belted or very high notes; whether 60 ms is the
-      right default retune speed.
+- [ ] A real sung vocal, by ear. One phone take (a cappella, 11.7 s) has been run: numbers, pictures and levels
+      as intended, but nobody had listened yet when this was written. Check WORLD artefacts on breathy, belted
+      or very high notes, faint clicks at hard note switches (seen as thin vertical lines in the spectrogram),
+      and whether 60 ms is the right default retune speed.
 - [ ] `--key auto` on real songs (Krumhansl-Kessler profiles from the vocal alone confuse relative keys:
       C major and A minor share notes).
 - [ ] Demucs bleed (backing left in the vocal stem) dragging the pitch tracker, on a dense mix.

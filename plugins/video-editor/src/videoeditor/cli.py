@@ -135,7 +135,7 @@ def cmd_separate(a) -> None:
 def cmd_tune(a) -> None:
     from videoeditor.core import tune as T
 
-    opts = T.Options(key=a.key, speed_ms=a.speed, amount=a.amount, separate=a.separate, report_only=a.report,
+    opts = T.Options(key=a.key, ref=a.ref, speed_ms=a.speed, amount=a.amount, separate=a.separate, report_only=a.report,
                      stems_dir=(a.edit_dir.resolve() / "stems") if a.edit_dir else None)
     try:
         rep = T.tune(a.media.resolve(), a.output.resolve() if a.output else None, opts)
@@ -341,6 +341,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("-o", "--output", type=Path, help="default: <name>.tuned.wav beside the input")
     p.add_argument("--key", default="auto",
                    help="'A minor', 'F# major', 'Bb dorian', 'C D E G A', 'chromatic', or auto (detected; check it)")
+    p.add_argument("--ref", default="440",
+                   help="A4 in Hz (default 440), or auto: the singer's own reference, from their held notes (a cappella)")
     p.add_argument("--speed", type=float, default=60.0,
                    help="retune speed in ms: 0 = hard robotic snap, 40-120 = natural (keeps vibrato). Default 60")
     p.add_argument("--amount", type=float, default=1.0, help="how far to pull, 0..1 (default 1)")

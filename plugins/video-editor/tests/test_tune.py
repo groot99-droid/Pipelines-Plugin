@@ -185,6 +185,32 @@ class Curve(unittest.TestCase):
         self.assertTrue(np.all(np.sign(out) == np.sign(y)))
 
 
+class Reference(unittest.TestCase):
+    def test_parse(self):
+        self.assertIsNone(T.parse_ref("auto"))
+        self.assertEqual(T.parse_ref("440"), 0.0)
+        self.assertAlmostEqual(T.parse_ref("432"), -31.8, places=1)
+        for bad in ("400", "500", "A440"):
+            with self.assertRaises(T.TuneError, msg=bad):
+                T.parse_ref(bad)
+
+    def test_estimate_from_held_notes_ignores_slides(self):
+        held = np.repeat(np.array([60.0, 62.0, 64.0, 65.0]), 40) - 0.38       # every held note 38 c flat
+        slide = np.linspace(55.0, 70.0, 60)                                    # a long glide in between
+        f0 = T.midi_to_hz(np.concatenate([held[:80], slide, held[80:]]))
+        cents, used = T.estimate_reference(f0)
+        self.assertAlmostEqual(cents, -38.0, delta=1.0)
+        self.assertLessEqual(used, 160)
+
+    def test_wraps_around_the_half_semitone(self):
+        f0 = T.midi_to_hz(np.array([60.49] * 40 + [62.51] * 40))               # +49 and -49 agree: about 50
+        self.assertAlmostEqual(abs(T.estimate_reference(f0)[0]), 50.0, delta=1.5)
+
+    def test_hz(self):
+        self.assertEqual(T.ref_hz(0), 440.0)
+        self.assertAlmostEqual(T.ref_hz(-38), 430.45, places=1)
+
+
 class Picture(unittest.TestCase):
     def test_png(self):
         with tempfile.TemporaryDirectory() as td:
@@ -214,6 +240,22 @@ class Job(unittest.TestCase):
         self.assertGreater(rep["before"]["median_abs_cents"], 15)
         self.assertEqual(json.loads(Path(rep["report"]).read_text())["key"]["name"], "C major")
         self.assertTrue(Path(rep["picture"]).exists())
+
+    def test_a_flat_singer_with_ref_auto(self):
+        flat = self.tmp / "flat.wav"
+        T.save_wav(voice(MELODY, [-38] * len(MELODY)), SR, flat)            # in tune with itself, 38 c low
+        at_440 = T.tune(flat, self.tmp / "a.wav", self.opts(key="C major", report_only=True))
+        own = T.tune(flat, self.tmp / "b.wav", self.opts(key="C major", ref="auto", report_only=True))
+        self.assertGreater(at_440["before"]["median_abs_cents"], 30)
+        self.assertLess(own["before"]["median_abs_cents"], 5)
+        self.assertAlmostEqual(own["reference"]["used_cents"], -38, delta=2)
+        self.assertIn("try --ref auto", T.render_report(at_440))
+        self.assertNotIn("try --ref auto", T.render_report(own))
+
+    def test_weak_key_is_flagged(self):
+        rep = T.tune(self.vocal, self.tmp / "w.wav", self.opts(report_only=True))
+        rep["key"]["confidence"] = 0.4
+        self.assertIn("weak guess", T.render_report(rep))
 
     def test_auto_key(self):
         rep = T.tune(self.vocal, self.tmp / "o.wav", self.opts(report_only=True))
@@ -261,6 +303,32 @@ class Job(unittest.TestCase):
         self.assertEqual(len(x), len(y))
         self.assertAlmostEqual(rms_db(x), rms_db(y), delta=1.0)
         self.assertLess(np.max(np.abs(y)), 0.9)
+
+    @unittest.skipUnless(HAVE_WORLD, "pyworld is not installed (extra: tune)")
+    def test_stereo_in_stereo_out_at_the_same_level(self):
+        st = self.tmp / "st.wav"
+        # two mics that differ a little: the right channel 3 dB down
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(self.vocal), "-af", "pan=stereo|c0=c0|c1=0.708*c0",
+                        str(st)], check=True)
+        T.tune(st, self.tmp / "st_out.wav", self.opts(key="C major", speed_ms=0))
+        a, b = T.load_channels(st, SR), T.load_channels(self.tmp / "st_out.wav", SR)
+        self.assertEqual(b.shape[1], 2)
+        self.assertAlmostEqual(rms_db(a), rms_db(b), delta=0.5)
+
+    @unittest.skipUnless(HAVE_WORLD, "pyworld is not installed (extra: tune)")
+    def test_robotic_snap_at_own_reference(self):
+        flat = self.tmp / "flat.wav"
+        T.save_wav(voice(MELODY, [-38 + d / 3 for d in DETUNE]), SR, flat)
+        rep = T.tune(flat, self.tmp / "fo.wav", self.opts(key="C major", ref="auto", speed_ms=0))
+        self.assertLess(rep["after"]["median_abs_cents"], 3.0)
+        # it stayed near the singer's pitch instead of moving everything 38 cents up to A440
+        before, after = T.load_mono(flat, SR), T.load_mono(self.tmp / "fo.wav", SR)
+        f_in, _ = T.yin(before, SR)
+        f_out, _ = T.yin(after, SR)
+        n = min(f_in.size, f_out.size)
+        both = (f_in[:n] > 0) & (f_out[:n] > 0)
+        moved = np.median(np.abs(T.hz_to_midi(f_out[:n][both]) - T.hz_to_midi(f_in[:n][both]))) * 100
+        self.assertLess(moved, 20.0)
 
     @unittest.skipUnless(HAVE_WORLD, "pyworld is not installed (extra: tune)")
     def test_natural_keeps_vibrato(self):
