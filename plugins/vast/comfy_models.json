@@ -1,0 +1,135 @@
+{
+  "_comment": "What comfy_up.py may install. Free and local only: open-weight files from huggingface.co and custom nodes from github.com, nothing that needs an account, a licence click or a paid API node. Sizes are approximate GB. `models`/`nodes` verify every URL and repo at run time (HEAD / git ls-remote) and refuse an entry that does not answer; an entry with url null has no known source and is only listed. Nothing here has run on a live box yet (see UNVERIFIED.md).",
+  "comfyui": {
+    "repo": "https://github.com/comfyanonymous/ComfyUI.git",
+    "ref": "latest-release-tag"
+  },
+  "nodes": {
+    "video-helper": {
+      "repo": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git",
+      "why": "load/save video and gif"
+    },
+    "gguf": {
+      "repo": "https://github.com/city96/ComfyUI-GGUF.git",
+      "why": "quantised (GGUF) models, so big video/LLM weights fit 24 GB"
+    },
+    "wan-video": {
+      "repo": "https://github.com/kijai/ComfyUI-WanVideoWrapper.git",
+      "why": "Wan 2.x video with offloading"
+    },
+    "kjnodes": {
+      "repo": "https://github.com/kijai/ComfyUI-KJNodes.git",
+      "why": "utility nodes the wrappers use"
+    }
+  },
+  "sets": {
+    "video": {
+      "nodes": [
+        "video-helper",
+        "kjnodes",
+        "wan-video"
+      ],
+      "models": [
+        {
+          "folder": "diffusion_models",
+          "file": "wan2.1_t2v_1.3B_fp16.safetensors",
+          "gb": 2.8,
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors"
+        },
+        {
+          "folder": "text_encoders",
+          "file": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "gb": 6.7,
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+        },
+        {
+          "folder": "vae",
+          "file": "wan_2.1_vae.safetensors",
+          "gb": 0.3,
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors"
+        }
+      ]
+    },
+    "image": {
+      "nodes": [],
+      "models": [
+        {
+          "folder": "checkpoints",
+          "file": "flux1-schnell-fp8.safetensors",
+          "gb": 17.2,
+          "url": "https://huggingface.co/Comfy-Org/flux1-schnell/resolve/main/flux1-schnell-fp8.safetensors"
+        },
+        {
+          "folder": "checkpoints",
+          "file": "sd_xl_base_1.0.safetensors",
+          "gb": 6.9,
+          "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors"
+        }
+      ]
+    },
+    "audio": {
+      "nodes": [],
+      "models": [
+        {
+          "folder": "checkpoints",
+          "file": "ace_step_v1_3.5b.safetensors",
+          "gb": 7.7,
+          "url": "https://huggingface.co/Comfy-Org/ACE-Step_ComfyUI_repackaged/resolve/main/all_in_one/ace_step_v1_3.5b.safetensors"
+        }
+      ]
+    },
+    "3d": {
+      "nodes": [],
+      "note": "Trellis 2 and Pixal3D run on core nodes in current ComfyUI (the repackaged Comfy-Org files, listed in the docs tutorial for Trellis 2). MoGe's folder is geometry_estimation; check it with comfy_client.py check.",
+      "models": [
+        {
+          "folder": "diffusion_models",
+          "file": "trellis_2_int8_convrot.safetensors",
+          "gb": 5.25,
+          "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/diffusion_models/trellis_2_int8_convrot.safetensors"
+        },
+        {
+          "folder": "diffusion_models",
+          "file": "pixal3d_int8_convrot.safetensors",
+          "gb": 5.58,
+          "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_int8_convrot.safetensors"
+        },
+        {
+          "folder": "vae",
+          "file": "trellis_2_shape_vae_bf16.safetensors",
+          "gb": 1.1,
+          "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors"
+        },
+        {
+          "folder": "vae",
+          "file": "trellis_2_texture_vae_bf16.safetensors",
+          "gb": 0.95,
+          "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors"
+        },
+        {
+          "folder": "clip_vision",
+          "file": "dino_v3_L_naf_fp32.safetensors",
+          "gb": 1.22,
+          "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors"
+        },
+        {
+          "folder": "geometry_estimation",
+          "file": "moge_2_vitl_normal_fp16.safetensors",
+          "gb": 0.66,
+          "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors"
+        },
+        {
+          "folder": "background_removal",
+          "file": "birefnet.safetensors",
+          "gb": 0.44,
+          "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors"
+        }
+      ]
+    },
+    "text": {
+      "nodes": [],
+      "note": "ComfyUI has no native chat-LLM node. Text here means prompt-encoders (loaded with each set). A local LLM would need a custom node plus a GGUF; add one to `nodes` and `models` when chosen.",
+      "models": []
+    }
+  }
+}

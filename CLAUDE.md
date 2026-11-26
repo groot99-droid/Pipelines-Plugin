@@ -258,8 +258,16 @@ the author names at a `scene-3d` intake, through `writing-museum/build/`.
   of `asset-3d` (image to 3D only): the GPU is rented through the vast plugin after the execute go-ahead, ComfyUI is
   reached through the plugin's ssh tunnel on 127.0.0.1 (so no `--allow-remote`), and the run claims the rental with
   `studio_run.py lease`. The `BINDINGS` in the client name the workflow's node ids and are checked on load; re-export the
-  workflow and update them together. Nothing here has run against a real ComfyUI server: the tests use a fake one.
+  workflow and update them together. The client's own tests use a fake server; `run` has since built 459 props
+  against a real ComfyUI v0.46.2 on a rented RTX 5090 (2026-11-21 to 23).
   Tests: `python -m unittest discover -s studio/pipeline/tests -p "test_comfy_client.py"`.
+- **Many props at once** (`studio/pipeline/comfy_batch.py`, post-process `studio/pipeline/bpy/prop_postfix.py`): a
+  resumable batch over a requests file, one worker per ComfyUI server, writing a per-game ledger
+  (`games/<game>/assets/models.json` by default) and one GLB per prop decimated to a triangle budget and scaled to
+  `size_m`. `run` is a dry run unless `--confirm`; `finalize` records the rest as `not_built` and never touches an
+  image. It is outside the studio's stages, like the client. Before a long batch read
+  `plugins/vast/skills/vast-gpu/references/comfy-batch.md` (servers per GPU, disk, tunnels, false failures, the
+  deadline). Tests: `python -m unittest discover -s studio/pipeline/tests -p "test_comfy_batch.py"`.
 - The studio makes no brush file itself. Its `brush` pipeline (not yet
   implemented) will run through `brushes/`, the brush tool at the repo root.
 - Run the tests after touching the spec, a gate, `tokens.json`, `SCHEMA.md`, the

@@ -72,8 +72,14 @@ hours come back, or offer a cheaper band.
 
 ## ComfyUI
 
-1. Rent with `environment: "comfy"`, which gives ComfyUI v0.3.10. When `ready` shows `.comfy-ready`,
-   run `comfy_start`.
+For image-to-3D (Trellis 2, Pixal3D) or any recent model, rent the `base` environment and set ComfyUI up
+with `${CLAUDE_PLUGIN_ROOT}/scripts/comfy_up.py` (`/comfy-up`): it installs a current ComfyUI and the free,
+local models of `comfy_models.json`. The `comfy` environment's v0.3.10 is too old for Trellis 2. Before a
+batch of more than a few jobs, read `${CLAUDE_PLUGIN_ROOT}/skills/vast-gpu/references/comfy-batch.md`: disk
+size, how many servers fit, tunnel drops, false failures and the deadline.
+
+1. Rent with `environment: "comfy"`, which gives ComfyUI v0.3.10, or `base` with `comfy_up.py` as above.
+   When `ready` shows `.comfy-ready`, run `comfy_start`.
 2. Open a tunnel: `tunnel` with `action: "open"`, the `instance_id` and `local_port: 8188`. ComfyUI is
    now at `http://127.0.0.1:8188` on this machine, and never listens on a public port there.
 3. Find out what the workflow lacks with ComfyUI's own `/object_info`, or with the user's client.

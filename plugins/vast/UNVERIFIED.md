@@ -69,6 +69,10 @@ carries what was seen. `[ ]` is still open.
   - [ ] The `v0.3.10` tag clones and its requirements install.
   - [ ] `comfy_start` serves on 127.0.0.1:8188.
   - [ ] A `tunnel` reaches it from the laptop.
+- [x] ComfyUI on the `base` environment through `scripts/comfy_up.py` (2026-11-21 to 23, RTX 5090, 120 GB):
+  ComfyUI v0.46.2 with its core Trellis 2 nodes, served on 127.0.0.1, reached through two `tunnel`s from a
+  Windows laptop, built 459 image-to-3D props. Tunnels dropped every few hours and were reopened by a
+  watchdog. `skills/vast-gpu/references/comfy-batch.md` holds what was learned.
 - [ ] Which custom nodes and models the image-to-3D workflow needs. Install them with
   `comfy_install_node` and `comfy_fetch_model`, then record them in `recipes.json` as a new environment
   or recipe, so later rentals do not rediscover them.
