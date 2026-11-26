@@ -86,6 +86,37 @@ Beside the output it writes `<name>.tune.json` (key, cents off before and after)
 (the sung pitch in grey, the corrected in orange, the scale's notes as lines), and with `--separate`
 `<name>.vocal.wav`. Nothing touches the network.
 
+## Composing music as stems (`ve compose`)
+
+Not a recipe: a standalone audio command. It writes a short song and renders every part as its own stem, with
+the MIDI beside it. No extra, no SoundFont, no model, no network: a small numpy synthesiser.
+
+```
+ve compose -o song                                         # pop, A minor, 16 bars + a 1-bar ending
+ve compose -o lofi --style lofi --key "D dorian" --seed 3  # styles: pop, lofi, rock, ambient
+ve compose -o s --progression "C G Am F" --key C --tempo 96
+ve compose -o s --progression "i VI III VII" --parts bass,chords,lead
+ve compose -o s2 --spec song/song.json                      # re-render; hand-edited parts are kept
+```
+
+Four parts (drums, bass, chords, lead) are generated from a seed: the same settings give the same song.
+The progression is one chord per bar, cycled; chord symbols (`Am`, `G7`, `Cmaj7`, `Bdim`) or numerals in the
+key (`i`, `VI`, `bVII`, `V7`, `ii°`). Default sections: intro 4 bars (chords and drums), main, outro 4 (chords and
+bass), and a one-bar ending on the tonic. 4/4 only.
+
+It writes `stems/<part>.wav` (stereo, all the same length and starting at 0, so they line up in any DAW),
+`mix.wav` (exactly their sum), `song.mid` (one track per part, drums on channel 10), `midi/<part>.mid` and
+`song.json`, every note as `[start_beat, pitch, dur_beats, velocity]`. Edit a part's notes and re-run with
+`--spec`: a part whose notes no longer match the digest they were generated with is kept as written, and the
+others are generated again from the settings, so a new seed or key still applies to them.
+
+Then it checks what it wrote, reading the files back: each stem's peak, RMS, clipped samples and silence; a
+null test of the mix against the stems; the mix's loudness (ebur128) and L/R correlation; the lead's pitch,
+tracked from its stem with `ve tune`'s YIN, as the share on the key's notes and cents off them; and
+`scope.png` (piano roll, stem waveforms, a goniometer of the mix) and `spectrum.png`. It sounds like a
+programmed synth arrangement, not a produced record, and has no vocals: sing over it and `ve tune` the take
+with the same `--key`.
+
 ## Publishing (`ve publish`)
 
 Official platform APIs only: no passwords, cookies, headless login or user-agent spoofing. **Dry run by default;

@@ -144,6 +144,19 @@ def cmd_tune(a) -> None:
     print(json.dumps(rep, indent=2) if a.json else T.render_report(rep))
 
 
+def cmd_compose(a) -> None:
+    from videoeditor.core import compose as C
+
+    opts = C.Options(spec=a.spec.resolve() if a.spec else None, title=a.title, style=a.style, tempo=a.tempo,
+                     key=a.key, ref=a.ref, seed=a.seed, swing=a.swing, bars=a.bars, progression=a.progression,
+                     parts=a.parts, sr=a.sr)
+    try:
+        rep = C.compose(a.output.resolve(), opts)
+    except C.ComposeError as exc:
+        sys.exit(f"ve compose: {exc}")
+    print(json.dumps(rep, indent=2) if a.json else C.render_report(rep))
+
+
 def cmd_edl(a) -> None:
     sources = {}
     for s in a.source:
@@ -351,6 +364,23 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--edit-dir", type=Path, help="where Demucs stems are cached (default: stems/ beside the output)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_tune)
+
+    p = sub.add_parser("compose", help="write a song and render each part as its own stem, plus MIDI (no extra, no network)")
+    p.add_argument("-o", "--output", type=Path, default=Path("composed"), help="output folder (default ./composed)")
+    p.add_argument("--spec", type=Path, help="a song.json from an earlier run (hand-edited parts are kept); flags override it")
+    p.add_argument("--style", choices=["pop", "lofi", "rock", "ambient"], help="default pop")
+    p.add_argument("--key", help="'A minor', 'F# major', 'D dorian' (default A minor)")
+    p.add_argument("--tempo", type=float, help="bpm (default: the style's)")
+    p.add_argument("--bars", type=int, help="body length in bars (default 16: intro 4, main 8, outro 4, then a 1-bar ending)")
+    p.add_argument("--progression", help="one chord per bar, cycled: 'Am F C G' or numerals 'i VI III VII'")
+    p.add_argument("--parts", help="comma list of drums,bass,chords,lead (default all; ambient leaves out drums)")
+    p.add_argument("--seed", type=int, help="a different seed, a different melody and groove (default 1)")
+    p.add_argument("--swing", type=float, help="0.5 straight to 0.75 (default: the style's)")
+    p.add_argument("--ref", type=float, help="A4 in Hz (default 440)")
+    p.add_argument("--title")
+    p.add_argument("--sr", type=int, default=44100, help=argparse.SUPPRESS)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_compose)
 
     p = sub.add_parser("edl", help="build edl.json from sources and a ranges JSON list")
     p.add_argument("--source", action="append", required=True, metavar="NAME=PATH")

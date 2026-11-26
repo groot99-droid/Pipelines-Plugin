@@ -74,6 +74,15 @@ Mastodon. Run `ve publish plan` first; it sends nothing.
 - [x] Which copy is maintained: the owner decided this plugin is, and the standalone Video-Editor repository is a
       secondary copy. Whether to archive that repository is still the owner's call.
 
+## `ve compose`: not yet heard by anyone
+The checks (null test -89 dB, peak -1 dBFS, -12 to -14 LUFS, lead 100% on the key's notes, byte-identical
+re-render) pass on every style, and the pictures look as intended. Not yet checked:
+- [ ] By ear: the balance between parts, the synth timbres (the rock "power" chords are a saw with a fifth and
+      soft clipping, not a guitar), the reverb, and whether the generated melodies are worth keeping.
+- [ ] `song.mid` opened in a DAW (it reads back with a test parser and follows the format; no DAW has opened it).
+- Deferred: 3/4 and other metres, more than one chord per bar, key changes, a vocal or vocal-like lead,
+  rendering the MIDI with a SoundFont when one is installed.
+
 ## `ve tune`: not yet heard on a real singer
 Tested on synthetic sung vowels (formant-shaped harmonics, detuned and with vibrato), on espeak-ng speech, and on
 a synthetic song through real Demucs (htdemucs, CPU): the numbers and pitch pictures come out as intended. Not

@@ -1,6 +1,6 @@
 ---
 name: video-editor
-description: Edit video by conversation, with local tools. Use when the user wants to cut highlight clips from long video, make vertical 9:16 shorts, edit a talking head or interview into one polished video, cut an action or rhythm montage on impacts, add captions, a colour grade or animated overlays, or prepare and (only when they say so) publish the result. Also pitch-corrects a sung vocal or a song (ve tune). Starts with a short questionnaire so only one recipe's tools are used.
+description: Edit video by conversation, with local tools. Use when the user wants to cut highlight clips from long video, make vertical 9:16 shorts, edit a talking head or interview into one polished video, cut an action or rhythm montage on impacts, add captions, a colour grade or animated overlays, or prepare and (only when they say so) publish the result. Also pitch-corrects a sung vocal or a song (ve tune), and composes backing music as separate stems and MIDI (ve compose). Starts with a short questionnaire so only one recipe's tools are used.
 allowed-tools: Read Grep Glob Bash(python *ve.py ask*)
 ---
 
@@ -68,6 +68,7 @@ use tools from other recipes.
 | Music under speech | `ve transcribe --clean-speech` (or `ve separate --stems vocals no_vocals`) | `stems` |
 | Action footage with a soundtrack | `ve find --stem drums` | `stems` |
 | Pitch-correct a sung vocal (a song: add `--separate`) | `ve tune <file> --key "A minor" [--speed 0 robotic, 40-120 natural] [--report]` | `tune` (`--separate`: also `stems`) |
+| Make backing music, or a song as separate stems + MIDI | `ve compose -o <dir> [--style pop/lofi/rock/ambient] [--key "A minor"] [--progression "Am F C G"] [--seed N] [--spec song.json]` | none |
 | Titles or caption pages as an overlay | `ve overlay "Title" --engine remotion [--captions-from edl.json] [--transparent]` | Node, and a Remotion licence check |
 
 whisperX still gives untimed words for tokens like "$13.60"; they are interpolated, so treat their timing as
@@ -76,6 +77,11 @@ approximate. `ve tune` is not a recipe and skips the questionnaire. Ask the key 
 `try --ref auto`, the singer is in tune with themselves off 440: use it; with no key or a drifting singer, use
 `--key chromatic`), then Read the
 `.pitch.png` it writes before and after: describe what the picture and the cents show, not how it sounds.
+`ve compose` is not a recipe either. Ask the style, key, tempo and length (or chords) if the user has a view;
+otherwise the defaults are fine. Read its `scope.png` and `spectrum.png`, and quote its checks (null test,
+loudness, the lead on the key's notes); never claim to have heard it. To change notes, edit the part in
+`song.json` and re-run with `--spec` (that part is kept; the rest follow the flags). To write a melody yourself,
+replace a part's `notes` the same way.
 Manim overlays: read `${CLAUDE_PLUGIN_ROOT}/skills/manim-video/SKILL.md` (needs LaTeX and `pip install manim`).
 
 ## 4. Publishing (only when the user asks; read `${CLAUDE_PLUGIN_ROOT}/src/videoeditor/recipes/playbooks/publish.md` first)
@@ -93,7 +99,7 @@ It uses official platform APIs only, and nothing in it has been run against a li
 
 ## 5. Command reference
 
-`ve ask | plan | doctor | transcribe | pack | find | separate | tune | verify | cut | reframe | edl | captions | render |
+`ve ask | plan | doctor | transcribe | pack | find | separate | tune | compose | verify | cut | reframe | edl | captions | render |
 grade | timeline | overlay | finish | publish` (`ve <cmd> --help` for flags; `render`, `grade`, `timeline` pass extra
 flags through, for example `ve render edl.json -o out.mp4 --preview`).
 

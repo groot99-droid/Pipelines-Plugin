@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `ve compose`: writes a short song (drums, bass, chords, lead; styles pop, lofi, rock, ambient; chord symbols or
+  numerals; seeded) and renders each part as its own stem with a numpy synthesiser (band-limited wavetables,
+  synthesised drums, convolution reverb), plus `mix.wav`, `song.mid`, per-part MIDI and `song.json` (hand-edited
+  parts are kept on re-render). Checks from the files on disk: per-stem levels and clipping, a null test, LUFS,
+  L/R correlation, the lead's pitch on the key (YIN), `scope.png` and `spectrum.png`. No extra. Tests:
+  `tests/test_compose.py`.
 - `ve tune`: pitch correction. YIN pitch tracking (numpy) with an octave check, notes chosen from
   vibrato-averaged pitch with hysteresis, a retune-speed curve (0 ms robotic to natural), WORLD resynthesis
   (new extra `tune` = pyworld) that keeps timbre, level matching, `--separate` through Demucs and a remix,
