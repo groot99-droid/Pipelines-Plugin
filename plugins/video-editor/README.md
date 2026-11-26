@@ -40,6 +40,7 @@ never a credential value.
 | `.[speech]` | faster-whisper | local transcription (all dialogue recipes) |
 | `.[speech-plus]` | whisperX | tighter word timing; optional speaker labels (needs a Hugging Face token for diarization; NLTK `punkt_tab` is fetched once). Several GB (torch) |
 | `.[stems]` | Demucs | music under speech (`--clean-speech`), drums for action montages (`--stem drums`). About 1.5x track length on CPU |
+| `.[tune]` | pyworld (WORLD vocoder, MIT) | `ve tune`: pitch correction. `ve tune --report` works without it |
 | `.[publish]` | requests, keyring | `ve publish` |
 | (Node 20.19+/22.13+) | Remotion template | `ve overlay --engine remotion`. Remotion is not open source: free for individuals, for-profit organisations of up to 3 people and non-profits, otherwise a company licence |
 
@@ -53,6 +54,29 @@ never a credential value.
 | `explainer` (add-on) | animated overlays: PIL cards built in, Remotion template, Manim on demand |
 
 A new use case is a recipe module, a playbook and one branch in the questionnaire.
+
+## Pitch correction (`ve tune`)
+
+Not a recipe: a standalone audio command, like `ve separate`.
+
+```
+ve tune vocal.wav --key "A minor"                    # natural: 60 ms retune speed, vibrato kept
+ve tune vocal.wav --key "A minor" --speed 0          # the hard, robotic snap
+ve tune song.wav --separate --key C --speed 30       # a full song: Demucs takes the vocal out, then remixes
+ve tune vocal.wav --report                           # analyse only: cents off the key, a pitch picture
+```
+
+YIN tracks the pitch every 10 ms; each note is chosen from the pitch averaged over about one vibrato cycle,
+with hysteresis, and the correction toward it is smoothed by the retune speed (`--speed` ms) and scaled by
+`--amount`. The WORLD vocoder (`pyworld`) swaps the pitch and keeps the voice's spectral envelope, so the
+timbre stays; breaths and consonants are the original samples. The corrected vocal keeps the input's level,
+with a soft knee on WORLD's brief transients. `--key auto` (the default) detects a major or minor key from
+the vocal: check it. Scales: major, minor, harmonic/melodic minor, the modes, pentatonics, blues, chromatic,
+or a note list (`"C D E G A"`).
+
+Beside the output it writes `<name>.tune.json` (key, cents off before and after) and `<name>.pitch.png`
+(the sung pitch in grey, the corrected in orange, the scale's notes as lines), and with `--separate`
+`<name>.vocal.wav`. Nothing touches the network.
 
 ## Publishing (`ve publish`)
 

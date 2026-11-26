@@ -18,6 +18,7 @@ OPTIONAL_PY = (
     ("faster_whisper", "videoeditor[speech]", "local transcription (every dialogue recipe)", "faster-whisper"),
     ("whisperx", "videoeditor[speech-plus]", "tighter word timing, optional speaker labels (several GB)", "whisperx"),
     ("demucs", "videoeditor[stems]", "stem separation: music under speech, drums for action montages (several GB)", "demucs>=4.1"),
+    ("pyworld", "videoeditor[tune]", "ve tune: pitch correction (WORLD vocoder); --report works without it", "pyworld"),
     ("requests", "videoeditor[publish]", "ve publish: HTTP client", "requests"),
     ("keyring", "videoeditor[publish]", "ve publish: token storage in the OS keyring", "keyring"),
 )

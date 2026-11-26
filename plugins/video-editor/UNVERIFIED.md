@@ -73,3 +73,17 @@ Mastodon. Run `ve publish plan` first; it sends nothing.
       only the OS keyring and `VE_*` variables. It was left separate on purpose: that helper writes a file.
 - [x] Which copy is maintained: the owner decided this plugin is, and the standalone Video-Editor repository is a
       secondary copy. Whether to archive that repository is still the owner's call.
+
+## `ve tune`: not yet heard on a real singer
+Tested on synthetic sung vowels (formant-shaped harmonics, detuned and with vibrato), on espeak-ng speech, and on
+a synthetic song through real Demucs (htdemucs, CPU): the numbers and pitch pictures come out as intended. Not
+yet checked:
+- [ ] A real sung vocal, by ear: WORLD artefacts on breathy, belted or very high notes; whether 60 ms is the
+      right default retune speed.
+- [ ] `--key auto` on real songs (Krumhansl-Kessler profiles from the vocal alone confuse relative keys:
+      C major and A minor share notes).
+- [ ] Demucs bleed (backing left in the vocal stem) dragging the pitch tracker, on a dense mix.
+- [ ] Polyphonic material (harmonies, doubled vocals): the tracker follows one pitch only.
+- Deferred: following a MIDI melody instead of a scale, formant shift, real-time use, and a Demucs recipe for a
+  rented GPU (the vast plugin) for long songs.
+

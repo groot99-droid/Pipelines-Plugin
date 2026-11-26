@@ -132,6 +132,18 @@ def cmd_separate(a) -> None:
         print(f"{name}: {p}")
 
 
+def cmd_tune(a) -> None:
+    from videoeditor.core import tune as T
+
+    opts = T.Options(key=a.key, speed_ms=a.speed, amount=a.amount, separate=a.separate, report_only=a.report,
+                     stems_dir=(a.edit_dir.resolve() / "stems") if a.edit_dir else None)
+    try:
+        rep = T.tune(a.media.resolve(), a.output.resolve() if a.output else None, opts)
+    except T.TuneError as exc:
+        sys.exit(f"ve tune: {exc}")
+    print(json.dumps(rep, indent=2) if a.json else T.render_report(rep))
+
+
 def cmd_edl(a) -> None:
     sources = {}
     for s in a.source:
@@ -323,6 +335,20 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--device", default="cpu")
     p.add_argument("--edit-dir", type=Path)
     p.set_defaults(fn=cmd_separate)
+
+    p = sub.add_parser("tune", help="pitch-correct a sung vocal to a key (extra: tune; --separate also needs stems)")
+    p.add_argument("media", type=Path, help="a dry vocal, or a full song with --separate")
+    p.add_argument("-o", "--output", type=Path, help="default: <name>.tuned.wav beside the input")
+    p.add_argument("--key", default="auto",
+                   help="'A minor', 'F# major', 'Bb dorian', 'C D E G A', 'chromatic', or auto (detected; check it)")
+    p.add_argument("--speed", type=float, default=60.0,
+                   help="retune speed in ms: 0 = hard robotic snap, 40-120 = natural (keeps vibrato). Default 60")
+    p.add_argument("--amount", type=float, default=1.0, help="how far to pull, 0..1 (default 1)")
+    p.add_argument("--separate", action="store_true", help="take the vocal out of a full song first (Demucs), then remix")
+    p.add_argument("--report", action="store_true", help="analyse only: cents off the key and a pitch picture, no audio")
+    p.add_argument("--edit-dir", type=Path, help="where Demucs stems are cached (default: stems/ beside the output)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_tune)
 
     p = sub.add_parser("edl", help="build edl.json from sources and a ranges JSON list")
     p.add_argument("--source", action="append", required=True, metavar="NAME=PATH")
