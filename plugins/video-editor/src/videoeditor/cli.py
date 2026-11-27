@@ -223,13 +223,15 @@ def cmd_mix(a) -> None:
             out.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf-8")
             print(f"wrote {out}; edit levels, pans, the duck and the bus, then: ve mix run {out} -o <folder>")
             return
+        if not a.spec.is_file():
+            sys.exit(f"ve mix: no mix spec at {a.spec}; write one with: ve mix init {a.spec} --stem NAME=PATH,role=...")
         spec = json.loads(a.spec.read_text(encoding="utf-8"))
         for k, v in (("target_lufs", a.target), ("ceiling_db", a.ceiling)):
             if v is not None:
                 spec[k] = v
         out = (a.output or a.spec.with_name(a.spec.stem + "-master")).resolve()
         rep = MX.mix(spec, out, base=a.spec.resolve().parent)
-    except (MX.MixSpecError, ValueError) as exc:
+    except (MX.MixSpecError, ValueError, OSError) as exc:
         sys.exit(f"ve mix: {exc}")
     print(json.dumps(rep, indent=2, default=str) if a.json else MX.render_report(rep))
 

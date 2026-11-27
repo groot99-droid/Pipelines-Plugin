@@ -141,6 +141,13 @@ class Mix(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("exists", r.stderr)
 
+    def test_cli_run_without_a_spec_says_so(self):
+        r = subprocess.run([sys.executable, str(ROOT / "bin" / "ve.py"), "mix", "run", str(self.dir / "none.json"),
+                            "-o", str(self.dir / "m")], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no mix spec", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
