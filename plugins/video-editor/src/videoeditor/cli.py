@@ -149,7 +149,8 @@ def cmd_compose(a) -> None:
 
     opts = C.Options(spec=a.spec.resolve() if a.spec else None, title=a.title, style=a.style, tempo=a.tempo,
                      key=a.key, ref=a.ref, seed=a.seed, swing=a.swing, bars=a.bars, progression=a.progression,
-                     parts=a.parts, sr=a.sr, kit=a.kit.resolve() if a.kit else None)
+                     parts=a.parts, sr=a.sr, kit=a.kit.resolve() if a.kit else None,
+                     kit_only=a.kit_only)
     try:
         rep = C.compose(a.output.resolve(), opts)
     except C.ComposeError as exc:
@@ -194,6 +195,49 @@ def cmd_vocal(a) -> None:
     except V.VocalError as exc:
         sys.exit(f"ve vocal: {exc}")
     print(json.dumps(rep, indent=2) if a.json else V.render_report(rep))
+
+
+def cmd_mix(a) -> None:
+    from videoeditor.core import mix as MX
+
+    try:
+        if a.action == "init":
+            out = a.spec.resolve()
+            if out.exists() and not a.force:
+                sys.exit(f"ve mix: {out} exists; edit it, or pass --force to replace it")
+            spec = {"kind": MX.KIND, "version": 1, "stems": [MX.parse_stem(s) for s in a.stem],
+                    "target_lufs": a.target, "ceiling_db": a.ceiling}
+            # Paths are kept relative to the spec's folder where they can be.
+            for s in spec["stems"]:
+                w = Path(s["wav"]).resolve()
+                try:
+                    s["wav"] = str(w.relative_to(out.parent))
+                except ValueError:
+                    s["wav"] = str(w)
+            spec = MX.validate(spec)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf-8")
+            print(f"wrote {out}; edit levels, pans, the duck and the bus, then: ve mix run {out} -o <folder>")
+            return
+        spec = json.loads(a.spec.read_text(encoding="utf-8"))
+        for k, v in (("target_lufs", a.target), ("ceiling_db", a.ceiling)):
+            if v is not None:
+                spec[k] = v
+        out = (a.output or a.spec.with_name(a.spec.stem + "-master")).resolve()
+        rep = MX.mix(spec, out, base=a.spec.resolve().parent)
+    except (MX.MixSpecError, ValueError) as exc:
+        sys.exit(f"ve mix: {exc}")
+    print(json.dumps(rep, indent=2, default=str) if a.json else MX.render_report(rep))
+
+
+def _target(v: str):
+    from videoeditor.core import mix as MX
+    if v in MX.TARGETS:
+        return v
+    try:
+        return float(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"a LUFS number or one of {', '.join(MX.TARGETS)}") from None
 
 
 def _corpus(items) -> list:
@@ -462,7 +506,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("compose", help="write a song and render each part as its own stem, plus MIDI (no extra, no network)")
     p.add_argument("-o", "--output", type=Path, default=Path("composed"), help="output folder (default ./composed)")
     p.add_argument("--spec", type=Path, help="a song.json from an earlier run (hand-edited parts are kept); flags override it")
-    p.add_argument("--style", choices=["pop", "lofi", "rock", "ambient"], help="default pop")
+    p.add_argument("--style", choices=["pop", "lofi", "rock", "ambient", "hyperpop"], help="default pop")
     p.add_argument("--key", help="'A minor', 'F# major', 'D dorian' (default A minor)")
     p.add_argument("--tempo", type=float, help="bpm (default: the style's)")
     p.add_argument("--bars", type=int, help="body length in bars (default 16: intro 4, main 8, outro 4, then a 1-bar ending)")
@@ -474,6 +518,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--title")
     p.add_argument("--kit", type=Path, help="kit.json: local WAVs for slots kick, snare, hat, ohat, crash, bass, chords, "
                                             "lead (pitched slots carry a root note); see ve resound kit")
+    p.add_argument("--kit-only", action="store_true", help="refuse to synthesise: every drum lane and part the song uses must have a kit slot")
     p.add_argument("--sr", type=int, default=44100, help=argparse.SUPPRESS)
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_compose)
@@ -557,6 +602,23 @@ def main(argv: list[str] | None = None) -> None:
     q.add_argument("--bars", type=int, default=4)
     q.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_vocal)
+
+    p = sub.add_parser("mix", help="mix and master stems from a mix JSON: levels, pans, ducking, bus, limiter (no network)")
+    ms = p.add_subparsers(dest="action", required=True)
+    q = ms.add_parser("init", help="write an editable mix JSON from stems")
+    q.add_argument("spec", type=Path)
+    q.add_argument("--stem", action="append", required=True, metavar="NAME=PATH[,gain=DB][,pan=P][,role=R]",
+                   help="role is vocal, beat or other; beat stems duck under vocal stems")
+    q.add_argument("--target", type=_target, default="streaming", help="LUFS, or hyperpop (-9), streaming (-14), club, podcast")
+    q.add_argument("--ceiling", type=float, default=-1.0, help="true-peak ceiling in dBTP (default -1)")
+    q.add_argument("--force", action="store_true")
+    q = ms.add_parser("run", help="mix a mix JSON: mix.wav, report.json, scope.png, spectrum.png")
+    q.add_argument("spec", type=Path)
+    q.add_argument("-o", "--output", type=Path, help="folder (default <spec>-master beside the spec)")
+    q.add_argument("--target", type=_target, help="overrides the spec's loudness target")
+    q.add_argument("--ceiling", type=float, help="overrides the spec's true-peak ceiling")
+    q.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_mix)
 
     p = sub.add_parser("edl", help="build edl.json from sources and a ranges JSON list")
     p.add_argument("--source", action="append", required=True, metavar="NAME=PATH")

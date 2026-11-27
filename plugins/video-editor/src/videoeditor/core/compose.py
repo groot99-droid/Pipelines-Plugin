@@ -59,13 +59,25 @@ STYLES = {
                  bass="x.x.x.x.x.x.x.x.", chords="x.x.x.x.x.x.x.x.", chord_inst="power", lead_inst="lead",
                  lead_rhythms=[[(0, 4), (4, 4), (8, 4), (12, 4)], [(0, 2), (2, 2), (4, 4), (8, 8)],
                                [(0, 6), (6, 2), (8, 6), (14, 2)]]),
+    # Hyperpop: 150-170 bpm, a sliding distorted 808 that follows the kick, fast hats with 32nd and triplet rolls,
+    # supersaw chords, the chords and 808 ducked under the kick, and abrupt stops before each new section.
+    "hyperpop": dict(tempo=160, swing=0.5, rt60=0.9,
+                     kick="x.....x...x.....", snare="....x.......x...", hat="x.x.x.x.x.xxx.x.", ohat="",
+                     bass="x.....x...x.....", chords="x.......x.......", chord_inst="supersaw", lead_inst="lead",
+                     bass_inst="808", rolls=True, slide=True, stops=True, crash=False, tempo_range=(150, 170),
+                     duck={"chords": 9.0, "bass": 5.0},
+                     variants={"half": dict(kick="x.........x.....", snare="........x.......",
+                                            hat="x...x...x...x.x.", bass="x.........x.....")},
+                     lead_rhythms=[[(0, 2), (2, 2), (4, 1), (5, 1), (6, 2), (8, 2), (10, 2), (12, 4)],
+                                   [(0, 1), (1, 1), (2, 2), (4, 2), (6, 2), (8, 3), (11, 1), (12, 4)],
+                                   [(0, 3), (3, 3), (6, 2), (8, 2), (10, 2), (12, 2), (14, 2)]]),
     "ambient": dict(tempo=70, swing=0.5, rt60=3.5,
                     kick="x...............", snare="", hat="", ohat="",
                     bass="x...............", chords="x...............", chord_inst="pad", lead_inst="lead",
                     lead_rhythms=[[(0, 8), (8, 8)], [(0, 16)], [(0, 12), (12, 4)]]),
 }
 CADENCE = [(0, 4), (4, 4), (8, 8)]          # the last bar of a phrase ends on a long note
-GM_PROGRAM = {"bass": 33, "keys": 4, "pad": 89, "lead": 80, "power": 29}
+GM_PROGRAM = {"bass": 33, "keys": 4, "pad": 89, "lead": 80, "power": 29, "808": 38, "supersaw": 81}
 PAN = {"drums": 0.0, "bass": 0.0, "chords": -0.3, "lead": 0.2}
 GAIN_DB = {"drums": 0.0, "bass": -1.5, "chords": -7.0, "lead": -5.0}
 WET = {"drums": 0.06, "bass": 0.0, "chords": 0.22, "lead": 0.2}
@@ -218,6 +230,21 @@ class Song:
 def default_sections(bars: int, style: str, parts: tuple[str, ...]) -> list[dict]:
     if bars < 1:
         raise ComposeError("--bars must be at least 1")
+    if style == "hyperpop" and bars >= 6:
+        # Short sections that switch abruptly: an intro without drums, the drop, a half-time switch, the drop again.
+        intro = [p for p in parts if p in ("chords", "lead")] or list(parts)
+        sec = [{"name": "intro", "bars": 2, "parts": intro}]
+        rest = bars - 2
+        if rest >= 8:
+            half = 4 if rest >= 12 else 2
+            sec += [{"name": "drop", "bars": 4, "parts": list(parts)},
+                    {"name": "half", "bars": half, "parts": list(parts)},
+                    {"name": "drop2", "bars": rest - 4 - half, "parts": list(parts)}]
+        else:
+            sec.append({"name": "drop", "bars": rest, "parts": list(parts)})
+        end = [p for p in parts if p in ("chords", "bass")] or list(parts)
+        sec.append({"name": "end", "bars": 1, "parts": end, "progression": ["tonic"]})
+        return sec
     if bars < 12:
         sec = [{"name": "main", "bars": bars, "parts": list(parts)}]
     else:
@@ -278,9 +305,21 @@ def _drums(bars: list[Bar], st: dict, swing: float, rng) -> list[Note]:
         if "drums" not in b.parts:
             continue
         base = b.index * 4.0
-        lanes = {"kick": st["kick"], "snare": st["snare"], "hat": st["hat"], "ohat": st["ohat"]}
+        var = st.get("variants", {}).get(b.section, {})
+        lanes = {k: var.get(k, st[k]) for k in ("kick", "snare", "hat", "ohat")}
         phrase_end = b.pos_in_section % 4 == 3 and b.section_bars >= 4
-        if phrase_end and st["snare"]:
+        if st.get("rolls"):
+            # Trap hats: the last beat of every other bar becomes a roll (32nds or sixteenth triplets) rising in
+            # velocity, sometimes the third beat too.
+            roll_beats = [3] if b.pos_in_section % 2 == 1 else []
+            if b.pos_in_section % 4 == 2 and rng.random() < 0.5:
+                roll_beats.append(2)
+            for rb in roll_beats:
+                lanes["hat"] = lanes["hat"][: rb * 4] + "...." + lanes["hat"][rb * 4 + 4:]
+                n = 8 if rng.random() < 0.6 else 6
+                for k in range(n):
+                    out.append(Note(base + rb + k / n, DRUM_NOTES["hat"], 0.08, 0.45 + 0.5 * k / (n - 1)))
+        elif phrase_end and st["snare"]:
             lanes["snare"] = st["snare"][:12] + "xoxx"
             lanes["hat"] = st["hat"][:12] + "...."
             lanes["ohat"] = ""
@@ -288,7 +327,7 @@ def _drums(bars: list[Bar], st: dict, swing: float, rng) -> list[Note]:
             for step, v in _hits(pat):
                 vel = v * (0.85 if lane in ("hat", "ohat") else 1.0) * float(rng.uniform(0.9, 1.0))
                 out.append(Note(base + _step_beat(step, swing), DRUM_NOTES[lane], 0.25, vel))
-        if b.first_of_section and b.section != "intro" and b.index > 0:
+        if b.first_of_section and b.section != "intro" and b.index > 0 and st.get("crash", True):
             out.append(Note(base, DRUM_NOTES["crash"], 1.0, 0.8))
     return out
 
@@ -300,7 +339,8 @@ def _bass(bars: list[Bar], st: dict, style: str, swing: float, rng) -> list[Note
     for b in bars:
         if "bass" not in b.parts:
             continue
-        hits = _hits("x..............." if b.section == "end" else pattern)
+        pat = st.get("variants", {}).get(b.section, {}).get("bass", pattern)
+        hits = _hits("x..............." if b.section == "end" else pat)
         root = _nearest(b.root, 39, lo, hi)
         nxt = bars[b.index + 1] if b.index + 1 < len(bars) else None
         for j, (step, v) in enumerate(hits):
@@ -308,6 +348,8 @@ def _bass(bars: list[Bar], st: dict, style: str, swing: float, rng) -> list[Note
             pitch = root
             if style == "pop" and step == 14:
                 pitch = root + 12 if root + 12 <= hi + 7 else root
+            elif style == "hyperpop" and j == len(hits) - 1 and b.pos_in_section % 2 == 1:
+                pitch = root + 12                      # the 808 slides up an octave at the end of every other bar
             elif style == "lofi" and step == 10 and len(b.chord) > 2:
                 pitch = _nearest(b.chord[2], root + 7, lo, hi + 7)
             if j == len(hits) - 1 and step >= 12 and nxt and nxt.root != b.root and style in ("pop", "lofi"):
@@ -450,7 +492,28 @@ def arrange(song: Song) -> tuple[Key, list[Bar], dict[str, list[Note]], list[str
             notes[part] = []
             continue
         notes[part] = sorted(gen[part](bars, st, song.swing, rng), key=lambda n: (n.start, n.pitch))
+    if st.get("stops"):
+        _stops(bars, notes, kept)
     return key, bars, notes, kept
+
+
+def _stops(bars: list[Bar], notes: dict[str, list[Note]], kept: list[str]) -> None:
+    """Abrupt switches: the last beat before each new section is silent in every generated part (a note that
+    would ring into it is cut short), so the next section starts out of a hole."""
+    windows = [(b.index * 4.0 - 1.0, b.index * 4.0) for b in bars if b.first_of_section and b.index > 0]
+    for part, ns in notes.items():
+        if part in kept:
+            continue
+        keep = []
+        for n in ns:
+            hit = next(((a, e) for a, e in windows if a <= n.start < e), None)
+            if hit:
+                continue
+            cut = next((a for a, e in windows if n.start < a < n.start + n.dur), None)
+            if cut is not None:
+                n = Note(n.start, n.pitch, max(0.05, cut - n.start - 0.02), n.vel)
+            keep.append(n)
+        notes[part] = keep
 
 
 def _note_from_row(r, part: str) -> Note:
@@ -504,7 +567,7 @@ def midi_file(song: Song, notes: dict[str, list[Note]], parts: list[str]) -> byt
              (0, _meta_name(song.title))]
     tracks = [_track(tempo)]
     st = STYLES[song.style]
-    inst = {"bass": "bass", "chords": st["chord_inst"], "lead": st["lead_inst"]}
+    inst = {"bass": st.get("bass_inst", "bass"), "chords": st["chord_inst"], "lead": st["lead_inst"]}
     for ch_i, part in enumerate(parts):
         ch = 9 if part == "drums" else [0, 1, 2, 3][ch_i % 4]
         ev = [(0, _meta_name(part))]
@@ -560,11 +623,26 @@ def _saw(k: int, tilt: float = 1.0) -> np.ndarray:
     return 1.0 / np.arange(1, k + 1) ** tilt
 
 
-def render_note(inst: str, midi: int, dur_s: float, vel: float, sr: int, ref: float = 440.0) -> np.ndarray:
-    """One note of an instrument, including its release tail, as mono samples."""
+def render_note(inst: str, midi: int, dur_s: float, vel: float, sr: int, ref: float = 440.0,
+                glide_from: int | None = None, glide_s: float = 0.07) -> np.ndarray:
+    """One note of an instrument, including its release tail, as mono samples. `glide_from` (808): the note
+    starts at that pitch and slides to its own over `glide_s`."""
     f = ref * 2.0 ** ((midi - 69) / 12.0)
     n_on = max(1, int(dur_s * sr))
-    if inst == "bass":
+    if inst == "808":
+        e = _env(n_on, sr, 0.002, 0.05, decay=2.2)
+        t = np.arange(e.size) / sr
+        st = np.zeros(e.size)
+        if glide_from is not None and glide_from != midi:
+            st = (glide_from - midi) * np.exp(-t / (glide_s / 3))     # most of the slide inside glide_s
+        st = st + 3.0 * np.exp(-t / 0.012)                              # the click of the 808's pitch drop
+        fr = f * 2.0 ** (st / 12.0)
+        ph = 2 * np.pi * np.cumsum(fr) / sr
+        x = np.sin(ph) + 0.12 * np.sin(2 * ph)
+        y = np.tanh(2.8 * x) / np.tanh(2.8) * e                         # distorted: the 808's grit and its harmonics
+    elif inst == "supersaw":
+        raise ComposeError("supersaw is stereo: use render_supersaw")
+    elif inst == "bass":
         e = _env(n_on, sr, 0.004, 0.06, decay=1.6)
         t = np.arange(e.size) / sr
         fr = np.full(e.size, f)
@@ -602,6 +680,25 @@ def render_note(inst: str, midi: int, dur_s: float, vel: float, sr: int, ref: fl
     else:
         raise ComposeError(f"unknown instrument {inst!r}")
     return y * vel
+
+
+def render_supersaw(midi: int, dur_s: float, vel: float, sr: int, ref: float = 440.0, voices: int = 7,
+                    spread_cents: float = 28.0) -> np.ndarray:
+    """A supersaw chord tone, stereo: `voices` band-limited saws detuned across +-spread_cents, odd voices to the
+    left and even to the right (the centre voice in both), each with its own fixed phase so every render is equal."""
+    f = ref * 2.0 ** ((midi - 69) / 12.0)
+    n_on = max(1, int(dur_s * sr))
+    e = _env(n_on, sr, 0.008, 0.25)
+    tb = _table(f, sr, _saw(40, 1.0))
+    out = np.zeros((e.size, 2))
+    det = np.linspace(-spread_cents, spread_cents, voices)
+    for i, c in enumerate(det):
+        y = _osc(tb, np.full(e.size, f * 2 ** (c / 1200)), sr, (0.13 + 0.37 * i) % 1.0)
+        if i == voices // 2:
+            out += y[:, None] * 0.7
+        else:
+            out[:, i % 2] += y
+    return out * (e * vel / voices * 3.2)[:, None]
 
 
 def _hp_noise(n: int, sr: int, cut: float, rng) -> np.ndarray:
@@ -707,13 +804,22 @@ def load_kit(path: Path, sr: int) -> dict:
         pk = float(np.max(np.abs(y))) if y.size else 0.0
         if pk <= 0:
             raise ComposeError(f"kit slot {slot!r}: {wav} is silent")
+        # A ve resound output carries its lineage in a JSON beside it: keep the sources it was cut from.
+        sources = []
+        side = wav.with_suffix(".json")
+        if side.is_file():
+            try:
+                sources = [{"id": s_["id"], "sha256": s_["sha256"]} for s_ in json.loads(side.read_text(encoding="utf-8")).get("sources", [])]
+            except (OSError, json.JSONDecodeError, KeyError, TypeError, AttributeError):
+                sources = []
         out[slot] = {"audio": y / pk, "root_hz": root_hz, "gain": 10 ** (float(d.get("gain_db", 0.0)) / 20),
-                     "wav": str(wav), "sha256": sha}
+                     "wav": str(wav), "sha256": sha, "sources": sources}
     return {"path": str(path.resolve()), "slots": out}
 
 
 def sampled_note(slot: dict, midi: int, dur_s: float, vel: float, sr: int, ref: float = 440.0,
-                 release_s: float = 0.12, cache: dict | None = None) -> np.ndarray:
+                 release_s: float = 0.12, cache: dict | None = None, glide_from: int | None = None,
+                 glide_s: float = 0.07) -> np.ndarray:
     """A kit sample played at `midi`: resampled from its root (so it also speeds up or slows down, as a
     sampler without time-stretch does), held for the note and released over `release_s`; never longer than
     the sample itself."""
@@ -727,6 +833,9 @@ def sampled_note(slot: dict, midi: int, dur_s: float, vel: float, sr: int, ref: 
         y = np.interp(np.arange(n) * ratio, np.arange(x.size), x, right=0.0)
         if cache is not None:
             cache[key] = y
+    if glide_from is not None and glide_from != midi:
+        from .resound import dsp as _dsp
+        y = _dsp.glide(y, sr, 0.0, float(glide_from - midi), 0.0, glide_s, "exp")
     n_on = int(dur_s * sr)
     n_rel = int(release_s * sr)
     y = y[: n_on + n_rel].copy()
@@ -740,13 +849,14 @@ def sampled_note(slot: dict, midi: int, dur_s: float, vel: float, sr: int, ref: 
 
 
 def render_parts(song: Song, notes: dict[str, list[Note]], parts: list[str], sr: int, tail_s: float = 3.0,
-                 total_beats: float | None = None, kit: dict | None = None) -> dict[str, np.ndarray]:
+                 total_beats: float | None = None, kit: dict | None = None,
+                 report: dict | None = None) -> dict[str, np.ndarray]:
     spb = 60.0 / song.tempo
     last = max([n.start + n.dur for p in parts for n in notes[p]] or [0.0])
     beats = max(total_beats or 0.0, last)
     length = int((beats * spb + tail_s) * sr)
     st = STYLES[song.style]
-    inst = {"bass": "bass", "chords": st["chord_inst"], "lead": st["lead_inst"]}
+    inst = {"bass": st.get("bass_inst", "bass"), "chords": st["chord_inst"], "lead": st["lead_inst"]}
     wet_scale = 1.6 if song.style == "ambient" else 1.0
     ir = reverb_ir(sr, st["rt60"])
     slots = (kit or {}).get("slots", {})
@@ -768,23 +878,54 @@ def render_parts(song: Song, notes: dict[str, list[Note]], parts: list[str], sr:
                 e = min(length, s + y.size)
                 if s < length:
                     buf[s:e] += _pan(y[: e - s] * n.vel, pan)
+        elif inst[part] == "supersaw" and part not in slots:
+            for n in notes[part]:
+                y = render_supersaw(n.pitch, n.dur * spb, n.vel, sr, song.ref)
+                s = int(round(n.start * spb * sr))
+                e = min(length, s + y.shape[0])
+                if s < length:
+                    buf[s:e] += y[: e - s]
         else:
             mono = np.zeros(length)
+            prev = None
             for n in notes[part]:
+                # A slide (808): from the last note's pitch, when this one follows it within a third of a beat.
+                gf = prev.pitch if (st.get("slide") and part == "bass" and prev is not None and prev.pitch != n.pitch
+                                    and n.start - (prev.start + prev.dur) < 0.34) else None
                 if part in slots:
-                    y = sampled_note(slots[part], n.pitch, n.dur * spb, n.vel, sr, song.ref, cache=cache)
+                    y = sampled_note(slots[part], n.pitch, n.dur * spb, n.vel, sr, song.ref, cache=cache,
+                                     glide_from=gf)
                 else:
-                    y = render_note(inst[part], n.pitch, n.dur * spb, n.vel, sr, song.ref)
+                    y = render_note(inst[part], n.pitch, n.dur * spb, n.vel, sr, song.ref, glide_from=gf)
                 s = int(round(n.start * spb * sr))
                 e = min(length, s + y.size)
                 if s < length:
                     mono[s:e] += y[: e - s]
+                prev = n
             buf = _pan(mono, PAN[part])
         g = 10 ** (GAIN_DB[part] / 20)
         wet = WET[part] * wet_scale
         if wet > 0 and np.any(buf):
             buf = buf + wet * _convolve(buf, ir)
         out[part] = buf * g
+    duck = st.get("duck") or {}
+    if duck and "drums" in parts:
+        # Sidechain: the chords and the bass are ducked under the kick (its hits alone are the key).
+        key = np.zeros(length)
+        ky, _ = drums[DRUM_NOTES["kick"]]
+        for n in notes["drums"]:
+            if n.pitch == DRUM_NOTES["kick"]:
+                s = int(round(n.start * spb * sr))
+                e = min(length, s + ky.size)
+                if s < length:
+                    key[s:e] += ky[: e - s] * n.vel
+        from . import mixdsp
+        for part, depth in duck.items():
+            if part in out:
+                out[part], rep = mixdsp.duck(out[part], key, sr, depth, threshold_db=-18.0, attack_ms=2.0,
+                                             release_ms=60.0, ratio=2.0)
+                if report is not None:
+                    report.setdefault("sidechain", {})[part] = rep
     return out
 
 
@@ -806,6 +947,7 @@ class Options:
     sr: int = 44100
     peak_db: float = -1.0
     kit: Path | None = None
+    kit_only: bool = False
 
 
 def build_song(opts: Options) -> Song:
@@ -994,7 +1136,17 @@ def compose(out_dir: Path, opts: Options) -> dict:
     sr = int(opts.sr)
     total_beats = len(bars) * 4.0
     kit = load_kit(opts.kit, sr) if opts.kit else None
-    raw = render_parts(song, notes, parts, sr, total_beats=total_beats, kit=kit)
+    if opts.kit_only:
+        if not kit:
+            raise ComposeError("--kit-only needs --kit")
+        used = sorted({_DRUM_BY_NUM[n.pitch] for n in notes.get("drums", []) if n.pitch in _DRUM_BY_NUM}
+                      | {p for p in parts if p != "drums"})
+        missing = [u for u in used if u not in kit["slots"]]
+        if missing:
+            raise ComposeError("--kit-only: the song uses " + ", ".join(missing) + " but the kit has no slot for "
+                               + ("it" if len(missing) == 1 else "them") + "; add them or drop those parts (--parts)")
+    side: dict = {}
+    raw = render_parts(song, notes, parts, sr, total_beats=total_beats, kit=kit, report=side)
     peak = float(np.max(np.abs(sum(raw.values()))))
     g = 10 ** (opts.peak_db / 20) / peak if peak > 0 else 1.0
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1018,9 +1170,11 @@ def compose(out_dir: Path, opts: Options) -> dict:
         files["midi"][p] = str(mp)
     sj = song_json(song, notes, kept)
     if kit:
-        sj["kit"] = {"path": kit["path"], "slots": {k: {"wav": v["wav"], "sha256": v["sha256"],
-                                                         **({"root_hz": round(v["root_hz"], 3)} if v["root_hz"] else {})}
-                                                     for k, v in kit["slots"].items()}}
+        sj["kit"] = {"path": kit["path"], "only": bool(opts.kit_only),
+                     "slots": {k: {"wav": v["wav"], "sha256": v["sha256"],
+                                   **({"root_hz": round(v["root_hz"], 3)} if v["root_hz"] else {}),
+                                   **({"sources": v["sources"]} if v.get("sources") else {})}
+                               for k, v in kit["slots"].items()}}
     (out_dir / "song.json").write_text(json.dumps(sj, indent=1) + "\n", encoding="utf-8")
     files["song_json"] = str(out_dir / "song.json")
 
@@ -1060,6 +1214,9 @@ def compose(out_dir: Path, opts: Options) -> dict:
     if kc.get("checked") and kc["in_key_share"] < 0.95:
         warnings.append(f"only {kc['in_key_share']:.0%} of the lead sounds on {key.name}'s notes: Read scope.png "
                         "and the lead notes")
+    rng_t = STYLES[song.style].get("tempo_range")
+    if rng_t and not rng_t[0] <= song.tempo <= rng_t[1]:
+        warnings.append(f"{song.style} usually sits at {rng_t[0]}-{rng_t[1]} bpm; this is {song.tempo:g}")
     if kc.get("checked") and (kc["lead_cents_off_key"] or 0) > 10:
         warnings.append(f"the lead tracks {kc['lead_cents_off_key']} c off the key")
 
@@ -1067,7 +1224,9 @@ def compose(out_dir: Path, opts: Options) -> dict:
             "ref": song.ref, "seed": song.seed, "swing": song.swing, "seconds": round(n / sr, 2),
             "bars": len(bars), "progression": song.progression,
             "sections": [{"name": s["name"], "bars": s["bars"], "parts": s["parts"]} for s in song.sections],
-            "kept_by_hand": kept, "kit": sorted(kit["slots"]) if kit else [], "files": files, "stems": stems_meas, "mix": mix_meas,
+            "kept_by_hand": kept, "kit": sorted(kit["slots"]) if kit else [], "kit_only": bool(opts.kit_only),
+            "kit_sources": {k: v.get("sources", []) for k, v in kit["slots"].items()} if kit else {},
+            "sidechain": side.get("sidechain", {}), "files": files, "stems": stems_meas, "mix": mix_meas,
             "null_test": {"residual_db": resid_db, "ok": resid_db is None or resid_db <= -60},
             "stem_lengths_equal": len(set(lengths.values())) == 1, "key_check": kc,
             "notes_out_of_key": out_of_key, "warnings": warnings}
@@ -1081,7 +1240,11 @@ def render_report(r: dict) -> str:
     if r["kept_by_hand"]:
         lines.append("  kept as edited: " + ", ".join(r["kept_by_hand"]))
     if r.get("kit"):
-        lines.append("  kit (local WAVs instead of the synth): " + ", ".join(r["kit"]))
+        lines.append("  kit (local WAVs instead of the synth): " + ", ".join(r["kit"])
+                     + ("  [kit only: no synthesised sound]" if r.get("kit_only") else ""))
+    for p, d in (r.get("sidechain") or {}).items():
+        lines.append(f"  sidechain: {p} ducked under the kick, up to {d['max_db']} dB (mean {d['mean_db']} dB while "
+                     f"ducking, {d['ducking_share']:.0%} of the time)")
     lines.append("  stems:")
     for p, m in r["stems"].items():
         lines.append(f"    {p:7s} {m['notes']:4d} notes  peak {m['peak_db']} dB  rms {m['rms_db']} dB"

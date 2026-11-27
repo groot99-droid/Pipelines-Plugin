@@ -1,6 +1,6 @@
 ---
 name: video-editor
-description: Edit video by conversation, with local tools. Use when the user wants to cut highlight clips from long video, make vertical 9:16 shorts, edit a talking head or interview into one polished video, cut an action or rhythm montage on impacts, add captions, a colour grade or animated overlays, or prepare and (only when they say so) publish the result. Also pitch-corrects a sung vocal or a song (ve tune), and composes backing music as separate stems and MIDI (ve compose). Starts with a short questionnaire so only one recipe's tools are used.
+description: Edit video by conversation, with local tools. Use when the user wants to cut highlight clips from long video, make vertical 9:16 shorts, edit a talking head or interview into one polished video, cut an action or rhythm montage on impacts, add captions, a colour grade or animated overlays, or prepare and (only when they say so) publish the result. Also pitch-corrects a sung vocal or a song (ve tune), composes backing music as separate stems and MIDI (ve compose), and mixes and masters stems (ve mix). Starts with a short questionnaire so only one recipe's tools are used.
 allowed-tools: Read Grep Glob Bash(python *ve.py ask*)
 ---
 
@@ -68,7 +68,8 @@ use tools from other recipes.
 | Music under speech | `ve transcribe --clean-speech` (or `ve separate --stems vocals no_vocals`) | `stems` |
 | Action footage with a soundtrack | `ve find --stem drums` | `stems` |
 | Pitch-correct a sung vocal (a song: add `--separate`) | `ve tune <file> --key "A minor" [--speed 0 robotic, 40-120 natural] [--report]` | `tune` (`--separate`: also `stems`) |
-| Make backing music, or a song as separate stems + MIDI | `ve compose -o <dir> [--style pop/lofi/rock/ambient] [--key "A minor"] [--progression "Am F C G"] [--seed N] [--spec song.json] [--kit kit.json]` | none |
+| Make backing music, or a song as separate stems + MIDI | `ve compose -o <dir> [--style pop/lofi/rock/ambient/hyperpop] [--key "A minor"] [--progression "Am F C G"] [--seed N] [--spec song.json] [--kit kit.json [--kit-only]]` | none |
+| Mix and master stems (levels, pans, the beat ducked under the vocal, bus glue, a limiter to -9 or -14 LUFS) | `ve mix init song.mix.json --stem NAME=PATH,role=vocal/beat/other[,gain=DB][,pan=P] --target hyperpop/streaming`, edit, then `ve mix run song.mix.json -o <dir>` | none |
 | Process a sung take like a studio (cleanup, tune, EQ, air, de-ess, compression, saturation, doubles, harmonies, effects) | `ve vocal init chain.json --preset natural/pop/hyperpop --key "A minor" [--bpm N]`, edit, then `ve vocal run <take> --chain chain.json -o <dir>` | none (`tune` for the pitch and harmony stages and formant shifts) |
 | Break sounds apart and splice new ones (sound design) | `ve resound break <wav> -o <dir>`, then a cut list and `ve resound render <cuts.json>`; auto: `ve resound match` / `sort`; a compose kit: `ve resound kit` | none (`tune` for WORLD parts, `stems` for stems) |
 | Titles or caption pages as an overlay | `ve overlay "Title" --engine remotion [--captions-from edl.json] [--transparent]` | Node, and a Remotion licence check |
@@ -94,6 +95,10 @@ the tempo if there are throws in note values, and which preset; write the chain 
 settings are on the page, then run it. Read `stages/NN-<stage>.png` and `pitch.png`, quote `checks.json`
 (sibilance before and after, gain reduction, LUFS, true peak, clipped samples), and change the chain, not the
 audio. A synthetic voice from `ve vocal placeholder` is a placeholder: always say so. Never claim to have heard it.
+`ve mix` is not a recipe either, and takes file paths only. Write the spec with `ve mix init` so levels, pans and
+the target are on the page; run it, Read `scope.png` and `spectrum.png`, and quote `report.json` (loudness and
+ffmpeg's, true peak, clipped samples, correlation, ducking and limiter gain reduction, warnings). Change the
+spec, not the audio. Never claim to have heard the mix.
 Manim overlays: read `${CLAUDE_PLUGIN_ROOT}/skills/manim-video/SKILL.md` (needs LaTeX and `pip install manim`).
 
 ## 4. Publishing (only when the user asks; read `${CLAUDE_PLUGIN_ROOT}/src/videoeditor/recipes/playbooks/publish.md` first)
@@ -111,7 +116,7 @@ It uses official platform APIs only, and nothing in it has been run against a li
 
 ## 5. Command reference
 
-`ve ask | plan | doctor | transcribe | pack | find | separate | tune | compose | resound | vocal | verify | cut | reframe | edl | captions | render |
+`ve ask | plan | doctor | transcribe | pack | find | separate | tune | compose | resound | vocal | mix | verify | cut | reframe | edl | captions | render |
 grade | timeline | overlay | finish | publish` (`ve <cmd> --help` for flags; `render`, `grade`, `timeline` pass extra
 flags through, for example `ve render edl.json -o out.mp4 --preview`).
 

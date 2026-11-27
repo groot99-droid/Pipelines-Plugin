@@ -101,12 +101,25 @@ and the before/after spectrograms show what each op was meant to do. Not yet che
 - [ ] A pitched kit slot from an inharmonic sound (a bell): YIN's root is a guess; give the root instead.
 - Deferred: multichannel sources (everything is mono), cut-list editing in a GUI, MIDI-driven placement.
 
+## `ve mix`: checked by numbers and pictures only, on synthetic stems
+On a synthetic beat and a synthetic vocal, the master lands within 0.3 LU of -9 and -14 LUFS with the true peak
+under -1 dBTP and nothing clipped, numpy's loudness agrees with ffmpeg's ebur128 within 0.1 LU, and the beat
+ducks only while the vocal sings. Not yet checked:
+- [ ] By ear: the duck's depth and release on a real vocal, the bus compressor's glue, and how a -9 LUFS master
+      sounds when the limiter takes 6 dB or more (the report warns above 8 dB; the scope shows where).
+- [ ] Real stems with long reverb tails or a dense vocal (the duck works from the vocal's level, so a vocal with
+      no gaps keeps the beat ducked throughout).
+- [ ] A streaming platform's own loudness normalisation of a master made here.
+- Deferred: per-stem EQ and effects sends, automation, multiband compression, a mid/side stage, dither.
+
 ## `ve compose`: not yet heard by anyone
 The checks (null test -89 dB, peak -1 dBFS, -12 to -14 LUFS, lead 100% on the key's notes, byte-identical
 re-render) pass on every style, and the pictures look as intended. Not yet checked:
 - [ ] By ear: the balance between parts, the synth timbres (the rock "power" chords are a saw with a fifth and
       soft clipping, not a guitar), the reverb, and whether the generated melodies are worth keeping.
 - [ ] `song.mid` opened in a DAW (it reads back with a test parser and follows the format; no DAW has opened it).
+- [ ] `--style hyperpop` by ear: the 808's slide and drive, the hat rolls, the supersaw width, and whether the
+      kick sidechain (threshold -18 dB, ratio 2, release 60 ms) pumps musically or just dips.
 - [ ] `--kit` by ear: the balance of sampled slots against each other (each is normalised, then given the
       synth's part gains), and resampling far from the root (a sample played two octaves up is a quarter as long).
 - Deferred: 3/4 and other metres, more than one chord per bar, key changes, a vocal or vocal-like lead,

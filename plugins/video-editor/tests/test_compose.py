@@ -302,5 +302,86 @@ class TestRender(unittest.TestCase):
         self.assertIn("ve compose:", str(cm.exception.code))
 
 
+class TestHyperpop(unittest.TestCase):
+    """The hyperpop style: tempo, sections that stop dead, hat rolls, the sliding distorted 808, supersaw
+    chords, the kick sidechain, and a beat built only from a kit."""
+
+    def song(self, **kw):
+        kw.setdefault("style", "hyperpop")
+        kw.setdefault("bars", 16)
+        return C.build_song(C.Options(**kw))
+
+    def test_defaults_and_sections(self):
+        s = self.song()
+        self.assertEqual(s.tempo, 160)
+        self.assertEqual([x["name"] for x in s.sections], ["intro", "drop", "half", "drop2", "end"])
+        self.assertNotIn("drums", s.sections[0]["parts"])
+
+    def test_stops_before_each_section_and_hat_rolls(self):
+        s = self.song(seed=4)
+        key, bars, notes, _ = C.arrange(s)
+        starts = [b.index * 4.0 for b in bars if b.first_of_section and b.index > 0]
+        for part, ns in notes.items():
+            for n in ns:
+                for a in starts:
+                    self.assertFalse(a - 1.0 <= n.start < a, f"{part} note at {n.start} sounds in the stop before {a}")
+                    self.assertFalse(n.start < a - 1.0 < n.start + n.dur - 1e-6, f"{part} rings into the stop")
+        hats = sorted(n.start for n in notes["drums"] if n.pitch == C.DRUM_NOTES["hat"])
+        gaps = {round(b - a, 4) for a, b in zip(hats, hats[1:])}
+        self.assertTrue(gaps & {0.125, round(1 / 6, 4)}, "no 32nd or triplet roll found")
+
+    def test_808_slides_from_the_last_note(self):
+        # A slow slide, so YIN's 50 ms windows can follow it: from A1 (55 Hz) up to A2 (110 Hz).
+        y = C.render_note("808", 45, 1.2, 1.0, SR, glide_from=33, glide_s=0.6)
+        from videoeditor.core import tune as T
+        f0, _ = T.yin(y, SR, fmin=40)
+        early = f0[1:3][f0[1:3] > 0]
+        late = f0[80:100][f0[80:100] > 0]
+        self.assertLess(float(np.median(early)), 75)
+        self.assertAlmostEqual(float(np.median(late)), 110, delta=4)
+        plain = C.render_note("808", 45, 0.6, 1.0, SR)
+        self.assertGreater(np.mean(np.abs(plain) > 0.9 * np.max(np.abs(plain))), 0.05)   # driven: a squared-off wave
+
+    def test_supersaw_is_wide(self):
+        y = C.render_supersaw(57, 0.5, 1.0, SR)
+        self.assertEqual(y.shape[1], 2)
+        l, r = y[:, 0], y[:, 1]
+        self.assertLess(float(np.corrcoef(l, r)[0, 1]), 0.9)
+
+    def test_render_ducks_chords_and_bass_under_the_kick(self):
+        with tempfile.TemporaryDirectory() as td:
+            rep = C.compose(Path(td) / "hp", C.Options(style="hyperpop", bars=8, seed=2, sr=SR))
+            self.assertEqual(set(rep["sidechain"]), {"chords", "bass"})
+            self.assertGreater(rep["sidechain"]["chords"]["max_db"], 3)
+            self.assertTrue(rep["null_test"]["ok"])
+            self.assertFalse([w for w in rep["warnings"] if "clipped" in w])
+            slow = C.compose(Path(td) / "slow", C.Options(style="hyperpop", bars=8, seed=2, sr=SR, tempo=120))
+            self.assertTrue(any("150-170" in w for w in slow["warnings"]))
+
+    def test_kit_only_refuses_a_missing_slot_and_keeps_lineage(self):
+        from videoeditor.core import tune as T
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            t = np.arange(int(0.4 * SR)) / SR
+            sounds = {"kick": np.sin(2 * np.pi * 50 * t) * np.exp(-t / 0.1),
+                      "snare": np.random.default_rng(1).standard_normal(t.size) * np.exp(-t / 0.05) * 0.3,
+                      "hat": np.random.default_rng(2).standard_normal(t.size) * np.exp(-t / 0.02) * 0.2,
+                      "bass": np.sin(2 * np.pi * 55 * np.arange(SR) / SR) * 0.5}
+            slots = {}
+            for k, x in sounds.items():
+                T.save_wav(x, SR, d / f"{k}.wav")
+                slots[k] = {"wav": f"{k}.wav", **({"root": "A1"} if k == "bass" else {})}
+            (d / "bass.json").write_text(json.dumps({"sources": [{"id": "src/one", "sha256": "a" * 64}]}))
+            (d / "kit.json").write_text(json.dumps({"version": 1, "slots": slots}))
+            with self.assertRaisesRegex(C.ComposeError, "kit-only.*chords"):
+                C.compose(d / "o1", C.Options(style="hyperpop", bars=8, sr=SR, kit=d / "kit.json", kit_only=True))
+            rep = C.compose(d / "o2", C.Options(style="hyperpop", bars=8, sr=SR, kit=d / "kit.json", kit_only=True,
+                                                parts="drums,bass"))
+            self.assertTrue(rep["kit_only"])
+            self.assertEqual(rep["kit_sources"]["bass"], [{"id": "src/one", "sha256": "a" * 64}])
+            sj = json.loads(Path(rep["files"]["song_json"]).read_text())
+            self.assertTrue(sj["kit"]["only"])
+
+
 if __name__ == "__main__":
     unittest.main()

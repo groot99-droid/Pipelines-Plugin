@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `ve mix`: stems in, a master out, every setting in a mix JSON (`kind: mix-spec`): level, pan and role per stem;
+  the beat stems ducked under the vocal stems (sidechain); bus staging and glue compression; a gain to a loudness
+  target (`hyperpop` -9, `streaming` -14, `club`, `podcast`, or a number) and a look-ahead true-peak limiter to a
+  ceiling (default -1 dBTP), redone until the target is met. Report: loudness (numpy and ffmpeg), true peak,
+  clipped samples, correlation, crest, gain reduction of the duck, the bus and the limiter, `scope.png` and
+  `spectrum.png`. Each stem's sha256 is pinned in `mix.json`. Tests: `tests/test_mix.py` (synthetic stems).
+- `ve compose --style hyperpop`: 150-170 bpm, a sliding saturated 808, trap hats with rolls, supersaw chords,
+  sidechain ducking of the chords and bass on the kick, a half-time section and abrupt stops before each new
+  section. `--kit-only` refuses the synth for any part the song uses, and a kit slot that is a `ve resound`
+  output carries its catalog sources into `song.json` and the report.
 - `ve resound`: five new ops for hyperpop material: `glide` (sampler-style pitch slide), `saturate` (soft, hard,
   wavefold and the vocal chain's warm, tape, crunch; oversampled), `stutter` (a grain repeated at a rate or a
   note value, optionally accelerating, with gain and pitch steps), `formant` (WORLD envelope shift, shared with

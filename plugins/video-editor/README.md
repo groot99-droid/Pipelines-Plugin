@@ -93,7 +93,8 @@ the MIDI beside it. No extra, no SoundFont, no model, no network: a small numpy 
 
 ```
 ve compose -o song                                         # pop, A minor, 16 bars + a 1-bar ending
-ve compose -o lofi --style lofi --key "D dorian" --seed 3  # styles: pop, lofi, rock, ambient
+ve compose -o lofi --style lofi --key "D dorian" --seed 3  # styles: pop, lofi, rock, ambient, hyperpop
+ve compose -o hp --style hyperpop --kit kit.json --kit-only  # every sound from the kit (resound outputs)
 ve compose -o s --progression "C G Am F" --key C --tempo 96
 ve compose -o s --progression "i VI III VII" --parts bass,chords,lead
 ve compose -o s2 --spec song/song.json                      # re-render; hand-edited parts are kept
@@ -123,6 +124,17 @@ to every note it plays (so a higher note is also shorter, as in a sampler withou
 sha256 is recorded, so a kit whose file has changed is refused, and `song.json` records the kit. `ve resound kit`
 writes one; a pitched slot's root is measured with YIN when it is not given. Pass `--kit` again when re-rendering
 with `--spec`.
+
+`--kit-only` refuses to fall back to the synth: every part the song uses must have a kit slot, so a beat can be
+built only from rebuilt sounds. When a slot's WAV is a `ve resound` output, the `<wav>.json` sidecar beside it
+names the catalog sounds it was cut from; those ids go into `song.json` and the report (`kit_sources`), so the
+lineage reaches the song.
+
+**`hyperpop`** (150-170 bpm, default 160): a sliding, saturated 808 (it glides into each new note and jumps an
+octave on the last hit of every other bar), trap hats with 6- and 8-note rolls rising in velocity, supersaw
+chords (seven detuned saws, stereo), the chords and bass ducked under the kick (sidechain; the report gives each
+part's ducking), a half-time section between two drops, and abrupt stops: the last beat before each new section
+is silent. A tempo outside 150-170 is played but warned about.
 
 ## Breaking sounds apart and rebuilding them (`ve resound`)
 
@@ -235,6 +247,37 @@ reduction (maximum, mean while reducing, share of time), the gate's closed share
 pitch picture and cents off the key before and after, and for the result LUFS (numpy BS.1770 and ffmpeg's
 ebur128), true peak (4x oversampled), clipped samples and L/R correlation. These say what changed; they are not
 a listening test.
+
+## Mixing and mastering stems (`ve mix`)
+
+Not a recipe: a standalone audio command, file paths only. Stems go in with a level, a pan and a role, and one
+master comes out. Every setting is in a mix JSON (`kind: mix-spec`), like the cut lists and the vocal chain.
+
+```
+ve mix init song.mix.json --stem beat=hp/mix.wav,role=beat --stem vox=take-vocal/vocal.wav,role=vocal,gain=-1 --target hyperpop
+ve mix run song.mix.json -o master                   # or --target -14 for streaming, --ceiling -1.5
+```
+
+- **Stems.** `gain_db` (-60 to +24), `pan` (-1 to 1: a mono stem is panned at equal power, a stereo stem
+  balanced), `role`: `vocal`, `beat` or `other`. Each stem's sha256 is written into `mix.json`; a spec that
+  pins one is refused if the file has changed.
+- **Duck.** The `beat` stems are turned down while the `vocal` stems sing (sidechain, the vocal as the key):
+  `depth_db` (default 4), a threshold `below_vocal_db` under the vocal's sung level (12), attack, release, ratio.
+- **Bus.** The sum is staged to -18 LUFS, then a gentle RMS compressor (glue: threshold -22, ratio 2).
+- **Master.** A gain to the target (`hyperpop` -9 LUFS, `streaming` -14, `club` -8, `podcast` -16, or a number),
+  then a look-ahead true-peak limiter to the ceiling (default -1 dBTP). If the limiter's work leaves the result
+  short of the target, the gain is raised and the master redone, up to four passes.
+
+**Output** (`-o`, default `<spec>-master/`): `mix.wav` (stereo, 16-bit), `mix.json` (the spec as run, with
+absolute paths and each stem's sha256), `report.json`, `scope.png` and `spectrum.png`. A folder whose `mix.wav`
+is one of the stems is refused.
+
+**Report.** Each stem's loudness and true peak after level and pan; how far and how often the beat ducked; the
+bus compressor's and the limiter's gain reduction; and for the master integrated loudness (numpy BS.1770 and
+ffmpeg's ebur128), true peak (4x oversampled, and ffmpeg's), clipped samples, L/R correlation and crest.
+Warnings: a missed target, a peak over the ceiling, clipping, a correlation under 0.2, and a limiter taking more
+than 8 dB. `scope.png` shows the stems, the ducking gain, the master, short-term loudness against the target,
+and a goniometer. These are measurements, not a listening test.
 
 ## Publishing (`ve publish`)
 
