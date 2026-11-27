@@ -333,6 +333,24 @@ class Cli(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.run_cli("vocal", "run", str(ph), "--chain", str(chain), "--preset", "pop")
 
+    def test_preset_takes_bpm_from_the_command_line(self):
+        # hyperpop's throws are in note values: --bpm must reach the preset before it is checked.
+        from unittest import mock
+
+        seen = {}
+
+        def fake_run(take, out, chain, **kw):
+            seen.update(chain)
+            raise V.VocalError("stop here")
+
+        with mock.patch.object(V, "run", fake_run), self.assertRaises(SystemExit) as cm:
+            self.run_cli("vocal", "run", "take.wav", "--preset", "hyperpop", "--key", "A minor", "--bpm", "160")
+        self.assertIn("stop here", str(cm.exception))
+        self.assertEqual((seen["bpm"], seen["key"]), (160.0, "A minor"))
+        with self.assertRaises(SystemExit) as cm:          # without a tempo, the refusal says what is missing
+            self.run_cli("vocal", "run", "take.wav", "--preset", "hyperpop")
+        self.assertIn("bpm", str(cm.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

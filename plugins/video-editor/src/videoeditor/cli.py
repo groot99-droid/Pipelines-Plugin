@@ -186,10 +186,14 @@ def cmd_vocal(a) -> None:
             return
         if a.chain and a.preset:
             sys.exit("ve vocal: give --chain or --preset, not both")
-        chain = V.load_chain(a.chain) if a.chain else V.preset_chain(a.preset or "pop")
-        for k in ("key", "ref", "bpm"):                 # flags given on the command line override the chain
-            if getattr(a, k) is not None:
-                chain[k] = getattr(a, k)
+        if a.chain:
+            chain = V.load_chain(a.chain)
+            for k in ("key", "ref", "bpm"):             # flags given on the command line override the chain
+                if getattr(a, k) is not None:
+                    chain[k] = getattr(a, k)
+            chain = V.validate(chain)
+        else:                                           # a preset is checked with the flags already in place
+            chain = V.preset_chain(a.preset or "pop", key=a.key or "auto", ref=a.ref or "440", bpm=a.bpm)
         out = (a.output or a.take.with_name(a.take.stem + "-vocal")).resolve()
         rep = V.run(a.take, out, chain, pictures=not a.no_pictures, keep_stages=a.keep_stages)
     except V.VocalError as exc:
