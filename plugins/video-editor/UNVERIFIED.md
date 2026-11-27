@@ -74,6 +74,20 @@ Mastodon. Run `ve publish plan` first; it sends nothing.
 - [x] Which copy is maintained: the owner decided this plugin is, and the standalone Video-Editor repository is a
       secondary copy. Whether to archive that repository is still the owner's call.
 
+## `ve vocal`: checked by numbers and pictures only, on a synthetic voice
+Run on a synthetic voice (additive harmonics through vowel formants, sung up to 30 cents off A minor, with
+sibilants, breaths, a 60 Hz hum and a noise floor) through all three presets. The hum falls by more than 12 dB,
+the de-esser takes the loudest 5-9 kHz frames down by 7-9 dB after the air boost, the hard tune takes the median
+error from about 23 cents to 0, the result sits under -1 dBTP with nothing clipped, loudness agrees with ffmpeg's
+ebur128 within 0.1 LU, and the same chain gives the same bytes. Not yet checked:
+- [ ] On a real singer's take: the gate threshold and `level_db` staging on a quiet or noisy phone recording, the
+      de-esser's threshold on real sibilants, and the noise reduction's artefacts.
+- [ ] By ear: every preset, the WORLD formant doubles and harmonies, the exciter and crunch.
+- [ ] Throws need a gap of 250 ms or more between phrases (found below 3 kHz); a breathless take gets none.
+- [ ] The synthetic voice's saturation stage raised the 5-9 kHz band after de-essing until `tone_hz` was added to
+      the presets; a chain without it can end brighter than the de-esser left it (the checks show it).
+- Deferred: a look-ahead de-esser, sidechain EQ, multi-band compression, automation over time.
+
 ## `ve resound`: checked by numbers and pictures only
 Run on five real sound effects (a bell, crickets by water, a drum hit, a long distorted texture, a cat): every way
 of breaking, every op, both auto modes and a kit through `ve compose --kit`. Renders are byte-identical when

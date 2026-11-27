@@ -69,6 +69,7 @@ use tools from other recipes.
 | Action footage with a soundtrack | `ve find --stem drums` | `stems` |
 | Pitch-correct a sung vocal (a song: add `--separate`) | `ve tune <file> --key "A minor" [--speed 0 robotic, 40-120 natural] [--report]` | `tune` (`--separate`: also `stems`) |
 | Make backing music, or a song as separate stems + MIDI | `ve compose -o <dir> [--style pop/lofi/rock/ambient] [--key "A minor"] [--progression "Am F C G"] [--seed N] [--spec song.json] [--kit kit.json]` | none |
+| Process a sung take like a studio (cleanup, tune, EQ, air, de-ess, compression, saturation, doubles, harmonies, effects) | `ve vocal init chain.json --preset natural/pop/hyperpop --key "A minor" [--bpm N]`, edit, then `ve vocal run <take> --chain chain.json -o <dir>` | none (`tune` for the pitch and harmony stages and formant shifts) |
 | Break sounds apart and splice new ones (sound design) | `ve resound break <wav> -o <dir>`, then a cut list and `ve resound render <cuts.json>`; auto: `ve resound match` / `sort`; a compose kit: `ve resound kit` | none (`tune` for WORLD parts, `stems` for stems) |
 | Titles or caption pages as an overlay | `ve overlay "Title" --engine remotion [--captions-from edl.json] [--transparent]` | Node, and a Remotion licence check |
 
@@ -88,6 +89,11 @@ replace a part's `notes` the same way.
 Read the output spectrograms and `pictures/<slice>.png` (before and after each op) and adjust the cut list.
 Quote the render's numbers (peak, RMS, centroid, flatness, `scaled_down_db`), and say what the pictures show;
 never claim to have heard a sound. The cut list is the record: edit it rather than the WAVs.
+`ve vocal` is not a recipe either, and takes file paths only. Ask the key (or run `ve tune --report` first),
+the tempo if there are throws in note values, and which preset; write the chain with `ve vocal init` so the
+settings are on the page, then run it. Read `stages/NN-<stage>.png` and `pitch.png`, quote `checks.json`
+(sibilance before and after, gain reduction, LUFS, true peak, clipped samples), and change the chain, not the
+audio. A synthetic voice from `ve vocal placeholder` is a placeholder: always say so. Never claim to have heard it.
 Manim overlays: read `${CLAUDE_PLUGIN_ROOT}/skills/manim-video/SKILL.md` (needs LaTeX and `pip install manim`).
 
 ## 4. Publishing (only when the user asks; read `${CLAUDE_PLUGIN_ROOT}/src/videoeditor/recipes/playbooks/publish.md` first)
@@ -105,7 +111,7 @@ It uses official platform APIs only, and nothing in it has been run against a li
 
 ## 5. Command reference
 
-`ve ask | plan | doctor | transcribe | pack | find | separate | tune | compose | resound | verify | cut | reframe | edl | captions | render |
+`ve ask | plan | doctor | transcribe | pack | find | separate | tune | compose | resound | vocal | verify | cut | reframe | edl | captions | render |
 grade | timeline | overlay | finish | publish` (`ve <cmd> --help` for flags; `render`, `grade`, `timeline` pass extra
 flags through, for example `ve render edl.json -o out.mp4 --preview`).
 

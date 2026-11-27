@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `ve vocal`: a studio vocal chain written in a chain JSON (`kind: vocal-chain`), ten stages in order: cleanup
+  (high-pass, gain staging, gate, optional spectral noise reduction), pitch (`ve tune`), subtractive EQ, air
+  (high shelf and exciter), split-band de-essing at 5-9 kHz, two-stage and parallel compression, saturation
+  (oversampled, with a tone control), doubles (detuned, delayed, panned; formant-shifted through WORLD),
+  diatonic harmonies in the key, and effects (delay throws on phrase ends, reverb, formant shift, vocal chops
+  written as a resound cut list and rendered). Presets natural, pop and hyperpop; `init` writes one out to edit;
+  `placeholder` writes a labelled synthetic voice. Checks: a before-and-after spectrogram per stage, sibilance
+  band levels, compressor gain reduction, the pitch picture, LUFS, true peak, clipped samples, correlation.
+  `core/mixdsp.py`: the shared processors (zero-phase EQ curves, compressor, gate, ducking, true-peak limiter,
+  saturation, BS.1770 loudness checked against ffmpeg). Tests: `tests/test_vocal.py` (synthetic voices).
 - `ve resound`: breaks sounds apart and splices new ones, every step in a cut list (JSON, deterministic, each
   slice tracing back to its source's id and sha256). `break`: time (onsets and level rises into hit, body,
   tail), equal-energy bands, STFT regions, HPSS, WORLD parts (pitch curve, envelope, harmonic, noise; pyworld)

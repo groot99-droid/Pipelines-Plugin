@@ -178,6 +178,58 @@ pieces out in order of one feature. Both write an ordinary cut list (mode `auto-
 name regions by time and band as slices, give them ops, place them, render, Read the output's spectrogram and
 the before/after pictures, and adjust. Describe what the pictures and numbers show; they are not listening.
 
+## A studio vocal chain (`ve vocal`)
+
+Not a recipe: a standalone audio command. A take goes through a chain of ten stages written in a chain JSON, the
+way a cut list writes down a rebuilt sound: deterministic (the same take through the same chain gives the same
+bytes) and editable. Each stage is a numpy filter with its settings; every setting has a default, and an
+unknown one is refused, so a typo cannot silently do nothing. It takes file paths only. numpy and ffmpeg;
+pyworld (extra `tune`) for the pitch and harmony stages and for formant shifts.
+
+```
+ve vocal presets                                          # natural, pop, hyperpop
+ve vocal init chain.json --preset hyperpop --key "A minor" --bpm 160
+ve vocal run take.wav --chain chain.json -o take-vocal    # or --preset pop, without a chain file
+ve vocal placeholder -o placeholder.wav                   # a synthetic voice, labelled as one, for testing
+```
+
+| # | stage | what it does |
+|---|---|---|
+| 1 | `cleanup` | high-pass (80-100 Hz, 4th order), gain staging to a working level (`level_db`, the RMS of the sung frames), a noise gate with hold and hysteresis, optional gentle spectral noise reduction |
+| 2 | `pitch` | `ve tune` (WORLD): `speed_ms` 0 is the hard snap, 60-120 keeps vibrato; the chain's `key` and `ref` |
+| 3 | `eq` | subtractive bells: mud at 200-400 Hz, boxiness at 500-900 Hz |
+| 4 | `air` | a high shelf at 10-12 kHz, and an optional exciter (the top of the voice saturated, its new harmonics added above half the shelf frequency) |
+| 5 | `deess` | split-band: when 5-9 kHz comes within `threshold_db` of the whole frame, that band alone is turned down (ratio, `max_cut_db`); after the air boost |
+| 6 | `compress` | a fast peak compressor, a slow RMS level compressor, and a parallel (heavily compressed) copy blended in; makeup restores the sung level |
+| 7 | `saturate` | `warm`, `tape`, `crunch`, `soft`, `hard` or `fold`, at 4x oversampling, blended by `mix`; `tone_hz` low-passes the shaped signal only |
+| 8 | `double` | detuned (cents), delayed copies panned wide; with `formant` other than 1 they are rebuilt through WORLD (chipmunk above 1, demonic below) |
+| 9 | `harmony` | copies moved by scale steps in the key (`third`, `fourth`, `fifth`, `sixth`, `octave`, and the same below), keeping the lead's bends; WORLD |
+| 10 | `effects` | delay throws on phrase ends (every Nth phrase, a note value at the chain's `bpm` or ms, ping-pong), reverb (seeded, pre-delayed), a formant shift of the lead, and vocal chops |
+
+**Presets.** `natural`: a gentle tune that keeps vibrato, small cuts, a little air, gentle compression, no doubles,
+a short room. `pop`: a quick tune, firm two-stage and parallel compression, warm saturation, a pair of tight
+doubles, throws on every second phrase end, a plate-length reverb. `hyperpop`: hard tune, formant-shifted
+doubles (one chipmunk, one demonic), an octave-up harmony, very bright air with a strong exciter, heavy
+compression, crunch, throws on every phrase end, and chops. `ve vocal init` writes a preset out as a chain to edit.
+
+**Chops** (`effects.chops`, a count). The processed dry lead is written as `chops/lead.wav`, its loudest
+syllables become slices of a resound cut list (`chops/cuts.json`, pitched by `chops_pitch`, placed on an
+eighth-note grid) and `ve resound` renders it into `chops/render/`. Edit and re-render that cut list like any
+other; it is material for a beat.
+
+**Output** (`-o`, default `<take>-vocal/`): `vocal.wav` (stereo: lead, doubles, harmonies and effects, with the
+reverb and delay tails), `lead.wav` (the dry processed lead, mono, after saturation), `chain.json` (the chain as
+run), `checks.json`, `stages/NN-<stage>.png` and `pitch.png`. The chain's `output` block sets the true-peak
+ceiling (default -1 dBTP) and an optional loudness target. The take is never written; an `-o` that would
+overwrite it is refused.
+
+**Checks.** For every stage a before-and-after spectrogram (the 5-9 kHz band marked) with its numbers: LUFS,
+true peak, the sibilance band's loudest 5 % and its share of the energy, clipped samples. The compressors' gain
+reduction (maximum, mean while reducing, share of time), the gate's closed share, the de-esser's cuts, the
+pitch picture and cents off the key before and after, and for the result LUFS (numpy BS.1770 and ffmpeg's
+ebur128), true peak (4x oversampled), clipped samples and L/R correlation. These say what changed; they are not
+a listening test.
+
 ## Publishing (`ve publish`)
 
 Official platform APIs only: no passwords, cookies, headless login or user-agent spoofing. **Dry run by default;

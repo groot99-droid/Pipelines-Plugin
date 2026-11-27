@@ -157,6 +157,45 @@ def cmd_compose(a) -> None:
     print(json.dumps(rep, indent=2) if a.json else C.render_report(rep))
 
 
+def cmd_vocal(a) -> None:
+    from videoeditor.core import tune as T, vocal as V
+
+    try:
+        if a.action == "presets":
+            for name, p in V.PRESETS.items():
+                print(f"{name}: {p['about']}")
+            return
+        if a.action == "init":
+            out = a.chain.resolve()
+            if out.exists() and not a.force:
+                sys.exit(f"ve vocal: {out} exists; edit it, or pass --force to replace it")
+            ch = V.preset_chain(a.preset, key=a.key, ref=a.ref, bpm=a.bpm, sr=a.sr)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(ch, indent=1) + "\n", encoding="utf-8")
+            print(f"wrote {out} ({a.preset}); edit any stage, then: ve vocal run <take> --chain {out} -o <folder>")
+            return
+        if a.action == "placeholder":
+            out = a.output.resolve()
+            if out.exists() and not a.force:
+                sys.exit(f"ve vocal: {out} exists")
+            x, meta = V.synthetic_take(seed=a.seed, bpm=a.bpm, bars=a.bars)
+            T.save_wav(x, meta["sr"], out)
+            out.with_suffix(".json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+            print(f"wrote {out}: {V.PLACEHOLDER_LABEL}")
+            return
+        if a.chain and a.preset:
+            sys.exit("ve vocal: give --chain or --preset, not both")
+        chain = V.load_chain(a.chain) if a.chain else V.preset_chain(a.preset or "pop")
+        for k in ("key", "ref", "bpm"):                 # flags given on the command line override the chain
+            if getattr(a, k) is not None:
+                chain[k] = getattr(a, k)
+        out = (a.output or a.take.with_name(a.take.stem + "-vocal")).resolve()
+        rep = V.run(a.take, out, chain, pictures=not a.no_pictures, keep_stages=a.keep_stages)
+    except V.VocalError as exc:
+        sys.exit(f"ve vocal: {exc}")
+    print(json.dumps(rep, indent=2) if a.json else V.render_report(rep))
+
+
 def _corpus(items) -> list:
     out = []
     for it in items or []:
@@ -488,6 +527,36 @@ def main(argv: list[str] | None = None) -> None:
     q = rs.add_parser("features", help="a sound's measured features (centroid, flatness, onsets, bands)")
     q.add_argument("sound", type=Path)
     p.set_defaults(fn=cmd_resound)
+
+    p = sub.add_parser("vocal", help="a studio vocal chain from a chain JSON: cleanup to effects, with pictures (no network)")
+    vs = p.add_subparsers(dest="action", required=True)
+    q = vs.add_parser("presets", help="list the presets (natural, pop, hyperpop)")
+    q = vs.add_parser("init", help="write a preset as an editable chain JSON")
+    q.add_argument("chain", type=Path)
+    q.add_argument("--preset", default="pop", choices=["natural", "pop", "hyperpop"])
+    q.add_argument("--key", default="auto", help="'A minor', 'F# major', or auto (detected; check it)")
+    q.add_argument("--ref", default="440", help="A4 in Hz, or auto")
+    q.add_argument("--bpm", type=float, help="the song's tempo, for delay throws in note values")
+    q.add_argument("--sr", type=int, default=44100)
+    q.add_argument("--force", action="store_true", help="replace an existing chain file")
+    q = vs.add_parser("run", help="run a take through a chain (or a preset): vocal.wav, lead.wav, checks, pictures")
+    q.add_argument("take", type=Path, help="a dry vocal take (any format ffmpeg reads)")
+    q.add_argument("--chain", type=Path, help="a chain JSON (from ve vocal init); default: --preset")
+    q.add_argument("--preset", choices=["natural", "pop", "hyperpop"])
+    q.add_argument("-o", "--output", type=Path, help="folder (default <take>-vocal beside the take)")
+    q.add_argument("--key", help="overrides the chain's key ('A minor', or auto)")
+    q.add_argument("--ref", help="overrides the chain's A4 reference (Hz, or auto)")
+    q.add_argument("--bpm", type=float, help="overrides the chain's tempo")
+    q.add_argument("--keep-stages", action="store_true", help="also write each stage's audio")
+    q.add_argument("--no-pictures", action="store_true")
+    q.add_argument("--json", action="store_true")
+    q = vs.add_parser("placeholder", help="write a synthetic test voice, clearly labelled as one")
+    q.add_argument("-o", "--output", type=Path, required=True)
+    q.add_argument("--seed", type=int, default=3)
+    q.add_argument("--bpm", type=float, default=150.0)
+    q.add_argument("--bars", type=int, default=4)
+    q.add_argument("--force", action="store_true")
+    p.set_defaults(fn=cmd_vocal)
 
     p = sub.add_parser("edl", help="build edl.json from sources and a ranges JSON list")
     p.add_argument("--source", action="append", required=True, metavar="NAME=PATH")
