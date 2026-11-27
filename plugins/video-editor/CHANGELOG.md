@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `ve tune`: the singer's own reference (`--ref auto`, and the hint to use it) now needs the held notes to share a
+  grid: the report gives its strength, and below 0.15 (a singer who slides into every note) it says there is no
+  own reference and stays at A=440, instead of reporting an offset a circular mean produces from noise.
 - `ve mix`: stems in, a master out, every setting in a mix JSON (`kind: mix-spec`): level, pan and role per stem;
   the beat stems ducked under the vocal stems (sidechain); bus staging and glue compression; a gain to a loudness
   target (`hyperpop` -9, `streaming` -14, `club`, `podcast`, or a number) and a look-ahead true-peak limiter to a

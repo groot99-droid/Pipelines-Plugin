@@ -206,6 +206,26 @@ class Reference(unittest.TestCase):
         f0 = T.midi_to_hz(np.array([60.49] * 40 + [62.51] * 40))               # +49 and -49 agree: about 50
         self.assertAlmostEqual(abs(T.estimate_reference(f0)[0]), 50.0, delta=1.5)
 
+    def test_no_common_grid_gives_no_reference(self):
+        # Held notes spread evenly across the semitone (a singer who slides into everything): a circular mean
+        # still returns an angle, but it means nothing, so the reference stays at A440 and says why.
+        rng = np.random.default_rng(4)
+        notes = np.repeat(rng.integers(55, 70, 60), 40) + np.repeat(rng.uniform(-0.5, 0.5, 60), 40)
+        f0 = T.midi_to_hz(notes.astype(float))
+        cents, used, strength = T.reference_estimate(f0)
+        self.assertLess(strength, T.REF_MIN_STRENGTH)
+        self.assertEqual(T.estimate_reference(f0), (0.0, used))
+        rep = {"source": "x.wav", "speed_ms": 60, "amount": 1, "before": T.cents_off(f0, T.parse_key("C major")[1]),
+               "key": {"name": "C major", "notes": ["C"], "detected": False},
+               "reference": {"used_hz": 440.0, "used_cents": 0.0, "estimated_hz": T.ref_hz(cents),
+                             "estimated_cents": cents, "strength": strength, "consistent": False, "auto": False}}
+        line = next(ln for ln in T.render_report(rep).splitlines() if ln.startswith("reference"))
+        self.assertIn("share no tuning", line)
+        self.assertNotIn("try --ref auto", line)
+        # A consistent singer keeps the strength well above the bar.
+        held = T.midi_to_hz(np.repeat(np.array([60.0, 62.0, 64.0]), 40) - 0.2 + rng.normal(0, 0.1, 120))
+        self.assertGreater(T.reference_estimate(held)[2], 0.5)
+
     def test_hz(self):
         self.assertEqual(T.ref_hz(0), 440.0)
         self.assertAlmostEqual(T.ref_hz(-38), 430.45, places=1)

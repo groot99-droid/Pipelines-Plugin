@@ -334,10 +334,16 @@ def cents_off(f0: np.ndarray, pcs: tuple[int, ...]) -> dict:
             "worst_cents": round(float(c[np.argmax(a)]), 1)}
 
 
-def estimate_reference(f0: np.ndarray, steady: float = 0.08, min_frames: int = 30) -> tuple[float, int]:
+REF_MIN_STRENGTH = 0.15            # below this the held notes sit on no common grid, and the estimate is noise
+
+
+def reference_estimate(f0: np.ndarray, steady: float = 0.08, min_frames: int = 30) -> tuple[float, int, float]:
     """How far the singer's own tuning sits from A440, in cents (-50..50), from the frames where the pitch is
     steady (it moves less than `steady` semitones per 10 ms): held notes count, slides between them do not.
-    A circular mean, so -49 and +49 agree. Returns (cents, frames used)."""
+    A circular mean, so -49 and +49 agree. Returns (cents, frames used, strength): the strength is the mean
+    resultant length, 1 when every held frame sits the same distance off A440 and near 0 when they are spread
+    evenly (a singer who slides into every note, or who is not on any fixed tuning). A circular mean always
+    gives an angle; below REF_MIN_STRENGTH that angle means nothing."""
     m = hz_to_midi(f0)
     d = np.abs(np.diff(m, prepend=np.nan))
     held = ~np.isnan(m) & (d < steady)
@@ -346,8 +352,15 @@ def estimate_reference(f0: np.ndarray, steady: float = 0.08, min_frames: int = 3
     if held.sum() < min_frames:
         raise TuneError("too little voiced audio to estimate a reference; give --ref in Hz")
     frac = m[held] - np.round(m[held])
-    ang = np.angle(np.mean(np.exp(2j * np.pi * frac)))
-    return round(float(ang / (2 * np.pi) * 100.0), 1), int(held.sum())
+    z = np.mean(np.exp(2j * np.pi * frac))
+    return round(float(np.angle(z) / (2 * np.pi) * 100.0), 1), int(held.sum()), round(float(abs(z)), 3)
+
+
+def estimate_reference(f0: np.ndarray, steady: float = 0.08, min_frames: int = 30) -> tuple[float, int]:
+    """The singer's reference in cents off A440, or 0 (A440 itself) when the held notes share no grid
+    (strength below REF_MIN_STRENGTH). Returns (cents, frames used)."""
+    cents, held, strength = reference_estimate(f0, steady, min_frames)
+    return (cents if strength >= REF_MIN_STRENGTH else 0.0), held
 
 
 def ref_hz(cents: float) -> float:
@@ -525,10 +538,12 @@ def tune(src: Path, out: Path | None, opts: Options) -> dict:
     out_channels = multi.shape[1]
     f0_in, _ = yin(x, opts.sr)
     ref_cents = parse_ref(opts.ref)
-    est, held = estimate_reference(f0_in) if (f0_in > 0).sum() >= 30 else (0.0, 0)
-    report["reference"] = {"estimated_cents": est, "estimated_hz": ref_hz(est), "held_frames": held}
+    est, held, strength = reference_estimate(f0_in) if (f0_in > 0).sum() >= 30 else (0.0, 0, 0.0)
+    consistent = strength >= REF_MIN_STRENGTH
+    report["reference"] = {"estimated_cents": est, "estimated_hz": ref_hz(est), "held_frames": held,
+                           "strength": strength, "consistent": consistent}
     if ref_cents is None:
-        ref_cents = est
+        ref_cents = est if consistent else 0.0
     report["reference"].update({"used_cents": ref_cents, "used_hz": ref_hz(ref_cents), "auto": opts.ref == "auto"})
     shift = 2.0 ** (ref_cents / 1200.0)
     f0_in_ref = f0_in / shift                     # measured against the reference in use
@@ -578,10 +593,16 @@ def render_report(r: dict) -> str:
     lines = [f"tune: {r['source']}", f"key: {key}", f"speed {r['speed_ms']:g} ms, amount {r['amount']:g}"]
     ref = r.get("reference")
     if ref:
-        lines.append(f"reference: A={ref['used_hz']:g} Hz ({ref['used_cents']:+g} c)"
-                     + ("" if ref["auto"] else f"; the singer's own sits at A={ref['estimated_hz']:g} Hz "
-                        f"({ref['estimated_cents']:+g} c)"
-                        + ("  -> try --ref auto" if abs(ref["estimated_cents"] - ref["used_cents"]) > 15 else "")))
+        line = f"reference: A={ref['used_hz']:g} Hz ({ref['used_cents']:+g} c)"
+        if ref.get("consistent", True):
+            if not ref["auto"]:
+                line += (f"; the singer's own sits at A={ref['estimated_hz']:g} Hz ({ref['estimated_cents']:+g} c)"
+                         + ("  -> try --ref auto" if abs(ref["estimated_cents"] - ref["used_cents"]) > 15 else ""))
+        else:
+            line += (f"; the held notes share no tuning (strength {ref['strength']:g}, below {REF_MIN_STRENGTH:g}): "
+                     "the singer slides or drifts, so there is no own reference to use"
+                     + (", and auto stayed at A=440" if ref["auto"] else ""))
+        lines.append(line)
 
     def row(label, s):
         if s["median_abs_cents"] is None:
