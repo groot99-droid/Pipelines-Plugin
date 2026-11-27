@@ -98,3 +98,27 @@ def swap(target: np.ndarray, sr: int, f0_from: np.ndarray | None = None, env_fro
     y = synth(f0, sp, ap, sr, len(target))
     pt, py = np.max(np.abs(target)), np.max(np.abs(y))
     return y * (pt / py) if py > 0 else y
+
+
+def warp(env: np.ndarray, ratio: float) -> np.ndarray:
+    """Move a spectral envelope (frames, bins) along frequency by `ratio`: above 1 the formants rise (smaller,
+    chipmunk), below 1 they fall (bigger, demonic). The pitch is untouched. Used by `ve vocal` too."""
+    bins = env.shape[1]
+    src = np.arange(bins) / ratio
+    k = np.clip(np.floor(src).astype(int), 0, bins - 1)
+    k2 = np.clip(k + 1, 0, bins - 1)
+    fr = np.clip(src - k, 0, 1)
+    out = (1 - fr) * env[:, k] + fr * env[:, k2]
+    out[:, src > bins - 1] = env[:, -1:]
+    return out
+
+
+def formant(x: np.ndarray, sr: int, ratio: float, semitones: float = 0.0) -> np.ndarray:
+    """A formant shift (and an optional pitch shift) through WORLD: the envelope and the aperiodicity are moved
+    along frequency by `ratio`, the pitch curve by `semitones`. Unvoiced frames stay unvoiced. The level of the
+    source is kept (by RMS)."""
+    a = analyse(x, sr)
+    f0 = np.where(a["f0"] > 0, a["f0"] * 2.0 ** (semitones / 12.0), 0.0)
+    y = synth(np.clip(f0, 0.0, sr / 4), warp(a["sp"], ratio), warp(a["ap"], ratio), sr, len(x))
+    r0, r1 = float(np.sqrt(np.mean(x ** 2))), float(np.sqrt(np.mean(y ** 2)))
+    return y * (r0 / r1) if r1 > 0 else y

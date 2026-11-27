@@ -314,6 +314,89 @@ class Kit(Tmp):
         self.assertAlmostEqual(float(np.median(f0[f0 > 0])), 880, delta=15)
 
 
+class HyperpopOps(Tmp):
+    """glide, saturate, stutter, formant and filter_sweep: each measured on a synthetic sound, then through a cut list."""
+
+    def test_glide_slides_the_pitch_like_a_sampler(self):
+        x = tone(55, 2.0, 0.6, decay=1.5)
+        y = dsp.glide(x, SR, 12, 0.0, 0.1, 0.3)
+        f0, _ = T.yin(y, SR, fmin=40)
+        early, late = f0[2:8], f0[60:90]
+        self.assertAlmostEqual(float(np.median(early[early > 0])), 55, delta=1.5)
+        self.assertAlmostEqual(float(np.median(late[late > 0])), 110, delta=3)
+        self.assertLess(len(y), len(x))                      # up a slide, the rest plays faster
+        self.assertGreater(len(dsp.glide(x, SR, -12, 0.0)), len(x))
+
+    def test_stutter_repeats_and_speeds_up(self):
+        x = noise(1.0, seed=4)
+        y = dsp.stutter(x, SR, 8, 4)
+        self.assertAlmostEqual(len(y) / SR, 3 / 8 + 1 / 8, delta=0.01)
+        g = x[: SR // 8]
+        np.testing.assert_allclose(y[SR // 8 + 200: SR // 8 + 400], g[200:400], atol=1e-9)
+        roll = dsp.stutter(x, SR, 8, 8, shrink=0.2)
+        self.assertLess(len(roll), len(dsp.stutter(x, SR, 8, 8)))
+        with self.assertRaises(dsp.DSPError):
+            dsp.stutter(x, SR, 8, 4, shrink=0.95)
+
+    def test_filter_sweep_moves_the_brightness(self):
+        x = noise(2.0, seed=5)
+        up = dsp.filter_sweep(x, SR, "lowpass", 200, 8000, q=6)
+        c = dsp.frame_features(up, SR)["centroid_hz"]
+        self.assertLess(c[5], 600)
+        self.assertGreater(c[-10], 2500)
+        down = dsp.filter_sweep(x, SR, "highpass", 4000, 100)
+        c = dsp.frame_features(down, SR)["centroid_hz"]
+        self.assertGreater(c[5], c[-10])
+
+    def test_resonance_peaks_at_the_cutoff(self):
+        x = noise(1.0, seed=6)
+        flat = dsp.filter_sweep(x, SR, "lowpass", 1000, 1000, q=0.7, poles=2)
+        res = dsp.filter_sweep(x, SR, "lowpass", 1000, 1000, q=8, poles=2)
+        f = dsp.freqs(SR)
+        k = int(np.argmin(np.abs(f - 1000)))
+        S0, S1 = np.abs(dsp.stft(flat)).mean(axis=0), np.abs(dsp.stft(res)).mean(axis=0)
+        self.assertGreater(20 * np.log10(S1[k] / S0[k]), 12)
+
+    def test_cut_list_validates_and_renders_the_new_ops(self):
+        src = self.wav("bass.wav", tone(55, 2.0, 0.6, decay=1.2))
+        hit = self.wav("hit.wav", clicks([0.05], 0.5))
+        sha_b, sha_h = CL.sha256_file(src), CL.sha256_file(hit)
+        ops = [{"op": "glide", "to": 7, "time": 0.2}, {"op": "saturate", "mode": "fold", "drive": 9, "mix": 0.6},
+               {"op": "filter_sweep", "kind": "lowpass", "from": 300, "to": 6000, "q": 5, "curve": "exp"}]
+        cl = {"sr": SR, "files": {sha_b: "src/bass.wav", sha_h: "src/hit.wav"},
+              "slices": [{"name": "b", "id": "bass", "sha256": sha_b, "t": [0, 2], "ops": ops},
+                         {"name": "h", "id": "hit", "sha256": sha_h, "t": [0, 0.3],
+                          "ops": [{"op": "stutter", "bpm": 160, "note": "1/16", "times": 6, "shrink": 0.1,
+                                   "pitch_step": 1}]}],
+              "outputs": [{"name": "o", "place": [{"slice": "b", "at": 0}, {"slice": "h", "at": 0.5}]}]}
+        rep = CL.render(self.cutlist(cl), self.dir / "out")
+        self.assertEqual(rep["outputs"]["o"]["clipped"], 0)
+        lin = rep["outputs"]["o"]["lineage"]
+        self.assertTrue(any(op.startswith("stutter(") for row in lin for op in row["ops"]))
+        for bad, msg in (({"op": "stutter", "times": 4}, "rate"), ({"op": "stutter", "rate": 8, "bpm": 120, "times": 2}, "rate"),
+                         ({"op": "glide", "to": 99}, "-48 to 48"), ({"op": "saturate", "mode": "nope"}, "mode"),
+                         ({"op": "filter_sweep", "kind": "bandpass", "from": 100, "to": 200}, "kind"),
+                         ({"op": "glide", "to": 3, "curve": "wiggly"}, "curve"), ({"op": "formant"}, "ratio")):
+            c2 = json.loads(json.dumps(cl))
+            c2["slices"][0]["ops"] = [bad]
+            with self.assertRaisesRegex(CL.ResoundError, msg):
+                CL.validate(c2)
+
+    @unittest.skipUnless(HAVE_WORLD, "formant needs pyworld")
+    def test_formant_op_raises_the_envelope_and_keeps_the_pitch(self):
+        t = np.arange(int(1.5 * SR)) / SR
+        f0 = 220 * 2 ** (0.2 * np.sin(2 * np.pi * 5 * t) / 12)
+        ph = 2 * np.pi * np.cumsum(f0) / SR
+        x = sum(np.sin(h * ph) / h * np.exp(-0.5 * ((h * 220 - 900) / 400) ** 2) for h in range(1, 40)) * 0.3
+        from videoeditor.core.resound import world
+        y = world.formant(x, SR, 1.5)
+        a, _ = T.yin(x, SR)
+        b, _ = T.yin(y, SR)
+        ok = (a > 0) & (b > 0)
+        self.assertLess(np.median(np.abs(1200 * np.log2(b[ok] / a[ok]))), 30)
+        self.assertGreater(centroid(y), centroid(x) * 1.15)
+
+
 class Cli(Tmp):
     def run_cli(self, *args):
         buf = io.StringIO()

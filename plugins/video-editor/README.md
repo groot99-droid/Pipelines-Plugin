@@ -155,7 +155,13 @@ gives its source `id`, `sha256`, `t` [start, end] s, `band` [lo, hi] Hz or null,
 order. Ops: `gain`, `reverse`, `stretch` (phase vocoder; PaulStretch from 3x), `freeze` (one frame held into a
 drone), `pitch` (semitones, any distance), `crush` (bits, sample-and-hold rate), `granulate`, `cross` (another
 slice's spectral envelope on this one, or on its harmonic or noise layer), `world` (pitch curve, envelope or
-aperiodicity from other slices), `band`, `fade`, `trim`, `loop`, `normalize`. Each output places slices `at`
+aperiodicity from other slices), `band`, `fade`, `trim`, `loop`, `normalize`, and for hyperpop: `glide` (a pitch slide over time, from and
+to in semitones, played as a sampler plays it, so a slide up shortens the rest: an 808), `saturate` (`soft`,
+`hard`, `fold` wavefolding, `warm`, `tape` or `crunch`, with `drive` in dB and `mix`, oversampled), `stutter`
+(a grain repeated at a `rate` per second or a `note` value at a `bpm`, `times` repeats, optionally `shrink`ing
+so the roll speeds up, with a gain and pitch step per repeat), `formant` (a formant shift through WORLD, with an
+optional pitch shift: chipmunk above 1, demonic below) and `filter_sweep` (a resonant `lowpass` or `highpass`
+whose cutoff moves `from` and `to` Hz over `time`, with `q`, 2 or 4 poles). Each output places slices `at`
 times with a gain and fades, then its own ops and a peak. Rendering checks every file's sha256 first, and is
 deterministic: the randomness of each op is seeded from the cut list's seed, the slice and the op's place, so
 the same cut list gives the same bytes. An output never clips: one that would is scaled to -1 dBFS and the

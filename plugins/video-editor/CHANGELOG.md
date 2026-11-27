@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `ve resound`: five new ops for hyperpop material: `glide` (sampler-style pitch slide), `saturate` (soft, hard,
+  wavefold and the vocal chain's warm, tape, crunch; oversampled), `stutter` (a grain repeated at a rate or a
+  note value, optionally accelerating, with gain and pitch steps), `formant` (WORLD envelope shift, shared with
+  `ve vocal`) and `filter_sweep` (a resonant low- or high-pass with a moving cutoff). Errors inside an op are
+  reported as cut-list errors naming the slice.
 - `ve vocal`: a studio vocal chain written in a chain JSON (`kind: vocal-chain`), ten stages in order: cleanup
   (high-pass, gain staging, gate, optional spectral noise reduction), pitch (`ve tune`), subtractive EQ, air
   (high shelf and exciter), split-band de-essing at 5-9 kHz, two-stage and parallel compression, saturation

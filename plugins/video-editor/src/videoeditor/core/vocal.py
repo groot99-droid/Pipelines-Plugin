@@ -304,17 +304,7 @@ class World:
         return y * (r0 / r1) if r1 > 0 else y
 
 
-def warp(env: np.ndarray, ratio: float) -> np.ndarray:
-    """Move a spectral envelope (frames, bins) along frequency by `ratio`: above 1 the formants rise (smaller,
-    chipmunk), below 1 they fall (bigger, demonic). The pitch is untouched."""
-    bins = env.shape[1]
-    src = np.arange(bins) / ratio
-    k = np.clip(np.floor(src).astype(int), 0, bins - 1)
-    k2 = np.clip(k + 1, 0, bins - 1)
-    fr = np.clip(src - k, 0, 1)
-    out = (1 - fr) * env[:, k] + fr * env[:, k2]
-    out[:, src > bins - 1] = env[:, -1:]
-    return out
+from .resound.world import warp  # noqa: E402  (shared with ve resound's formant op)
 
 
 def formant_shift(x: np.ndarray, sr: int, ratio: float, semitones: float = 0.0) -> np.ndarray:

@@ -47,7 +47,17 @@ OPS = {   # op -> {param: (type, required)}
     "trim": {"below_db": (float, False)},
     "loop": {"times": (int, True)},
     "normalize": {"peak_db": (float, False)},
+    "glide": {"to": (float, True), "from": (float, False), "start": (float, False), "time": (float, False),
+              "curve": (str, False)},
+    "saturate": {"mode": (str, False), "drive": (float, False), "mix": (float, False)},
+    "stutter": {"rate": (float, False), "bpm": (float, False), "note": (str, False), "times": (int, True),
+                "length": (float, False), "start": (float, False), "shrink": (float, False),
+                "gain_step_db": (float, False), "pitch_step": (float, False)},
+    "formant": {"ratio": (float, True), "semitones": (float, False)},
+    "filter_sweep": {"kind": (str, True), "from": (float, True), "to": (float, True), "q": (float, False),
+                     "start": (float, False), "time": (float, False), "curve": (str, False), "poles": (int, False)},
 }
+NOTE_DIV = {"1/1": 1, "1/2": 2, "1/4": 4, "1/8": 8, "1/16": 16, "1/32": 32, "1/8t": 12, "1/16t": 24, "1/32t": 48}
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 MAX_SECONDS = 600.0
@@ -207,12 +217,34 @@ def _check_op(o, where):
                 raise ResoundError(f"{where} ({o['op']}).{k} must be text")
             elif typ is list and not (isinstance(v, list) and len(v) == 2):
                 raise ResoundError(f"{where} ({o['op']}).{k} must be [a, b]")
-    lim = {"stretch": ("factor", 0.05, 1000), "pitch": ("semitones", -60, 60), "freeze": ("length", 0.01, 300),
-           "loop": ("times", 1, 64), "granulate": ("length", 0.01, 300)}
-    if o["op"] in lim:
-        k, lo, hi = lim[o["op"]]
+    lim = {"stretch": [("factor", 0.05, 1000)], "pitch": [("semitones", -60, 60)], "freeze": [("length", 0.01, 300)],
+           "loop": [("times", 1, 64)], "granulate": [("length", 0.01, 300)],
+           "glide": [("to", -48, 48), ("from", -48, 48), ("start", 0, 600), ("time", 0.001, 600)],
+           "saturate": [("drive", 0, 48), ("mix", 0, 1)],
+           "stutter": [("times", 1, 128), ("rate", 0.25, 64), ("bpm", 40, 300), ("length", 0.005, 10),
+                       ("start", 0, 600), ("shrink", 0, 0.9), ("gain_step_db", -24, 6), ("pitch_step", -12, 12)],
+           "formant": [("ratio", 0.4, 2.5), ("semitones", -36, 36)],
+           "filter_sweep": [("from", 20, 20000), ("to", 20, 20000), ("q", 0.3, 30), ("start", 0, 600),
+                            ("time", 0.001, 600)]}
+    for k, lo, hi in lim.get(o["op"], []):
         if k in o and not lo <= o[k] <= hi:
             raise ResoundError(f"{where} ({o['op']}): {k} must be {lo} to {hi}")
+    if o.get("curve", "linear") not in ("linear", "exp", "log"):
+        raise ResoundError(f"{where} ({o['op']}): curve is linear, exp or log")
+    if o["op"] == "saturate":
+        from .. import mixdsp
+        if o.get("mode", "soft") not in mixdsp.SAT_MODES:
+            raise ResoundError(f"{where} (saturate): mode is {', '.join(mixdsp.SAT_MODES)}")
+    if o["op"] == "stutter":
+        if ("rate" in o) == ("note" in o or "bpm" in o):
+            raise ResoundError(f"{where} (stutter): give rate (repeats per second), or bpm and note (e.g. 1/16)")
+        if "note" in o and ("bpm" not in o or o["note"] not in NOTE_DIV):
+            raise ResoundError(f"{where} (stutter): note is one of {', '.join(NOTE_DIV)}, with bpm")
+    if o["op"] == "filter_sweep":
+        if o["kind"] not in ("lowpass", "highpass"):
+            raise ResoundError(f"{where} (filter_sweep): kind is lowpass or highpass")
+        if o.get("poles", 4) not in (2, 4):
+            raise ResoundError(f"{where} (filter_sweep): poles is 2 or 4")
     if o["op"] == "crush" and not (o.get("bits") or o.get("rate")):
         raise ResoundError(f"{where} (crush): give bits, rate or both")
     if o["op"] == "stretch" and o.get("method", "auto") not in ("auto", "pv", "paul"):
@@ -369,6 +401,14 @@ class Renderer:
         return x
 
     def apply(self, o: dict, x: np.ndarray, name: str, j: int) -> np.ndarray:
+        from ..mixdsp import MixError
+
+        try:
+            return self._apply(o, x, name, j)
+        except (dsp.DSPError, MixError) as exc:
+            raise ResoundError(f"{name}: {o['op']}: {exc}") from None
+
+    def _apply(self, o: dict, x: np.ndarray, name: str, j: int) -> np.ndarray:
         sr, op = self.sr, o["op"]
         if len(x) == 0:
             return x
@@ -427,6 +467,25 @@ class Renderer:
         if op == "normalize":
             pk = float(np.max(np.abs(x)))
             return x * (10 ** (o.get("peak_db", -1.0) / 20) / pk) if pk > 0 else x
+        if op == "glide":
+            return dsp.glide(x, sr, o["to"], o.get("from", 0.0), o.get("start", 0.0), o.get("time"),
+                             o.get("curve", "exp"))
+        if op == "saturate":
+            from .. import mixdsp
+            return mixdsp.saturate(x, sr, o.get("mode", "soft"), o.get("drive", 12.0), o.get("mix", 1.0))
+        if op == "stutter":
+            rate = o["rate"] if "rate" in o else o["bpm"] / 60.0 * NOTE_DIV[o["note"]] / 4.0
+            return dsp.stutter(x, sr, rate, o["times"], o.get("length"), o.get("start", 0.0), o.get("shrink", 0.0),
+                               o.get("gain_step_db", 0.0), o.get("pitch_step", 0.0))
+        if op == "formant":
+            from . import world
+            try:
+                return world.formant(x, sr, o["ratio"], o.get("semitones", 0.0))
+            except world.WorldMissing as exc:
+                raise ResoundError(str(exc)) from None
+        if op == "filter_sweep":
+            return dsp.filter_sweep(x, sr, o["kind"], o["from"], o["to"], o.get("q", 4.0), o.get("start", 0.0),
+                                    o.get("time"), o.get("curve", "linear"), o.get("poles", 4))
         raise ResoundError(f"unknown op {op!r}")
 
     def output(self, o: dict) -> np.ndarray:

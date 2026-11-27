@@ -247,7 +247,7 @@ def cmd_resound(a) -> None:
         elif a.action == "features":
             x = CL._load_audio(a.sound, 44100)
             print(json.dumps(dsp.summarise(dsp.frame_features(x, 44100)), indent=2))
-    except (CL.ResoundError, json.JSONDecodeError, OSError) as exc:
+    except (CL.ResoundError, dsp.DSPError, json.JSONDecodeError, OSError) as exc:
         sys.exit(f"ve resound {a.action}: {exc}")
 
 

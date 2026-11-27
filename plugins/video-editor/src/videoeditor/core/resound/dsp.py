@@ -472,3 +472,94 @@ def cross(carrier: np.ndarray, modulator: np.ndarray, amount: float = 1.0, lifte
     y = istft(Xc * gain, len(carrier))
     pc, py = np.max(np.abs(carrier)), np.max(np.abs(y))
     return y * (pc / py) if py > 0 else y
+
+
+# ── ops added for hyperpop: glide, stutter, filter sweep ─────────────────────
+
+def _ramp(n: int, sr: int, start: float, time: float | None, curve: str) -> np.ndarray:
+    """0 before `start`, rising to 1 over `time` seconds (the rest of the sound if None), then held.
+    curve: linear, exp (fast then slow: most of the move early, like an 808 slide) or log (slow then fast)."""
+    t = np.arange(n) / sr
+    dur = (n / sr - start) if time is None else time
+    u = np.clip((t - start) / max(dur, 1e-6), 0.0, 1.0)
+    if curve == "exp":
+        return 1.0 - (1.0 - u) ** 3
+    if curve == "log":
+        return u ** 3
+    if curve == "linear":
+        return u
+    raise DSPError("curve is linear, exp or log")
+
+
+def glide(x: np.ndarray, sr: int, to: float, frm: float = 0.0, start: float = 0.0, time: float | None = None,
+          curve: str = "exp") -> np.ndarray:
+    """A pitch slide, played the way a sampler plays it: the sound is read at a rate that moves from `frm` to
+    `to` semitones, so the pitch and the speed move together (a slide up shortens what is left, a slide down
+    lengthens it). For an 808, slice a long tail. Linear interpolation between samples."""
+    n = len(x)
+    if n < 2:
+        return x.copy()
+    est = int(n * 2 ** (-min(frm, to) / 12.0)) + 2                  # the longest the result can be
+    st = frm + (to - frm) * _ramp(est, sr, start, time, curve)
+    pos = np.concatenate([[0.0], np.cumsum(2.0 ** (st / 12.0))[:-1]])
+    pos = pos[pos < n - 1]
+    k = pos.astype(int)
+    fr = pos - k
+    return (1 - fr) * x[k] + fr * x[k + 1]
+
+
+def stutter(x: np.ndarray, sr: int, rate: float, times: int, length: float | None = None, start: float = 0.0,
+            shrink: float = 0.0, gain_step_db: float = 0.0, pitch_step: float = 0.0) -> np.ndarray:
+    """A slice repeated: a grain of `length` s (default one period) taken at `start`, played `times` times at
+    `rate` repeats per second. `shrink` (0..0.9) makes each repeat and the gap before the next that much shorter
+    than the last, so the roll speeds up; `gain_step_db` and `pitch_step` (semitones) change each repeat."""
+    if rate <= 0 or times < 1:
+        raise DSPError("stutter needs rate > 0 and times >= 1")
+    if not 0.0 <= shrink <= 0.9:
+        raise DSPError("stutter shrink is 0 to 0.9")
+    period = 1.0 / rate
+    a = int(max(0.0, start) * sr)
+    base = x[a: a + int((length or period) * sr)]
+    if len(base) < 16:
+        raise DSPError("stutter: the grain is empty (start is past the end?)")
+    hits, at, p = [], 0.0, period
+    for k in range(times):
+        g = base[: max(16, int(min(len(base), p * sr)))]
+        if pitch_step:
+            g = pitch(g, pitch_step * k, sr)
+        g = fade(g * 10 ** (gain_step_db * k / 20), sr, 0.001, min(0.004, len(g) / sr / 4))
+        hits.append((int(at * sr), g))
+        at += p
+        p *= (1.0 - shrink)
+    n = max(i + len(g) for i, g in hits)
+    out = np.zeros(n)
+    for i, g in hits:
+        out[i: i + len(g)] += g
+    return out
+
+
+def filter_sweep(x: np.ndarray, sr: int, kind: str, frm: float, to: float, q: float = 4.0, start: float = 0.0,
+                 time: float | None = None, curve: str = "linear", poles: int = 4) -> np.ndarray:
+    """A resonant low-pass or high-pass whose cutoff moves from `frm` to `to` Hz (on a log-frequency scale)
+    over `time` seconds from `start`. Applied per STFT frame as the magnitude of an analog 2-pole section with
+    resonance `q`, squared for 4 poles; the resonant peak rides on the cutoff."""
+    if kind not in ("lowpass", "highpass"):
+        raise DSPError("filter_sweep kind is lowpass or highpass")
+    X = stft(x)
+    f = freqs(sr)
+    nf = X.shape[0]
+    hop_s = HOP / sr
+    t = np.arange(nf) * hop_s
+    dur = (len(x) / sr - start) if time is None else time
+    u = np.clip((t - start) / max(dur, 1e-6), 0.0, 1.0)
+    u = {"linear": u, "exp": 1 - (1 - u) ** 3, "log": u ** 3}.get(curve)
+    if u is None:
+        raise DSPError("curve is linear, exp or log")
+    fc = np.exp(np.log(frm) + (np.log(to) - np.log(frm)) * u)[:, None]
+    w = np.maximum(f[None, :], 1e-3) / fc
+    if kind == "highpass":
+        w = 1.0 / w
+    h = 1.0 / np.sqrt((1 - w ** 2) ** 2 + (w / q) ** 2)
+    if poles == 4:
+        h = h * (1.0 / np.sqrt((1 - w ** 2) ** 2 + (w / 0.707) ** 2))
+    return istft(X * h, len(x))
