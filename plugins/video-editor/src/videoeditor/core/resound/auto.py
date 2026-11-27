@@ -180,6 +180,7 @@ def match(corpus: list[tuple[Path, str]], out: Path, target: Path | None = None,
     return cl
 
 
+SORT_PARTS = ("hit", "body", "tail")
 SORT_KEYS = {"centroid": "centroid_hz", "flatness": "flatness", "level": "rms_db", "onset": "onset_max"}
 
 
@@ -189,6 +190,10 @@ def sort(corpus: list[tuple[Path, str]], out: Path, by: str = "centroid", parts=
     """Break every source at its onsets, keep the chosen parts, order them by one feature, lay them end to end."""
     if by not in SORT_KEYS:
         raise CL.ResoundError(f"sort by one of {', '.join(SORT_KEYS)}")
+    parts = tuple(parts)
+    bad = [p for p in parts if p not in SORT_PARTS]
+    if bad or not parts:
+        raise CL.ResoundError(f"parts are {', '.join(SORT_PARTS)} (a comma list), not {', '.join(bad) or 'none'}")
     files, pieces = {}, []
     for path, sid in corpus:
         path = Path(path).resolve()

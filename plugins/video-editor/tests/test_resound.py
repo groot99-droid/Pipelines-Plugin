@@ -283,6 +283,11 @@ class Auto(Tmp):
         self.assertEqual(vals, sorted(vals))
         self.assertEqual([o["id"] for o in cl["auto"]["order"]], ["t300", "t1200", "t3000"])
 
+    def test_sort_refuses_an_unknown_part(self):
+        src = self.wav("t.wav", tone(440, 0.6, 0.6, decay=0.15))
+        with self.assertRaisesRegex(CL.ResoundError, "parts are hit, body, tail"):
+            auto.sort([(src, "t")], self.dir / "s.json", parts=("60",), sr=SR)
+
 
 class Kit(Tmp):
     def test_kit_measures_a_root_and_compose_plays_it(self):

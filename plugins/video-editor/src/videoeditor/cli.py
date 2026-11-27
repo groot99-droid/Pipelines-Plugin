@@ -565,7 +565,7 @@ def main(argv: list[str] | None = None) -> None:
     q = rs.add_parser("sort", help="auto: break a corpus at its onsets and lay the pieces out in order of a feature")
     q.add_argument("--corpus", nargs="+", required=True, help="WAVs, each PATH or ID=PATH")
     q.add_argument("--by", default="centroid", choices=["centroid", "flatness", "level", "onset"])
-    q.add_argument("--parts", default="hit,body,tail")
+    q.add_argument("--parts", default="hit,body,tail", help="which part of each onset segment: comma list of hit, body, tail")
     q.add_argument("--descending", action="store_true")
     q.add_argument("--gap", type=float, default=0.05)
     q.add_argument("--name", default="sorted")
