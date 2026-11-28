@@ -1,4 +1,4 @@
-"""WORLD parts for `ve resound` (the vocoder `ve tune` uses; pyworld, optional extra `tune`): a pitched sound split
+"""WORLD parts for `au resound` (the vocoder `au tune` uses; pyworld, optional extra `tune`): a pitched sound split
 into its pitch curve, its spectral envelope and its aperiodicity (the noise share per frequency), each one
 audible on its own and swappable between sounds."""
 from __future__ import annotations
@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 FRAME_MS = 5.0
-INSTALL = "WORLD parts need pyworld: pip install pyworld (or 'videoeditor[tune]')"
+INSTALL = "WORLD parts need pyworld: pip install pyworld (or 'audiotools[tune]')"
 
 
 class WorldMissing(Exception):
@@ -102,7 +102,7 @@ def swap(target: np.ndarray, sr: int, f0_from: np.ndarray | None = None, env_fro
 
 def warp(env: np.ndarray, ratio: float) -> np.ndarray:
     """Move a spectral envelope (frames, bins) along frequency by `ratio`: above 1 the formants rise (smaller,
-    chipmunk), below 1 they fall (bigger, demonic). The pitch is untouched. Used by `ve vocal` too."""
+    chipmunk), below 1 they fall (bigger, demonic). The pitch is untouched. Used by `au vocal` too."""
     bins = env.shape[1]
     src = np.arange(bins) / ratio
     k = np.clip(np.floor(src).astype(int), 0, bins - 1)

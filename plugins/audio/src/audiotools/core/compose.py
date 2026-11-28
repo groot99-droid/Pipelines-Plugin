@@ -1,4 +1,4 @@
-"""`ve compose`: write a short piece of music and render every part as its own stem, with the MIDI beside it.
+"""`au compose`: write a short piece of music and render every part as its own stem, with the MIDI beside it.
 
     arrange  a key, a tempo, a style and a chord progression (chord symbols "Am F C G" or numerals "i VI III VII",
              one chord per bar) become note events for four parts: drums, bass, chords and lead. The notes are
@@ -16,7 +16,7 @@
              mix.wav (exactly their sum), song.mid (one track per part, drums on channel 10) and midi/<part>.mid
     check    the "scope": every stem is read back from disk and measured (peak, RMS, clipped samples, silence);
              the mix is nulled against the sum of the stems; its loudness (ffmpeg ebur128) and its stereo
-             correlation are measured; the lead stem's pitch is tracked (YIN, from ve tune) and its key detected
+             correlation are measured; the lead stem's pitch is tracked (YIN, from au tune) and its key detected
              and compared with the one asked for; and scope.png draws the arrangement as a piano roll, each stem's
              waveform and a goniometer of the mix. Read scope.png and spectrum.png: they are how you hear it.
 
@@ -35,7 +35,7 @@ from pathlib import Path
 
 import numpy as np
 
-from videoeditor.core import tune as T
+from audiotools.core import tune as T
 
 PARTS = ("drums", "bass", "chords", "lead")
 STEPS = 16                                  # sixteenth notes per 4/4 bar
@@ -804,7 +804,7 @@ def load_kit(path: Path, sr: int) -> dict:
         pk = float(np.max(np.abs(y))) if y.size else 0.0
         if pk <= 0:
             raise ComposeError(f"kit slot {slot!r}: {wav} is silent")
-        # A ve resound output carries its lineage in a JSON beside it: keep the sources it was cut from.
+        # A au resound output carries its lineage in a JSON beside it: keep the sources it was cut from.
         sources = []
         side = wav.with_suffix(".json")
         if side.is_file():
@@ -1014,7 +1014,7 @@ def lufs(path: Path) -> float | None:
 
 
 def key_check(lead: np.ndarray, sr: int, key: Key, ref: float) -> dict:
-    """Track the lead stem's pitch the way ve tune does: how much of what it sounds lands on the key's notes,
+    """Track the lead stem's pitch the way au tune does: how much of what it sounds lands on the key's notes,
     and which major or minor key it most resembles (a mode's melody reads as its parent or relative key)."""
     f0, _ = T.yin(lead, sr)
     f0 = np.where(f0 > 0, f0 * 440.0 / ref, 0.0)                     # judge against the song's own A4
@@ -1233,7 +1233,7 @@ def compose(out_dir: Path, opts: Options) -> dict:
 
 
 def render_report(r: dict) -> str:
-    lines = [f"ve compose: {r['title']} — {r['style']}, {r['key']}, {r['tempo']:g} bpm, seed {r['seed']}, "
+    lines = [f"au compose: {r['title']} — {r['style']}, {r['key']}, {r['tempo']:g} bpm, seed {r['seed']}, "
              f"{r['bars']} bars, {r['seconds']} s",
              "  sections: " + "  ".join(f"{s['name']} {s['bars']} ({', '.join(s['parts'])})" for s in r["sections"]),
              "  progression: " + " ".join(r["progression"])]

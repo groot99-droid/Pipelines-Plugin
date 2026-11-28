@@ -10,7 +10,6 @@ dependencies = ["numpy", "pillow"]
 speech = ["faster-whisper"]
 speech-plus = ["faster-whisper", "whisperx"]   # tighter word timing + optional speaker labels (several GB: torch)
 stems = ["demucs>=4.1"]                        # Demucs stem separation (torch)
-tune = ["pyworld"]                             # ve tune: WORLD vocoder for pitch correction (MIT)
 animations = ["manim"]
 publish = ["requests", "keyring"]                # ve publish: HTTP client + OS keyring for tokens
 dev = ["pytest", "requests"]

@@ -1,9 +1,9 @@
-"""Write a kit.json for `ve compose --kit` from local WAVs (rebuilt sounds or any others).
+"""Write a kit.json for `au compose --kit` from local WAVs (rebuilt sounds or any others).
 
-    ve resound kit kit.json kick=hit.wav snare=snap.wav bass=drone.wav:A1 lead=meow.wav
+    au resound kit kit.json kick=hit.wav snare=snap.wav bass=drone.wav:A1 lead=meow.wav
 
 A drum slot (kick, snare, hat, ohat, crash) takes the file as it is. A pitched slot (bass, chords, lead) needs a
-root note; when none is given it is measured with YIN (ve tune's tracker) as the median pitch of the voiced
+root note; when none is given it is measured with YIN (au tune's tracker) as the median pitch of the voiced
 frames, and the kit records that it was measured and how much of the sound was voiced. Paths in the kit are
 relative to it, and every file's sha256 is recorded, so compose refuses a file that has changed since."""
 from __future__ import annotations

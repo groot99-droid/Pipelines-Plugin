@@ -21,7 +21,7 @@ class Doctor(unittest.TestCase):
         rep = doctor.report()
         self.assertEqual(set(rep["tools"]) >= {"ffmpeg", "ffprobe", "node", "npm"}, True)
         self.assertIn("numpy", rep["required_python"])
-        self.assertEqual(set(rep["optional_python"]), {"faster_whisper", "whisperx", "demucs", "pyworld", "requests", "keyring"})
+        self.assertEqual(set(rep["optional_python"]), {"faster_whisper", "whisperx", "demucs", "requests", "keyring"})
         for o in rep["optional_python"].values():
             self.assertTrue(o["extra"].startswith("videoeditor["))     # names the pip extra that adds it
             self.assertTrue(o["pip"])                                  # and the package to install directly

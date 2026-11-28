@@ -46,8 +46,8 @@ def _own_envelope(x: np.ndarray, sr: int, windows: int = 60) -> list[dict]:
 
 
 def _pitched(x: np.ndarray, sr: int) -> float:
-    """The share of 10 ms frames (above -45 dBFS) with a clear pitch, by YIN (ve tune's tracker)."""
-    from videoeditor.core import tune as T
+    """The share of 10 ms frames (above -45 dBFS) with a clear pitch, by YIN (au tune's tracker)."""
+    from audiotools.core import tune as T
 
     f0, _ = T.yin(x[: sr * 30], sr)
     return float((f0 > 0).mean()) if f0.size else 0.0
@@ -127,7 +127,7 @@ def plan(path: Path, source_id: str, sr: int = 44100, ways=DEFAULT_WAYS, analysi
             for st in stems:
                 add(f"stem_{st}", (0, dur), layer=f"stem:{st}")
         except ImportError:
-            info["skipped"]["stems"] = "stem layers need Demucs: pip install 'videoeditor[stems]'"
+            info["skipped"]["stems"] = "stem layers need Demucs: pip install 'audiotools[stems]'"
     if not slices:
         raise CL.ResoundError("nothing to break: every way was skipped")
     cl = {"version": 1, "kind": "resound-cutlist", "sr": sr, "seed": seed, "mode": "break",
@@ -171,7 +171,7 @@ def break_sound(path: Path, out_dir: Path, source_id: str | None = None, **kw) -
 
 def render_report(info: dict) -> str:
     f = info["features"]
-    lines = [f"ve resound break: {info['id']} ({info['seconds']} s): centroid {f.get('centroid_hz')} Hz, "
+    lines = [f"au resound break: {info['id']} ({info['seconds']} s): centroid {f.get('centroid_hz')} Hz, "
              f"flatness {f.get('flatness')}, pitched {info.get('pitched_share', 'n/a')}"]
     if "time" in info:
         t = info["time"]

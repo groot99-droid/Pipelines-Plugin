@@ -1,4 +1,4 @@
-"""Tests for sound-library/resound.py, the catalog side of `ve resound`: ids and sha256 are checked against a
+"""Tests for sound-library/resound.py, the catalog side of `au resound`: ids and sha256 are checked against a
 catalog before anything is cut, a guided cut list starts from the catalog, a render runs listen.py on every
 output, and nothing is written beside the originals. Everything runs on a catalog and WAVs generated into a
 temporary folder; the steps that need ffmpeg (listen.py) are skipped without it. Needs numpy."""
@@ -27,7 +27,7 @@ SR = 22050
 @unittest.skipUnless(HAVE_NUMPY, "resound.py needs numpy")
 class Resound(unittest.TestCase):
     def setUp(self):
-        from videoeditor.core import tune as T
+        from audiotools.core import tune as T
 
         self._td = tempfile.TemporaryDirectory()
         root = Path(self._td.name)

@@ -1,4 +1,4 @@
-"""Shared numpy processors for `ve vocal` and `ve mix`: zero-phase EQ curves applied in the frequency domain,
+"""Shared numpy processors for `au vocal` and `au mix`: zero-phase EQ curves applied in the frequency domain,
 envelope followers and compressors run at a 1 ms block rate, saturation with oversampling, a true-peak limiter,
 and the meters (BS.1770 integrated loudness, true peak by 4x oversampling, L/R correlation).
 

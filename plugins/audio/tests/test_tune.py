@@ -1,4 +1,4 @@
-"""`ve tune`: keys, pitch tracking, the correction curve, the report, and (when pyworld is installed) the
+"""`au tune`: keys, pitch tracking, the correction curve, the report, and (when pyworld is installed) the
 WORLD render and the remix. Everything runs on synthetic voices written to temporary folders; Demucs is faked."""
 import _paths  # noqa: F401  (puts src/ on sys.path)
 
@@ -14,8 +14,8 @@ from unittest import mock
 
 import numpy as np
 
-from videoeditor import cli, doctor
-from videoeditor.core import tune as T
+from audiotools import cli, doctor
+from audiotools.core import tune as T
 
 SR = 22050
 HAVE_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
@@ -312,7 +312,7 @@ class Job(unittest.TestCase):
     def test_cli_error_exits_cleanly(self):
         with self.assertRaises(SystemExit) as cm:
             cli.main(["tune", str(self.vocal), "--key", "H major", "--report"])
-        self.assertIn("ve tune:", str(cm.exception.code))
+        self.assertIn("au tune:", str(cm.exception.code))
 
     @unittest.skipUnless(HAVE_WORLD, "pyworld is not installed (extra: tune)")
     def test_robotic_snap(self):
@@ -366,7 +366,7 @@ class Job(unittest.TestCase):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(self.vocal), "-af", "pan=stereo|c0=c0|c1=c0",
                         str(stereo_vocal)], check=True)
         fake = mock.Mock(return_value={"vocals": stereo_vocal, "no_vocals": backing})
-        with mock.patch("videoeditor.core.stems.separate", fake):
+        with mock.patch("audiotools.core.stems.separate", fake):
             rep = T.tune(self.vocal, self.tmp / "mix.wav",
                          self.opts(key="C major", speed_ms=0, separate=True))
         self.assertEqual(fake.call_args.args[2], ["vocals", "no_vocals"])
@@ -382,7 +382,9 @@ class Job(unittest.TestCase):
 
 class Doctor(unittest.TestCase):
     def test_lists_pyworld(self):
-        self.assertIn("pyworld", doctor.report()["optional_python"])
+        rep = doctor.report()
+        self.assertIn("pyworld", rep["optional"])
+        self.assertIn("demucs", rep["optional"])
 
 
 if __name__ == "__main__":

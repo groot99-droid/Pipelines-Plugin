@@ -1,4 +1,4 @@
-"""Pictures for `ve resound` (numpy and Pillow): a spectrogram with readable axes (seconds, Hz on a log scale),
+"""Pictures for `au resound` (numpy and Pillow): a spectrogram with readable axes (seconds, Hz on a log scale),
 the before-and-after strip of every operation on a slice, and the lineage diagram (which slices of which
 sources made which output). These are how an assistant looks at what it cannot hear."""
 from __future__ import annotations

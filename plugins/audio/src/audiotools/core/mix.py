@@ -1,4 +1,4 @@
-"""`ve mix`: stems in, a master out, and every decision written down in a mix JSON.
+"""`au mix`: stems in, a master out, and every decision written down in a mix JSON.
 
     stems     each with a level (dB), a pan (-1..1; a stereo stem is balanced) and a role: vocal, beat or other
     duck      the beat stems are turned down while the vocal sings (sidechain: the vocal stems are the key);
@@ -291,7 +291,7 @@ def scope_picture(path: Path, stems: dict, master: np.ndarray, sr: int, duck_gai
     x0, x1 = 120, W - 20
     cols = x1 - x0
     r = rep["result"]
-    d.text((x0, 10), f"ve mix  ·  {r['lufs']} LUFS (target {r['target_lufs']})  ·  true peak {r['true_peak_db']} dBTP  ·  "
+    d.text((x0, 10), f"au mix  ·  {r['lufs']} LUFS (target {r['target_lufs']})  ·  true peak {r['true_peak_db']} dBTP  ·  "
                      f"L/R correlation {r['correlation']}  ·  {r['seconds']} s", fill=(230, 230, 230))
 
     def lane(i, x, label, col, scale=None):
@@ -368,7 +368,7 @@ def scope_picture(path: Path, stems: dict, master: np.ndarray, sr: int, duck_gai
 
 def render_report(rep: dict) -> str:
     r = rep["result"]
-    L = [f"ve mix -> {rep['files']['mix']}"]
+    L = [f"au mix -> {rep['files']['mix']}"]
     for k, s in rep["stems"].items():
         L.append(f"  {k:<12} {s['role']:<6} {s['lufs']} LUFS, true peak {s['true_peak_db']} dBTP")
     if rep["duck"]:

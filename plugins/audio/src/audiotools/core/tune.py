@@ -1,4 +1,4 @@
-"""`ve tune`: pitch correction for a sung vocal, from a gentle nudge to the hard robotic snap.
+"""`au tune`: pitch correction for a sung vocal, from a gentle nudge to the hard robotic snap.
 
     analyse  ffmpeg decodes to mono; YIN (numpy) tracks the pitch every 10 ms
     key      the key you name ("A minor", "F# major", "C D E G A"), or one detected from the vocal
@@ -16,7 +16,7 @@
              original pitch in grey, the corrected in orange, the scale's notes as lines
 
 `--report` analyses only, writes no audio, and needs neither pyworld nor Demucs.
-Nothing here touches the network. Install: pip install pyworld (or 'videoeditor[tune]').
+Nothing here touches the network. Install: pip install pyworld (or 'audiotools[tune]').
 """
 from __future__ import annotations
 
@@ -386,7 +386,7 @@ def _pyworld():
     try:
         import pyworld
     except ImportError:
-        raise TuneError("pitch correction needs pyworld: pip install pyworld  (or 'videoeditor[tune]'); "
+        raise TuneError("pitch correction needs pyworld: pip install pyworld  (or 'audiotools[tune]'); "
                         "--report works without it") from None
     return pyworld
 
@@ -525,7 +525,7 @@ def tune(src: Path, out: Path | None, opts: Options) -> dict:
 
     vocal_path, backing_path = src, None
     if opts.separate:
-        from videoeditor.core import stems
+        from audiotools.core import stems
 
         got = stems.separate(src, opts.stems_dir or out.parent / "stems", ["vocals", "no_vocals"])
         vocal_path, backing_path = got["vocals"], got["no_vocals"]

@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- Playbook `src/videoeditor/recipes/playbooks/music.md` (read before resound, compose --kit, vocal or mix work):
+- **The audio tools moved to the audio plugin.** `ve tune`, `compose`, `resound`, `vocal` and `mix` (with their
+  tests, docs and the music field notes) are now `au tune`, `au compose`, `au resound`, `au vocal` and `au mix`,
+  unchanged; `ve <cmd>` prints where each went. `ve separate` stays. `core/stems.py` is shared byte for byte with
+  the audio plugin (a test in each checks), and its install hint is now `pip install 'demucs>=4.1'`. The `tune`
+  extra is gone from this plugin. The entries below that name a moved command describe it before the move.
+- Playbook `music.md` (now in the audio plugin) (read before resound, compose --kit, vocal or mix work):
   fit the music to the voice (tempo, key, `--ref`) rather than stretching or shifting a vocal; start from
   `natural` and `streaming`; the traps met so far and the recombination techniques that worked. The skill points
   to it.

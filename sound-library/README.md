@@ -129,7 +129,7 @@ author is content to send:
 
 ## Break sounds apart and rebuild them
 
-`resound.py` is the catalog side of `ve resound` (the video-editor plugin, which takes only file paths). It
+`resound.py` is the catalog side of `au resound` (the audio plugin, which takes only file paths). It
 takes sounds apart, stresses the pieces and splices them into new sounds, choosing sources by catalog id, and
 every step is written into a cut list (JSON) in which each slice carries its source's id and sha256:
 
@@ -154,10 +154,10 @@ python -I sound-library/resound.py kit sound-library/rebuilt/kit/kit.json kick=<
   with its spectrogram, a before-and-after picture of every op per slice, and `lineage.png`.
 - `match` and `sort` are the auto modes (concatenative synthesis toward a target or contour, and pieces in
   order of a feature); they write the same kind of cut list, then render it.
-- `kit` writes a kit for `ve compose --kit` (drum slots, and pitched slots with a root note, measured if not
-  given): `python plugins/video-editor/bin/ve.py compose -o <dir> --kit <kit.json>`.
+- `kit` writes a kit for `au compose --kit` (drum slots, and pitched slots with a root note, measured if not
+  given): `python plugins/audio/bin/au.py compose -o <dir> --kit <kit.json>`.
 
-The ops and the cut-list format are in the video-editor plugin's README. The sounds must be on disk first
+The ops and the cut-list format are in the audio plugin's README. The sounds must be on disk first
 (`library.py fetch --id <id> --dry-run`, then without). Originals are only read: everything goes under
 `sound-library/rebuilt/` (not versioned). Needs numpy and ffmpeg; pyworld for the WORLD parts and Demucs for
 stems are optional. Nothing is sent anywhere.

@@ -7,7 +7,7 @@
     python -I sound-library/resound.py sort <name> --corpus <id> ... [--by centroid]
     python -I sound-library/resound.py kit <kit.json> SLOT=PATH[:ROOT] ...
 
-This is the catalog side of `ve resound` (the video-editor plugin), which takes only file paths. Here a sound is
+This is the catalog side of `au resound` (the audio plugin), which takes only file paths. Here a sound is
 named by its catalog id; its file must be on disk (`library.py fetch --id <id>`, after a --dry-run); its sha256 is
 checked against the catalog before anything is cut, and every slice of a cut list carries the id and the sha256.
 
@@ -31,7 +31,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python -I` leaves the script's folder off sys.path
-sys.path.insert(0, str(HERE.parent / "plugins" / "video-editor" / "src"))
+sys.path.insert(0, str(HERE.parent / "plugins" / "audio" / "src"))
 
 import library  # noqa: E402
 import listen as L  # noqa: E402
@@ -49,7 +49,7 @@ def slug(text):
 
 def source(sound_id, catalog=None, files=library.FILES):
     """(path, entry) for a catalog id whose file is on disk and matches the catalog's sha256."""
-    from videoeditor.core.resound import cutlist as CL
+    from audiotools.core.resound import cutlist as CL
 
     data = catalog if catalog is not None else library.load()
     entry = library.by_id(data).get(sound_id)
@@ -80,7 +80,7 @@ def _listen(path, out_dir, catalog):
 
 def do_break(ids, ways, stems, out_root, n_bands=4, n_regions=4, listen_pieces=True, catalog=None,
              files=library.FILES):
-    from videoeditor.core.resound import breaker
+    from audiotools.core.resound import breaker
 
     data = catalog if catalog is not None else library.load()
     results = []
@@ -142,7 +142,7 @@ def check_ids(cl, catalog=None, files=library.FILES):
 
 def do_render(cuts, out_dir=None, listen_outputs=True, catalog=None, files=library.FILES):
     import os
-    from videoeditor.core.resound import cutlist as CL
+    from audiotools.core.resound import cutlist as CL
 
     data = catalog if catalog is not None else library.load()
     cuts = Path(cuts).resolve()
@@ -209,7 +209,7 @@ def main(argv=None):
     p.add_argument("slots", nargs="+")
     a = ap.parse_args(argv)
 
-    from videoeditor.core.resound import auto, breaker, cutlist as CL, kit as K
+    from audiotools.core.resound import auto, breaker, cutlist as CL, kit as K
 
     try:
         L.need_ffmpeg()

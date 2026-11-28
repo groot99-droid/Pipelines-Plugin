@@ -1,4 +1,4 @@
-"""The signal processing behind `ve resound`, in numpy: STFT, features, onsets, HPSS, band masks, and the stress
+"""The signal processing behind `au resound`, in numpy: STFT, features, onsets, HPSS, band masks, and the stress
 operations (stretch, freeze, pitch, crush, reverse, granulate, cross-synthesis). Everything that draws random
 numbers takes a numpy Generator, so a render is the same every time."""
 from __future__ import annotations

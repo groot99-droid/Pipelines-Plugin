@@ -1,4 +1,4 @@
-"""`ve compose`: chords and keys, the arrangement, the MIDI file, the synthesiser, the render and its checks, the
+"""`au compose`: chords and keys, the arrangement, the MIDI file, the synthesiser, the render and its checks, the
 song.json round trip and the CLI. Renders are short and at 22.05 kHz, in temporary folders."""
 import _paths  # noqa: F401  (puts src/ on sys.path)
 
@@ -12,8 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
-from videoeditor import cli
-from videoeditor.core import compose as C
+from audiotools import cli
+from audiotools.core import compose as C
 
 HAVE_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
 SR = 22050
@@ -299,7 +299,7 @@ class TestRender(unittest.TestCase):
         self.assertEqual(rep["key"], "D dorian")
         with self.assertRaises(SystemExit) as cm:
             cli.main(["compose", "-o", str(self.tmp / "x"), "--key", "C D E"])
-        self.assertIn("ve compose:", str(cm.exception.code))
+        self.assertIn("au compose:", str(cm.exception.code))
 
 
 class TestHyperpop(unittest.TestCase):
@@ -333,7 +333,7 @@ class TestHyperpop(unittest.TestCase):
     def test_808_slides_from_the_last_note(self):
         # A slow slide, so YIN's 50 ms windows can follow it: from A1 (55 Hz) up to A2 (110 Hz).
         y = C.render_note("808", 45, 1.2, 1.0, SR, glide_from=33, glide_s=0.6)
-        from videoeditor.core import tune as T
+        from audiotools.core import tune as T
         f0, _ = T.yin(y, SR, fmin=40)
         early = f0[1:3][f0[1:3] > 0]
         late = f0[80:100][f0[80:100] > 0]
@@ -359,7 +359,7 @@ class TestHyperpop(unittest.TestCase):
             self.assertTrue(any("150-170" in w for w in slow["warnings"]))
 
     def test_kit_only_refuses_a_missing_slot_and_keeps_lineage(self):
-        from videoeditor.core import tune as T
+        from audiotools.core import tune as T
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)
             t = np.arange(int(0.4 * SR)) / SR

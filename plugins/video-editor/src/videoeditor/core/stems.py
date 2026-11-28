@@ -1,11 +1,11 @@
 """Optional stem separation with Demucs (maintained fork, PyPI `demucs>=4.1`).
 
-Two uses inside the recipes:
-  * `ve transcribe --clean-speech`: transcribe the vocals stem when music sits under speech.
-  * `ve find --stem drums`: detect impacts on an isolated drum stem instead of the full mix.
+Shared, byte for byte, by the video-editor plugin (`ve separate`, `ve transcribe --clean-speech`, `ve find --stem
+drums`) and the audio plugin (`au separate`, `au tune --separate`, `au resound` stem layers); a test in each keeps
+the two copies identical, so change both together.
 
 Stems are cached under <edit>/stems/ per source and model. CPU time is roughly 1.5x the track length
-(Demucs README), so this is always opt-in. Install: pip install 'videoeditor[stems]'.
+(Demucs README), so this is always opt-in. Install: pip install 'demucs>=4.1'.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def separate(media: Path, out_dir: Path, stems: list[str], *, model: str = DEFAU
     try:
         import demucs.api
     except ImportError:
-        raise SystemExit("stem separation needs demucs: pip install 'videoeditor[stems]'") from None
+        raise SystemExit("stem separation needs demucs: pip install 'demucs>=4.1'") from None
 
     out_dir.mkdir(parents=True, exist_ok=True)
     key = _cache_key(media, model)

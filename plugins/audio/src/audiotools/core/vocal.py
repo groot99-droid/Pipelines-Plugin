@@ -1,4 +1,4 @@
-"""`ve vocal`: a studio vocal chain, written down as a chain JSON the way a cut list writes down a rebuilt sound.
+"""`au vocal`: a studio vocal chain, written down as a chain JSON the way a cut list writes down a rebuilt sound.
 
     chain     {"kind": "vocal-chain", "version": 1, "preset", "sr", "key", "ref", "bpm", "seed",
                "stages": [ten stages, in the order below, each {"stage": name, "on": bool, ...settings}],
@@ -6,7 +6,7 @@
               typo cannot silently do nothing. The same take through the same chain gives the same file.
     stages    1 cleanup     high-pass (80-100 Hz), gain staging to a working level, a noise gate, optional
                             gentle spectral noise reduction
-              2 pitch       ve tune: from a natural nudge (speed 60-120 ms) to the hard snap (0 ms), in the key
+              2 pitch       au tune: from a natural nudge (speed 60-120 ms) to the hard snap (0 ms), in the key
               3 eq          subtractive bells: mud at 200-400 Hz, boxiness at 500-900 Hz
               4 air         a high shelf at 10-12 kHz, plus an optional harmonic exciter
               5 deess       split-band de-essing at 5-9 kHz, after the air boost that makes it necessary
@@ -15,14 +15,14 @@
               8 double      detuned, delayed copies panned wide (optionally formant-shifted, WORLD)
               9 harmony     copies moved by scale steps in the key (third, fifth, octave), WORLD
              10 effects     delay throws on phrase ends, reverb, a formant shift of the lead, and vocal chops
-                            written as a resound cut list and rendered through ve resound
+                            written as a resound cut list and rendered through au resound
     checks    for every stage a before-and-after spectrogram, the sibilance band (5-9 kHz) level, loudness,
-              true peak and clipped samples; the compressors' gain reduction; ve tune's pitch picture;
+              true peak and clipped samples; the compressors' gain reduction; au tune's pitch picture;
               and for the result, LUFS (numpy and ffmpeg), true peak, clipped samples and L/R correlation
 
 The pictures and numbers say what changed. They are not a listening test: say what they show, never that
 it was heard. Needs numpy and ffmpeg; the pitch and harmony stages and formant shifts need pyworld
-(pip install pyworld, or 'videoeditor[tune]'). Takes file paths only; touches no network.
+(pip install pyworld, or 'audiotools[tune]'). Takes file paths only; touches no network.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from . import tune as T
 KIND = "vocal-chain"
 SIB = (5000.0, 9000.0)
 MAX_SECONDS = 600.0
-PYWORLD_HINT = "needs pyworld: pip install pyworld (or 'videoeditor[tune]')"
+PYWORLD_HINT = "needs pyworld: pip install pyworld (or 'audiotools[tune]')"
 
 
 class VocalError(Exception):
@@ -304,11 +304,11 @@ class World:
         return y * (r0 / r1) if r1 > 0 else y
 
 
-from .resound.world import warp  # noqa: E402  (shared with ve resound's formant op)
+from .resound.world import warp  # noqa: E402  (shared with au resound's formant op)
 
 
 def formant_shift(x: np.ndarray, sr: int, ratio: float, semitones: float = 0.0) -> np.ndarray:
-    """A formant shift through WORLD, optionally with a pitch shift; shared with `ve resound`'s formant op."""
+    """A formant shift through WORLD, optionally with a pitch shift; shared with `au resound`'s formant op."""
     w = World(x, sr)
     f0 = np.where(w.f0 > 0, w.f0 * 2.0 ** (semitones / 12.0), 0.0) if semitones else None
     return w.render(f0, ratio)
@@ -473,7 +473,7 @@ def st_pitch(x, s, ctx):
     before = T.cents_off(np.where(f0 > 0, f0 / shift, 0), pcs)
     after = T.cents_off(np.where(target > 0, target / shift, 0), pcs)
     png = ctx.out / "pitch.png"
-    T.pitch_picture(f0, target, pcs, png, f"ve vocal pitch: {ctx.key_name}, speed {s['speed_ms']:g} ms, "
+    T.pitch_picture(f0, target, pcs, png, f"au vocal pitch: {ctx.key_name}, speed {s['speed_ms']:g} ms, "
                     f"amount {s['amount']:g}")
     return y, {"key": ctx.key_name, "ref_cents": ctx.ref_cents, "cents_before": before, "cents_after": after,
                "picture": str(png)}
@@ -652,7 +652,7 @@ def st_effects(x, s, ctx):
 def write_chops(lead: np.ndarray, sr: int, count: int, semitones: float, ctx) -> dict:
     """Vocal chops for the beat: the processed dry lead is written as chops/lead.wav, its `count` loudest
     syllables (from onsets) become slices of a resound cut list (chops/cuts.json) pitched by `semitones`, one
-    output places them on an eighth-note grid, and ve resound renders it into chops/render/."""
+    output places them on an eighth-note grid, and au resound renders it into chops/render/."""
     from .resound import cutlist as CL, dsp
 
     d = ctx.out / "chops"
@@ -678,7 +678,7 @@ def write_chops(lead: np.ndarray, sr: int, count: int, semitones: float, ctx) ->
                        "band": None, "layer": "full", "ops": ops + [{"op": "fade", "in": 0.003, "out": 0.02}]})
         place.append({"slice": slices[-1]["name"], "at": round(len(place) * step, 4)})
     cl = {"kind": "resound-cutlist", "version": 1, "sr": sr, "seed": ctx.chain["seed"], "mode": "guided",
-          "note": "vocal chops written by ve vocal from the processed lead; edit and re-render with ve resound",
+          "note": "vocal chops written by au vocal from the processed lead; edit and re-render with au resound",
           "files": {sha: "lead.wav"}, "slices": slices,
           "outputs": [{"name": "chops", "place": place, "ops": [], "peak_db": -3.0}]}
     cuts = d / "cuts.json"
@@ -829,7 +829,7 @@ def _json(o):
 
 
 def render_report(c: dict) -> str:
-    L = [f"ve vocal: {c['take']} ({c['preset'] or 'custom chain'}) -> {Path(c['files']['vocal']).parent}"]
+    L = [f"au vocal: {c['take']} ({c['preset'] or 'custom chain'}) -> {Path(c['files']['vocal']).parent}"]
     for r in c["stages"]:
         if not r["on"]:
             L.append(f"  {r['n']:>2}. {r['stage']:<9} off")
@@ -870,7 +870,7 @@ def render_report(c: dict) -> str:
 
 # ── a synthetic voice, for tests and as a clearly labelled placeholder ───────
 
-PLACEHOLDER_LABEL = "SYNTHETIC PLACEHOLDER VOICE (generated by ve vocal placeholder; not a person singing)"
+PLACEHOLDER_LABEL = "SYNTHETIC PLACEHOLDER VOICE (generated by au vocal placeholder; not a person singing)"
 
 
 def synthetic_take(sr: int = 44100, seed: int = 3, bpm: float = 150.0, bars: int = 4, detune_cents: float = 30.0):

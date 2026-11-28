@@ -1,4 +1,4 @@
-"""`ve vocal` and the shared processors in mixdsp: the meters (BS.1770 loudness against ffmpeg, true peak), the
+"""`au vocal` and the shared processors in mixdsp: the meters (BS.1770 loudness against ffmpeg, true peak), the
 curves, the compressor and limiter, the chain (validation, presets, determinism), each stage's effect measured on
 a synthetic voice, the pictures and checks, the chops written as a resound cut list, and the CLI. Everything is
 synthesised into temporary folders; the WORLD stages (pitch, harmony, formant doubles) skip without pyworld."""
@@ -19,11 +19,11 @@ from pathlib import Path
 
 import numpy as np
 
-from videoeditor import cli
-from videoeditor.core import mixdsp as M
-from videoeditor.core import tune as T
-from videoeditor.core import vocal as V
-from videoeditor.core.resound import cutlist as CL
+from audiotools import cli
+from audiotools.core import mixdsp as M
+from audiotools.core import tune as T
+from audiotools.core import vocal as V
+from audiotools.core.resound import cutlist as CL
 
 SR = 22050
 try:
@@ -301,7 +301,7 @@ class RunWorld(unittest.TestCase):
         f0b, _ = T.yin(up, SR)
         both = (f0a > 0) & (f0b > 0)
         self.assertLess(np.median(np.abs(1200 * np.log2(f0b[both] / f0a[both]))), 30)
-        from videoeditor.core.resound import dsp
+        from audiotools.core.resound import dsp
         ca = np.median(dsp.frame_features(x, SR)["centroid_hz"])
         cb = np.median(dsp.frame_features(up, SR)["centroid_hz"])
         self.assertGreater(cb, ca * 1.1)

@@ -1,4 +1,4 @@
-"""The cut list: the one file every `ve resound` mode writes and the only thing a render reads.
+"""The cut list: the one file every `au resound` mode writes and the only thing a render reads.
 
     {
       "version": 1, "kind": "resound-cutlist", "sr": 44100, "seed": 1, "mode": "guided",
@@ -286,7 +286,7 @@ def load(path: Path) -> dict:
 # ── rendering ────────────────────────────────────────────────────────────────
 
 def _load_audio(path: Path, sr: int) -> np.ndarray:
-    from videoeditor.core import tune as T
+    from audiotools.core import tune as T
 
     try:
         return T.load_mono(path, sr)
@@ -358,7 +358,7 @@ class Renderer:
         return y
 
     def _stem(self, sha: str, name: str) -> np.ndarray:
-        from videoeditor.core import stems
+        from audiotools.core import stems
 
         out = (self.cache_dir or self.base / ".stems")
         try:
@@ -527,7 +527,7 @@ def render(cutlist_path: Path, out_dir: Path, write_slices: bool = True, slice_p
     """Render every output of a cut list into out_dir: outputs/<name>.wav, .png (spectrogram) and .json (report
     and lineage); slices/<name>.wav; pictures/<slice>.png (before and after each operation); lineage.png; and
     render.json, the summary."""
-    from videoeditor.core import tune as T
+    from audiotools.core import tune as T
 
     cutlist_path = Path(cutlist_path)
     cl = load(cutlist_path)
@@ -600,7 +600,7 @@ def render(cutlist_path: Path, out_dir: Path, write_slices: bool = True, slice_p
 
 
 def render_report(rep: dict) -> str:
-    lines = [f"ve resound render: {rep['cutlist']} -> {rep['out']} (seed {rep['seed']}, {rep['mode']})"]
+    lines = [f"au resound render: {rep['cutlist']} -> {rep['out']} (seed {rep['seed']}, {rep['mode']})"]
     for name, o in rep["outputs"].items():
         lines.append(f"  {name}: {o['seconds']} s, peak {o['peak_db']} dB, rms {o['rms_db']} dB, "
                      f"centroid {o.get('centroid_hz')} Hz, flatness {o.get('flatness')}"

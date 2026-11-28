@@ -16,7 +16,7 @@ Where a tool's skills and agents live depends on how the tool is used:
 - **ui-design** is a Claude Code plugin, published on its own. A plugin is copied
   into a cache when it is installed and cannot reach outside its own folder, so its
   skills and agents live inside it, in `plugins/ui-design/`, not under `.claude/`.
-  The other plugins under `plugins/` (blender, reach, udgt, video-editor,
+  The other plugins under `plugins/` (blender, reach, udgt, video-editor, audio,
   graphic-design, vast) are built the same way.
 - **The repo root is also a plugin**, `rosw` (`.claude-plugin/plugin.json`): it
   points at the `.claude/` skills and agents and registers the brushes MCP server.
@@ -77,7 +77,7 @@ films/              finished films made with the video editor, one folder per fi
 sound-library/       the author's sound effects: catalog.json (versioned), library.py (ingest,
                      search, fetch, verify), listen.py (a sound as a report and pictures Claude can
                      read), resound.py (break sounds apart and rebuild them by catalog id, through the
-                     video-editor plugin's `ve resound`), tests/; files/ holds the WAVs, .listen/ the
+                     audio plugin's `au resound`), tests/; files/ holds the WAVs, .listen/ the
                      reports and rebuilt/ the derived sounds and cut lists, none versioned
 brushes/             the brush tool: the Procreate brush library (library/, originals through Git LFS),
                      the catalog built from it (catalog/), a search engine and Obsidian vault
@@ -121,6 +121,9 @@ plugins/video-editor/ the video-editor plugin: bin/ve.py (launcher), src/videoed
                      skills video-editor and manim-video, agent video-editor-render-qa, command
                      ve-doctor, hooks/publish_guard.py (a real send needs a dry run first), tests/,
                      UNVERIFIED.md
+plugins/audio/       the audio plugin: bin/au.py (launcher), src/audiotools/ (the `au` CLI: separate, tune,
+                     compose, resound, vocal, mix, doctor), skill audio with references/music.md (field notes),
+                     command au-doctor, tests/, UNVERIFIED.md
 plugins/vast/        the vast plugin: server/ (the `vast` MCP server, stdlib: Vast.ai API, ssh/scp, ledger),
                      limits.json (biweekly price-band hour budgets), recipes.json, skill vast-gpu,
                      command vast-status, tests/, UNVERIFIED.md
@@ -332,8 +335,8 @@ its sha256 before placing it. The `sound-library` skill drives it from a session
   the hosted routes in the README (Gemini, Adobe) do, so offer them only for sounds the author agrees to send.
 - `resound.py` reads originals and never writes them: broken pieces, rebuilt sounds, cut lists and pictures go to
   `sound-library/rebuilt/` (git-ignored). Each slice of a cut list names its source's id and sha256, checked
-  against the catalog before a render. It needs numpy and imports `ve resound` from
-  `plugins/video-editor/src`; the plugin side takes file paths only and must not name the catalog.
+  against the catalog before a render. It needs numpy and imports `au resound` from
+  `plugins/audio/src`; the plugin side takes file paths only and must not name the catalog.
 - `library.py` and `listen.py` are stdlib only; tests on temporary folders:
   `python -m unittest discover -s sound-library/tests`.
 
@@ -475,6 +478,23 @@ Python; the instance is reached with the system's own `ssh` and `scp`.
   fix, the `blender` environment's own install, `comfy`, the tunnel), so describe only those checked items as working live.
 - **Tests:** `python -m unittest discover -s plugins/vast/tests` (a fake Vast API on 127.0.0.1, fake ssh/scp, an
   injected clock).
+
+## Working on the audio plugin
+
+`plugins/audio/` is a plugin like ui-design: paths in its skill start from `${CLAUDE_PLUGIN_ROOT}`, and nothing
+in it (README, NOTICE and plugin.json aside) names this repo, `.claude/`, the sound library or the video-editor
+package; `tests/test_plugin.py` checks. Everything runs through `bin/au.py` (no `pip install`): `au separate`,
+`tune`, `compose`, `resound`, `vocal`, `mix`, `doctor`. These were `ve tune` and the rest inside the
+video-editor plugin until 2026-11-28; flags and file formats did not change, and `ve <cmd>` now says where each went.
+
+- Read `plugins/audio/skills/audio/references/music.md` before music work, and add to it what a session learns
+  (both what failed and what worked).
+- `src/audiotools/core/stems.py` is the same file as video-editor's `core/stems.py`, byte for byte; a test in each
+  plugin fails if they differ. Change both together.
+- The base install is numpy and Pillow; pyworld and Demucs are optional and lazy-imported, with a one-line hint.
+- Everything is checked by numbers and pictures only: never describe a result as heard. `plugins/audio/UNVERIFIED.md`
+  says what is still open.
+- Tests: `python -m unittest discover -s plugins/audio/tests` (synthetic sounds in temporary folders; needs ffmpeg).
 
 ## Working on the video-editor plugin
 

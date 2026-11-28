@@ -1,4 +1,4 @@
-"""Tests for `ve mix`: synthetic stems (a pulsing beat and a sung-like vocal) in a temporary folder. Checks that the
+"""Tests for `au mix`: synthetic stems (a pulsing beat and a sung-like vocal) in a temporary folder. Checks that the
 master hits its loudness target with the true peak under the ceiling, that the beat ducks only while the vocal sings,
 that a stem's sha256 is pinned, that nothing is written over a stem, and that the spec is validated. Needs ffmpeg."""
 
@@ -16,9 +16,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from videoeditor.core import mix as MX  # noqa: E402
-from videoeditor.core import mixdsp as M  # noqa: E402
-from videoeditor.core import tune as T  # noqa: E402
+from audiotools.core import mix as MX  # noqa: E402
+from audiotools.core import mixdsp as M  # noqa: E402
+from audiotools.core import tune as T  # noqa: E402
 
 HAVE_FFMPEG = bool(shutil.which("ffmpeg"))
 SR = 44100
@@ -49,7 +49,7 @@ def vocal(seconds=8.0, on=(2.0, 5.0)):
     return x * env
 
 
-@unittest.skipUnless(HAVE_FFMPEG, "ve mix needs ffmpeg")
+@unittest.skipUnless(HAVE_FFMPEG, "au mix needs ffmpeg")
 class Mix(unittest.TestCase):
     def setUp(self):
         self._td = tempfile.TemporaryDirectory()
@@ -129,7 +129,7 @@ class Mix(unittest.TestCase):
 
     def test_cli_init_and_run(self):
         spec = self.dir / "song.mix.json"
-        env_py = [sys.executable, str(ROOT / "bin" / "ve.py")]
+        env_py = [sys.executable, str(ROOT / "bin" / "au.py")]
         r = subprocess.run(env_py + ["mix", "init", str(spec), "--stem", f"beat={self.dir / 'beat.wav'},role=beat",
                                      "--stem", f"vox={self.dir / 'vox.wav'},role=vocal", "--target", "hyperpop"],
                            capture_output=True, text=True)
@@ -148,7 +148,7 @@ class Mix(unittest.TestCase):
         self.assertIn("exists", r.stderr)
 
     def test_cli_run_without_a_spec_says_so(self):
-        r = subprocess.run([sys.executable, str(ROOT / "bin" / "ve.py"), "mix", "run", str(self.dir / "none.json"),
+        r = subprocess.run([sys.executable, str(ROOT / "bin" / "au.py"), "mix", "run", str(self.dir / "none.json"),
                             "-o", str(self.dir / "m")], capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("no mix spec", r.stderr)

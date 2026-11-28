@@ -59,8 +59,8 @@ them, do not use them unasked.
 ## Break sounds apart and rebuild them
 
 When the author wants new sounds made from theirs (not their sounds played back as samples), use
-`sound-library/resound.py`, the catalog side of the video-editor plugin's `ve resound`:
-First read `plugins/video-editor/src/videoeditor/recipes/playbooks/music.md` (what has worked, and the traps:
+`sound-library/resound.py`, the catalog side of the audio plugin's `au resound`:
+First read `plugins/audio/skills/audio/references/music.md` (what has worked, and the traps:
 fit the music to a voice rather than stretching or pitching the voice; start gentle).
 
 1. Fetch the sources (`library.py fetch --id <id> --dry-run`, then without).
@@ -72,7 +72,7 @@ fit the music to a voice rather than stretching or pitching the voice; start gen
 4. `resound.py render <cuts.json>`; Read the outputs' spectrograms, `pictures/<slice>.png` (before and after
    each op) and `lineage.png`, and the listen checks (true peak, clipping, silences); adjust the cut list and
    render again. Crushed sounds can have true peaks above their sample peak: normalise them to -3 dB.
-5. For music, `resound.py kit` and `ve compose --kit` (step 4 of the plugin's README section).
+5. For music, `resound.py kit` and `au compose --kit` (step 4 of the plugin's README section).
 
 Describe what the pictures and numbers show; never claim to have heard a result. Originals are only read;
 everything goes to `sound-library/rebuilt/` (git-ignored). Cut lists are the record: edit them, not the WAVs.

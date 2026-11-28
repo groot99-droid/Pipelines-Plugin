@@ -1,6 +1,6 @@
-"""`ve resound`: the analysis (STFT, features, segments, bands, regions, HPSS), the stress operations, the cut list
+"""`au resound`: the analysis (STFT, features, segments, bands, regions, HPSS), the stress operations, the cut list
 (validation, sha256, determinism, lineage), breaking, the auto modes (concatenative match, sort), the kit and
-`ve compose --kit`, and the CLI. Every sound is synthesised, at 22.05 kHz, in a temporary folder."""
+`au compose --kit`, and the CLI. Every sound is synthesised, at 22.05 kHz, in a temporary folder."""
 import _paths  # noqa: F401  (puts src/ on sys.path)
 
 import io
@@ -12,10 +12,10 @@ from pathlib import Path
 
 import numpy as np
 
-from videoeditor import cli
-from videoeditor.core import compose as C
-from videoeditor.core import tune as T
-from videoeditor.core.resound import auto, breaker, cutlist as CL, dsp, kit as K
+from audiotools import cli
+from audiotools.core import compose as C
+from audiotools.core import tune as T
+from audiotools.core.resound import auto, breaker, cutlist as CL, dsp, kit as K
 
 SR = 22050
 try:
@@ -142,7 +142,7 @@ class Stress(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_WORLD, "pyworld not installed")
     def test_world_layers_and_swap(self):
-        from videoeditor.core.resound import world
+        from audiotools.core.resound import world
         t = np.arange(SR) / SR                                       # a buzzy note with vibrato, like a voice
         f = 220 * 2 ** (0.3 * np.sin(2 * np.pi * 5 * t) / 12)
         ph = 2 * np.pi * np.cumsum(f) / SR
@@ -393,7 +393,7 @@ class HyperpopOps(Tmp):
         f0 = 220 * 2 ** (0.2 * np.sin(2 * np.pi * 5 * t) / 12)
         ph = 2 * np.pi * np.cumsum(f0) / SR
         x = sum(np.sin(h * ph) / h * np.exp(-0.5 * ((h * 220 - 900) / 400) ** 2) for h in range(1, 40)) * 0.3
-        from videoeditor.core.resound import world
+        from audiotools.core.resound import world
         y = world.formant(x, SR, 1.5)
         a, _ = T.yin(x, SR)
         b, _ = T.yin(y, SR)
@@ -418,14 +418,14 @@ class Cli(Tmp):
         out = self.run_cli("resound", "features", str(p))
         self.assertIn("centroid_hz", out)
         out = self.run_cli("resound", "break", str(p), "-o", str(self.dir / "b"), "--ways", "time,bands")
-        self.assertIn("ve resound break", out)
+        self.assertIn("au resound break", out)
         self.assertTrue((self.dir / "b" / "cuts.json").is_file())
 
     def test_errors_exit_with_the_reason(self):
         bad = self.cutlist({"kind": "nope"})
         with self.assertRaises(SystemExit) as cm:
             self.run_cli("resound", "render", str(bad))
-        self.assertIn("ve resound render", str(cm.exception.code))
+        self.assertIn("au resound render", str(cm.exception.code))
 
 
 if __name__ == "__main__":
