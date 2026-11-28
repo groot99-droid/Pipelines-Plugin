@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Playbook `src/videoeditor/recipes/playbooks/music.md` (read before resound, compose --kit, vocal or mix work):
+  fit the music to the voice (tempo, key, `--ref`) rather than stretching or shifting a vocal; start from
+  `natural` and `streaming`; the traps met so far and the recombination techniques that worked. The skill points
+  to it.
+- `ve mix`: warns that the master will sound squashed when the limiter works over 30% of the time and over 3 dB.
+- `ve mix run` with a missing spec, and `ve resound sort` with an unknown `--parts` value, give a one-line error
+  instead of a traceback.
 - `ve tune`: the singer's own reference (`--ref auto`, and the hint to use it) now needs the held notes to share a
   grid: the report gives its strength, and below 0.15 (a singer who slides into every note) it says there is no
   own reference and stays at A=440, instead of reporting an offset a circular mean produces from noise.

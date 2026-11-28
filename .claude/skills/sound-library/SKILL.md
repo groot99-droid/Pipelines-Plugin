@@ -60,6 +60,8 @@ them, do not use them unasked.
 
 When the author wants new sounds made from theirs (not their sounds played back as samples), use
 `sound-library/resound.py`, the catalog side of the video-editor plugin's `ve resound`:
+First read `plugins/video-editor/src/videoeditor/recipes/playbooks/music.md` (what has worked, and the traps:
+fit the music to a voice rather than stretching or pitching the voice; start gentle).
 
 1. Fetch the sources (`library.py fetch --id <id> --dry-run`, then without).
 2. `python -I sound-library/resound.py break <id> ...` and **Read** each `rebuilt/broken/<id>/spectrogram.png`

@@ -85,6 +85,7 @@ otherwise the defaults are fine. Read its `scope.png` and `spectrum.png`, and qu
 loudness, the lead on the key's notes); never claim to have heard it. To change notes, edit the part in
 `song.json` and re-run with `--spec` (that part is kept; the rest follow the flags). To write a melody yourself,
 replace a part's `notes` the same way.
+**Before any `ve resound`, `ve compose --kit`, `ve vocal` or `ve mix` work, read `${CLAUDE_PLUGIN_ROOT}/src/videoeditor/recipes/playbooks/music.md`** (fit the music to the voice, never the voice to the music; start gentle: `natural`, `streaming`; techniques that worked, and the traps).
 `ve resound` is not a recipe either, and takes file paths only. Break first and Read the annotated
 `spectrogram.png`; write slices by the times and bands you read there (`t` in seconds, `band` in Hz), render, then
 Read the output spectrograms and `pictures/<slice>.png` (before and after each op) and adjust the cut list.

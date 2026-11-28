@@ -78,6 +78,12 @@ class Mix(unittest.TestCase):
                 self.assertTrue(Path(rep["files"][f]).is_file(), f)
             self.assertTrue((self.dir / f"out-{target}" / "report.json").is_file())
 
+    def test_a_squashed_master_is_named(self):
+        loud = MX.mix(dict(self.spec, target_lufs="hyperpop"), self.dir / "loud", base=self.dir)
+        self.assertTrue(any("sound squashed" in w for w in loud["warnings"]), loud["warnings"])
+        calm = MX.mix(dict(self.spec, target_lufs="streaming"), self.dir / "calm", base=self.dir)
+        self.assertFalse(any("squashed" in w for w in calm["warnings"]), calm["warnings"])
+
     def test_beat_ducks_only_while_vocal_sings(self):
         rep = MX.mix(self.spec, self.dir / "out", base=self.dir)
         self.assertGreater(rep["duck"]["max_db"], 2.0)

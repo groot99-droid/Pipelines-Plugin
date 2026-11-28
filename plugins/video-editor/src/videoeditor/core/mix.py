@@ -245,6 +245,10 @@ def mix(spec: dict, out_dir: Path, base: Path | None = None) -> dict:
         warnings.append(f"{res['clipped']} clipped samples")
     if res["correlation"] is not None and res["correlation"] < 0.2:
         warnings.append(f"L/R correlation {res['correlation']}: check it in mono")
+    if lrep["max_gr_db"] > 3 and lrep["limiting_share"] > 0.3:
+        warnings.append(f"the limiter works {lrep['limiting_share']:.0%} of the time (up to {lrep['max_gr_db']} dB): "
+                        "the master will sound squashed; a quieter target (streaming, -14) or lower beat stems "
+                        "leave the limiter alone")
     if lrep["max_gr_db"] > 8:
         warnings.append(f"the limiter takes up to {lrep['max_gr_db']} dB: transients will be flattened (the "
                         "scope shows where)")
