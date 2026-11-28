@@ -132,6 +132,12 @@ def cmd_separate(a) -> None:
         print(f"{name}: {p}")
 
 
+def cmd_moved(a) -> None:
+    sys.exit(f"ve {a.cmd}: the audio tools moved to the audio plugin: install it and run `au {a.cmd}` "
+             "(same flags and files; see its README)")
+
+
+
 def cmd_edl(a) -> None:
     sources = {}
     for s in a.source:
@@ -324,6 +330,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--edit-dir", type=Path)
     p.set_defaults(fn=cmd_separate)
 
+    for moved in ("tune", "compose", "resound", "vocal", "mix"):   # moved to the audio plugin (au)
+        p = sub.add_parser(moved, add_help=False, help=f"moved to the audio plugin: au {moved}")
+        p.set_defaults(fn=cmd_moved)
+
     p = sub.add_parser("edl", help="build edl.json from sources and a ranges JSON list")
     p.add_argument("--source", action="append", required=True, metavar="NAME=PATH")
     p.add_argument("--ranges", type=Path, required=True)
@@ -381,7 +391,7 @@ def main(argv: list[str] | None = None) -> None:
     if a.cmd == "overlay":  # distinguish "default 4s" from "user asked for 4s" (EDL length wins only by default)
         a.duration_set = a.duration is not None
         a.duration = a.duration if a.duration is not None else 4.0
-    if extra and a.cmd not in ("render", "grade", "timeline", "publish"):
+    if extra and a.cmd not in ("render", "grade", "timeline", "publish", "tune", "compose", "resound", "vocal", "mix"):
         ap.error(f"unrecognized arguments: {' '.join(extra)}")
     a.extra = extra  # render/grade/timeline pass these through to their own parsers
     a.fn(a)

@@ -92,6 +92,76 @@ project that needs it; this folder is not versioned and is never added to git.
 In a Claude Code session on this repo, the `sound-library` skill does steps 3
 and 4 from uploaded zips and tells the author which release to attach them to.
 
+## Listen to a sound
+
+Claude cannot hear. `listen.py` turns a sound into a report it can read and two pictures it can
+look at, all on this machine:
+
+```
+python sound-library/listen.py bicycle/bicycle-bell          # a catalog id, once fetched
+python sound-library/listen.py path/to/take.wav --clip       # any file ffmpeg reads
+python sound-library/listen.py interview.wav --transcribe    # add a timestamped transcript
+```
+
+| Part | From | What it tells |
+|---|---|---|
+| file | ffprobe | codec, duration, sample rate, channels, bit depth |
+| loudness, levels | ffmpeg `ebur128`, `astats` | LUFS, loudness range, true peak, RMS, crest, DC offset, samples at full scale |
+| silences | ffmpeg `silencedetect` | spans below -50 dBFS for 0.3 s or more |
+| envelope, onsets | `listen.py` (stdlib) | 60 windows of level and rough brightness, a bar line, the moments the level jumps |
+| `spectrogram.png`, `waveform.png` | ffmpeg | frequency over time (log scale, with axes), and the waveform per channel |
+| speech (`--transcribe`) | faster-whisper, optional | segments with start and end times; `--model tiny/base/small`, `--language` |
+| `clip.mp3` (`--clip`) | ffmpeg | the first 60 s as small mono MP3, for a hosted model that takes audio |
+
+Output goes to `sound-library/.listen/<slug>/` (not versioned), or `--out`. Needs ffmpeg and
+ffprobe; `pip install faster-whisper` for `--transcribe`, whose first use of a model downloads its
+weights from Hugging Face. Nothing else touches the network. Exit codes: 0 done, 1 a step failed
+(the report says which), 2 usage error.
+
+Two hosted routes take audio too, and both send the sound away, so use them only for a sound the
+author is content to send:
+
+- **Gemini**, through the `gemini` MCP server (`ask-gemini` with `@<path>` to the clip). It needs
+  the Gemini CLI on PATH and `GEMINI_API_KEY` (see `blender-gemini/README.md`); cloud sessions have
+  neither unless the author sets them up, and `ask-gemini` then fails with `spawn gemini ENOENT`.
+- **Adobe `media_summarize`**: upload the clip with `asset_initialize_file_upload`, a PUT and
+  `asset_finalize_file_upload`, then pass the asset id. It summarizes spoken content only.
+
+## Break sounds apart and rebuild them
+
+`resound.py` is the catalog side of `au resound` (the audio plugin, which takes only file paths). It
+takes sounds apart, stresses the pieces and splices them into new sounds, choosing sources by catalog id, and
+every step is written into a cut list (JSON) in which each slice carries its source's id and sha256:
+
+```
+python -I sound-library/resound.py break gym-boxing/boxing-bell hits/drums-hit   # every piece its own WAV
+python -I sound-library/resound.py init my-sound --id gym-boxing/boxing-bell --id animals-cats/cute-cat-miauw
+python -I sound-library/resound.py render sound-library/rebuilt/my-sound/cuts.json
+python -I sound-library/resound.py match cat-from-others --corpus <ids> --target animals-cats/cute-cat-miauw
+python -I sound-library/resound.py match sweep --corpus <ids> --contour '{"centroid": [80, 4000, 300]}' --length 6
+python -I sound-library/resound.py sort dark-to-bright --corpus <ids> --by centroid
+python -I sound-library/resound.py kit sound-library/rebuilt/kit/kit.json kick=<wav> bass=<wav>:A1 lead=<wav>
+```
+
+- `break` runs `listen.py` on the source first and hands its onsets and envelope to the breaker, so the time
+  cuts come from the same analysis; then it cuts every way (time into hit, body and tail; equal-energy bands;
+  the loudest spectrogram regions; harmonic and percussive layers; WORLD pitch, envelope, harmonic and noise
+  parts for a pitched sound; Demucs stems with `--stems`), and runs `listen.py` on every piece (`checks.json`).
+  Its `spectrogram.png` marks the segments, regions and bands to cut from.
+- `init` writes a guided cut list to fill in: the sources' files and sha256 and their break spectrograms.
+- `render` checks every slice's id and sha256 against the catalog, renders, and runs `listen.py` on every
+  output: loudness (none for a sound under 0.4 s), true peak, clipped samples, silences. It writes each output
+  with its spectrogram, a before-and-after picture of every op per slice, and `lineage.png`.
+- `match` and `sort` are the auto modes (concatenative synthesis toward a target or contour, and pieces in
+  order of a feature); they write the same kind of cut list, then render it.
+- `kit` writes a kit for `au compose --kit` (drum slots, and pitched slots with a root note, measured if not
+  given): `python plugins/audio/bin/au.py compose -o <dir> --kit <kit.json>`.
+
+The ops and the cut-list format are in the audio plugin's README. The sounds must be on disk first
+(`library.py fetch --id <id> --dry-run`, then without). Originals are only read: everything goes under
+`sound-library/rebuilt/` (not versioned). Needs numpy and ffmpeg; pyworld for the WORLD parts and Demucs for
+stems are optional. Nothing is sent anywhere.
+
 ## What it keeps, and what it does not
 
 - Names are the author's, verbatim; the id is derived from them

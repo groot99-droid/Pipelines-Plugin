@@ -54,6 +54,13 @@ never a credential value.
 
 A new use case is a recipe module, a playbook and one branch in the questionnaire.
 
+## Audio tools (moved)
+
+Pitch correction, composing, sound design, the vocal chain and mixing (`ve tune`, `compose`, `resound`, `vocal`,
+`mix`) moved to the **audio** plugin, as `au tune`, `au compose`, `au resound`, `au vocal` and `au mix`, with the
+same flags and files. `ve` still has `separate` (Demucs stems) for music under speech and drums under action.
+Running a moved command prints where it went.
+
 ## Publishing (`ve publish`)
 
 Official platform APIs only: no passwords, cookies, headless login or user-agent spoofing. **Dry run by default;

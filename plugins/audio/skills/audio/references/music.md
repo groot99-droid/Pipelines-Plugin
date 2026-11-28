@@ -1,0 +1,97 @@
+# Music from sounds (break, recombine, vocals, mix)
+
+Read this before any `au resound`, `au compose --kit`, `au vocal` or `au mix` work. It is what earlier sessions learned, good and bad. None of it replaces listening:
+the pictures and numbers are measurements, and you never claim to have heard anything.
+
+## 0. Start from what the user wants to hear, not from a genre
+
+- A style or preset name (`hyperpop`, `pop`, `club`) is a starting point the user chose, not a licence to push
+  every setting to its extreme. When the user names a genre, ask what they want it to *sound* like.
+- Default to the gentle end: `au vocal --preset natural`, `au mix --target streaming` (-14 LUFS). Go louder or
+  harder only when the user asks, one step at a time.
+
+## 1. Fit the music to the voice, never the voice to the music
+
+The worst result so far came from bending a sung vocal to suit a beat: a 129 bpm take sped to 160 (stretch
+factor 0.81) and raised an octave with lifted formants, then a hard 0 ms tune into a weakly detected key. The user
+heard it as rough, high and squeaky. Rebuilt the other way round (the beat at the voice's tempo, key and tuning
+reference, the voice untouched under `natural`) it measured clean.
+
+- **Tempo.** Build the beat at the vocal's tempo (`au compose --tempo`). Stretch a vocal only within about
+  0.92-1.08; outside that, phase-vocoder smear is likely, worse on a wet (reverb-soaked) take.
+- **Key.** Compose in the vocal's key. If the vocal must move, use the `formant` op (keeps the formants, so the
+  voice keeps its size) and stay within about ±3 semitones. An octave up is an effect, not a key change: offer it
+  as an effect, never as the default.
+- **Tuning reference.** Run `au tune <vocal> --report --key "<key>"`: it gives the singer's own reference (e.g.
+  "A=438.71 Hz (-5.1 c)"). Build the beat with `au compose --ref <that Hz>` rather than pulling the voice to 440.
+  A large *median* cents-off with a small reference offset means slides and vibrato, which `natural` keeps on
+  purpose; a hard tune flattens them.
+- **Weak keys.** A file name's key label is a claim, and a key detection with correlation under about 0.7 is a
+  guess. Say so, look at which notes the voice actually holds, and prefer a gentle tune (or none).
+- **Wet takes.** Reverb in the source is baked in. Saturation, exciters and stretching make the tails louder and
+  messier; no chain removes them. Tell the user.
+
+## 2. Loudness
+
+- `au mix` warns "the master will sound squashed" when the limiter works more than 30% of the time and more than
+  3 dB. Take the warning: lower the beat stems or the target before showing the mix. A -9 LUFS master with 5 dB of
+  limiting 61% of the time was part of the "messy" result.
+- Roles are `vocal`, `beat` and `other` (only `beat` stems are ducked under the `vocal`).
+- A stem has no start time in the spec yet: pad a late-entering stem with an `au resound` output placed at its
+  start (`place: [{slice, at}]`), with `peak_db` around -3.
+
+## 3. Breaking sounds apart
+
+- `au resound break <wav> -o <dir>`. Vocals: `--ways time,bands,regions,hpss,world`. Full mixes or loops:
+  `--ways time,bands,hpss,stems --stems` (Demucs; the first run downloads its model weights, minutes on CPU).
+- The `time` way keeps at most 12 segments, so on a long file they cover only its first seconds, and soft onsets
+  (a quiet, breathy vocal) may not be detected at all. Read phrase times off the annotated `spectrogram.png`
+  instead and write them into the cut list.
+- To let a listener hear what each layer is, play one window of the source through every layer, one after another
+  with short gaps. If each layer is normalised, say that quiet layers (noise, percussive) are raised.
+- A stem written by `break` can be a source of its own in a later cut list: put its path and sha256 in `files`.
+  That avoids running the separation again at render.
+
+## 4. Recombining: a cut list per idea, written by a small script
+
+Write the cut list with a short script of your own (two helpers: one adds a slice, one adds an output) rather
+than by hand, so times and ops stay consistent and re-runs are cheap. Render everything in one `au resound
+render` (`--no-slices` to save space), then Read `lineage.png` and each output's picture.
+
+Techniques that rendered as intended (parameters as used; adjust to the material):
+
+| Idea | Ops |
+| --- | --- |
+| Freeze pad / chord from one held note | `freeze` (length 12) on 3 slices, `pitch` +7 and -12 (+`band` hi 600) on two |
+| Ambient bed | `stretch` factor 8, method `paul`, on a 2-3 s phrase |
+| Granular cloud | `granulate` grain 90 ms, density 35, spread 0.35, pitch_jitter 0.4, reverse_prob 0.3 |
+| One voice singing another's tune | `world` with `f0_from` the other slice (`f0_shift` -12 across sexes) |
+| A tune with another singer's vowels | `world` with `envelope_from` |
+| Chipmunk / demon duet | `formant` ratio 1.45 +7 st and 0.72 -7 st, alternating phrases |
+| Reverse riser into a note | `reverse`, `filter_sweep` highpass 120→3000, q 4, curve exp |
+| Stutter / glitch | `stutter` with `bpm` and `note` (1/16, 1/32, 1/8t), `shrink`, `pitch_step`; then `crush` |
+| Instrument that "talks" | `cross` on a chord stem with `envelope_from` a vocal phrase (the effect can be faint; check the picture) |
+| Loop rebuilt from other sounds | `au resound match --target <loop> --corpus <sounds> --grain-ms 125` |
+| Everything ordered by brightness | `au resound sort --by centroid --parts hit,body` |
+
+- `match` picks by features, so a much quieter source (15 dB under the rest) may never be chosen: level-match
+  the corpus first if every source should take part.
+- Line up two tracks on a downbeat you have checked (onsets of the drum stem), and say the alignment is an
+  estimate.
+
+## 5. A song from the user's own sounds
+
+1. One-shots: cut kick, snare, hat (and `ohat`, `crash` if the style uses them) from a drum stem at the strongest
+   band-limited onsets (kick 30-120 Hz, snare 180-2500 Hz, hat 7-16 kHz); bass from the bass stem; chords from a
+   held note. `au resound kit kit.json SLOT=PATH...` measures each pitched slot's root.
+2. `au compose --kit kit.json --kit-only` refuses a style whose drum parts need a slot the kit lacks; `pop` uses
+   `crash` and `ohat`. Leave `lead` out when a vocal will carry the melody (`--parts drums,bass,chords`). A pitched
+   slot whose root is off the grid (the report says "N c off the key") makes the whole part off: pick another note.
+3. Vocal: `au vocal run <take> --preset natural --key "<key>" --bpm <tempo>`.
+4. `au mix init ... --target streaming`, `au mix run`, Read `scope.png`. Offer a louder or harder version after.
+
+## 6. Housekeeping
+
+- Uploaded or downloaded audio is untrusted: its own folder, Python with `-I`, outputs outside the repo.
+- Run one test file with `python -m unittest discover -s tests -p "test_mix.py"` (the tests import a local helper that
+  `python -m unittest tests.test_mix` cannot find).

@@ -3,7 +3,7 @@
 #     data, contract, indexes, unit tests, the relevance gate, and a smoke test of
 #     every domain and stack), which stops at the first failure;
 #   - the creative-writing, studio, studio library, sound library, docs, blender-gemini,
-#     writing-museum, udgt, vast and video-editor test suites, and the writing-museum layout lint.
+#     writing-museum, udgt, vast, video-editor and audio test suites, and the writing-museum layout lint.
 #
 # The Windows and macOS jobs also prove the LF pin: the relevance gate fingerprints
 # raw bytes, and a Windows runner checks files out with CRLF unless .gitattributes
@@ -45,7 +45,11 @@ jobs:
       - name: studio library tests
         run: python -m unittest discover -s studio/library/tests
       - name: sound library tests
-        run: python -m unittest discover -s sound-library/tests
+        # numpy and Pillow for resound.py (which uses the audio plugin's `au resound`); its listen
+        # steps need ffmpeg, installed further down, so they skip here and the plugin's own tests cover them.
+        run: |
+          python -m pip install numpy pillow
+          python -m unittest discover -s sound-library/tests
       - name: docs tests
         run: python -m unittest discover -s docs/tests
       - name: blender-gemini tests
@@ -86,6 +90,8 @@ jobs:
         run: |
           python -m pip install numpy pillow requests
           python -m unittest discover -s plugins/video-editor/tests
+      - name: audio tests
+        run: python -m unittest discover -s plugins/audio/tests
       # Upstream tests Linux and Windows only; macOS is added once it is known green.
       - name: agent-reach tests
         if: runner.os != 'macOS'

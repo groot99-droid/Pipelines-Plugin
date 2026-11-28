@@ -83,6 +83,11 @@ plugins/video-editor/  the video-editor plugin: self-contained
   skills/, agents/     video-editor, manim-video; video-editor-render-qa
   commands/, hooks/    /ve-doctor; publish_guard.py (a real send needs a dry run first)
   tests/, UNVERIFIED.md  unittest suite; what is not verified and what is deferred
+plugins/audio/         the audio plugin: self-contained
+  bin/au.py            launcher: runs the CLI from the plugin folder or install cache, no pip install
+  src/audiotools/      the `au` CLI: separate, tune, compose, resound, vocal, mix, doctor
+  skills/, commands/   audio (with references/music.md); /au-doctor
+  tests/, UNVERIFIED.md  unittest suite; what is checked only by numbers and pictures
 plugins/vast/          the vast plugin: self-contained, stdlib
   server/              server.py (the `vast` MCP server), vast_api.py, remote.py (ssh/scp), ledger.py
   limits.json          the biweekly per-price-band GPU-hour budgets the server enforces
@@ -527,7 +532,8 @@ cd agent-reach && python -m pytest tests -q
 
 `plugins/video-editor/` edits video by conversation. A short questionnaire picks one recipe (highlight
 clips, long-form edit, action montage, with an animated-overlay add-on), so vertical vs landscape and
-dialogue vs action work never compete. It runs locally on ffmpeg and local Whisper, with no API keys, and
+dialogue vs action work never compete (the audio tools it once held are now the audio plugin). It runs
+locally on ffmpeg and local Whisper, with no API keys, and
 adds optional extras for word alignment and speaker turns (whisperX), stem separation (Demucs) and a Remotion
 overlay template. `ve publish` sends the result through official platform APIs only: dry run by default,
 private or draft by default, nothing sent without `--yes`, credentials in the OS keyring or environment
@@ -535,6 +541,16 @@ variables and never in a file. Install with `/plugin install video-editor@rosw`.
 version; the standalone `groot99-droid/Video-Editor` repository is a secondary copy. `ve publish` has never been
 run against a live account; `plugins/video-editor/UNVERIFIED.md` lists what to check first. See
 `plugins/video-editor/README.md` and [`docs/video-editor.html`](docs/video-editor.html).
+
+## Audio
+
+`plugins/audio/` works with sound by conversation, on local files: it takes sounds apart and splices new ones
+from a cut list (`au resound`), pitch-corrects a sung vocal (`au tune`), runs a take through a studio chain
+(`au vocal`), composes backing music as stems and MIDI, from a synth or from a kit of your own sounds
+(`au compose`), separates stems (`au separate`), and mixes and masters stems of any kind to a loudness target
+(`au mix`). Every decision is a JSON you can edit and every result comes with pictures and numbers; none of it
+has been judged by ear here. Install with `/plugin install audio@rosw`. The sound library's `resound.py` uses it.
+See `plugins/audio/README.md`, and `plugins/audio/skills/audio/references/music.md` for what has worked.
 
 ## Films
 

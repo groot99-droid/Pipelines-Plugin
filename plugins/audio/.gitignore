@@ -1,0 +1,9 @@
+# audio -- ignore rules that travel with the plugin.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+# Session output written beside a working folder
+edit/
