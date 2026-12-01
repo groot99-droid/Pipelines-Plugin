@@ -11,7 +11,7 @@ with pictures and numbers, because a model cannot listen: they are measurements,
 | `audio` skill | Which command for which job, the order to run them in, and the rules (read the pictures, quote the numbers, never claim to have heard a sound) |
 | `skills/audio/references/music.md` | Field notes: fit the music to a voice rather than the voice to the music, start gentle, the techniques that worked and the traps |
 | `bin/au.py` | Launcher: runs the CLI from the plugin folder or the install cache, no `pip install` |
-| `src/audiotools/` | The CLI (`au`): `separate`, `tune`, `compose`, `resound`, `vocal`, `mix`, `doctor` |
+| `src/audiotools/` | The CLI (`au`): `separate`, `tune`, `compose`, `resound`, `vocal`, `repair`, `mix`, `doctor` |
 | `/au-doctor` command | Runs `au doctor` and reports what is missing |
 
 ## Install
@@ -226,6 +226,48 @@ reduction (maximum, mean while reducing, share of time), the gate's closed share
 pitch picture and cents off the key before and after, and for the result LUFS (numpy BS.1770 and ffmpeg's
 ebur128), true peak (4x oversampled), clipped samples and L/R correlation. These say what changed; they are not
 a listening test.
+
+## Repairing a take (`au repair`)
+
+Ten repairs, each a stage of a repair chain JSON in a fixed order, and a diagnosis that measures every problem
+first and says which stages a take needs. numpy and ffmpeg only; it takes file paths only and sends nothing.
+
+```
+au repair presets                                         # gentle, voice, restore, and the ten stages
+au repair diagnose take.wav                               # measure each problem; ON where a rule of thumb is crossed
+au repair init chain.json --from take.wav                 # a chain with only the diagnosed stages on
+au repair run take.wav --chain chain.json -o take-repair --solo
+au repair align first.wav second.wav third.wav -o aligned # separate takes or mics lined up with the first
+```
+
+| # | stage | the problem | how |
+|---|---|---|---|
+| 1 | `align` | timing & phase alignment | GCC-PHAT finds each channel's offset and polarity against the first (fractional samples); the move is kept only when it makes the channels agree better, so the honest offset of two spaced mics is left alone. `au repair align` does the same for separate files |
+| 2 | `declip` | clipping & distortion repair | runs at the clip level (auto: 99.5 % of the peak) rebuilt by least-squares AR interpolation, kept at least as loud as the clip with the same sign; soft overdrive is reported (crest factor), not undone |
+| 3 | `declick` | mouth clicks & transient repair | spikes in a short predictor's error, against a running median; rejected when long, in a row a pitch period apart, at a note's start, mostly below 2 kHz, or 46 dB under the take's peak; rebuilt with a predictor longer than the local pitch period, and a rebuild louder than the stretch it replaces is not kept |
+| 4 | `lowend` | low-end wind & pop removal | a high-pass, then a cut below `pop_hz` wherever 20-100 Hz stands `threshold_db` over its own running level and the voice's (short: a pop; longer: wind) |
+| 5 | `denoise` | noise & bleed removal | a decision-directed Wiener gain from the quietest 10 % of frames or a named stretch (`profile`); with `bleed_from`, a known source (the backing in the headphones) is lined up, its leak path fitted per frequency and subtracted, at most `bleed_db` per bin |
+| 6 | `dereverb` | room & echo removal | a discrete echo found in the whitened signal's autocorrelation and cancelled by an inverse comb; then late reverberation suppressed from the RT60 measured on phrase ends (Lebart) |
+| 7 | `resonance` | harshness & resonance taming | each frame's spectral envelope against the take's usual one: a band in `lo_hz`-`hi_hz` that stands out by `threshold_db` is cut there and then (`depth`, `max_cut_db`, `release_ms`); `bells` are fixed cuts the author confirmed |
+| 8 | `deess` | sibilance control | the vocal chain's split-band de-esser on 5-9 kHz |
+| 9 | `breath` | breath & silence management | breaths (unvoiced, breathy centroid, 120-900 ms, between the noise floor and the voice) turned down by `breath_db`; room tone by `silence_db`; with `shorten_over_s`, silences longer than that cut down to it |
+| 10 | `level` | volume leveling | a K-weighted rider moving each phrase toward the take's median (`amount`, `max_boost_db`, `max_cut_db`), never lifting the gaps |
+
+**Presets.** `gentle` (every stage light), `voice` (firmer noise and room reduction, breaths down 12 dB, firmer
+leveling), `restore` (everything at full strength). A chain from `init --from` turns on only the stages the
+diagnosis found a problem for, and records each stage's finding under `diagnosis`.
+
+**Output** (`-o`, a new folder): `repaired.wav`, `chain.json`, `checks.json` (each stage's measure before and
+after, its own report, and the result's LUFS, true peak and clipped samples), `stages/NN-<stage>.png`; with
+`--solo`, `solo/NN-<stage>.wav` (that stage alone on the take) and `removed/NN-<stage>.wav` (the take minus it:
+what the stage took out, to check it took only the fault). The chain's `output` block sets the loudness target
+(default -16 LUFS) and the peak ceiling.
+
+**What the diagnosis measures.** Channel offset and the correlation that aligning would give; clipped runs and
+crest factor; clicks a minute; pops and seconds of wind; noise floor and SNR; RT60 and any echo; how often a
+band pokes out of the usual envelope, where, and how bright 2-5 kHz is; the sibilance band's share; breaths;
+the spread of phrase levels. The ON lines are rules of thumb, written in `recommend()`; they are not a listening
+test, and a stage off by the diagnosis can still be run.
 
 ## Mixing and mastering stems (`au mix`)
 

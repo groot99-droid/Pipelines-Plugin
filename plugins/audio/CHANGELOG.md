@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- `au repair`: ten repairs in a repair chain JSON (`align`, `declip`, `declick`, `lowend`, `denoise` with bleed
+  removal from a reference, `dereverb` with echo cancelling, `resonance`, `deess`, `breath`, `level`), a `diagnose`
+  that measures each problem and says which stages a take needs, `init --from` to build a chain from it, `--solo`
+  for each stage alone and what it removed, and `align` for separate files. Presets `gentle`, `voice`, `restore`.
+  numpy and ffmpeg only.
+
 ## 0.1.0
 
 First release. The audio tools that grew inside the video-editor plugin, moved into a plugin of their own with
