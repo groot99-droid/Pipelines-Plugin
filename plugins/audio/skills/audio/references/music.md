@@ -28,6 +28,17 @@ reference, the voice untouched under `natural`) it measured clean.
   purpose; a hard tune flattens them.
 - **Weak keys.** A file name's key label is a claim, and a key detection with correlation under about 0.7 is a
   guess. Say so, look at which notes the voice actually holds, and prefer a gentle tune (or none).
+- **Rubato takes (no steady pulse).** An a cappella take can have no tempo at all: a local pulse wandering 74-120
+  bpm with weak periodicity (autocorrelation strength 0.2-0.36). Evenly spaced accompaniment then lands on the
+  voice's syllables only at chance (48% within 50 ms, chance 46%) and the user hears it as not matching. Follow the
+  voice instead: beats chosen from its own onsets by dynamic programming (penalise each interval's change from the
+  last), notes on those beats and on syllables near the half-beats (78% on syllables). Measure against chance.
+  The other road, which Suno took with the same take, is to put the voice on a fixed grid (111 bpm, stretched
+  x0.94-1.46 per phrase, held notes and gaps taking the stretch): it keeps the melody but not the phrasing.
+- **Nasal high notes.** Compare the harmonic envelope of the high notes with the same voice's lower notes (the
+  harmonics, not third-octave bands, which alternate between harmonics on high notes). Here the excess was
+  1.3-2.2 kHz (+7.6 dB) and 2.3-3.1 kHz (+11.5 dB); a cut keyed to pitch, by about 80% of the excess over 2.5 dB,
+  halved it. The rise near 600 Hz on high notes is the first formant following the pitch: leave it.
 - **Wet takes.** Reverb in the source is baked in. Saturation, exciters and stretching make the tails louder and
   messier; no chain removes them. Tell the user.
 
