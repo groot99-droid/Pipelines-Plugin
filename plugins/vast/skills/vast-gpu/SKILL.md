@@ -1,6 +1,6 @@
 ---
 name: vast-gpu
-description: Rent a Vast.ai GPU through this plugin's vast MCP server and run headless Blender renders and scripts, ComfyUI workflows, or the user's own commands on it, then bring the results back and destroy the instance. Every rental is quoted against the user's biweekly per-price-band hour budgets and needs their go-ahead. Use when the user wants GPU work done in the cloud, a Blender render on a real GPU, ComfyUI image-to-3D (Trellis 2, Pixal3D) or other GPU workflows, or asks what is running and costing money on Vast. Not for Meshy or other hosted 3D APIs, and not for a Blender running on the user's own machine.
+description: Rent a Vast.ai GPU through this plugin's vast MCP server and run headless Blender renders and scripts, ComfyUI workflows, or the user's own commands on it, then bring the results back and destroy the instance. Every rental is quoted against the user's biweekly dollar budget and needs their go-ahead. Use when the user wants GPU work done in the cloud, a Blender render on a real GPU, ComfyUI image-to-3D (Trellis 2, Pixal3D) or other GPU workflows, or asks what is running and costing money on Vast. Not for Meshy or other hosted 3D APIs, and not for a Blender running on the user's own machine.
 ---
 
 # Rent a GPU on Vast.ai
@@ -8,15 +8,17 @@ description: Rent a Vast.ai GPU through this plugin's vast MCP server and run he
 Paths start from `${CLAUDE_PLUGIN_ROOT}`. The server is `${CLAUDE_PLUGIN_ROOT}/server/server.py`,
 registered in this plugin's `.mcp.json` as `vast`. Its tools are `account`, `list_recipes`,
 `search_offers`, `quote`, `rent`, `instances`, `wait_ready`, `upload`, `download`, `run_recipe`,
-`run_shell`, `job_status`, `tunnel`, `stop`, `destroy` and `reap`.
+`run_shell`, `job_status`, `tunnel`, `extend`, `stop`, `destroy` and `reap`.
 
 **Renting spends the user's money.** The server enforces its own rules, and you follow these on top:
 
-- Never pass `confirm: true` to `rent`, `run_shell`, `stop`, `destroy` or `reap` until the user has said
+- Never pass `confirm: true` to `rent`, `run_shell`, `extend`, `stop`, `destroy` or `reap` until the user has said
   yes to that exact call in this conversation. Show them what it will do first. The call without
   `confirm` is a dry run that shows you what to show them.
-- Every result carries a `spend` block with the live rentals, the dollars spent so far, and the hours each
-  price band has left in its 14-day window. Mention it whenever something is running.
+- Every result carries a `spend` block with the live rentals, the dollars spent so far, and the budget's
+  dollars left in its 14-day window. Mention it whenever something is running.
+- Never leave a rented instance idle: keep a queue of work ready, and if a job ends or is stopped, start
+  the next one at once or ask the user whether to `destroy`.
 - When the work is done, download what is needed and then `destroy` (with the user's go-ahead). A stopped
   instance still bills its disk.
 - Never read, print or ask for the API key or the ssh private key. `account` reports only whether a key is
@@ -24,14 +26,19 @@ registered in this plugin's `.mcp.json` as `vast`. Its tools are `account`, `lis
 
 ## The budget
 
-`${CLAUDE_PLUGIN_ROOT}/limits.json` holds the user's limits. Each price band gives a number of GPU hours
-per rolling 14 days: up to $1.00/hr for 100 h, $1.50 for 50 h, $2.50 for 30 h, $5.00 for 10 h, and
-$10.00 for 4 h. Anything above $10/hr is refused. A rental counts against the band its price falls in.
-While it lives it reserves hours up to its deadline. When it ends, it counts the hours it actually ran.
+`${CLAUDE_PLUGIN_ROOT}/limits.json` holds the user's limits: a budget in dollars per rolling 14 days
+(`budget_usd`, $200), and a ladder of price bands ($1.00, $1.50, $2.50, $5.00, $10.00 per hour). The bands
+are a reference order, cheapest first; they carry no hours of their own. Anything above $10/hr is refused.
+Every rental counts its hours times its $/hr against the one budget. While it lives it reserves dollars up
+to its deadline. When it ends, it counts the hours it actually ran.
 
-`quote` caps the requested hours at what the band has left. It refuses when a band is spent or an offer
-is over the ceiling. Do not look for a way around a refusal: tell the user which band is spent and when
-hours come back, or offer a cheaper band.
+`quote` caps the requested hours at what the budget still covers at that price. It refuses when the budget
+is spent or an offer is over the ceiling. Do not look for a way around a refusal: tell the user what is
+spent and when dollars come back.
+
+`extend` moves a live rental's deadline later. It starts a new on-box watchdog for the new deadline and
+checks it is running before it removes the old one, then reserves the added cost. Its dry run shows the
+added cost and the new deadline; get the user's yes to that before `confirm: true`.
 
 ## The walk-through
 
@@ -40,7 +47,7 @@ hours come back, or offer a cheaper band.
 2. **`list_recipes`**: the environments (`base`, `blender`, `comfy`) and the recipes each one runs.
 3. **`search_offers`**: filter by `gpu_name`, `min_gpu_ram_gb`, `max_dph`, `geolocation` and `min_cuda`
    (pass the environment's `cuda` from `list_recipes`). Results are cheapest first, each with
-   `band_hours_left`. A Blender render or Trellis 2 wants 24 GB or more.
+   `hours_affordable`. A Blender render or Trellis 2 wants 24 GB or more.
 4. **`quote`**: pass `offer_id`, `environment` and `hours`. Show the user the $/hr, the estimate with the
    disk (`dph_with_disk_estimate`, `worst_case_cost_with_disk_usd`), `cap_hours`, any `warnings` and
    `leaves_this_machine`, and ask for the go-ahead. The estimate leaves out bandwidth.

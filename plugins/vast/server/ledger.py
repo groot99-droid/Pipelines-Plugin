@@ -4,11 +4,13 @@ State lives in VAST_STATE_DIR (default ~/.vast-mcp/):
   state.json    quotes, rentals and tunnels, rewritten atomically after each change
   events.jsonl  an append-only record of every spend, run and stop (never a key, never a link)
 
-A price band is a ceiling on $/hr with a budget of GPU hours over a rolling window (14 days by
-default), from limits.json. A rental counts against the band its $/hr falls in:
+The budget is dollars over a rolling window (14 days by default), from limits.json `budget_usd`.
+The price bands are a ladder of $/hr ceilings: an offer above the top one is refused, and usage is
+reported per band, but the bands carry no hour budget of their own (the author's ruling,
+2026-11-27). Every rental counts its hours x its $/hr against the one dollar budget:
   * a rental that has ended counts the hours it ran inside the window;
   * a live rental counts from its start to its deadline (or to now, if it has run past it), so
-    the hours it may still use are reserved until it ends.
+    what it may still spend is reserved until it ends.
 """
 
 from __future__ import annotations
@@ -28,8 +30,10 @@ def load_limits(path=None):
     limits = json.loads(path.read_text(encoding="utf-8"))
     bands = sorted(limits["bands"], key=lambda band: band["max_dph"])
     for band in bands:
-        if not (band["max_dph"] > 0 and band["hours"] > 0):
-            raise ValueError("a band needs a positive max_dph and hours")
+        if not band["max_dph"] > 0:
+            raise ValueError("a band needs a positive max_dph")
+    if not float(limits.get("budget_usd", 0)) > 0:
+        raise ValueError("limits.json needs a positive budget_usd")
     limits["bands"] = bands
     return limits
 
@@ -102,19 +106,27 @@ class Ledger:
         now = self.clock()
         rows = []
         for band in self.limits["bands"]:
-            seconds = sum(self.counted_seconds(rental, now) for rental in state["rentals"]
-                          if rental["band"] == band["max_dph"])
-            used = seconds / HOUR
-            rows.append({"max_dph": band["max_dph"], "budget_hours": band["hours"],
-                         "counted_hours": round(used, 2),
-                         "remaining_hours": round(max(0.0, band["hours"] - used), 2)})
+            mine = [rental for rental in state["rentals"] if rental["band"] == band["max_dph"]]
+            seconds = sum(self.counted_seconds(rental, now) for rental in mine)
+            usd = sum(self.counted_seconds(rental, now) / HOUR * rental["dph"] for rental in mine)
+            rows.append({"max_dph": band["max_dph"], "counted_hours": round(seconds / HOUR, 2),
+                         "counted_usd": round(usd, 2)})
         return rows
 
-    def remaining_hours(self, band, state=None):
-        for row in self.band_usage(state):
-            if row["max_dph"] == band["max_dph"]:
-                return row["remaining_hours"]
-        return 0.0
+    def budget(self, state=None):
+        """The dollar budget for the window that ends now, reservations of live rentals included."""
+        state = self.load() if state is None else state
+        now = self.clock()
+        counted = sum(self.counted_seconds(rental, now) / HOUR * rental["dph"] for rental in state["rentals"])
+        total = float(self.limits["budget_usd"])
+        return {"budget_usd": total, "window_days": self.limits.get("window_days", 14),
+                "counted_usd": round(counted, 2), "remaining_usd": round(max(0.0, total - counted), 2)}
+
+    def affordable_hours(self, dph, state=None):
+        """Hours at `dph` $/hr that the remaining budget still covers."""
+        if dph <= 0:
+            return 0.0
+        return round(self.budget(state)["remaining_usd"] / dph, 3)
 
     # ── quotes ───────────────────────────────────────────────────────────────
 
@@ -178,7 +190,7 @@ class Ledger:
                          "cost_so_far_usd": round(hours * rental["dph"], 2),
                          "hours_left": round((rental["deadline"] - now) / HOUR, 2),
                          "over_deadline": now > rental["deadline"]})
-        return {"live": live, "bands": self.band_usage(state)}
+        return {"live": live, "budget": self.budget(state), "bands": self.band_usage(state)}
 
     # ── tunnels ──────────────────────────────────────────────────────────────
 

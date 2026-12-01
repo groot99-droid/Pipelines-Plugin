@@ -245,7 +245,7 @@ def t_search_offers(arguments, context):
     state = context.ledger.load()
     for offer in offers:
         band = context.ledger.band_for(offer["dph_total"])
-        offer["band_hours_left"] = context.ledger.remaining_hours(band, state) if band else 0.0
+        offer["hours_affordable"] = context.ledger.affordable_hours(offer["dph_total"], state) if band else 0.0
     return {"offers": offers, "max_dph_searched": max_dph}
 
 
@@ -262,11 +262,11 @@ def t_quote(arguments, context):
     if band is None:
         refuse("over_ceiling", f"${dph}/hr is above the highest band (${context.ledger.limits['bands'][-1]['max_dph']}/hr)",
                "choose a cheaper offer; the bands are in limits.json")
-    remaining = context.ledger.remaining_hours(band)
+    remaining = context.ledger.affordable_hours(dph)
     if remaining <= 0.01:
-        refuse("band_spent", f"the ${band['max_dph']}/hr band has no hours left in this "
+        refuse("budget_spent", f"the ${context.ledger.limits['budget_usd']} budget has nothing left in this "
                f"{context.ledger.limits.get('window_days', 14)}-day window",
-               "choose an offer in a cheaper band, or wait until earlier rentals leave the window")
+               "wait until earlier rentals leave the window, or end a live rental")
     hours = min(num(arguments["hours"]), remaining)
     disk = int(arguments.get("disk_gb") or environment["disk_gb"])
     quote = context.ledger.new_quote({
@@ -286,7 +286,8 @@ def t_quote(arguments, context):
         "offer": trim_offer(offer), "environment": environment_name, "image": environment["image"],
         "disk_gb": disk, "dph": dph, "disk_dph_estimate": extra, "dph_with_disk_estimate": dph_all,
         "band": f"<= ${band['max_dph']}/hr",
-        "band_hours_left_before": remaining, "cap_hours": round(hours, 3),
+        "hours_affordable_before": remaining, "budget": context.ledger.budget(),
+        "cap_hours": round(hours, 3),
         "capped": hours < num(arguments["hours"]),
         "worst_case_gpu_cost_usd": round(dph * hours, 2),
         "worst_case_cost_with_disk_usd": round(dph_all * hours, 2),
@@ -321,10 +322,10 @@ def t_rent(arguments, context):
     if dph_now > quote["dph"] * (1 + tolerance):
         refuse("price_changed", f"the price rose from ${quote['dph']}/hr to ${dph_now}/hr", "quote again")
     band = context.ledger.band_for(quote["dph"])
-    remaining = context.ledger.remaining_hours(band)
+    remaining = context.ledger.affordable_hours(quote["dph"])
     cap = min(quote["cap_hours"], remaining)
     if cap <= 0.01:
-        refuse("band_spent", "the band ran out of hours since the quote", "quote again")
+        refuse("budget_spent", "the budget ran out since the quote", "quote again")
     public = remote_mod.public_key(context.environ)
     environment = context.recipes["environments"][quote["environment"]]
     body = {"client_id": "me", "image": environment["image"], "disk": quote["disk_gb"],
@@ -582,6 +583,71 @@ def t_destroy(arguments, context):
     context.ledger.event("destroy", instance_id=instance_id)
     return {"destroyed": instance_id, "tunnels_closed": closed}
 
+EXTEND_SCRIPT = r"""EXP={expected}; NEW={new}; found=""
+for p in $(pgrep -x sleep); do
+  a=$(tr '\0' ' ' < /proc/$p/cmdline | awk '{{print $2}}')
+  case "$a" in ''|*[!0-9]*) continue;; esac
+  d=$((a - EXP)); [ ${{d#-}} -le {tolerance} ] && found="$found $p"
+done
+[ -z "$found" ] && {{ echo NO_WATCHDOG; exit 3; }}
+set -- $found; pp=$(awk '{{print $4}}' /proc/$1/stat)
+K=$(tr '\0' '\n' < /proc/$pp/environ | sed -n 's/^CONTAINER_API_KEY=//p')
+I=$(tr '\0' '\n' < /proc/$pp/environ | sed -n 's/^CONTAINER_ID=//p')
+[ -z "$K" ] || [ -z "$I" ] && {{ echo NO_ENV; exit 4; }}
+export CONTAINER_API_KEY="$K" CONTAINER_ID="$I"; unset K
+setsid bash -c {watchdog} < /dev/null > /dev/null 2>&1
+sleep 1
+pgrep -x sleep | while read q; do [ "$(tr '\0' ' ' < /proc/$q/cmdline | awk '{{print $2}}')" = "$NEW" ] && echo NEW_OK; done | grep -q NEW_OK || {{ echo NEW_MISSING; exit 5; }}
+for q in $found; do kill -9 $(awk '{{print $4}}' /proc/$q/stat) 2>/dev/null; kill -9 $q 2>/dev/null; done
+echo EXTENDED"""
+
+
+def t_extend(arguments, context):
+    instance_id = int(arguments["instance_id"])
+    hours = num(arguments["hours"])
+    state = context.ledger.load()
+    rental = context.ledger.rental(instance_id, state)
+    if rental is None or rental.get("ended") is not None:
+        refuse("not_in_ledger", f"instance {instance_id} is not a live rental in this ledger",
+               "instances lists what is running")
+    now = context.clock()
+    if now > rental["deadline"]:
+        refuse("over_deadline", "the rental is past its deadline; its watchdog has fired", "rent again")
+    affordable = context.ledger.affordable_hours(rental["dph"], state)
+    if hours > affordable + 1e-6:
+        refuse("budget_spent", f"{hours} more hours at ${rental['dph']}/hr is ${round(hours * rental['dph'], 2)}; "
+               f"the budget covers {affordable} h", "ask for fewer hours, or end another rental")
+    new_deadline = rental["deadline"] + hours * 3600
+    preview = {"instance_id": instance_id, "hours_added": hours, "dph": rental["dph"],
+               "added_cost_usd": round(hours * rental["dph"], 2),
+               "deadline_before": round(rental["deadline"]), "deadline_after": round(new_deadline),
+               "budget_before": context.ledger.budget(state)}
+    dry = need_confirm(arguments, "extending this rental (it spends more money)", preview)
+    if dry:
+        return dry
+    instance = running_instance(context, instance_id)
+    expected = int(rental.get("watchdog_seconds") or (rental["deadline"] - rental["started"]))
+    new_seconds = int(new_deadline - now)
+    command = EXTEND_SCRIPT.format(expected=expected, new=new_seconds, tolerance=5,
+                                   watchdog=shlex.quote(WATCHDOG.format(seconds=new_seconds)))
+    code, out, err = context.remote.run(instance, command, timeout=60)
+    if code != 0 or "EXTENDED" not in out:
+        context.ledger.event("extend_failed", instance_id=instance_id, exit_code=code, output=out.strip()[-80:])
+        refuse("extend_failed", f"the on-box watchdog was not moved ({out.strip()[-60:] or code}); the old "
+               "deadline still stands", "check the instance; nothing was changed in the ledger")
+    state = context.ledger.load()
+    for row in state["rentals"]:
+        if row["instance_id"] == instance_id and row.get("ended") is None:
+            row["deadline"] = new_deadline
+            row["cap_hours"] = round(row["cap_hours"] + hours, 3)
+            row["watchdog_seconds"] = new_seconds
+            row.setdefault("extensions", []).append({"at": now, "hours": hours})
+    context.ledger.save(state)
+    context.ledger.event("extended", instance_id=instance_id, hours=hours, deadline=round(new_deadline))
+    return {"extended": instance_id, "hours_added": hours, "deadline_epoch": round(new_deadline),
+            "budget": context.ledger.budget()}
+
+
 
 def t_reap(arguments, context):
     now = context.clock()
@@ -623,7 +689,7 @@ TOOLS = {tool.name: tool for tool in (
          "recipes run_recipe can run, with their parameters.", obj({}), t_list_recipes),
     Tool("search_offers", "Search GPU offers",
          "Cheapest rentable on-demand offers first, capped at the highest price band. Free; rents nothing. "
-         "Each offer shows the hours its price band has left this window.",
+         "Each offer shows how many hours the budget still covers at its price.",
          obj({"gpu_name": {"type": "string", "maxLength": 60, "description": "exact Vast name, e.g. RTX 4090"},
               "min_gpu_ram_gb": {"type": "number", "minimum": 0, "maximum": 1024},
               "max_dph": {"type": "number", "minimum": 0.01, "maximum": 1000},
@@ -637,7 +703,7 @@ TOOLS = {tool.name: tool for tool in (
               "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}}),
          t_search_offers),
     Tool("quote", "Quote a rental",
-         "Price one offer for one environment against the biweekly band budgets. Returns a quote_id (valid 15 "
+         "Price one offer for one environment against the biweekly dollar budget. Returns a quote_id (valid 15 "
          "minutes), the hour cap, the worst-case cost and what leaves this machine. Spends nothing.",
          obj({"offer_id": {"type": "integer", "minimum": 1},
               "environment": {"type": "string", "maxLength": 40},
@@ -646,7 +712,7 @@ TOOLS = {tool.name: tool for tool in (
              ("offer_id", "environment", "hours")), t_quote),
     Tool("rent", "Rent an instance",
          "Rent the quoted offer. Spends money. Without confirm=true it is a dry run that shows the quote. "
-         "Refuses a stale, used or repriced quote, and a band with no hours left.",
+         "Refuses a stale, used or repriced quote, and a spent budget.",
          obj({"quote_id": {"type": "string", "pattern": "^q_[0-9a-f]{12}$"}, "confirm": CONFIRM}, ("quote_id",)),
          t_rent, read_only=False, spends=True),
     Tool("instances", "List instances",
@@ -694,6 +760,12 @@ TOOLS = {tool.name: tool for tool in (
     Tool("destroy", "Destroy an instance",
          "Destroy the instance and its disk: all billing ends. Download first. Needs confirm=true.",
          obj({"instance_id": INSTANCE, "confirm": CONFIRM}, ("instance_id",)), t_destroy, read_only=False, spends=True),
+    Tool("extend", "Extend a rental",
+         "Move a live rental's deadline later by `hours`: re-arms the on-box watchdog (the new one is started "
+         "and checked before the old one is removed) and reserves the added cost against the budget. Spends "
+         "money. Without confirm=true it is a dry run that shows the added cost and the new deadline.",
+         obj({"instance_id": INSTANCE, "hours": {"type": "number", "minimum": 0.1, "maximum": 100}, "confirm": CONFIRM},
+             ("instance_id", "hours")), t_extend, read_only=False, spends=True),
     Tool("reap", "Reap overdue instances",
          "Destroy every rental past its deadline. Without confirm=true, lists them.",
          obj({"confirm": CONFIRM}), t_reap, read_only=False, spends=True),
