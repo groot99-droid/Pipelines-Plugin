@@ -77,7 +77,8 @@ STYLES = {
                     lead_rhythms=[[(0, 8), (8, 8)], [(0, 16)], [(0, 12), (12, 4)]]),
 }
 CADENCE = [(0, 4), (4, 4), (8, 8)]          # the last bar of a phrase ends on a long note
-GM_PROGRAM = {"bass": 33, "keys": 4, "pad": 89, "lead": 80, "power": 29, "808": 38, "supersaw": 81}
+GM_PROGRAM = {"bass": 33, "keys": 4, "pad": 89, "lead": 80, "power": 29, "808": 38, "supersaw": 81, "piano": 0,
+              "violin": 48}
 PAN = {"drums": 0.0, "bass": 0.0, "chords": -0.3, "lead": 0.2}
 GAIN_DB = {"drums": 0.0, "bass": -1.5, "chords": -7.0, "lead": -5.0}
 WET = {"drums": 0.06, "bass": 0.0, "chords": 0.22, "lead": 0.2}
@@ -672,6 +673,11 @@ def render_note(inst: str, midi: int, dur_s: float, vel: float, sr: int, ref: fl
         bright, dark = _osc(_table(f, sr, amps), fr, sr), _osc(_table(f, sr, [1, 0, 0.2, 0, 0.05]), fr, sr)
         b = 0.6 + 0.4 * np.exp(-t / 0.3)
         y = (b * bright + (1 - b) * dark) * e
+    elif inst == "piano":
+        y = _piano(f, n_on, vel, sr)
+        return y                                      # the hammer already follows the velocity
+    elif inst == "violin":
+        y = _violins(f, n_on, sr, midi)
     elif inst == "power":
         e = _env(n_on, sr, 0.005, 0.08)
         tb = _table(f, sr, _saw(24))
@@ -680,6 +686,83 @@ def render_note(inst: str, midi: int, dur_s: float, vel: float, sr: int, ref: fl
     else:
         raise ComposeError(f"unknown instrument {inst!r}")
     return y * vel
+
+
+def _piano(f: float, n_on: int, vel: float, sr: int) -> np.ndarray:
+    """A struck string: inharmonic partials (f_n = n f sqrt(1 + B n^2), B larger for short treble strings), each
+    with a fast and a slow decay that shorten with the partial number and the pitch, three strings a little apart
+    (the beating of a real unison), a hammer whose hardness follows the velocity (brighter when harder), a short
+    thump of felt noise, and the damper falling 0.15 s after the key is let go."""
+    n_rel = int(0.15 * sr)
+    n = n_on + n_rel
+    t = np.arange(n) / sr
+    B = 0.00012 * (f / 261.6) ** 1.2
+    tau = float(np.clip(5.5 * (261.6 / f) ** 0.6, 0.6, 9.0))       # the slow decay: long in the bass
+    hard = 0.55 + 0.45 * vel
+    y = np.zeros(n)
+    k_max = int(min(28, (0.45 * sr) / f))
+    for k in range(1, max(2, k_max + 1)):
+        fk = k * f * math.sqrt(1 + B * k * k)
+        if fk >= 0.45 * sr:
+            break
+        amp = (1.0 / k ** (1.35 - 0.5 * hard)) * math.exp(-k * f / (6000.0 * hard))
+        t1, t2 = 0.25 * tau / (1 + 0.35 * (k - 1)), tau / (1 + 0.12 * (k - 1))
+        env = 0.65 * np.exp(-t / t1) + 0.35 * np.exp(-t / t2)
+        for d, w in ((0.0, 0.5), (0.9, 0.25), (-0.7, 0.25)):         # three strings, cents apart
+            y += w * amp * env * np.sin(2 * np.pi * fk * 2 ** (d / 1200) * t + 1.3 * k + d)
+    att = np.minimum(1.0, t / 0.0015)
+    damp = np.ones(n)
+    damp[n_on:] = np.linspace(1.0, 0.0, n - n_on) ** 2
+    rng = np.random.default_rng(int(f * 10) % 9973)
+    thump = rng.standard_normal(min(n, int(0.012 * sr))) * np.exp(-np.arange(min(n, int(0.012 * sr))) / (0.002 * sr))
+    thump = np.convolve(thump, np.ones(8) / 8, mode="same") * 0.04 * hard
+    y = y * att * damp
+    y[: thump.size] += thump
+    peak = float(np.max(np.abs(y[: int(0.05 * sr)]))) or 1.0
+    return y / peak * (0.25 + 0.75 * vel) * 0.8
+
+
+def _body(freq: np.ndarray) -> np.ndarray:
+    """A violin body's response, roughly: the air and wood resonances near 280 and 450 Hz, a dip near 1.5 kHz,
+    the bridge hill at 2-4 kHz, and a roll-off above."""
+    g = np.ones_like(freq)
+    for fc, bw, gain in ((280, 60, 2.2), (450, 90, 1.8), (1000, 400, 1.2), (3000, 1200, 2.4)):
+        g = g + gain / (1 + ((freq - fc) / bw) ** 2)
+    g = g / (1 + (freq / 1500.0) ** 4) ** 0.5 * (1 + (freq / 3000.0) ** 2) ** 0.25
+    g = g * 0.6 / (1 + ((freq - 1500) / 300) ** 2) ** 0.0 - 0.25 / (1 + ((freq - 1500) / 250) ** 2)
+    return np.maximum(g, 0.05) / (1 + (freq / 7000.0) ** 6)
+
+
+def _violins(f: float, n_on: int, sr: int, midi: int) -> np.ndarray:
+    """A small violin section: four bowed voices (a saw-like string, through the body response), a few cents
+    apart, each with its own vibrato (5-6 Hz, about 14 cents, coming in after the bow settles) and start; a bow
+    attack of 0.12-0.2 s and a release of 0.35 s; a little bow noise."""
+    rng = np.random.default_rng(midi * 31 + 7)
+    n_rel = int(0.35 * sr)
+    n = n_on + n_rel
+    t = np.arange(n) / sr
+    k = np.arange(1, max(2, int(0.45 * sr / f)) + 1)
+    amps = (1.0 / k) * _body(k * f)
+    tb = _table(f, sr, amps)
+    out = np.zeros(n)
+    for v in range(4):
+        cents = float(rng.uniform(-7, 7))
+        rate, depth = float(rng.uniform(5.0, 6.0)), float(rng.uniform(10, 17))
+        onset = float(rng.uniform(0.25, 0.45))
+        vib = depth * np.sin(2 * np.pi * rate * t + rng.uniform(0, 6.28)) * np.clip((t - onset) / 0.3, 0, 1)
+        fr = f * 2 ** ((cents + vib) / 1200)
+        delay = int(rng.uniform(0, 0.03) * sr)
+        y = _osc(tb, fr, sr, float(rng.uniform(0, 1)))
+        y = np.concatenate([np.zeros(delay), y[: n - delay]])
+        out += y
+    out /= 4
+    atk = float(rng.uniform(0.12, 0.2))
+    env = np.minimum(1.0, t / atk) ** 1.5
+    env[n_on:] *= np.linspace(1.0, 0.0, n - n_on) ** 1.5
+    swell = 1.0 + 0.08 * np.sin(np.pi * np.clip(t / max(n_on / sr, 1e-3), 0, 1))   # the bow leans in mid-note
+    noise = np.convolve(rng.standard_normal(n), np.ones(3) / 3, mode="same") * 0.015
+    y = (out + noise) * env * swell
+    return y / (float(np.max(np.abs(y))) or 1.0) * 0.8
 
 
 def render_supersaw(midi: int, dur_s: float, vel: float, sr: int, ref: float = 440.0, voices: int = 7,

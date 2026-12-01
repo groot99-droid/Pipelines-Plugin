@@ -71,6 +71,8 @@ re-render) pass on every style, and the pictures look as intended. Not yet check
 - [ ] `song.mid` opened in a DAW (it reads back with a test parser and follows the format; no DAW has opened it).
 - [ ] `--style hyperpop` by ear: the 808's slide and drive, the hat rolls, the supersaw width, and whether the
       kick sidechain (threshold -18 dB, ratio 2, release 60 ms) pumps musically or just dips.
+- [ ] `piano` and `violin` by ear: whether the piano's hammer and decay and the violin section's bowing and
+      vibrato read as those instruments. Measured only: pitch within 10 cents, a harder strike is brighter.
 - [ ] `--kit` by ear: the balance of sampled slots against each other (each is normalised, then given the
       synth's part gains), and resampling far from the root (a sample played two octaves up is a quarter as long).
 - Deferred: 3/4 and other metres, more than one chord per bar, key changes, a vocal or vocal-like lead,

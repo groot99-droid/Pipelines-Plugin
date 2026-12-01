@@ -14,6 +14,7 @@ import numpy as np
 
 from audiotools import cli
 from audiotools.core import compose as C
+from audiotools.core import tune as T
 
 HAVE_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
 SR = 22050
@@ -204,6 +205,24 @@ class TestSynth(unittest.TestCase):
             spec = np.abs(np.fft.rfft(y[: SR // 2] * np.hanning(SR // 2)))
             f = np.fft.rfftfreq(SR // 2, 1 / SR)
             self.assertAlmostEqual(f[np.argmax(spec[: len(f) // 8])], 220, delta=4, msg=inst)
+
+    def test_piano_and_violin(self):
+        for inst in ("piano", "violin"):
+            y = C.render_note(inst, 57, 0.8, 0.8, SR)              # A3 = 220 Hz
+            self.assertTrue(np.all(np.isfinite(y)) and np.max(np.abs(y)) <= 1.0, inst)
+            self.assertLess(abs(y[-1]), 1e-3, inst)                # the damper / bow release ends at silence
+            # the pitch heard, not the tallest partial: a violin's body lifts the second harmonic above the first
+            f0, _ = T.yin(y[int(0.3 * SR): int(0.8 * SR)], SR)
+            cents = 1200 * np.log2(np.median(f0[f0 > 0]) / 220.0)
+            self.assertLess(abs(cents), 10, inst)                  # the piano's stretched partials read a few cents sharp
+        soft, hard = (C.render_note("piano", 69, 0.5, v, SR) for v in (0.2, 1.0))
+        self.assertGreater(np.max(np.abs(hard)), np.max(np.abs(soft)))
+        def centroid(y):
+            sp = np.abs(np.fft.rfft(y[: SR // 4]))
+            return float(np.sum(sp * np.arange(sp.size)) / np.sum(sp))
+        self.assertGreater(centroid(hard), centroid(soft))         # a harder strike is brighter
+        self.assertIn("piano", C.GM_PROGRAM)
+        self.assertIn("violin", C.GM_PROGRAM)
 
     def test_ref_shifts_pitch(self):
         y = C.render_note("bass", 69, 0.5, 1.0, SR, ref=432.0)

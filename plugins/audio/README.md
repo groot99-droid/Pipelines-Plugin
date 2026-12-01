@@ -115,6 +115,10 @@ chords (seven detuned saws, stereo), the chords and bass ducked under the kick (
 part's ducking), a half-time section between two drops, and abrupt stops: the last beat before each new section
 is silent. A tempo outside 150-170 is played but warned about.
 
+Two instruments no style uses yet, for accompaniment written against a sung take: `piano` (struck strings with
+stretched partials, a hammer that brightens with velocity, a damper) and `violin` (a small section, bowed, with
+delayed vibrato), both through `compose.render_note(inst, midi, dur_s, vel, sr, ref=...)`.
+
 ## Breaking sounds apart and rebuilding them (`au resound`)
 
 Not a recipe: a standalone audio command for sound design. It takes sounds apart, stresses the pieces and

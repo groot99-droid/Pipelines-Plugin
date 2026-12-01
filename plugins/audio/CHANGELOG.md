@@ -7,6 +7,9 @@
   that measures each problem and says which stages a take needs, `init --from` to build a chain from it, `--solo`
   for each stage alone and what it removed, and `align` for separate files. Presets `gentle`, `voice`, `restore`.
   numpy and ffmpeg only.
+- `compose.render_note` gains `piano` (inharmonic struck strings, three to a note, a hammer that brightens with
+  velocity, a damper) and `violin` (a four-player section: bowed tone through a body response, delayed vibrato).
+  No style uses them yet; they are there for accompaniment written against a take.
 
 ## 0.1.0
 
