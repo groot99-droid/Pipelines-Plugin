@@ -310,7 +310,7 @@ class Stems(unittest.TestCase):
             with mock.patch.dict(sys.modules, {"demucs": None, "demucs.api": None}):
                 with self.assertRaises(SystemExit) as cm:
                     stems.separate(m, Path(td) / "s2", ["vocals"])
-                self.assertIn("videoeditor[stems]", str(cm.exception))
+                self.assertIn("demucs>=4.1", str(cm.exception))
 
 
 # ---------------------------------------------------------------- Remotion overlays

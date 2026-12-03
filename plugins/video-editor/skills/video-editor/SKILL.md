@@ -70,7 +70,11 @@ use tools from other recipes.
 | Titles or caption pages as an overlay | `ve overlay "Title" --engine remotion [--captions-from edl.json] [--transparent]` | Node, and a Remotion licence check |
 
 whisperX still gives untimed words for tokens like "$13.60"; they are interpolated, so treat their timing as
-approximate. Manim overlays: read `${CLAUDE_PLUGIN_ROOT}/skills/manim-video/SKILL.md` (needs LaTeX and `pip install manim`).
+approximate.
+Pitch correction, composing, sound design, vocal processing and mixing (`tune`, `compose`, `resound`, `vocal`,
+`mix`) are not here: they are the audio plugin's (`au`). If the user asks for one, say so; `ve <cmd>` prints the
+same.
+Manim overlays: read `${CLAUDE_PLUGIN_ROOT}/skills/manim-video/SKILL.md` (needs LaTeX and `pip install manim`).
 
 ## 4. Publishing (only when the user asks; read `${CLAUDE_PLUGIN_ROOT}/src/videoeditor/recipes/playbooks/publish.md` first)
 

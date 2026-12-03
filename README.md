@@ -19,7 +19,7 @@ ROADMAP.md             the 2026-10-30 audit and expansion roadmap, each item mar
 .claude/skills/        creative-writing-pipeline, chunk-tag-backfill, studio-pipeline,
                        higgsfield-library-sync, render-pipeline, sound-library,
                        reach-research, reach-references, blender-gemini,
-                       brush-library, brush-tag-backfill, brush-designer
+                       brush-library, brush-tag-backfill, brush-designer, session-review
 .claude/agents/        creative-writing-{chunk-tagger,drafter,librarian-native},
                        brush-{tagger,librarian-native}
 .claude/commands/      studio-status
@@ -83,6 +83,11 @@ plugins/video-editor/  the video-editor plugin: self-contained
   skills/, agents/     video-editor, manim-video; video-editor-render-qa
   commands/, hooks/    /ve-doctor; publish_guard.py (a real send needs a dry run first)
   tests/, UNVERIFIED.md  unittest suite; what is not verified and what is deferred
+plugins/audio/         the audio plugin: self-contained
+  bin/au.py            launcher: runs the CLI from the plugin folder or install cache, no pip install
+  src/audiotools/      the `au` CLI: separate, tune, compose, resound, vocal, mix, doctor
+  skills/, commands/   audio (with references/music.md); /au-doctor
+  tests/, UNVERIFIED.md  unittest suite; what is checked only by numbers and pictures
 plugins/vast/          the vast plugin: self-contained, stdlib
   server/              server.py (the `vast` MCP server), vast_api.py, remote.py (ssh/scp), ledger.py
   limits.json          the biweekly per-price-band GPU-hour budgets the server enforces
@@ -527,7 +532,8 @@ cd agent-reach && python -m pytest tests -q
 
 `plugins/video-editor/` edits video by conversation. A short questionnaire picks one recipe (highlight
 clips, long-form edit, action montage, with an animated-overlay add-on), so vertical vs landscape and
-dialogue vs action work never compete. It runs locally on ffmpeg and local Whisper, with no API keys, and
+dialogue vs action work never compete (the audio tools it once held are now the audio plugin). It runs
+locally on ffmpeg and local Whisper, with no API keys, and
 adds optional extras for word alignment and speaker turns (whisperX), stem separation (Demucs) and a Remotion
 overlay template. `ve publish` sends the result through official platform APIs only: dry run by default,
 private or draft by default, nothing sent without `--yes`, credentials in the OS keyring or environment
@@ -535,6 +541,16 @@ variables and never in a file. Install with `/plugin install video-editor@rosw`.
 version; the standalone `groot99-droid/Video-Editor` repository is a secondary copy. `ve publish` has never been
 run against a live account; `plugins/video-editor/UNVERIFIED.md` lists what to check first. See
 `plugins/video-editor/README.md` and [`docs/video-editor.html`](docs/video-editor.html).
+
+## Audio
+
+`plugins/audio/` works with sound by conversation, on local files: it takes sounds apart and splices new ones
+from a cut list (`au resound`), pitch-corrects a sung vocal (`au tune`), runs a take through a studio chain
+(`au vocal`), composes backing music as stems and MIDI, from a synth or from a kit of your own sounds
+(`au compose`), separates stems (`au separate`), and mixes and masters stems of any kind to a loudness target
+(`au mix`). Every decision is a JSON you can edit and every result comes with pictures and numbers; none of it
+has been judged by ear here. Install with `/plugin install audio@rosw`. The sound library's `resound.py` uses it.
+See `plugins/audio/README.md`, and `plugins/audio/skills/audio/references/music.md` for what has worked.
 
 ## Films
 
@@ -589,3 +605,19 @@ The designer is a local browser app (127.0.0.1, a token per run) that opens a br
 changed keys and exports through the server. **No exported file has been opened in Procreate**:
 `brushes/device-tests/` holds the iPad sittings that will settle it. See `brushes/README.md` and
 [`docs/brushes.html`](docs/brushes.html).
+
+## Session review
+
+The `session-review` skill reads the author's recent Claude Code sessions in this repo and proposes fixes to
+the setup: a skill, an agent, a `CLAUDE.md` or a memory. `.claude/skills/session-review/session_scan.py`
+(standard library) finds the candidates by rule, with no model: prompts where the author corrected Claude,
+requests repeated across sessions, and tool failures seen three or more times. Claude sorts them, proposes each
+change as a diff, and applies only what the author approves. The script reads transcripts and writes its own
+state (`.claude/session-review/`, git-ignored), nothing else; its report quotes private sessions, so it goes to
+the conversation and never into the repo. The rules are loose on purpose, so expect most candidates to be
+dismissed.
+
+```
+python -I .claude/skills/session-review/session_scan.py scan
+python -m unittest discover -s .claude/skills/session-review/tests
+```

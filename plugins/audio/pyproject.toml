@@ -1,0 +1,26 @@
+[project]
+name = "audiotools"
+version = "0.1.0"
+description = "Audio tools on local files: resound (break and splice sounds), tune, vocal chain, compose, separate, mix"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow"]
+
+[project.optional-dependencies]
+tune = ["pyworld"]                             # WORLD vocoder: au tune, vocal pitch/harmony, formant shifts (MIT)
+stems = ["demucs>=4.1"]                        # Demucs stem separation (torch)
+dev = ["pytest"]
+
+[project.scripts]
+au = "audiotools.cli:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]

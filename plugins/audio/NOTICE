@@ -1,0 +1,10 @@
+audio
+=====
+
+This plugin is released under the MIT License (see LICENSE). Its code was written for it (first inside the
+video-editor plugin of the same author, then moved here); it contains no third-party source.
+
+Optional dependencies (installed by the user, never bundled; no source from them is in this plugin):
+
+- pyworld (MIT), the WORLD vocoder, https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder
+- Demucs (MIT, maintained fork), https://github.com/adefossez/demucs; its model weights download on first use

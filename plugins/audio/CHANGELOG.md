@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.1.0
+
+First release. The audio tools that grew inside the video-editor plugin, moved into a plugin of their own with
+their tests and documents, flags and file formats unchanged:
+
+- `au separate`: Demucs stems (optional `demucs>=4.1`).
+- `au tune`: pitch correction through WORLD, from a natural nudge to the hard snap; `--report` without pyworld; the
+  singer's own reference only when the held notes share a grid.
+- `au vocal`: a ten-stage studio chain in a chain JSON (presets `natural`, `pop`, `hyperpop`), with pictures and
+  checks per stage.
+- `au compose`: songs as separate stems and MIDI in five styles, from a synth or from a kit of local WAVs
+  (`--kit`, `--kit-only`), tunable to any reference (`--ref`).
+- `au resound`: break sounds apart every way (time, bands, regions, HPSS, WORLD, stems) and splice new ones from a
+  cut list with 18 operations; `match`, `sort`, `kit`, `features`.
+- `au mix`: levels, pans, ducking, bus glue and a true-peak limiter to a loudness target, with a warning when the
+  master will sound squashed.
+- `au doctor`, the `audio` skill, `/au-doctor`, and `skills/audio/references/music.md` (field notes: fit the music
+  to the voice, start gentle, what worked and what to avoid).

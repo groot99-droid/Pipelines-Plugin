@@ -45,6 +45,11 @@ venv/
 # a finished piece lands in the vault's _Idea_Library/, not here.
 runs/
 
+# ── Session review state ─────────────────────────────────────────────────────
+# session_scan.py records the last reviewed window and which candidates were
+# accepted or dismissed. Per machine, and derived from private sessions.
+.claude/session-review/
+
 # ── Generated design systems ─────────────────────────────────────────────────
 # search.py --persist writes design-system/<project-slug>/ (MASTER.md,
 # tokens.json, theme.css) under --output-dir, or under the CURRENT DIRECTORY
@@ -175,6 +180,10 @@ desktop.ini
 # is versioned. The WAVs themselves are not: a batch is hundreds of MB. They
 # live on GitHub Releases of this repo and `library.py fetch` brings them down.
 sound-library/files/
+# `listen.py` writes its pictures, report and clip under .listen/ by default.
+sound-library/.listen/
+# `resound.py` writes broken pieces, rebuilt sounds, cut lists and pictures under rebuilt/.
+sound-library/rebuilt/
 
 # ── Teardowns (udgt) ─────────────────────────────────────────────────────────
 # `udgt.py build` regenerates a teardown's explorer/ (page, theme, copied fonts).
