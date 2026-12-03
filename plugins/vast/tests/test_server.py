@@ -148,8 +148,8 @@ class BudgetTests(Base):
         ledger = self.context.ledger
         self.assertEqual(ledger.band_for(0.25)["max_dph"], 1.0)
         self.assertEqual(ledger.band_for(1.0)["max_dph"], 1.0)
-        self.assertEqual(ledger.band_for(1.2)["hours"], 50)
-        self.assertEqual(ledger.band_for(9.99)["hours"], 4)
+        self.assertEqual(ledger.band_for(1.2)["max_dph"], 1.5)
+        self.assertEqual(ledger.band_for(9.99)["max_dph"], 10.0)
         self.assertIsNone(ledger.band_for(12.0))
 
     def test_over_ceiling_refused(self):
@@ -177,15 +177,18 @@ class BudgetTests(Base):
         self.assertEqual([o["offer_id"] for o in fits], [101])
         self.assertEqual(self.ok("list_recipes")["environments"]["blender"]["cuda"], 12.4)
 
-    def test_quote_caps_to_band_and_reserves(self):
-        quote = self.ok("quote", {"offer_id": 202, "environment": "base", "hours": 80})
-        self.assertEqual(quote["cap_hours"], 50)
+    def test_quote_caps_to_dollar_budget_and_reserves(self):
+        # $200 per window: 100 h at $1.20 reserves $120 while it lives
+        self.rent(offer_id=202, hours=100, environment="base")
+        quote = self.ok("quote", {"offer_id": 202, "environment": "base", "hours": 100})
+        self.assertAlmostEqual(quote["cap_hours"], 80 / 1.2, places=2)
         self.assertTrue(quote["capped"])
+        self.assertEqual(quote["budget"]["remaining_usd"], 80)
+        # a cheaper offer gets more hours from the same dollars, across bands
+        cheap = self.ok("quote", {"offer_id": 101, "environment": "base", "hours": 100})
+        self.assertEqual(cheap["cap_hours"], 100)
         self.ok("rent", {"quote_id": quote["quote_id"], "confirm": True})
-        # the whole 50 h are reserved while it lives
-        self.refused("quote", {"offer_id": 202, "environment": "base", "hours": 1}, "band_spent")
-        # the cheaper band is untouched
-        self.ok("quote", {"offer_id": 101, "environment": "base", "hours": 1})
+        self.refused("quote", {"offer_id": 101, "environment": "base", "hours": 1}, "budget_spent")
 
     def test_rolling_window_frees_hours(self):
         _, rented = self.rent(offer_id=202, hours=50)
@@ -193,16 +196,17 @@ class BudgetTests(Base):
         self.ok("destroy", {"instance_id": rented["instance_id"], "confirm": True})
         usage = {row["max_dph"]: row for row in self.context.ledger.band_usage()}
         self.assertAlmostEqual(usage[1.5]["counted_hours"], 10, places=1)
-        self.assertAlmostEqual(usage[1.5]["remaining_hours"], 40, places=1)
+        self.assertAlmostEqual(usage[1.5]["counted_usd"], 12, places=1)
+        self.assertAlmostEqual(self.context.ledger.budget()["remaining_usd"], 188, places=1)
         self.clock.now += 14 * DAY + HOUR
-        usage = {row["max_dph"]: row for row in self.context.ledger.band_usage()}
-        self.assertEqual(usage[1.5]["remaining_hours"], 50)
+        self.assertEqual(self.context.ledger.budget()["remaining_usd"], 200)
 
     def test_spend_block_on_every_result(self):
         self.rent()
         payload = self.ok("instances")
         self.assertEqual(len(payload["spend"]["live"]), 1)
         self.assertEqual(len(payload["spend"]["bands"]), 5)
+        self.assertEqual(payload["spend"]["budget"]["budget_usd"], 200)
 
 
 class RentTests(Base):
@@ -407,12 +411,45 @@ class FileAndTunnelTests(Base):
         self.assertEqual(self.ok("tunnel", {"action": "list"})["tunnels"], {})
 
 
+class ExtendTests(Base):
+    def test_extend_is_a_dry_run_without_confirm(self):
+        _, rented = self.rent(hours=2)
+        dry = self.ok("extend", {"instance_id": rented["instance_id"], "hours": 3})
+        self.assertTrue(dry["dry_run"])
+        self.assertEqual(dry["added_cost_usd"], 0.75)
+        self.assertEqual(self.context.ledger.rental(rented["instance_id"])["cap_hours"], 2)
+
+    def test_extend_moves_deadline_and_reserves(self):
+        _, rented = self.rent(hours=2)
+        before = self.context.ledger.rental(rented["instance_id"])["deadline"]
+        self.run.answer = (0, "EXTENDED", "")
+        done = self.ok("extend", {"instance_id": rented["instance_id"], "hours": 10, "confirm": True})
+        row = self.context.ledger.rental(rented["instance_id"])
+        self.assertAlmostEqual(row["deadline"], before + 10 * HOUR)
+        self.assertEqual(row["cap_hours"], 12)
+        self.assertEqual(done["budget"]["remaining_usd"], 197)   # 12 h x $0.25 reserved
+        command = self.run.calls[-1][-1]
+        self.assertIn(str(int(2 * HOUR)), command)                # the old watchdog is matched by its length
+        self.assertIn(f"sleep {int(12 * HOUR)}", command)         # the new one runs to the new deadline
+        self.assertNotIn(FAKE_KEY, command)
+
+    def test_extend_failure_changes_nothing(self):
+        _, rented = self.rent(hours=2)
+        self.run.answer = (3, "NO_WATCHDOG", "")
+        self.refused("extend", {"instance_id": rented["instance_id"], "hours": 1, "confirm": True}, "extend_failed")
+        self.assertEqual(self.context.ledger.rental(rented["instance_id"])["cap_hours"], 2)
+
+    def test_extend_over_budget_refused(self):
+        _, rented = self.rent(offer_id=202, hours=100, environment="base")
+        self.refused("extend", {"instance_id": rented["instance_id"], "hours": 70}, "budget_spent")
+
+
 class LimitsFileTests(unittest.TestCase):
     def test_limits_are_the_authors(self):
         limits = ledger_mod.load_limits()
         self.assertEqual(limits["window_days"], 14)
-        self.assertEqual([(b["max_dph"], b["hours"]) for b in limits["bands"]],
-                         [(1.0, 100), (1.5, 50), (2.5, 30), (5.0, 10), (10.0, 4)])
+        self.assertEqual(limits["budget_usd"], 200)
+        self.assertEqual([b["max_dph"] for b in limits["bands"]], [1.0, 1.5, 2.5, 5.0, 10.0])
 
 
 if __name__ == "__main__":
