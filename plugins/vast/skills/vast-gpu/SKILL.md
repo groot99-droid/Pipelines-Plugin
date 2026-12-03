@@ -69,6 +69,20 @@ added cost and the new deadline; get the user's yes to that before `confirm: tru
    - `download` brings results back into `VAST_WORK_DIR`. Check the returned sha256 and size.
 8. **`destroy`** with the user's go-ahead. Then call `instances` to confirm nothing is left running.
 
+## Getting the newest software onto the box
+
+These run after `wait_ready`, on a rental the user already approved.
+
+- **The user's plugin or other public GitHub repo:** `run_recipe` `repo_fetch` with the repository URL the
+  user names and a folder name. Run it again to update. A private repo fails; never put a token in a URL.
+- **ComfyUI:** `run_recipe` `comfy_update` on the `comfy` environment, then `comfy_start`. Say first that this
+  leaves the pinned version, and that a failed import in the log may mean the image's PyTorch is too old.
+- **Unreal Engine:** no recipe. Epic's Linux builds and container images need the user's own Epic account
+  (the images also need a linked GitHub account and its token). Never ask for either. If the user downloads a
+  Linux build themselves, `upload` it and unpack it with `run_shell`; rent enough disk.
+- **Roblox Studio:** not possible here. Roblox supports Windows and macOS only, and these instances are Linux.
+  Say so and do not try to run it through Wine.
+
 ## Blender
 
 - Rent with `environment: "blender"`. It gives Blender 5.2.1 LTS, checked against a sha256 pinned in
