@@ -38,6 +38,17 @@ correlation and left it (two mics, not a fault). Not yet checked:
 - [ ] Declip on heavy clipping (every half period clipped): the error comes down by 3-5 dB only.
 - [ ] Bleed removal assumes a fixed leak path; a moving singer or a time-varying headphone level is not modelled.
 - [ ] The thresholds in `recommend()` are rules of thumb tuned on synthetic damage and one real take.
+- [ ] `nasal`: tested on a synthetic melody whose top notes carry +9 dB at 2.2 kHz (cut by more than 4 dB there,
+      lower notes within 0.5 dB) and on one real take (excess 9.3 dB at 2.84 kHz, read 4.7 dB after). Not checked
+      by ear, and not on a voice whose high notes are meant to be bright (a belt), where the cut may dull them.
+
+## `au follow`: checked by numbers on synthetic pulses and one real take
+A synthetic sung pulse slowing from 0.5 s to 0.85 s and back, with softer off-beat syllables, is followed with at
+least 85% of the true beats found within 40 ms; a steady 100 bpm pulse stays within 2 bpm and 20 ms. On the
+author's a cappella take it gave 95 beats at 71-133 bpm, 87% on an onset. Not yet checked:
+- [ ] By ear, against the voice (`click.wav`).
+- [ ] Long takes: the dynamic program is Python loops, about 2 s a minute here; a long song takes longer.
+- [ ] Music with a strong steady beat: it follows it, but a beat tracker with a fixed tempo would do as well.
 
 ## `au resound`: checked by numbers and pictures only
 Run on five real sound effects (a bell, crickets by water, a drum hit, a long distorted texture, a cat): every way

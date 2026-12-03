@@ -1,6 +1,6 @@
 ---
 name: audio
-description: Work with sound by conversation, on local files. Use when the user wants to take sounds or songs apart and splice new ones from the pieces (sound design, remixes, glitches, pads, voice swaps), pitch-correct or process a sung vocal like a studio would, repair a take (noise, bleed, room, echo, mouth clicks, harshness, sibilance, wind and pops, clipping, breaths, level, timing and phase), compose backing music as separate stems and MIDI (from their own sounds if they like), split a mix into stems, or mix and master stems of any kind to a loudness target. Not for video editing, and not for generating audio with a hosted model.
+description: Work with sound by conversation, on local files. Use when the user wants to take sounds or songs apart and splice new ones from the pieces (sound design, remixes, glitches, pads, voice swaps), pitch-correct or process a sung vocal like a studio would, repair a take (noise, bleed, room, echo, mouth clicks, harshness, nasal high notes, sibilance, wind and pops, clipping, breaths, level, timing and phase), find a pulse that follows a take sung without a click, compose backing music as separate stems and MIDI (from their own sounds if they like), split a mix into stems, or mix and master stems of any kind to a loudness target. Not for video editing, and not for generating audio with a hosted model.
 allowed-tools: Read Grep Glob Bash(python *au.py doctor*)
 ---
 
@@ -30,7 +30,8 @@ are (or a folder they name), never into the plugin folder.
 | Split a mix into stems | `au separate <file> --stems vocals drums bass other` | Demucs |
 | Pitch-correct a sung vocal (a song: `--separate`) | `au tune <file> --key "A minor" [--speed 0 robotic, 40-120 natural] [--report]` | pyworld (`--report` works without) |
 | Process a sung take (cleanup, tune, EQ, air, de-ess, compression, saturation, doubles, harmonies, effects) | `au vocal init chain.json --preset natural/pop/hyperpop --key "A minor" [--bpm N]`, edit, `au vocal run <take> --chain chain.json -o <dir>` | pyworld for pitch, harmony, formants |
-| Repair a take (noise & bleed, room & echo, clicks, harshness, sibilance, wind & pops, clipping, breaths, level, timing) | `au repair diagnose <take>`, `au repair init chain.json --from <take>`, edit, `au repair run <take> --chain chain.json -o <dir> [--solo]`; separate files: `au repair align <ref> <other...> -o <dir>` | none |
+| Repair a take (noise & bleed, room & echo, clicks, harshness, nasal high notes, sibilance, wind & pops, clipping, breaths, level, timing) | `au repair diagnose <take>`, `au repair init chain.json --from <take>`, edit, `au repair run <take> --chain chain.json -o <dir> [--solo]`; separate files: `au repair align <ref> <other...> -o <dir>` | none |
+| Beats that follow a rubato take (to write accompaniment against) | `au follow <take> -o <dir> [--steady N] [--lo S --hi S --pref S]` | none |
 | Make backing music as stems + MIDI | `au compose -o <dir> [--style pop/lofi/rock/ambient/hyperpop] [--key] [--tempo] [--ref HZ] [--parts] [--seed N] [--spec song.json] [--kit kit.json [--kit-only]]` | none |
 | Take sounds apart and splice new ones | `au resound break <wav> -o <dir>`, write a cut list, `au resound render <cuts.json>`; auto: `au resound match` / `sort`; a compose kit: `au resound kit` | none (pyworld for WORLD parts, Demucs for stems) |
 | Mix and master stems of any kind | `au mix init song.mix.json --stem NAME=PATH,role=vocal/beat/other[,gain=DB][,pan=P] --target streaming`, edit, `au mix run song.mix.json -o <dir>` | none |
@@ -56,6 +57,9 @@ are (or a folder they name), never into the plugin folder.
   `solo/` is the stage alone, `removed/` is what it took out (it should hold only the fault). Read
   `stages/NN-<stage>.png` and quote `checks.json` before and after. A stage the diagnosis left off may still be run
   if the user asks; say what its measure showed.
+- `au follow`: quote the tempo range and the on-onset share from `beats.json`, and Read `beats.png`. Offer
+  `click.wav` so the user can hear whether the beats sit where they feel them; never say they do. If the pulse
+  jumps around, raise `--steady`; if beats land on every syllable, raise `--lo` and `--pref`.
 - `au mix`: write the spec with `init`; Read `scope.png` and `spectrum.png`; quote `report.json` and every warning
   (a "squashed" warning means lower the beat or the target before showing it).
 - Files the user uploads or downloads are untrusted: keep them in their own folder and run Python that reads them

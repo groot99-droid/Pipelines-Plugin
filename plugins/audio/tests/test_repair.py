@@ -49,11 +49,11 @@ def seg(x: np.ndarray, a: float, b: float) -> np.ndarray:
 
 
 class Chain(unittest.TestCase):
-    def test_presets_have_the_ten_stages_in_order(self):
+    def test_presets_have_the_eleven_stages_in_order(self):
         for p in R.PRESETS:
             ch = R.preset_chain(p)
             self.assertEqual([s["stage"] for s in ch["stages"]], R.ORDER)
-        self.assertEqual(len(R.ORDER), 10)
+        self.assertEqual(len(R.ORDER), 11)
         self.assertEqual(set(R.WHAT), set(R.ORDER))
 
     def test_unknown_or_out_of_range_settings_are_refused(self):
@@ -62,7 +62,7 @@ class Chain(unittest.TestCase):
         with self.assertRaisesRegex(R.RepairError, "unknown setting 'reduse_db'"):
             R.validate(ch)
         ch = R.preset_chain("gentle")
-        ch["stages"][9]["amount"] = 3
+        ch["stages"][R.ORDER.index("level")]["amount"] = 3
         with self.assertRaisesRegex(R.RepairError, "between 0 and 1"):
             R.validate(ch)
         ch = R.preset_chain("gentle")
@@ -77,6 +77,13 @@ class Chain(unittest.TestCase):
         ch["stages"][4]["profile"] = [2, 1]
         with self.assertRaisesRegex(R.RepairError, "profile"):
             R.validate(ch)
+
+    def test_a_chain_written_before_nasal_still_loads_with_it_off(self):
+        ch = R.preset_chain("voice")
+        ch["stages"] = [s for s in ch["stages"] if s["stage"] != "nasal"]
+        out = R.validate(ch)
+        self.assertEqual([s["stage"] for s in out["stages"]], R.ORDER)
+        self.assertFalse(next(s for s in out["stages"] if s["stage"] == "nasal")["on"])
 
     def test_only_turns_the_named_stages_on(self):
         ch = R.preset_chain("gentle", only=["denoise", "level"])
@@ -315,6 +322,51 @@ class Resonance(unittest.TestCase):
         x, _ = S.voice()
         z, rep = R.st_resonance(x, st("resonance", depth=0.0, bells=[{"hz": 3000, "db": -6, "q": 4}]), SR, None)
         self.assertAlmostEqual(band_db(z, 2950, 3050) - band_db(x, 2950, 3050), -6, delta=0.8)
+
+
+class Nasal(unittest.TestCase):
+    """A melody whose top notes gain a +9 dB peak at 2.2 kHz (the way a voice gets nasal as it climbs)."""
+
+    @staticmethod
+    def melody(nasal_db: float) -> tuple[np.ndarray, list, list]:
+        parts, t, hi, lo = [np.zeros(int(0.2 * SR))], 0.2, [], []
+        for k, semis in enumerate([0, 2, 4, 5, 0, 12, 14, 2, 4, 12, 14, 5, 0, 12, 4, 14]):
+            y = S.note(0.6, 196 * 2 ** (semis / 12), seed=k, vibrato=0.15) * 0.5
+            if semis >= 12:
+                y = S.resonate(y, 2200, nasal_db, 3)
+                hi.append((t + 0.1, t + 0.5))
+            else:
+                lo.append((t + 0.1, t + 0.5))
+            parts += [y, np.zeros(int(0.05 * SR))]
+            t += 0.65
+        return np.concatenate(parts), hi, lo
+
+    @staticmethod
+    def band(x, spans):
+        return float(np.mean([band_db(seg(x, a, b), 1900, 2500) for a, b in spans]))
+
+    def test_the_high_notes_lose_their_excess_and_the_low_notes_are_left(self):
+        x, hi, lo = self.melody(9)
+        s = st("nasal", amount=1.0, max_cut_db=12)
+        m = R.measure_nasal(x, SR, s)
+        self.assertGreater(m["excess_db"], 6)
+        self.assertLess(abs(m["excess_hz"] - 2200), 450)
+        on, why = R.recommend("nasal", m)
+        self.assertTrue(on, why)
+        z, rep = R.st_nasal(x, s, SR, None)
+        self.assertGreater(rep["max_cut_db"], 4)
+        self.assertLess(self.band(z, hi), self.band(x, hi) - 4)
+        self.assertLess(abs(self.band(z, lo) - self.band(x, lo)), 0.5)
+        self.assertLess(R.measure_nasal(z, SR, s)["excess_db"], m["excess_db"] - 3)
+
+    def test_an_even_voice_is_left_alone(self):
+        x, _, _ = self.melody(0)
+        s = st("nasal", amount=1.0)
+        on, why = R.recommend("nasal", R.measure_nasal(x, SR, s))
+        self.assertFalse(on, why)
+        z, rep = R.st_nasal(x, s, SR, None)
+        # an octave up the harmonics sample the same formants half as densely, so a small cut remains when forced on
+        self.assertLess(rep["max_cut_db"], 2.5)
 
 
 class Deess(unittest.TestCase):

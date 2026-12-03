@@ -546,8 +546,8 @@ run against a live account; `plugins/video-editor/UNVERIFIED.md` lists what to c
 
 `plugins/audio/` works with sound by conversation, on local files: it takes sounds apart and splices new ones
 from a cut list (`au resound`), pitch-corrects a sung vocal (`au tune`), runs a take through a studio chain
-(`au vocal`), repairs a take in ten stages from a diagnosis (`au repair`: noise and bleed, room and echo,
-clicks, harshness, sibilance, wind and pops, clipping, breaths, level, timing), composes backing music as stems and MIDI, from a synth or from a kit of your own sounds
+(`au vocal`), repairs a take in eleven stages from a diagnosis (`au repair`: noise and bleed, room and echo,
+clicks, harshness, nasal high notes, sibilance, wind and pops, clipping, breaths, level, timing), finds beats that follow a take sung without a click (`au follow`), composes backing music as stems and MIDI, from a synth or from a kit of your own sounds
 (`au compose`), separates stems (`au separate`), and mixes and masters stems of any kind to a loudness target
 (`au mix`). Every decision is a JSON you can edit and every result comes with pictures and numbers; none of it
 has been judged by ear here. Install with `/plugin install audio@rosw`. The sound library's `resound.py` uses it.

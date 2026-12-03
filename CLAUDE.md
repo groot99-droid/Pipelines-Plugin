@@ -122,7 +122,7 @@ plugins/video-editor/ the video-editor plugin: bin/ve.py (launcher), src/videoed
                      ve-doctor, hooks/publish_guard.py (a real send needs a dry run first), tests/,
                      UNVERIFIED.md
 plugins/audio/       the audio plugin: bin/au.py (launcher), src/audiotools/ (the `au` CLI: separate, tune,
-                     compose, resound, vocal, repair, mix, doctor), skill audio with references/music.md (field notes),
+                     compose, resound, vocal, repair, follow, mix, doctor), skill audio with references/music.md (field notes),
                      command au-doctor, tests/, UNVERIFIED.md
 plugins/vast/        the vast plugin: server/ (the `vast` MCP server, stdlib: Vast.ai API, ssh/scp, ledger),
                      limits.json (biweekly price-band hour budgets), recipes.json, skill vast-gpu,
@@ -492,9 +492,10 @@ Python; the instance is reached with the system's own `ssh` and `scp`.
 `plugins/audio/` is a plugin like ui-design: paths in its skill start from `${CLAUDE_PLUGIN_ROOT}`, and nothing
 in it (README, NOTICE and plugin.json aside) names this repo, `.claude/`, the sound library or the video-editor
 package; `tests/test_plugin.py` checks. Everything runs through `bin/au.py` (no `pip install`): `au separate`,
-`tune`, `compose`, `resound`, `vocal`, `repair`, `mix`, `doctor`. These (all but `repair`, added 2026-12-01) were
+`tune`, `compose`, `resound`, `vocal`, `repair`, `follow`, `mix`, `doctor`. These (all but `repair`, added 2026-12-01,
+and `follow`, 2026-12-03) were
 `ve tune` and the rest inside the video-editor plugin until 2026-11-28; flags and file formats did not change, and
-`ve <cmd>` now says where each went. `au repair` diagnoses a take and repairs it in ten stages from a chain JSON;
+`ve <cmd>` now says where each went. `au repair` diagnoses a take and repairs it in eleven stages from a chain JSON;
 its tests damage a synthetic voice the way each fault arises and check the repair against the known answer.
 
 - Read `plugins/audio/skills/audio/references/music.md` before music work, and add to it what a session learns

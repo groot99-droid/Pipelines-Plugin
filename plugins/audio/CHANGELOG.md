@@ -2,11 +2,14 @@
 
 ## 0.2.0
 
-- `au repair`: ten repairs in a repair chain JSON (`align`, `declip`, `declick`, `lowend`, `denoise` with bleed
-  removal from a reference, `dereverb` with echo cancelling, `resonance`, `deess`, `breath`, `level`), a `diagnose`
+- `au repair`: eleven repairs in a repair chain JSON (`align`, `declip`, `declick`, `lowend`, `denoise` with bleed
+  removal from a reference, `dereverb` with echo cancelling, `resonance`, `nasal`, `deess`, `breath`, `level`), a `diagnose`
   that measures each problem and says which stages a take needs, `init --from` to build a chain from it, `--solo`
   for each stage alone and what it removed, and `align` for separate files. Presets `gentle`, `voice`, `restore`.
-  numpy and ffmpeg only.
+  numpy and ffmpeg only. `nasal` cuts what a voice's highest notes have in 1.15-3.4 kHz beyond its own lower
+  notes, only while it is high; a chain written with the ten earlier stages loads with it off.
+- `au follow`: beats that follow a take sung without a click, chosen from its own onsets by dynamic programming
+  (free to speed up and slow down), with `beats.json`, a click track and a picture.
 - `compose.render_note` gains `piano` (inharmonic struck strings, three to a note, a hammer that brightens with
   velocity, a damper) and `violin` (a four-player section: bowed tone through a body response, delayed vibrato).
   No style uses them yet; they are there for accompaniment written against a take.

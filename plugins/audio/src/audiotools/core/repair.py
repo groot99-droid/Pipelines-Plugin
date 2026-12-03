@@ -1,6 +1,6 @@
 """`au repair`: restoration for recorded sound (voice first), written down as a repair chain JSON.
 
-    chain     {"kind": "repair-chain", "version": 1, "preset", "sr", "stages": [ten stages, in the order below,
+    chain     {"kind": "repair-chain", "version": 1, "preset", "sr", "stages": [eleven stages, in the order below,
                each {"stage": name, "on": bool, ...settings}], "output": {"peak_db", "lufs"}}. Every setting has
               a default; an unknown one is refused.
     stages    1 align       timing and phase: the delay and polarity between channels (GCC-PHAT), corrected to a
@@ -18,14 +18,18 @@
                             discrete echo (slapback) found by autocorrelation and cancelled by an inverse comb
               7 resonance   harshness and resonance: bands of the harmonic envelope that stand above their
                             octave-wide neighbourhood, turned down while they ring
-              8 deess       sibilance: split-band de-essing at 5-9 kHz (the same processor as `au vocal`)
-              9 breath      breaths and silences: unvoiced, noise-like low-level stretches between phrases turned
+              8 nasal       nasal high notes: the harmonic envelope of the voice's highest notes (from split_midi,
+                            by default the 95th percentile of its pitch) minus that of its own lower notes, cut in
+                            lo_hz-hi_hz where it stands over_db above, only while the voice is high and by how high;
+                            a chain written with the ten earlier stages loads with this one off
+              9 deess       sibilance: split-band de-essing at 5-9 kHz (the same processor as `au vocal`)
+             10 breath      breaths and silences: unvoiced, noise-like low-level stretches between phrases turned
                             down by breath_db; the room tone between phrases turned down by silence_db; long gaps
                             optionally shortened (which changes timing, so it is off by default)
-             10 level       volume leveling: a phrase-aware rider that moves each stretch toward the median level,
+             11 level       volume leveling: a phrase-aware rider that moves each stretch toward the median level,
                             within max_boost_db / max_cut_db, never lifting the gaps
     checks    for every stage its own measure before and after (noise floor, RT60, clicks, pops, resonance,
-              sibilance, clipped runs, breaths, level spread, channel delay), loudness and true peak, and a
+              sibilance, clipped runs, nasal excess, breaths, level spread, channel delay), loudness and true peak, and a
               before-and-after spectrogram; `diagnose` runs every measure on a file and says which stages to turn
               on; `--solo` also runs each stage alone on the input and writes what it removed.
 
@@ -71,6 +75,10 @@ STAGES: dict[str, dict] = {
     "resonance": {"lo_hz": (NUM, 1500.0, (100, 12000)), "hi_hz": (NUM, 5500.0, (500, 20000)),
                   "threshold_db": (NUM, 6.0, (0, 24)), "depth": (NUM, 0.5, (0, 1)), "max_cut_db": (NUM, 6.0, (0, 30)),
                   "release_ms": (NUM, 60.0, (5, 1000)), "bells": ("list", [], None)},
+    "nasal": {"split_midi": (ANY, "auto", None), "ramp_st": (NUM, 2.5, (0.5, 12)), "lo_hz": (NUM, 1150.0, (300, 8000)),
+              "hi_hz": (NUM, 3400.0, (600, 12000)), "over_db": (NUM, 2.5, (0, 12)), "amount": (NUM, 0.6, (0, 1)),
+              "max_cut_db": (NUM, 7.0, (0, 24)), "attack_ms": (NUM, 20.0, (1, 500)),
+              "release_ms": (NUM, 120.0, (5, 2000))},
     "deess": {"lo_hz": (NUM, SIB[0], (3000, 9000)), "hi_hz": (NUM, SIB[1], (5000, 14000)),
               "threshold_db": (NUM, -14.0, (-40, 0)), "ratio": (NUM, 4.0, (1, 20)), "max_cut_db": (NUM, 8.0, (0, 30))},
     "breath": {"breath_db": (NUM, -9.0, (-80, 0)), "silence_db": (NUM, -6.0, (-80, 0)),
@@ -84,7 +92,7 @@ BELL = {"hz": (NUM, 3000.0, (100, 20000)), "db": (NUM, -3.0, (-24, 0)), "q": (NU
 WHAT = {"align": "timing & phase alignment", "declip": "clipping & distortion repair",
         "declick": "mouth clicks & transient repair", "lowend": "low-end wind & pop removal",
         "denoise": "noise & bleed removal", "dereverb": "room & echo removal",
-        "resonance": "harshness & resonance taming", "deess": "sibilance control",
+        "resonance": "harshness & resonance taming", "nasal": "nasal high-note taming", "deess": "sibilance control",
         "breath": "breath & silence management", "level": "volume leveling"}
 OUTPUT = {"peak_db": (NUM, -1.0, (-12, 0)), "lufs": (ANY, -16.0, None)}
 
@@ -93,10 +101,12 @@ PRESETS = {
                "stages": {}},
     "voice": {"about": "a spoken or sung voice: firmer noise and room reduction, breaths down 12 dB, firmer leveling",
               "stages": {"denoise": {"reduce_db": 15}, "dereverb": {"amount": 0.9, "reduce_db": 12},
-                         "breath": {"breath_db": -12, "silence_db": -10}, "level": {"amount": 0.85}}},
+                         "breath": {"breath_db": -12, "silence_db": -10}, "level": {"amount": 0.85},
+                         "nasal": {"amount": 0.8}}},
     "restore": {"about": "a damaged recording: every repair at full strength (check the pictures for side effects)",
                 "stages": {"declick": {"sensitivity": 0.75}, "denoise": {"reduce_db": 20, "amount": 1.4},
                            "dereverb": {"amount": 1.1, "reduce_db": 15}, "resonance": {"depth": 0.8},
+                           "nasal": {"amount": 1.0},
                            "lowend": {"highpass_hz": 80, "threshold_db": 8}}},
 }
 
@@ -150,8 +160,13 @@ def validate(chain: dict) -> dict:
     if not 16000 <= out["sr"] <= 96000:
         raise RepairError("sr is 16000 to 96000")
     stages = chain.get("stages")
-    if not isinstance(stages, list) or [s.get("stage") if isinstance(s, dict) else s for s in stages] != ORDER:
-        raise RepairError("stages are the ten, in this order: " + ", ".join(ORDER))
+    names = [s.get("stage") if isinstance(s, dict) else s for s in stages] if isinstance(stages, list) else None
+    if names == [n for n in ORDER if n != "nasal"]:          # a chain written before the nasal stage existed
+        stages = list(stages)
+        stages.insert(ORDER.index("nasal"), {"stage": "nasal", "on": False})
+        names = ORDER
+    if names != ORDER:
+        raise RepairError(f"stages are the {len(ORDER)}, in this order: " + ", ".join(ORDER))
     out["stages"] = []
     for s in stages:
         name = s["stage"]
@@ -179,6 +194,10 @@ def validate(chain: dict) -> dict:
                 raise RepairError("resonance.bells is a list of {hz, db, q}")
             st["bells"] = [_fill(b if isinstance(b, dict) else {"?": b}, BELL, f"resonance.bells[{i}]")
                            for i, b in enumerate(st["bells"])]
+        if name == "nasal":
+            if st["hi_hz"] <= st["lo_hz"]:
+                raise RepairError("nasal.hi_hz is above lo_hz")
+            st["split_midi"] = _num_or(st["split_midi"], "auto", (30, 100), "nasal.split_midi")
         if name == "deess" and st["hi_hz"] <= st["lo_hz"]:
             raise RepairError("deess.hi_hz is above lo_hz")
         if name == "breath":
@@ -996,7 +1015,112 @@ def st_resonance(x, s, sr, ctx):
                "cut_share": round(float((cut[:, band].max(axis=1) > 1).mean()), 3), "bells": len(s["bells"])}
 
 
-# ── 8 deess ──────────────────────────────────────────────────────────────────
+# ── 8 nasal ──────────────────────────────────────────────────────────────────
+# What a voice's high notes have in a band beyond the same voice's lower notes, measured on the envelope traced
+# through the harmonics (third-octave bands mislead on high notes: their harmonics are so far apart that the
+# bands alternate between catching one and catching none). The cut is that excess, and only while the voice is
+# high. The first formant rising with pitch (near 600 Hz) is natural, so the default band starts above it.
+
+NASAL_GRID = np.geomspace(150.0, 9000.0, 72)
+NASAL_MIN_S = 0.3
+
+
+def voice_pitch(m: np.ndarray, sr: int) -> np.ndarray:
+    """MIDI pitch every T.HOP_S seconds; NaN where unvoiced or aperiodic."""
+    f0, ap = T.yin(m, sr)
+    f0 = T.fix_octave_jumps(f0)
+    return np.where((f0 > 0) & (ap < 0.25), T.hz_to_midi(np.maximum(f0, 1.0)), np.nan)
+
+
+def harmonic_envelope(m: np.ndarray, sr: int, midi: np.ndarray, sel: np.ndarray, max_frames: int = 400
+                      ) -> np.ndarray | None:
+    """Median over the selected frames of the harmonic amplitudes (dB against the strongest), on NASAL_GRID."""
+    hop, n = int(round(T.HOP_S * sr)), 4096
+    w = np.hanning(n)
+    idx = np.where(sel & ~np.isnan(midi))[0]
+    if idx.size > max_frames:
+        idx = idx[np.linspace(0, idx.size - 1, max_frames).astype(int)]
+    rows = []
+    for i in idx:
+        a = i * hop - n // 2
+        if a < 0 or a + n > m.size:
+            continue
+        X = 20 * np.log10(np.abs(np.fft.rfft(m[a:a + n] * w)) + 1e-9)
+        f0 = 440.0 * 2 ** ((midi[i] - 69) / 12)
+        hs, amps = [], []
+        for k in range(1, int(min(NASAL_GRID[-1], 0.45 * sr) / f0) + 1):
+            j, ww = int(round(k * f0 * n / sr)), max(2, int(0.1 * f0 * n / sr))
+            hs.append(k * f0)
+            amps.append(X[max(0, j - ww):j + ww + 1].max())
+        if len(hs) < 2:
+            continue
+        amps = np.array(amps) - max(amps)
+        rows.append(np.interp(np.log(NASAL_GRID), np.log(hs), amps, left=np.nan, right=np.nan))
+    if not rows:
+        return None
+    with np.errstate(all="ignore"):
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            return np.nanmedian(np.array(rows), axis=0)
+
+
+def _nasal(m: np.ndarray, sr: int, s: dict) -> dict:
+    midi = voice_pitch(m, sr)
+    v = midi[~np.isnan(midi)]
+    out = {"midi": midi, "split": None, "diff": None, "high_s": 0.0, "low_s": 0.0}
+    if v.size < 2 * NASAL_MIN_S / T.HOP_S:
+        return out
+    split = float(np.percentile(v, 95)) if s["split_midi"] == "auto" else float(s["split_midi"])
+    high = midi >= split - 0.5
+    low = (midi >= np.percentile(v, 15)) & (midi < split - s["ramp_st"])
+    out.update(split=split, high_s=float(high.sum() * T.HOP_S), low_s=float(low.sum() * T.HOP_S))
+    if out["high_s"] < NASAL_MIN_S or out["low_s"] < NASAL_MIN_S:
+        return out
+    eh, el = harmonic_envelope(m, sr, midi, high), harmonic_envelope(m, sr, midi, low)
+    if eh is None or el is None:
+        return out
+    d = np.convolve(np.nan_to_num(eh - el), np.ones(3) / 3, mode="same")
+    d[np.isnan(eh - el)] = 0.0
+    out["diff"] = d
+    return out
+
+
+def measure_nasal(x: np.ndarray, sr: int, s: dict | None = None) -> dict:
+    s = {**{k: v[1] for k, v in STAGES["nasal"].items()}, **(s or {})}
+    r = _nasal(_mono(x), sr, s)
+    res = {"split_midi": None if r["split"] is None else round(r["split"], 2), "high_notes_s": round(r["high_s"], 2),
+           "excess_db": None, "excess_hz": None}
+    if r["diff"] is not None:
+        band = (NASAL_GRID >= s["lo_hz"]) & (NASAL_GRID <= s["hi_hz"])
+        i = int(np.argmax(np.where(band, r["diff"], -np.inf)))
+        res["excess_db"] = round(float(r["diff"][i]), 2)
+        res["excess_hz"] = round(float(NASAL_GRID[i]))
+    return res
+
+
+def st_nasal(x, s, sr, ctx):
+    m = _mono(x)
+    r = _nasal(m, sr, s)
+    if r["diff"] is None:
+        return x, {"max_cut_db": 0.0, "note": "too few high or low notes to compare"}
+    band = (NASAL_GRID >= s["lo_hz"]) & (NASAL_GRID <= s["hi_hz"])
+    cut_grid = np.where(band, np.clip(s["amount"] * (r["diff"] - s["over_db"]), 0, s["max_cut_db"]), 0.0)
+    f = freqs(sr)
+    cut_f = np.interp(np.log(np.maximum(f, 1.0)), np.log(NASAL_GRID), cut_grid, left=0.0, right=0.0)
+    n_frames = stft(m).shape[0]
+    t = np.arange(n_frames) * HOP / sr                     # frame k is centred on sample k * HOP
+    pm = np.interp(t, np.arange(r["midi"].size) * T.HOP_S, np.nan_to_num(r["midi"], nan=0.0))
+    ctl = np.clip((pm - (r["split"] - s["ramp_st"])) / s["ramp_st"], 0.0, 1.0)
+    ctl = _smooth_time(ctl[:, None], s["attack_ms"] / 1000 * sr / HOP, s["release_ms"] / 1000 * sr / HOP)[:, 0]
+    cut = ctl[:, None] * cut_f[None, :]
+    y = apply_mask(x, M.undb(-cut))
+    i = int(np.argmax(cut_grid))
+    return y, {"max_cut_db": round(float(cut_grid.max()), 2), "at_hz": round(float(NASAL_GRID[i])),
+               "split_midi": round(r["split"], 2), "cut_s": round(float((ctl > 0.5).sum() * HOP / sr), 2)}
+
+
+# ── 9 deess ──────────────────────────────────────────────────────────────────
 
 def measure_sibilance(x: np.ndarray, sr: int, lo: float = SIB[0], hi: float = SIB[1]) -> dict:
     b = M.band_level(x, sr, lo, hi)
@@ -1018,7 +1142,7 @@ def st_deess(x, s, sr, ctx):
     return apply_mask(x, G), rep
 
 
-# ── 9 breath and silence ─────────────────────────────────────────────────────
+# ── 10 breath and silence ─────────────────────────────────────────────────────
 
 def find_breaths(x: np.ndarray, sr: int, min_ms: float = 120.0, max_ms: float = 900.0) -> dict:
     """Breaths: stretches of 10 ms frames that are unvoiced (YIN), above the noise floor by 6 dB, at least 12 dB
@@ -1088,7 +1212,7 @@ def st_breath(x, s, sr, ctx):
     return y, rep
 
 
-# ── 10 level ─────────────────────────────────────────────────────────────────
+# ── 11 level ─────────────────────────────────────────────────────────────────
 
 def _short_levels(x: np.ndarray, sr: int, window_ms: float) -> tuple[np.ndarray, np.ndarray]:
     """K-weighted mean-square level per 10 ms frame, averaged over window_ms; and which frames are the voice."""
@@ -1132,7 +1256,7 @@ def st_level(x, s, sr, ctx):
 # ── measures, diagnosis, running ─────────────────────────────────────────────
 
 RUN = {"align": st_align, "declip": st_declip, "declick": st_declick, "lowend": st_lowend, "denoise": st_denoise,
-       "dereverb": st_dereverb, "resonance": st_resonance, "deess": st_deess, "breath": st_breath,
+       "dereverb": st_dereverb, "resonance": st_resonance, "nasal": st_nasal, "deess": st_deess, "breath": st_breath,
        "level": st_level}
 
 
@@ -1152,6 +1276,8 @@ def measure(stage: str, x: np.ndarray, sr: int, s: dict | None = None) -> dict:
         return measure_reverb(x, sr, s.get("echo_threshold", 0.25))
     if stage == "resonance":
         return measure_resonance(x, sr, s.get("lo_hz", 1500.0), s.get("hi_hz", 5500.0), s.get("threshold_db", 6.0))
+    if stage == "nasal":
+        return measure_nasal(x, sr, s)
     if stage == "deess":
         return measure_sibilance(x, sr, s.get("lo_hz", SIB[0]), s.get("hi_hz", SIB[1]))
     if stage == "breath":
@@ -1192,6 +1318,12 @@ def recommend(stage: str, m: dict) -> tuple[bool, str]:
                     f"near {m['worst_hz']} Hz); 2-5 kHz sits {bright} dB against 200-2000 Hz"
                     f"{' (not bright: the poke-outs may be vowel changes; compare its solo file)' if bright is not None and bright <= -15 else ''}"
                     f"; fixed-peak candidates to check: {cand}")
+    if stage == "nasal":
+        if m["excess_db"] is None:
+            return False, "too few high or low notes to compare"
+        return (m["excess_db"] > 6 and m["high_notes_s"] >= 1.0), (
+            f"the high notes (from MIDI {m['split_midi']}, {m['high_notes_s']} s) have {m['excess_db']} dB more near "
+            f"{m['excess_hz']} Hz than the same voice's lower notes")
     if stage == "deess":
         return (m["share_db"] or -99) > -28, f"5-9 kHz is {m['share_db']} dB of the energy"
     if stage == "breath":
