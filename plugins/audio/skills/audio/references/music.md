@@ -28,6 +28,28 @@ reference, the voice untouched under `natural`) it measured clean.
   purpose; a hard tune flattens them.
 - **Weak keys.** A file name's key label is a claim, and a key detection with correlation under about 0.7 is a
   guess. Say so, look at which notes the voice actually holds, and prefer a gentle tune (or none).
+- **Rubato takes (no steady pulse).** An a cappella take can have no tempo at all: a local pulse wandering 74-120
+  bpm with weak periodicity (autocorrelation strength 0.2-0.36). Evenly spaced accompaniment then lands on the
+  voice's syllables only at chance (48% within 50 ms, chance 46%) and the user hears it as not matching. Follow the
+  voice instead: beats chosen from its own onsets by dynamic programming (penalise each interval's change from the
+  last), notes on those beats and on syllables near the half-beats (78% on syllables). Measure against chance.
+  `au follow` does the first half and writes the beats, a click track and a picture.
+  The other road, which Suno took with the same take, is to put the voice on a fixed grid (111 bpm, stretched
+  x0.94-1.46 per phrase, held notes and gaps taking the stretch): it keeps the melody but not the phrasing.
+- **Nasal high notes.** Compare the harmonic envelope of the high notes with the same voice's lower notes (the
+  harmonics, not third-octave bands, which alternate between harmonics on high notes). Here the excess was
+  1.3-2.2 kHz (+7.6 dB) and 2.3-3.1 kHz (+11.5 dB); a cut keyed to pitch, by about 80% of the excess over 2.5 dB,
+  halved it. The rise near 600 Hz on high notes is the first formant following the pitch: leave it. This is
+  `au repair`'s `nasal` stage. Its split has to be the top of the range (95th percentile of the pitch): at the
+  85th it took in middling notes and the excess read 5.9 dB at 1.7 kHz instead of 9.3 dB at 2.8 kHz.
+- **A second opinion from a listening model.** earshot (MIT, CPU; CLAP and AST, about 1.1 GB, run locally) was
+  tried on one take and its backings. It read the voice as singing (z +4.5) but its sound-effect tags misfire on a
+  voice. Whole-file comparisons are too coarse for a repair that touches a few seconds (de-nasal read as identical);
+  compare the passages it changed. On mixes it was useful: the piano stem alone read Piano 0.61 but "warm analog
+  synth pad" first, and in the mix the piano was not named until it sat about 6 dB under the voice (+9 dB on the
+  stem), by which point the mix read "synthwave" and less real (0.84 -> 0.77). A level move does not fix an
+  instrument that reads as synthetic: improve the instrument. Its "leans synthesized" windows point at exposed
+  synthesis (here the last 5 s, instruments alone after the voice).
 - **Wet takes.** Reverb in the source is baked in. Saturation, exciters and stretching make the tails louder and
   messier; no chain removes them. Tell the user.
 

@@ -1,4 +1,4 @@
-"""`au`: the audio tools in one entry point: separate, tune, compose, resound, vocal, mix and doctor.
+"""`au`: the audio tools in one entry point: separate, tune, compose, resound, vocal, repair, follow, mix and doctor.
 
 Every command takes local file paths, writes its decisions to a JSON beside its audio, and draws pictures to read.
 None touches the network (Demucs fetches its model weights on first use). Read skills/audio/references/music.md
@@ -95,6 +95,65 @@ def cmd_vocal(a) -> None:
     except V.VocalError as exc:
         sys.exit(f"au vocal: {exc}")
     print(json.dumps(rep, indent=2) if a.json else V.render_report(rep))
+
+
+def cmd_repair(a) -> None:
+    from audiotools.core import repair as RP
+
+    try:
+        if a.action == "presets":
+            for name, p in RP.PRESETS.items():
+                print(f"{name}: {p['about']}")
+            for st in RP.ORDER:
+                print(f"  {st:<9} {RP.WHAT[st]}")
+            return
+        if a.action == "diagnose":
+            d = RP.diagnose(a.take, a.sr)
+            print(json.dumps(d, indent=2, default=RP._json) if a.json else RP.render_diagnosis(d))
+            return
+        if a.action == "init":
+            out = a.chain.resolve()
+            if out.exists() and not a.force:
+                sys.exit(f"au repair: {out} exists; edit it, or pass --force to replace it")
+            if getattr(a, "from_take", None):
+                ch = RP.chain_from_diagnosis(RP.diagnose(a.from_take, a.sr), a.preset)
+            else:
+                ch = RP.preset_chain(a.preset, a.sr, only=a.only.split(",") if a.only else None)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(ch, indent=1, default=RP._json) + "\n", encoding="utf-8")
+            on = [s["stage"] for s in ch["stages"] if s["on"]]
+            print(f"wrote {out} ({a.preset}; on: {', '.join(on) or 'none'}); edit any stage, then: "
+                  f"au repair run <take> --chain {out} -o <folder>")
+            return
+        if a.action == "align":
+            rep = RP.align_files([a.ref, *a.others], a.output, a.sr, a.max_ms)
+            print(json.dumps(rep, indent=2, default=RP._json))
+            return
+        if a.chain and a.preset:
+            sys.exit("au repair: give --chain or --preset, not both")
+        chain = RP.load_chain(a.chain) if a.chain else RP.preset_chain(a.preset or "gentle", a.sr,
+                                                                       only=a.only.split(",") if a.only else None)
+        out = (a.output or a.take.with_name(a.take.stem + "-repair")).resolve()
+        if out == a.take.resolve().parent:
+            sys.exit("au repair: the output folder must not be the take's own folder; give -o <new folder>")
+        rep = RP.run(a.take, out, chain, pictures=not a.no_pictures, solo=a.solo)
+    except RP.RepairError as exc:
+        sys.exit(f"au repair: {exc}")
+    print(json.dumps(rep, indent=2, default=RP._json) if a.json else RP.render_report(rep))
+
+
+def cmd_follow(a) -> None:
+    from audiotools.core import follow as F
+
+    try:
+        s = F.settings(lo_s=a.lo, hi_s=a.hi, pref_s=a.pref, lam=a.steady, pref_w=a.pref_weight)
+        out = (a.output or a.take.with_name(a.take.stem + "-follow")).resolve()
+        if out == a.take.resolve().parent:
+            sys.exit("au follow: the output folder must not be the take's own folder; give -o <new folder>")
+        res = F.follow(a.take, out, s, a.sr, a.start, a.end, pictures=not a.no_pictures, clicks=not a.no_click)
+    except F.FollowError as exc:
+        sys.exit(f"au follow: {exc}")
+    print(json.dumps(res, indent=1) if a.json else F.render(res))
 
 
 def cmd_mix(a) -> None:
@@ -333,6 +392,57 @@ def main(argv: list[str] | None = None) -> None:
     q.add_argument("--bars", type=int, default=4)
     q.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_vocal)
+
+    p = sub.add_parser("repair", help="diagnose and repair a vocal take: noise, room, clicks, harshness, sibilance, "
+                                      "low end, clipping, nasal high notes, breaths, level, timing (no network)")
+    rp = p.add_subparsers(dest="action", required=True)
+    q = rp.add_parser("presets", help="list the presets and the eleven stages")
+    q = rp.add_parser("diagnose", help="measure every stage's problem in a take and say which stages it needs")
+    q.add_argument("take", type=Path)
+    q.add_argument("--sr", type=int, default=44100)
+    q.add_argument("--json", action="store_true")
+    q = rp.add_parser("init", help="write an editable repair chain JSON (from a preset, or from a diagnosis)")
+    q.add_argument("chain", type=Path)
+    q.add_argument("--preset", default="gentle", choices=["gentle", "voice", "restore"])
+    q.add_argument("--from", dest="from_take", type=Path, help="turn on only the stages a diagnosis of this take needs")
+    q.add_argument("--only", help="comma-separated stages to turn on (default: the preset's)")
+    q.add_argument("--sr", type=int, default=44100)
+    q.add_argument("--force", action="store_true", help="replace an existing chain file")
+    q = rp.add_parser("run", help="run a take through a repair chain: repaired.wav, checks, a picture per stage")
+    q.add_argument("take", type=Path, help="a take (any format ffmpeg reads)")
+    q.add_argument("--chain", type=Path, help="a chain JSON (from au repair init); default: --preset")
+    q.add_argument("--preset", choices=["gentle", "voice", "restore"])
+    q.add_argument("--only", help="with --preset: comma-separated stages to turn on")
+    q.add_argument("-o", "--output", type=Path, help="a new folder (default <take>-repair beside the take)")
+    q.add_argument("--solo", action="store_true", help="also each stage alone on the take, and what it removed")
+    q.add_argument("--sr", type=int, default=44100)
+    q.add_argument("--no-pictures", action="store_true")
+    q.add_argument("--json", action="store_true")
+    q = rp.add_parser("align", help="line separate takes or mics up with the first (time and polarity)")
+    q.add_argument("ref", type=Path)
+    q.add_argument("others", type=Path, nargs="+")
+    q.add_argument("-o", "--output", type=Path, required=True)
+    q.add_argument("--max-ms", type=float, default=500.0, help="the largest offset to look for")
+    q.add_argument("--sr", type=int, default=44100)
+    p.set_defaults(fn=cmd_repair)
+
+    p = sub.add_parser("follow", help="a pulse that follows a rubato take: beats from its own onsets, free to "
+                                      "speed up and slow down (beats.json, click.wav, beats.png; no network)")
+    p.add_argument("take", type=Path, help="a take (any format ffmpeg reads)")
+    p.add_argument("-o", "--output", type=Path, help="a new folder (default <take>-follow beside the take)")
+    p.add_argument("--lo", type=float, help="the shortest beat, seconds (default 0.4)")
+    p.add_argument("--hi", type=float, help="the longest beat, seconds (default 1.2)")
+    p.add_argument("--pref", type=float, help="a comfortable beat, seconds, weakly preferred (default 0.7)")
+    p.add_argument("--steady", type=float, help="how much a beat may differ from the one before: higher is "
+                                                "steadier (default 6)")
+    p.add_argument("--pref-weight", type=float, help="how strongly --pref pulls (default 0.6)")
+    p.add_argument("--start", type=float, help="seconds; default the first onset")
+    p.add_argument("--end", type=float, help="seconds; default the last onset")
+    p.add_argument("--sr", type=int, default=44100)
+    p.add_argument("--no-click", action="store_true", help="skip click.wav")
+    p.add_argument("--no-pictures", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_follow)
 
     p = sub.add_parser("mix", help="mix and master stems from a mix JSON: levels, pans, ducking, bus, limiter (no network)")
     ms = p.add_subparsers(dest="action", required=True)

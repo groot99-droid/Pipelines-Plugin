@@ -41,7 +41,7 @@ class PluginTests(unittest.TestCase):
         src = (PLUGIN / "src" / "audiotools" / "cli.py").read_text(encoding="utf-8")
         parsers = set(re.findall(r'sub\.add_parser\("([a-z]+)"', src))
         self.assertTrue(named <= parsers, named - parsers)
-        self.assertEqual(parsers, {"separate", "tune", "compose", "resound", "vocal", "mix", "doctor"})
+        self.assertEqual(parsers, {"separate", "tune", "compose", "resound", "vocal", "repair", "follow", "mix", "doctor"})
 
     def test_stems_copy_matches_the_video_editor_plugin(self):
         other = PLUGIN.parent / "video-editor" / "src" / "videoeditor" / "core" / "stems.py"

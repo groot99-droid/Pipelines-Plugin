@@ -1,12 +1,12 @@
 {
   "name": "audio",
-  "version": "0.1.0",
-  "description": "Audio tools by conversation, on local files: break any sound apart and splice new ones from a cut list, pitch-correct and process a sung vocal, compose backing music as stems and MIDI (from your own sounds if you like), separate stems, and mix and master to a loudness target. Every decision is a JSON you can edit; every result comes with pictures and numbers.",
+  "version": "0.2.0",
+  "description": "Audio tools by conversation, on local files: break any sound apart and splice new ones from a cut list, pitch-correct, process and repair a sung or spoken take (noise, room, clicks, harshness, sibilance, pops, clipping, breaths, level, timing), compose backing music as stems and MIDI (from your own sounds if you like), separate stems, and mix and master to a loudness target. Every decision is a JSON you can edit; every result comes with pictures and numbers.",
   "author": {
     "name": "groot99-droid"
   },
   "homepage": "https://github.com/groot99-droid/Pipelines-Plugin/tree/main/plugins/audio",
   "repository": "https://github.com/groot99-droid/Pipelines-Plugin",
   "license": "MIT",
-  "keywords": ["audio", "music", "mixing", "mastering", "vocal", "pitch-correction", "sound-design", "stems"]
+  "keywords": ["audio", "music", "mixing", "mastering", "vocal", "pitch-correction", "sound-design", "stems", "audio-repair"]
 }

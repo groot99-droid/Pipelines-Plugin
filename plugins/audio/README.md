@@ -11,7 +11,7 @@ with pictures and numbers, because a model cannot listen: they are measurements,
 | `audio` skill | Which command for which job, the order to run them in, and the rules (read the pictures, quote the numbers, never claim to have heard a sound) |
 | `skills/audio/references/music.md` | Field notes: fit the music to a voice rather than the voice to the music, start gentle, the techniques that worked and the traps |
 | `bin/au.py` | Launcher: runs the CLI from the plugin folder or the install cache, no `pip install` |
-| `src/audiotools/` | The CLI (`au`): `separate`, `tune`, `compose`, `resound`, `vocal`, `mix`, `doctor` |
+| `src/audiotools/` | The CLI (`au`): `separate`, `tune`, `compose`, `resound`, `vocal`, `repair`, `follow`, `mix`, `doctor` |
 | `/au-doctor` command | Runs `au doctor` and reports what is missing |
 
 ## Install
@@ -114,6 +114,10 @@ octave on the last hit of every other bar), trap hats with 6- and 8-note rolls r
 chords (seven detuned saws, stereo), the chords and bass ducked under the kick (sidechain; the report gives each
 part's ducking), a half-time section between two drops, and abrupt stops: the last beat before each new section
 is silent. A tempo outside 150-170 is played but warned about.
+
+Two instruments no style uses yet, for accompaniment written against a sung take: `piano` (struck strings with
+stretched partials, a hammer that brightens with velocity, a damper) and `violin` (a small section, bowed, with
+delayed vibrato), both through `compose.render_note(inst, midi, dur_s, vel, sr, ref=...)`.
 
 ## Breaking sounds apart and rebuilding them (`au resound`)
 
@@ -226,6 +230,71 @@ reduction (maximum, mean while reducing, share of time), the gate's closed share
 pitch picture and cents off the key before and after, and for the result LUFS (numpy BS.1770 and ffmpeg's
 ebur128), true peak (4x oversampled), clipped samples and L/R correlation. These say what changed; they are not
 a listening test.
+
+## Repairing a take (`au repair`)
+
+Eleven repairs, each a stage of a repair chain JSON in a fixed order, and a diagnosis that measures every problem
+first and says which stages a take needs. numpy and ffmpeg only; it takes file paths only and sends nothing.
+
+```
+au repair presets                                         # gentle, voice, restore, and the eleven stages
+au repair diagnose take.wav                               # measure each problem; ON where a rule of thumb is crossed
+au repair init chain.json --from take.wav                 # a chain with only the diagnosed stages on
+au repair run take.wav --chain chain.json -o take-repair --solo
+au repair align first.wav second.wav third.wav -o aligned # separate takes or mics lined up with the first
+```
+
+| # | stage | the problem | how |
+|---|---|---|---|
+| 1 | `align` | timing & phase alignment | GCC-PHAT finds each channel's offset and polarity against the first (fractional samples); the move is kept only when it makes the channels agree better, so the honest offset of two spaced mics is left alone. `au repair align` does the same for separate files |
+| 2 | `declip` | clipping & distortion repair | runs at the clip level (auto: 99.5 % of the peak) rebuilt by least-squares AR interpolation, kept at least as loud as the clip with the same sign; soft overdrive is reported (crest factor), not undone |
+| 3 | `declick` | mouth clicks & transient repair | spikes in a short predictor's error, against a running median; rejected when long, in a row a pitch period apart, at a note's start, mostly below 2 kHz, or 46 dB under the take's peak; rebuilt with a predictor longer than the local pitch period, and a rebuild louder than the stretch it replaces is not kept |
+| 4 | `lowend` | low-end wind & pop removal | a high-pass, then a cut below `pop_hz` wherever 20-100 Hz stands `threshold_db` over its own running level and the voice's (short: a pop; longer: wind) |
+| 5 | `denoise` | noise & bleed removal | a decision-directed Wiener gain from the quietest 10 % of frames or a named stretch (`profile`); with `bleed_from`, a known source (the backing in the headphones) is lined up, its leak path fitted per frequency and subtracted, at most `bleed_db` per bin |
+| 6 | `dereverb` | room & echo removal | a discrete echo found in the whitened signal's autocorrelation and cancelled by an inverse comb; then late reverberation suppressed from the RT60 measured on phrase ends (Lebart) |
+| 7 | `resonance` | harshness & resonance taming | each frame's spectral envelope against the take's usual one: a band in `lo_hz`-`hi_hz` that stands out by `threshold_db` is cut there and then (`depth`, `max_cut_db`, `release_ms`); `bells` are fixed cuts the author confirmed |
+| 8 | `nasal` | nasal high notes | the harmonic envelope of the voice's highest notes (from `split_midi`, by default the 95th percentile of its pitch) against that of its own lower notes; where the high notes stand more than `over_db` above in `lo_hz`-`hi_hz` (1.15-3.4 kHz), `amount` of the excess is cut (at most `max_cut_db`), only while the voice is high and ramped in over `ramp_st` semitones. A chain written before this stage loads with it off |
+| 9 | `deess` | sibilance control | the vocal chain's split-band de-esser on 5-9 kHz |
+| 10 | `breath` | breath & silence management | breaths (unvoiced, breathy centroid, 120-900 ms, between the noise floor and the voice) turned down by `breath_db`; room tone by `silence_db`; with `shorten_over_s`, silences longer than that cut down to it |
+| 11 | `level` | volume leveling | a K-weighted rider moving each phrase toward the take's median (`amount`, `max_boost_db`, `max_cut_db`), never lifting the gaps |
+
+**Presets.** `gentle` (every stage light), `voice` (firmer noise and room reduction, breaths down 12 dB, firmer
+leveling), `restore` (everything at full strength). A chain from `init --from` turns on only the stages the
+diagnosis found a problem for, and records each stage's finding under `diagnosis`.
+
+**Output** (`-o`, a new folder): `repaired.wav`, `chain.json`, `checks.json` (each stage's measure before and
+after, its own report, and the result's LUFS, true peak and clipped samples), `stages/NN-<stage>.png`; with
+`--solo`, `solo/NN-<stage>.wav` (that stage alone on the take) and `removed/NN-<stage>.wav` (the take minus it:
+what the stage took out, to check it took only the fault). The chain's `output` block sets the loudness target
+(default -16 LUFS) and the peak ceiling.
+
+**What the diagnosis measures.** Channel offset and the correlation that aligning would give; clipped runs and
+crest factor; clicks a minute; pops and seconds of wind; noise floor and SNR; RT60 and any echo; how often a
+band pokes out of the usual envelope, where, and how bright 2-5 kHz is; the sibilance band's share; how much more the high notes have in 1.15-3.4 kHz than the lower ones; breaths;
+the spread of phrase levels. The ON lines are rules of thumb, written in `recommend()`; they are not a listening
+test, and a stage off by the diagnosis can still be run.
+
+## Following a rubato take (`au follow`)
+
+A take sung without a click has no tempo to write to: its pulse wanders. `au follow` finds beats that follow it,
+chosen from the take's own onsets, so accompaniment can be written against them instead of a fixed grid.
+
+```
+au follow take.wav -o take-follow                 # beats.json, click.wav, beats.png
+au follow take.wav -o take-follow --steady 12     # steadier: a beat may differ less from the one before
+au follow take.wav -o take-follow --lo 0.25 --hi 0.6 --pref 0.4   # count in shorter beats
+```
+
+Candidates are every onset (log-spectral flux peaks) plus a 50 ms grid, so a beat can fall in a held note or a
+breath. A second-order dynamic program picks the path: each beat earns its onset strength, each interval is
+penalised by how much it differs from the one before (`--steady`, log ratio squared) and weakly by how far it is
+from `--pref` (`--pref-weight`), and every interval stays within `--lo`..`--hi` seconds.
+
+**Output** (`-o`, a new folder): `beats.json` (`beats` and `onsets` in seconds, `bpm` per interval, `settings`,
+and `stats`: the beat count, median interval, tempo range, the median change from one interval to the next, and
+the share of beats within 50 ms of an onset), `click.wav` (the take with a click on every beat, to check against)
+and `beats.png` (onset strength, onsets and beats above; the local tempo below). On the author's 58 s a cappella
+take: 95 beats, median 0.61 s (98 bpm), ranging 71-133 bpm, 87% on an onset.
 
 ## Mixing and mastering stems (`au mix`)
 
