@@ -19,6 +19,8 @@ registered in this plugin's `.mcp.json` as `vast`. Its tools are `account`, `lis
   dollars left in its 14-day window. Mention it whenever something is running.
 - Never leave a rented instance idle: keep a queue of work ready, and if a job ends or is stopped, start
   the next one at once or ask the user whether to `destroy`.
+- After a context compact, a resume or a "task stopped" notice, check `instances` and `job_status`
+  before anything else: whatever was driving the box may have died while it kept billing.
 - When the work is done, download what is needed and then `destroy` (with the user's go-ahead). A stopped
   instance still bills its disk.
 - Never read, print or ask for the API key or the ssh private key. `account` reports only whether a key is
