@@ -50,6 +50,14 @@ reference, the voice untouched under `natural`) it measured clean.
   stem), by which point the mix read "synthwave" and less real (0.84 -> 0.77). A level move does not fix an
   instrument that reads as synthetic: improve the instrument. Its "leans synthesized" windows point at exposed
   synthesis (here the last 5 s, instruments alone after the voice).
+- **Making the piano read as a piano.** What moved it from "synth pad" (Piano 0.61, real 0.26) to "a grand
+  piano" (0.73, real 0.76): decays as short as a real string's (middle C's prompt sound a 0.45 s time constant, not
+  5.5 s: a long even ring is what reads as a pad), real stiffness (B 3.5e-4 at middle C, three times the first
+  guess), the strike point taking out partials 8 and 16, a hammer and soundboard knock, and three unison strings
+  with their own small detunings and phases. A soundboard ring raised realness and not the piano label. Stiffness
+  pulls the heard pitch sharp; lower the series by the partials' weight, not by a fixed amount. Test a change on a
+  short etude first, then on the real part: an etude's own tune colours the tags (a bright major line reads as
+  "music box" and "children's piano" whatever the instrument).
 - **Wet takes.** Reverb in the source is baked in. Saturation, exciters and stretching make the tails louder and
   messier; no chain removes them. Tell the user.
 

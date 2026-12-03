@@ -689,37 +689,98 @@ def render_note(inst: str, midi: int, dur_s: float, vel: float, sr: int, ref: fl
 
 
 def _piano(f: float, n_on: int, vel: float, sr: int) -> np.ndarray:
-    """A struck string: inharmonic partials (f_n = n f sqrt(1 + B n^2), B larger for short treble strings), each
-    with a fast and a slow decay that shorten with the partial number and the pitch, three strings a little apart
-    (the beating of a real unison), a hammer whose hardness follows the velocity (brighter when harder), a short
-    thump of felt noise, and the damper falling 0.15 s after the key is let go."""
-    n_rel = int(0.15 * sr)
+    """A struck string, from the measured physics of a grand piano:
+    - partials stretched by the string's stiffness, f_k = k f sqrt(1 + B k^2), B about 3.5e-4 at middle C and
+      rising toward the treble (wound bass strings stay low);
+    - the hammer strikes an eighth of the way along the string, which takes out the partials near k = 8, 16, ...;
+      it is a felt low-pass whose corner rises with the velocity (harder is brighter);
+    - each partial dies in two stages, a prompt sound and a quieter aftersound, faster for higher partials and
+      higher notes, from three unison strings a cent or so apart with their own phases (the beating);
+    - a knock of the hammer and the soundboard at the start, louder in the treble;
+    - the damper falls when the key is let go, except above F6 where a piano has no dampers;
+    - tuned the way a tuner sets it by ear, so the pitch heard sits on the note, not the fundamental alone.
+    The partials are drawn per note from a seeded generator, so a render repeats exactly."""
+    m = 69 + 12 * math.log2(f / 440.0)
+    undamped = m >= 89
+    n_rel = int((1.2 if undamped else 0.12) * sr)
     n = n_on + n_rel
     t = np.arange(n) / sr
-    B = 0.00012 * (f / 261.6) ** 1.2
-    tau = float(np.clip(5.5 * (261.6 / f) ** 0.6, 0.6, 9.0))       # the slow decay: long in the bass
-    hard = 0.55 + 0.45 * vel
-    y = np.zeros(n)
-    k_max = int(min(28, (0.45 * sr) / f))
-    for k in range(1, max(2, k_max + 1)):
+    rng = np.random.default_rng(int(round(m * 100)) * 7919 + int(round(vel * 1000)))
+    B = 3.5e-4 * 2.0 ** (0.09 * (max(m, 40.0) - 60.0))
+    beta = 1 / 8.0 if m < 84 else 1 / 12.0
+    fc = (700.0 + 4800.0 * vel ** 1.5) * max(1.0, f / 261.6) ** 0.6  # the felt corner: treble hammers are harder
+    scale = (261.6 / f) ** 0.62
+    tau_p, tau_a = float(np.clip(0.45 * scale, 0.06, 1.6)), float(np.clip(3.2 * scale, 0.5, 12.0))
+    parts = []                                                      # (k, amp, speed) from the nominal pitch
+    for k in range(1, 91):
         fk = k * f * math.sqrt(1 + B * k * k)
-        if fk >= 0.45 * sr:
+        if fk >= min(0.45 * sr, 14000.0):
             break
-        amp = (1.0 / k ** (1.35 - 0.5 * hard)) * math.exp(-k * f / (6000.0 * hard))
-        t1, t2 = 0.25 * tau / (1 + 0.35 * (k - 1)), tau / (1 + 0.12 * (k - 1))
-        env = 0.65 * np.exp(-t / t1) + 0.35 * np.exp(-t / t2)
-        for d, w in ((0.0, 0.5), (0.9, 0.25), (-0.7, 0.25)):         # three strings, cents apart
-            y += w * amp * env * np.sin(2 * np.pi * fk * 2 ** (d / 1200) * t + 1.3 * k + d)
-    att = np.minimum(1.0, t / 0.0015)
-    damp = np.ones(n)
-    damp[n_on:] = np.linspace(1.0, 0.0, n - n_on) ** 2
-    rng = np.random.default_rng(int(f * 10) % 9973)
-    thump = rng.standard_normal(min(n, int(0.012 * sr))) * np.exp(-np.arange(min(n, int(0.012 * sr))) / (0.002 * sr))
-    thump = np.convolve(thump, np.ones(8) / 8, mode="same") * 0.04 * hard
-    y = y * att * damp
-    y[: thump.size] += thump
+        amp = abs(math.sin(math.pi * k * beta)) / k ** 0.75 / math.sqrt(1 + (fk / fc) ** 4) * fk / (fk + 90.0)
+        if amp > 2e-4:
+            parts.append((k, amp, 1 + 0.9 * (fk / 1000.0) ** 1.3))  # higher partials die faster
+    # tuned by ear: the stretched partials pull the heard pitch sharp, by as much as they weigh in the sound a
+    # quarter of a second in, so the whole series is lowered by that much
+    wts = [(a * (0.8 * math.exp(-0.25 * s / tau_p) + 0.2 * math.exp(-0.25 * s / tau_a))) ** 2 for _, a, s in parts]
+    k2 = sum(w * k * k for w, (k, _, _) in zip(wts, parts)) / (sum(wts) or 1.0)
+    f0 = f / math.sqrt(1 + B * k2)
+    y = np.zeros(n)
+    for k, amp, speed in parts:
+        fk = k * f0 * math.sqrt(1 + B * k * k)
+        for d, w in ((0.0, 0.4), (rng.uniform(0.3, 1.4), 0.3), (-rng.uniform(0.3, 1.4), 0.3)):
+            sp = speed * rng.uniform(0.9, 1.1)
+            env = 0.8 * np.exp(-t * sp / tau_p) + 0.2 * np.exp(-t * sp / tau_a)
+            y += w * amp * env * np.sin(2 * np.pi * fk * 2 ** (d / 1200) * t + rng.uniform(0, 2 * np.pi))
+    y *= np.minimum(1.0, t / 0.0004)
+    # the knock: felt and keybed noise rung through a few soundboard modes, 10-30 ms long
+    nk = min(n, int(0.08 * sr))
+    tk = np.arange(nk) / sr
+    noise = rng.standard_normal(nk) * np.exp(-tk / (0.03 if m < 60 else 0.012))
+    knock = np.zeros(nk)
+    for fm, q in ((95.0, 6.0), (180.0, 7.0), (320.0, 8.0), (560.0, 8.0), (1100.0, 5.0)):
+        knock += _resonate(noise, fm, q, sr)
+    knock += 0.3 * np.diff(noise, prepend=0.0)                       # the felt's click
+    knock *= 0.1 * vel * (1 + float(np.clip((m - 55) / 30, 0, 1.2))) / (np.max(np.abs(knock)) + 1e-12)
+    peak0 = float(np.max(np.abs(y[: int(0.05 * sr)]))) or 1.0
+    y = y / peak0
+    y[:nk] += knock
+    sb = _soundboard(sr)                                            # the wood: dense modes, a short ring
+    y = 0.75 * y + 0.25 * np.convolve(y, sb)[:n] / (np.sqrt(np.sum(sb ** 2)) + 1e-12)
+    if not undamped:
+        damp = np.ones(n)
+        damp[n_on:] = np.exp(-np.arange(n - n_on) / (0.025 * sr))
+        y *= damp
     peak = float(np.max(np.abs(y[: int(0.05 * sr)]))) or 1.0
     return y / peak * (0.25 + 0.75 * vel) * 0.8
+
+
+_SB: dict[int, np.ndarray] = {}
+
+
+def _soundboard(sr: int) -> np.ndarray:
+    """A soundboard's response, roughly: 60 ms of noise through its mode density, darker as it rings (fixed seed)."""
+    if sr not in _SB:
+        n = int(0.06 * sr)
+        tt = np.arange(n) / sr
+        X = np.fft.rfft(np.random.default_rng(88).standard_normal(n))
+        fr = np.fft.rfftfreq(n, 1 / sr)
+        X *= 1 / np.sqrt(1 + (fr / 2500.0) ** 2) * fr / (fr + 80.0)
+        _SB[sr] = np.fft.irfft(X, n) * np.exp(-tt / 0.012)
+    return _SB[sr]
+
+
+def _resonate(x: np.ndarray, fc: float, q: float, sr: int) -> np.ndarray:
+    """x through a two-pole resonator at fc (a soundboard mode)."""
+    r = math.exp(-math.pi * fc / q / sr)
+    a1, a2 = 2 * r * math.cos(2 * math.pi * fc / sr), -r * r
+    y = np.zeros_like(x)
+    y1 = y2 = 0.0
+    g = 1 - r
+    for i in range(x.size):
+        v = g * x[i] + a1 * y1 + a2 * y2
+        y[i] = v
+        y2, y1 = y1, v
+    return y
 
 
 def _body(freq: np.ndarray) -> np.ndarray:

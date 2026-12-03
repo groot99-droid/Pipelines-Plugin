@@ -116,7 +116,8 @@ part's ducking), a half-time section between two drops, and abrupt stops: the la
 is silent. A tempo outside 150-170 is played but warned about.
 
 Two instruments no style uses yet, for accompaniment written against a sung take: `piano` (struck strings with
-stretched partials, a hammer that brightens with velocity, a damper) and `violin` (a small section, bowed, with
+stretched partials, the hammer's strike point and felt, a two-stage decay from three unison strings, a hammer and
+soundboard knock, dampers) and `violin` (a small section, bowed, with
 delayed vibrato), both through `compose.render_note(inst, midi, dur_s, vel, sr, ref=...)`.
 
 ## Breaking sounds apart and rebuilding them (`au resound`)
