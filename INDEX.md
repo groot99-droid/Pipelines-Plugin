@@ -22,7 +22,7 @@ One repo, several tools. Each tool is a self-contained folder: `creative-writing
 | `teardowns/` | Game teardowns made with the udgt plugin, one folder per game: its profile, the extracted dataset, the owner's answers to the briefs, and the chapters. | - |
 | `writing-museum/` | A walkable 3D museum of the creative-writing vault, one room per work, built through the studio's scene-3d pipeline. | - |
 
-## Skills (33)
+## Skills (34)
 
 | Skill | What it does |
 |---|---|
@@ -36,6 +36,7 @@ One repo, several tools. Each tool is a self-contained folder: `creative-writing
 | [reach-references](.claude/skills/reach-references/SKILL.md) | Gather outside reference material for a studio piece - pages, threads, videos and articles that show what a category looks like or how people talk about it - as a cited reference note the author can keep with a studio run. |
 | [reach-research](.claude/skills/reach-research/SKILL.md) | Gather real-world facts from the internet for a creative-writing idea, as cited notes in a scratch file, before the outline stage - a place, a period, a trade, a science, a folk tradition, how people actually talk about something. |
 | [render-pipeline](.claude/skills/render-pipeline/SKILL.md) | Move a Who Did It master (a character .blend kept under studio/assets/who-did-it/) through the game repo's Blender rig and sprite packer into the committed atlases under apps/client/public/assets/. Use when the author wants to render, re-render, pack or ship a who-did-it chara... |
+| [session-review](.claude/skills/session-review/SKILL.md) | Review the author's recent Claude Code sessions in this repo and propose fixes to its setup - a skill, an agent, a CLAUDE.md or a memory - from the places the author corrected Claude, asked for the same thing in several sessions, or hit the same tool failure repeatedly. |
 | [sound-library](.claude/skills/sound-library/SKILL.md) | Find, retrieve and listen to the author's own sound effects from sound-library/ for a project, or add a new batch of sounds to its catalog. |
 | [studio-pipeline](.claude/skills/studio-pipeline/SKILL.md) | Walk one made thing through the studio's checkpointed pipeline (intake, context, recipe, execute, review, record), resolving and attesting its brand context before anything is run and leaving a Content MD in the studio vault. |
 | [audio](plugins/audio/skills/audio/SKILL.md) | Work with sound by conversation, on local files. |
