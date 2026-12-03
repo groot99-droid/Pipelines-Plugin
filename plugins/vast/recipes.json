@@ -47,6 +47,15 @@
       "template": "ls -1A /workspace/job 2>/dev/null | grep -E '^[.].*-(ready|failed)$' || echo 'not ready yet'; tail -n 5 /workspace/job/logs/*.log 2>/dev/null || true",
       "params": {}
     },
+    "repo_fetch": {
+      "description": "Get the newest default branch of a public GitHub repository into /workspace/job/repos/<name>: clones it, or fast-forwards an existing clone. Prints the commit it is on. Installs git if the image has none. LFS files are not fetched.",
+      "template": "command -v git >/dev/null || (apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git ca-certificates >/dev/null) && mkdir -p /workspace/job/repos && cd /workspace/job/repos && export GIT_LFS_SKIP_SMUDGE=1 GIT_TERMINAL_PROMPT=0 && if [ -d {name}/.git ]; then git -C {name} pull --ff-only; else git clone --depth 1 {repo} {name}; fi && git -C {name} log -1 --format='%H %cI %s'",
+      "background": true,
+      "params": {
+        "repo": {"type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(\\.git)?$", "maxLength": 200},
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}$"}
+      }
+    },
     "blender_version": {
       "environment": "blender",
       "description": "The Blender build in /opt/blender.",
@@ -80,6 +89,13 @@
       "environment": "comfy",
       "description": "Start ComfyUI on 127.0.0.1:8188 in the background. Open a tunnel to reach it.",
       "template": "cd /workspace/ComfyUI && python main.py --listen 127.0.0.1 --port 8188",
+      "background": true,
+      "params": {}
+    },
+    "comfy_update": {
+      "environment": "comfy",
+      "description": "Move ComfyUI to its newest release tag (vX.Y.Z) and install that release's requirements. The environment's pinned version stays the default; a newer release may need a newer PyTorch than the image has. Restart ComfyUI (comfy_start) afterwards.",
+      "template": "cd /workspace/ComfyUI && tag=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+[.][0-9]+[.][0-9]+$' | sort -V | tail -n 1) && [ -n \"$tag\" ] && git fetch --depth 1 origin tag \"$tag\" && git checkout -q \"$tag\" && pip install -q -r requirements.txt && echo \"ComfyUI is on $tag\"",
       "background": true,
       "params": {}
     },
