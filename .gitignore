@@ -45,6 +45,11 @@ venv/
 # a finished piece lands in the vault's _Idea_Library/, not here.
 runs/
 
+# ── Session review state ─────────────────────────────────────────────────────
+# session_scan.py records the last reviewed window and which candidates were
+# accepted or dismissed. Per machine, and derived from private sessions.
+.claude/session-review/
+
 # ── Generated design systems ─────────────────────────────────────────────────
 # search.py --persist writes design-system/<project-slug>/ (MASTER.md,
 # tokens.json, theme.css) under --output-dir, or under the CURRENT DIRECTORY

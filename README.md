@@ -19,7 +19,7 @@ ROADMAP.md             the 2026-10-30 audit and expansion roadmap, each item mar
 .claude/skills/        creative-writing-pipeline, chunk-tag-backfill, studio-pipeline,
                        higgsfield-library-sync, render-pipeline, sound-library,
                        reach-research, reach-references, blender-gemini,
-                       brush-library, brush-tag-backfill, brush-designer
+                       brush-library, brush-tag-backfill, brush-designer, session-review
 .claude/agents/        creative-writing-{chunk-tagger,drafter,librarian-native},
                        brush-{tagger,librarian-native}
 .claude/commands/      studio-status
@@ -605,3 +605,19 @@ The designer is a local browser app (127.0.0.1, a token per run) that opens a br
 changed keys and exports through the server. **No exported file has been opened in Procreate**:
 `brushes/device-tests/` holds the iPad sittings that will settle it. See `brushes/README.md` and
 [`docs/brushes.html`](docs/brushes.html).
+
+## Session review
+
+The `session-review` skill reads the author's recent Claude Code sessions in this repo and proposes fixes to
+the setup: a skill, an agent, a `CLAUDE.md` or a memory. `.claude/skills/session-review/session_scan.py`
+(standard library) finds the candidates by rule, with no model: prompts where the author corrected Claude,
+requests repeated across sessions, and tool failures seen three or more times. Claude sorts them, proposes each
+change as a diff, and applies only what the author approves. The script reads transcripts and writes its own
+state (`.claude/session-review/`, git-ignored), nothing else; its report quotes private sessions, so it goes to
+the conversation and never into the repo. The rules are loose on purpose, so expect most candidates to be
+dismissed.
+
+```
+python -I .claude/skills/session-review/session_scan.py scan
+python -m unittest discover -s .claude/skills/session-review/tests
+```
