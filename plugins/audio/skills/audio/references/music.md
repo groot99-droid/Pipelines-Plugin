@@ -58,6 +58,39 @@ reference, the voice untouched under `natural`) it measured clean.
   pulls the heard pitch sharp; lower the series by the partials' weight, not by a fixed amount. Test a change on a
   short etude first, then on the real part: an etude's own tune colours the tags (a bright major line reads as
   "music box" and "children's piano" whatever the instrument).
+- **Room for the voice (an accompaniment that buried it).** A backing with a chord every 2.6 s and the piano on
+  every beat and half-beat (5.7 notes/s) buried a rubato take and was heard as rushed. Rebuilt with one chord per
+  phrase, held by the pedal; answers only in the singer's pauses (0.55 s or more), stopping before the voice
+  returns; a single low note under the loudest phrase; one violin from halfway; the accompaniment cut about 4 dB at
+  300-500 Hz and 3 dB at 1.5-2.5 kHz. 1.1 notes/s; the voice over the backing at 1-3 kHz went from a median 2 dB
+  (73% of voiced frames under 6 dB) to 12 dB (25%). Measure that per band and per stem: the stem still covering the
+  consonants (here the violin, not the piano) is the one to lower.
+- **One room.** Instruments drier than a wet vocal read as recorded somewhere else. Estimate the vocal's own decay
+  at its phrase ends (here about 2.5 s, with a wide spread: an estimate), put every instrument in one reverb of
+  that length, take the reverb's low end out (otherwise it hums), and give the voice only a light send (it is
+  already wet). Match each instrument's reverb-to-direct energy to one reference instrument by measurement: short
+  notes leave little for a reverb, so staccato strings needed three times the send (1.5 against 0.45), and their
+  releases have to be long enough to carry into it (0.06 s was heard as dry and abrupt; a bow lift of about 0.07 s
+  with the body ringing on, and 0.2-0.35 s for a sax release, were not).
+- **Following where the voice speeds up.** Take the local tempo from the voice's own beats (smoothed over 4) and
+  mark runs of 3 or more beats well above its median (here 115 bpm or more against 100). Staccato strokes on those
+  beats only, each run swelling to past its middle and tapering, read as shaped; an even run was "mechanical".
+- **Instruments by model, not by name.** A stack of sines with a short envelope read as "synthesizer lead" and
+  "chiptune" (realness 0.04-0.08). A bowed string (a sawtooth with a wandering period), rosin noise, a bow scratch,
+  a modal wooden body convolved in and three players a few cents apart read first of 322 descriptions as "a cello
+  playing short staccato bowed notes" in the room (0.57), and the passage as "classical string quartet" (0.97);
+  longer strokes read as a pad. A tenor sax: all harmonics with the tilt following the dynamic (louder is
+  brighter), formants near 480, 1500 and 2400 Hz, breath noise following the airflow, a scoop into each note, and
+  vibrato from about 0.12 s (a later onset left the short answering notes with none). A darker cello: its
+  brightness was at 500-1500 Hz and in its reverb, not above 1.5 kHz, so a shelf from 1.2 kHz changed nothing.
+- **A second listener that hears.** A hosted audio model (Gemini, by API; the audio leaves the machine, so ask
+  first) named the problems the singer heard (masking, no pauses, rushed) and gave usable arrangement advice. Its
+  verdict on space flipped between runs (too far and dark, then too dry and close), its timestamps and quoted
+  lyrics are unreliable, and a question that states the singer's complaint gets it confirmed. When two runs
+  disagree, stop and let the singer listen.
+- **One version.** Send one version unless asked for alternatives, and do not carry an earlier request (here "bring
+  the piano up", made for an instrument since rebuilt) into a new version unasked. A listening model's score never
+  outranks the singer's ear: a +6 dB piano scored "most real" and was the version the singer disliked.
 - **Wet takes.** Reverb in the source is baked in. Saturation, exciters and stretching make the tails louder and
   messier; no chain removes them. Tell the user.
 
