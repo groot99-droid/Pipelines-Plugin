@@ -88,6 +88,10 @@ re-render) pass on every style, and the pictures look as intended. Not yet check
       and "solo piano music", real 0.76, after the 2026-12-03 rebuild (before: Piano 0.61, "a warm analog synth
       pad" first, real 0.26). YIN reads most notes 3-10 cents sharp (A3 at a hard strike up to 19, its fundamental
       on pitch): the stretched partials, as on a real piano.
+- [ ] `cello` and `sax` by ear. Measured only: pitch within 15 cents, a spiccato stroke ends before a bowed note,
+      the sax brighter when louder. The same models in a backing (2026-12-04) were read by earshot as "classical
+      string quartet" (real 0.97) and a strong "saxophone" match, and the author liked them in the mix; the
+      plugin's copies were rebuilt from those scripts and have not been listened to on their own.
 - [ ] `--kit` by ear: the balance of sampled slots against each other (each is normalised, then given the
       synth's part gains), and resampling far from the root (a sample played two octaves up is a quarter as long).
 - Deferred: 3/4 and other metres, more than one chord per bar, key changes, a vocal or vocal-like lead,

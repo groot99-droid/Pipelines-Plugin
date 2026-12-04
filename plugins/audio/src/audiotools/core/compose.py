@@ -78,7 +78,7 @@ STYLES = {
 }
 CADENCE = [(0, 4), (4, 4), (8, 8)]          # the last bar of a phrase ends on a long note
 GM_PROGRAM = {"bass": 33, "keys": 4, "pad": 89, "lead": 80, "power": 29, "808": 38, "supersaw": 81, "piano": 0,
-              "violin": 48}
+              "violin": 48, "cello": 42, "sax": 66}
 PAN = {"drums": 0.0, "bass": 0.0, "chords": -0.3, "lead": 0.2}
 GAIN_DB = {"drums": 0.0, "bass": -1.5, "chords": -7.0, "lead": -5.0}
 WET = {"drums": 0.06, "bass": 0.0, "chords": 0.22, "lead": 0.2}
@@ -678,6 +678,10 @@ def render_note(inst: str, midi: int, dur_s: float, vel: float, sr: int, ref: fl
         return y                                      # the hammer already follows the velocity
     elif inst == "violin":
         y = _violins(f, n_on, sr, midi)
+    elif inst == "cello":
+        y = _cello(f, n_on, sr, midi, vel)
+    elif inst == "sax":
+        return render_sax_line([(midi, 0.0, dur_s, vel)], sr, ref=ref, seed=int(midi))
     elif inst == "power":
         e = _env(n_on, sr, 0.005, 0.08)
         tb = _table(f, sr, _saw(24))
@@ -824,6 +828,143 @@ def _violins(f: float, n_on: int, sr: int, midi: int) -> np.ndarray:
     noise = np.convolve(rng.standard_normal(n), np.ones(3) / 3, mode="same") * 0.015
     y = (out + noise) * env * swell
     return y / (float(np.max(np.abs(y))) or 1.0) * 0.8
+
+
+# a cello body's modes: (Hz, decay s, gain): the air resonance, the main wood modes and the bridge hill
+_CELLO_MODES = ((98, 0.09, 1.6), (185, 0.06, 1.3), (220, 0.05, 1.4), (290, 0.04, 1.0), (390, 0.035, 0.9),
+                (550, 0.03, 0.7), (800, 0.025, 0.5), (1150, 0.02, 0.45), (1700, 0.015, 0.4), (2400, 0.012, 0.5),
+                (3300, 0.008, 0.3))
+_CB: dict[int, np.ndarray] = {}
+
+
+def _cello_body(sr: int) -> np.ndarray:
+    """The cello body as an impulse response: each mode a pair of slightly split damped sines, plus some direct
+    string sound (fixed seed)."""
+    if sr not in _CB:
+        r = np.random.default_rng(3)
+        t = np.arange(int(0.25 * sr)) / sr
+        h = np.zeros(t.size)
+        for f, d, g in _CELLO_MODES:
+            for _ in range(2):
+                h += g * np.exp(-t / d) * np.sin(2 * np.pi * f * r.uniform(0.96, 1.04) * t + r.uniform(0, 6.28))
+        h[0] += 2.0
+        _CB[sr] = h / np.max(np.abs(h))
+    return _CB[sr]
+
+
+def _fft_convolve(x: np.ndarray, h: np.ndarray) -> np.ndarray:
+    n = x.size + h.size - 1
+    m = 1 << (n - 1).bit_length()
+    return np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(h, m), m)[:n]
+
+
+def _cello(f: float, n_on: int, sr: int, midi: int, vel: float) -> np.ndarray:
+    """A cello, bowed: three players a few cents and milliseconds apart, each a Helmholtz string (a band-limited
+    sawtooth whose period wanders, as the stick-slip never repeats exactly) with rosin noise that follows it and a
+    bow scratch at the start, through a modal wooden body. Short notes (0.3 s or less) are spiccato: a bite, a
+    quick decay and a bow lift of about 0.07 s with the body ringing on. Longer notes are bowed: a softer attack,
+    a slight swell, and vibrato after the bow settles. The tone is dark (about -6 dB above 500 Hz): the cello's
+    edge is in its overtones at 500-1500 Hz, not above."""
+    rng = np.random.default_rng(int(midi) * 131 + int(n_on % 997) + int(vel * 1000))
+    d = n_on / sr
+    short = d <= 0.3
+    n = n_on + int((0.35 if short else 0.25) * sr)
+    t = np.arange(n) / sr
+    out = np.zeros(n)
+    kmax = max(1, int(6000 / f))
+    k = np.arange(1, kmax + 1)
+    dark = 10 ** (-6.0 / 20 * (1 / (1 + (500.0 / (k * f)) ** 2)))
+    for _ in range(3):
+        dl = int(rng.uniform(0, 0.012) * sr)
+        m = n - dl
+        tt = t[:m]
+        cents = rng.uniform(-7, 7)
+        wob = 1 + 0.04 * np.convolve(rng.standard_normal(m), np.ones(441) / 441, mode="same")
+        vib = np.zeros(m) if short else 12 * np.sin(2 * np.pi * rng.uniform(5.0, 6.0) * tt) * np.clip((tt - 0.25) / 0.3, 0, 1)
+        ph = 2 * np.pi * np.cumsum(f * 2 ** ((cents + vib) / 1200) * wob) / sr
+        tilt = rng.uniform(-0.15, 0.2)                     # no two bows alike
+        s = np.zeros(m)
+        for kk in k:
+            s += np.sin(kk * ph + rng.uniform(-0.2, 0.2)) / kk ** (1 + tilt) * (1 + 0.15 * rng.standard_normal()) * dark[kk - 1]
+        s /= float(np.max(np.abs(s))) or 1.0
+        if short:
+            env = np.clip(tt / 0.008, 0, 1) * np.exp(-np.minimum(tt, d) / (0.45 * d)) * np.where(tt < d, 1.0, np.exp(-(tt - d) / 0.07))
+        else:
+            env = (np.clip(tt / 0.08, 0, 1) ** 1.5 * (0.9 + 0.1 * np.sin(np.pi * np.clip(tt / d, 0, 1)))
+                   * np.where(tt < d, 1.0, np.exp(-(tt - d) / 0.12)))
+        scratch = 1 + 0.8 * np.exp(-tt / 0.012) * (1.0 if short else 0.4)
+        rosin = np.convolve(rng.standard_normal(m), [1, -0.6], mode="same") * 0.08 * (0.5 + np.abs(s))
+        out[dl:] += (s * scratch + rosin) * env
+    y = _fft_convolve(out / 3, _cello_body(sr))[:n]
+    y *= np.clip((n - np.arange(n)) / (0.02 * sr), 0, 1)   # the last samples reach silence
+    return y / (float(np.max(np.abs(y))) or 1.0) * 0.8
+
+
+# a tenor saxophone's formants: (Hz, width in octaves, gain)
+_SAX_FORMANTS = ((480, 0.45, 2.0), (1500, 0.5, 1.4), (2400, 0.45, 1.2), (3800, 0.5, 0.5))
+
+
+def render_sax_line(notes: list[tuple[int, float, float, float]], sr: int, ref: float = 440.0,
+                    seed: int = 1) -> np.ndarray:
+    """A tenor saxophone line, mono: `notes` are (midi, start_s, dur_s, vel), legato where one ends as the next
+    begins (no scoop, a quicker attack, the pitch gliding). A conical reed instrument has all harmonics; its
+    brightness follows how hard it is blown (louder is brighter); formants near 480, 1500 and 2400 Hz; breath
+    noise follows the airflow; each detached note scoops up into pitch; vibrato from about 0.12 s (sooner on short
+    notes); notes let go over 0.2 s and a phrase's last note over 0.35 s; a long last note dies away to nothing.
+    Slightly dark (-4 dB above about 3.5 kHz)."""
+    if not notes:
+        return np.zeros(0)
+    r = np.random.default_rng(seed)
+    end = max(s + d for _, s, d, _ in notes) + 0.45
+    n = int(end * sr)
+    t = np.arange(n) / sr
+    f0 = np.zeros(n)
+    amp = np.zeros(n)
+    for i, (m, s, d, v) in enumerate(notes):
+        a, b = int(s * sr), int((s + d) * sr)
+        fq = ref * 2 ** ((m - 69) / 12)
+        tt = t[a:b] - s
+        legato = i > 0 and abs(notes[i - 1][1] + notes[i - 1][2] - s) < 0.03
+        last = i == len(notes) - 1 or abs(notes[i + 1][1] - (s + d)) > 0.03
+        scoop = 0 if legato else -45 * np.exp(-tt / 0.05)
+        v_on, v_ramp = min(0.12, 0.25 * d), min(0.25, 0.4 * d)
+        vib = 18 * np.sin(2 * np.pi * (4.8 + 0.4 * r.random()) * tt) * np.clip((tt - v_on) / v_ramp, 0, 1)
+        f0[a:b] = fq * 2 ** ((scoop + vib) / 1200)
+        rel = 0.35 if last else 0.2
+        env = (np.clip(tt / (0.025 if legato else 0.06), 0, 1) * (0.85 + 0.15 * np.sin(np.pi * np.clip(tt / d, 0, 1)))
+               * np.clip((d - tt) / rel, 0, 1) ** 1.5)
+        if d > 1.0:
+            env = env * (1 - (0.95 if last else 0.55) * np.clip((tt - 0.35) / (d - 0.35), 0, 1) ** 1.3)
+        amp[a:b] = np.maximum(amp[a:b], v * env)
+    held = f0 > 0
+    idx = np.where(held, np.arange(n), 0)
+    np.maximum.accumulate(idx, out=idx)
+    f0 = f0[idx]
+    f0[: int(np.argmax(held))] = f0[int(np.argmax(held))]
+    k_lp = max(1, int(0.012 * sr))
+    f0 = np.convolve(f0, np.ones(k_lp) / k_lp, mode="same")
+    k_a = max(1, int(0.01 * sr))
+    amp = np.convolve(amp, np.ones(k_a) / k_a, mode="same")
+    amp *= 1 + 0.9 * np.convolve(r.standard_normal(n), np.ones(800) / 800, mode="same")   # the player's air wavers
+    ph = 2 * np.pi * np.cumsum(f0) / sr
+    fnom = float(np.median(f0))
+    y = np.zeros(n)
+    for kk in range(1, int(7000 / max(float(np.min(f0)), 60.0)) + 1):
+        fk = kk * fnom
+        if fk >= 9000:
+            break
+        g = 0.35 + sum(a_ * math.exp(-0.5 * (math.log2(fk / fc) / w) ** 2) for fc, w, a_ in _SAX_FORMANTS)
+        g = g / (1 + (fk / 6000) ** 4) * 10 ** (-4 / 20 * (1 / (1 + (3500 / fk) ** 2)))
+        y += np.sin(kk * ph + 0.3 * kk) * kk ** -(2.2 - 1.3 * np.clip(amp, 0, 1)) * g
+    br = np.convolve(r.standard_normal(n), np.ones(3) / 3, mode="same")
+    B = np.fft.rfft(br)
+    fr = np.fft.rfftfreq(n, 1 / sr)
+    B *= np.exp(-0.5 * (np.log2(np.maximum(fr, 1) / 2500) / 0.8) ** 2)
+    br = np.fft.irfft(B, n)
+    br /= float(np.max(np.abs(br))) or 1.0
+    y = y / (float(np.max(np.abs(y))) or 1.0) * amp + 0.06 * br * np.maximum(amp, 0) ** 0.7
+    y *= np.clip((n - np.arange(n)) / (0.02 * sr), 0, 1)
+    return y / (float(np.max(np.abs(y))) or 1.0) * 0.8 * max(v for *_, v in notes)
 
 
 def render_supersaw(midi: int, dur_s: float, vel: float, sr: int, ref: float = 440.0, voices: int = 7,

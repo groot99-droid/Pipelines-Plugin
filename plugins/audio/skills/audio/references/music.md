@@ -83,6 +83,8 @@ reference, the voice untouched under `natural`) it measured clean.
   brighter), formants near 480, 1500 and 2400 Hz, breath noise following the airflow, a scoop into each note, and
   vibrato from about 0.12 s (a later onset left the short answering notes with none). A darker cello: its
   brightness was at 500-1500 Hz and in its reverb, not above 1.5 kHz, so a shelf from 1.2 kHz changed nothing.
+  Both are now `render_note("cello", ...)` and `render_note("sax", ...)` (`render_sax_line` for a legato line),
+  with the darker voicing built in.
 - **A second listener that hears.** A hosted audio model (Gemini, by API; the audio leaves the machine, so ask
   first) named the problems the singer heard (masking, no pauses, rushed) and gave usable arrangement advice. Its
   verdict on space flipped between runs (too far and dark, then too dry and close), its timestamps and quoted

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- `compose.render_note` gains `cello` (three players, each a Helmholtz string whose period wanders, rosin noise and a
+  bow scratch, through a modal wooden body; spiccato for notes of 0.3 s or less, bowed with delayed vibrato above;
+  dark, about -6 dB above 500 Hz) and `sax` (a tenor: all harmonics, brighter when blown harder, formants near 480,
+  1500 and 2400 Hz, breath noise that follows the airflow, a scoop into each detached note, vibrato from about
+  0.12 s, a long release). `compose.render_sax_line(notes, sr)` plays a legato line, gliding between touching notes.
+  GM programs 42 and 66. Like `piano` and `violin`, no style uses them yet.
+
 ## 0.2.0
 
 - `au repair`: eleven repairs in a repair chain JSON (`align`, `declip`, `declick`, `lowend`, `denoise` with bleed
