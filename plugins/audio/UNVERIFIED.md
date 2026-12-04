@@ -83,7 +83,11 @@ re-render) pass on every style, and the pictures look as intended. Not yet check
 - [ ] `--style hyperpop` by ear: the 808's slide and drive, the hat rolls, the supersaw width, and whether the
       kick sidechain (threshold -18 dB, ratio 2, release 60 ms) pumps musically or just dips.
 - [ ] `piano` and `violin` by ear: whether the piano's hammer and decay and the violin section's bowing and
-      vibrato read as those instruments. Measured only: pitch within 10 cents, a harder strike is brighter.
+      vibrato read as those instruments. Measured only: pitch within 10 cents, a harder strike is brighter. A
+      listening model (earshot's AudioSet and CLAP) read the backing's piano stem as Piano 0.73, "a grand piano"
+      and "solo piano music", real 0.76, after the 2026-12-03 rebuild (before: Piano 0.61, "a warm analog synth
+      pad" first, real 0.26). YIN reads most notes 3-10 cents sharp (A3 at a hard strike up to 19, its fundamental
+      on pitch): the stretched partials, as on a real piano.
 - [ ] `--kit` by ear: the balance of sampled slots against each other (each is normalised, then given the
       synth's part gains), and resampling far from the root (a sample played two octaves up is a quarter as long).
 - Deferred: 3/4 and other metres, more than one chord per bar, key changes, a vocal or vocal-like lead,

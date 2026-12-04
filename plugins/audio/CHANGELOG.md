@@ -10,8 +10,9 @@
   notes, only while it is high; a chain written with the ten earlier stages loads with it off.
 - `au follow`: beats that follow a take sung without a click, chosen from its own onsets by dynamic programming
   (free to speed up and slow down), with `beats.json`, a click track and a picture.
-- `compose.render_note` gains `piano` (inharmonic struck strings, three to a note, a hammer that brightens with
-  velocity, a damper) and `violin` (a four-player section: bowed tone through a body response, delayed vibrato).
+- `compose.render_note` gains `piano` (a struck-string model from grand-piano measurements: stretched partials,
+  a hammer striking an eighth of the way along, two-stage decay from three detuned unison strings, a hammer and
+  soundboard knock, a soundboard ring, dampers except at the top, tuned so the heard pitch sits on the note) and `violin` (a four-player section: bowed tone through a body response, delayed vibrato).
   No style uses them yet; they are there for accompaniment written against a take.
 
 ## 0.1.0
