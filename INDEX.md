@@ -22,7 +22,7 @@ One repo, several tools. Each tool is a self-contained folder: `creative-writing
 | `teardowns/` | Game teardowns made with the udgt plugin, one folder per game: its profile, the extracted dataset, the owner's answers to the briefs, and the chapters. | - |
 | `writing-museum/` | A walkable 3D museum of the creative-writing vault, one room per work, built through the studio's scene-3d pipeline. | - |
 
-## Skills (34)
+## Skills (35)
 
 | Skill | What it does |
 |---|---|
@@ -33,6 +33,7 @@ One repo, several tools. Each tool is a self-contained folder: `creative-writing
 | [chunk-tag-backfill](.claude/skills/chunk-tag-backfill/SKILL.md) | Runs (or re-runs) the creative-writing-chunk-tagger subagent over the vault's work files, writing/updating each one's creative-writing/vault/_ChunkTags/ sidecar. |
 | [creative-writing-pipeline](.claude/skills/creative-writing-pipeline/SKILL.md) | Walk a new idea for this vault through the checkpointed multi-stage pipeline (intake, reference pull, outline, draft, self-revision, vault integration) instead of writing a finished piece in one shot. |
 | [higgsfield-library-sync](.claude/skills/higgsfield-library-sync/SKILL.md) | Import the author's Higgsfield generations (images, videos, audio, 3D models) into the studio's generations library at studio/library/, or bring it up to date. |
+| [notebooklm-brief](.claude/skills/notebooklm-brief/SKILL.md) | Turn whatever the author gives (notes, a folder of Markdown, an HTML page, JSON, pasted text, a session summary, a chat) into one document, Markdown or PDF, to add as a source in a NotebookLM notebook so its Audio Overview (the podcast) can be listened to. |
 | [reach-references](.claude/skills/reach-references/SKILL.md) | Gather outside reference material for a studio piece - pages, threads, videos and articles that show what a category looks like or how people talk about it - as a cited reference note the author can keep with a studio run. |
 | [reach-research](.claude/skills/reach-research/SKILL.md) | Gather real-world facts from the internet for a creative-writing idea, as cited notes in a scratch file, before the outline stage - a place, a period, a trade, a science, a folk tradition, how people actually talk about something. |
 | [render-pipeline](.claude/skills/render-pipeline/SKILL.md) | Move a Who Did It master (a character .blend kept under studio/assets/who-did-it/) through the game repo's Blender rig and sprite packer into the committed atlases under apps/client/public/assets/. Use when the author wants to render, re-render, pack or ship a who-did-it chara... |
