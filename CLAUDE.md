@@ -32,7 +32,8 @@ ROADMAP.md           the 2026-10-30 audit and expansion roadmap, each item marke
                      higgsfield-library-sync, render-pipeline, sound-library,
                      reach-research, reach-references, blender-gemini, brush-library,
                      brush-tag-backfill, brush-designer, session-review (with its
-                     session_scan.py and tests/; state in the git-ignored .claude/session-review/)
+                     session_scan.py and tests/; state in the git-ignored .claude/session-review/),
+                     notebooklm-brief (with its brief.py and tests/)
 .claude/agents/      creative-writing-{chunk-tagger,drafter,librarian-native},
                      brush-{tagger,librarian-native}
 .claude/commands/    studio-status

@@ -224,6 +224,32 @@ class TestSynth(unittest.TestCase):
         self.assertIn("piano", C.GM_PROGRAM)
         self.assertIn("violin", C.GM_PROGRAM)
 
+    def test_cello_and_sax(self):
+        for inst in ("cello", "sax"):
+            y = C.render_note(inst, 57, 0.8, 0.8, SR)              # A3 = 220 Hz
+            self.assertTrue(np.all(np.isfinite(y)) and np.max(np.abs(y)) <= 1.0, inst)
+            self.assertLess(abs(y[-1]), 1e-3, inst)                # the bow lift / breath release ends at silence
+            f0, _ = T.yin(y[int(0.3 * SR): int(0.7 * SR)], SR)
+            cents = 1200 * np.log2(np.median(f0[f0 > 0]) / 220.0)
+            self.assertLess(abs(cents), 15, inst)                  # vibrato and three detuned players widen it
+            self.assertIn(inst, C.GM_PROGRAM)
+        # a spiccato stroke is over well before a bowed note of the same pitch
+        def tail(y):
+            e = np.abs(y) / np.max(np.abs(y))
+            return int(np.nonzero(e > 0.05)[0][-1])
+        self.assertLess(tail(C.render_note("cello", 50, 0.2, 0.8, SR)), tail(C.render_note("cello", 50, 1.0, 0.8, SR)))
+        # the sax: louder is brighter, and a line holds its notes in order
+        def centroid(y):
+            sp = np.abs(np.fft.rfft(y[int(0.2 * SR): int(0.6 * SR)]))
+            return float(np.sum(sp * np.arange(sp.size)) / np.sum(sp))
+        soft, hard = (C.render_note("sax", 57, 0.8, v, SR) for v in (0.25, 1.0))
+        self.assertGreater(centroid(hard), centroid(soft))
+        line = C.render_sax_line([(57, 0.0, 0.5, 0.8), (60, 0.5, 0.5, 0.8)], SR)
+        f1, _ = T.yin(line[int(0.25 * SR): int(0.45 * SR)], SR)
+        f2, _ = T.yin(line[int(0.75 * SR): int(0.95 * SR)], SR)
+        self.assertLess(np.median(f1[f1 > 0]), np.median(f2[f2 > 0]))
+        self.assertEqual(C.render_sax_line([], SR).size, 0)
+
     def test_ref_shifts_pitch(self):
         y = C.render_note("bass", 69, 0.5, 1.0, SR, ref=432.0)
         spec = np.abs(np.fft.rfft(y[: SR // 2] * np.hanning(SR // 2)))

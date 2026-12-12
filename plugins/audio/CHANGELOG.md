@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- `compose.render_note` gains `cello` (three players, each a Helmholtz string whose period wanders, rosin noise and a
+  bow scratch, through a modal wooden body; spiccato for notes of 0.3 s or less, bowed with delayed vibrato above;
+  dark, about -6 dB above 500 Hz) and `sax` (a tenor: all harmonics, brighter when blown harder, formants near 480,
+  1500 and 2400 Hz, breath noise that follows the airflow, a scoop into each detached note, vibrato from about
+  0.12 s, a long release). `compose.render_sax_line(notes, sr)` plays a legato line, gliding between touching notes.
+  GM programs 42 and 66. Like `piano` and `violin`, no style uses them yet.
+
 ## 0.2.0
 
 - `au repair`: eleven repairs in a repair chain JSON (`align`, `declip`, `declick`, `lowend`, `denoise` with bleed
@@ -10,8 +19,9 @@
   notes, only while it is high; a chain written with the ten earlier stages loads with it off.
 - `au follow`: beats that follow a take sung without a click, chosen from its own onsets by dynamic programming
   (free to speed up and slow down), with `beats.json`, a click track and a picture.
-- `compose.render_note` gains `piano` (inharmonic struck strings, three to a note, a hammer that brightens with
-  velocity, a damper) and `violin` (a four-player section: bowed tone through a body response, delayed vibrato).
+- `compose.render_note` gains `piano` (a struck-string model from grand-piano measurements: stretched partials,
+  a hammer striking an eighth of the way along, two-stage decay from three detuned unison strings, a hammer and
+  soundboard knock, a soundboard ring, dampers except at the top, tuned so the heard pitch sits on the note) and `violin` (a four-player section: bowed tone through a body response, delayed vibrato).
   No style uses them yet; they are there for accompaniment written against a take.
 
 ## 0.1.0

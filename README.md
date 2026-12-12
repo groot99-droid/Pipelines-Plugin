@@ -19,7 +19,8 @@ ROADMAP.md             the 2026-10-30 audit and expansion roadmap, each item mar
 .claude/skills/        creative-writing-pipeline, chunk-tag-backfill, studio-pipeline,
                        higgsfield-library-sync, render-pipeline, sound-library,
                        reach-research, reach-references, blender-gemini,
-                       brush-library, brush-tag-backfill, brush-designer, session-review
+                       brush-library, brush-tag-backfill, brush-designer, session-review,
+                       notebooklm-brief
 .claude/agents/        creative-writing-{chunk-tagger,drafter,librarian-native},
                        brush-{tagger,librarian-native}
 .claude/commands/      studio-status
@@ -621,4 +622,20 @@ dismissed.
 ```
 python -I .claude/skills/session-review/session_scan.py scan
 python -m unittest discover -s .claude/skills/session-review/tests
+```
+
+## NotebookLM briefs
+
+The `notebooklm-brief` skill turns notes, a folder of Markdown, an HTML page, JSON or pasted text into one
+Markdown or PDF document to add as a source in a NotebookLM notebook, so its Audio Overview (the podcast) can
+be listened to. `.claude/skills/notebooklm-brief/brief.py` (standard library; PDF needs Chrome or Chromium)
+turns tables into sentences, drops links, images, long code blocks and dashes, adds a focus line, and splits
+into volumes before NotebookLM's per-source word limit. It does not summarize: the skill has Claude write the
+source first, from the real material, with the author's own account kept apart from what the record shows. A
+brief never holds a key, a token or a private contact detail, and whatever goes in is what the author uploads
+to Google.
+
+```
+python .claude/skills/notebooklm-brief/brief.py notes.md --title "State of the studio" --focus "..." --format md
+python -m unittest discover -s .claude/skills/notebooklm-brief/tests
 ```
