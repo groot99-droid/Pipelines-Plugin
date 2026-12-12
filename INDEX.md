@@ -22,7 +22,7 @@ One repo, several tools. Each tool is a self-contained folder: `creative-writing
 | `teardowns/` | Game teardowns made with the udgt plugin, one folder per game: its profile, the extracted dataset, the owner's answers to the briefs, and the chapters. | - |
 | `writing-museum/` | A walkable 3D museum of the creative-writing vault, one room per work, built through the studio's scene-3d pipeline. | - |
 
-## Skills (34)
+## Skills (36)
 
 | Skill | What it does |
 |---|---|
@@ -42,8 +42,10 @@ One repo, several tools. Each tool is a self-contained folder: `creative-writing
 | [audio](plugins/audio/skills/audio/SKILL.md) | Work with sound by conversation, on local files. |
 | [blender-addon-tools](plugins/blender/skills/blender-addon-tools/SKILL.md) | Give the user's own Blender add-ons named, typed MCP tools through this plugin's blender-addons server -- list the installed add-ons, inspect an add-on's operators, draft a manifest, review and enable its tools, and use the built-in asset-library tools (the Poly Haven add-on's... |
 | [blender-assets](plugins/blender/skills/blender-assets/SKILL.md) | Choose and bring in 3D assets for a Blender scene through the MCP for Blender integrations -- Poly Haven models, textures and HDRIs, Sketchfab, Poly Pizza low-poly models, and AI generation with Tripo, Hunyuan3D, Hyper3D Rodin or Meshy -- then scale, place and credit them. |
+| [blender-film-sets](plugins/blender/skills/blender-film-sets/SKILL.md) | Build a Blender interior or exterior set in code to film quality with real geometry -- bevelled individual stones and timbers, recessed windows with real leads, cloth simulation, forged metalwork, volumetric fire -- by splitting the set into parts, giving each part to its own... |
 | [blender-mcp](plugins/blender/skills/blender-mcp/SKILL.md) | Drive a live Blender session from Claude through the MCP for Blender server -- connect, inspect the scene, build or change objects, materials and lighting with bpy, and verify every step by looking at it. |
 | [blender-polyhaven-library](plugins/blender/skills/blender-polyhaven-library/SKILL.md) | Guide for using the Poly Haven Assets add-on in Blender, which mirrors polyhaven.com HDRIs, materials and models into the Asset Browser as a local asset library -- first-time setup, catalogs, downloading, resolution and LOD switching, displacement and texture scale, and script... |
+| [meshy-props](plugins/blender/skills/meshy-props/SKILL.md) | Generate prop and character models for a Blender scene with the Meshy MCP server (text-to-3D preview, texture refine, rig) and bring them into a code-built set -- prompts that give film-prop results, checking the untextured shape before paying for textures, 4K PBR textures, sa... |
 | [graphic-design-catalog](plugins/graphic-design/skills/graphic-design-catalog/SKILL.md) | Look up graphic-design facts before making a poster, flyer, card, social image, logo or layout - print sizes with bleed and safe margins, print colour rules (ink limits, rich black, hairlines, fonts), platform image sizes, logo and identity rules, grids and hierarchy, illustra... |
 | [print-preflight](plugins/graphic-design/skills/print-preflight/SKILL.md) | Check a layout against print rules before it is sent to a printer or exported as a final PDF - bleed, safe margin, image resolution at placed size, colour mode, ink limit, hairlines, minimum text size, font embedding, PDF/X. Use before delivering any print file, and whenever t... |
 | [tool-router](plugins/graphic-design/skills/tool-router/SKILL.md) | Decide which app, provider or command line does a graphic-design job - raster generation, background removal, vectorizing, upscaling, batch resize, SVG optimising, font subsetting, Adobe, Affinity, Figma, Canva, Inkscape, GIMP, Krita, Penpot, Scribus, Blender, Lottie - and say... |

@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-12)
+
+- Skill: blender-film-sets. Building a set in code to film quality with real geometry: what to model and with
+  which Blender tools, splitting a set into parts with a shared spec, one builder sub-agent per part, a
+  render harness, an assembler, an independent critic, and the faults met on a real set. Its `references/`
+  hold the working harness, render script, spec and assembler from that set.
+- Skill: meshy-props. Generating props and characters with the Meshy MCP server: cost and asking first,
+  checking the shape before paying for textures, prompts that give film-prop results, the rig chain, the
+  fused-hands trap, a credit ledger, and keeping large models out of git.
 
 - `.mcp.json` pins `mcp-for-blender==2.2.6`; a test ties the pin to the documented version (`efbb3e0`).
 - The `blender-addons` server treats a manifest tool with no `enabled` field as off (`0918187`).

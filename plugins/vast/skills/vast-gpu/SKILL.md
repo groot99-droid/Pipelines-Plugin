@@ -23,6 +23,10 @@ registered in this plugin's `.mcp.json` as `vast`. Its tools are `account`, `lis
   before anything else: whatever was driving the box may have died while it kept billing.
 - When the work is done, download what is needed and then `destroy` (with the user's go-ahead). A stopped
   instance still bills its disk.
+- For more than one job, or any long job, read `${CLAUDE_PLUGIN_ROOT}/skills/vast-gpu/references/long-jobs.md`
+  first and start `${CLAUDE_PLUGIN_ROOT}/scripts/boxq.py` on the box in the first minute: it watches GPU, RAM
+  and CPU, admits a job only when there is headroom, and requeues one under memory pressure, so an overload
+  loses minutes and not the run.
 - Never read, print or ask for the API key or the ssh private key. `account` reports only whether a key is
   set.
 
@@ -118,8 +122,9 @@ size, how many servers fit, tunnel drops, false failures and the deadline.
 - **`no_ssh_key`**: the user needs an OpenSSH key pair, by default `~/.ssh/id_ed25519` (or set
   `VAST_SSH_KEY`). Only the `.pub` is ever sent.
 - **`price_changed` or `offer_gone`**: search and quote again.
-- **`instances` shows `over_deadline: true`**: the on-box watchdog should already have stopped it. Offer
-  `reap` (dry run first).
+- **`instances` shows `over_deadline: true`, or a result's `spend` has `warnings`**: the on-box watchdog did
+  not stop it and it is still billing. Tell the user now and offer `stop` or `reap` (dry run first). Never
+  tell the user a rental will stop itself: when the work is done, end it and confirm with `instances`.
 - **An instance shows `in_ledger: false`**: it was rented outside this server and is not budgeted here.
   Tell the user; do not destroy it unasked.
 - **Nothing has been run against a live account yet.** `${CLAUDE_PLUGIN_ROOT}/UNVERIFIED.md` lists what to

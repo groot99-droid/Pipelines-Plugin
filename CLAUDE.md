@@ -112,7 +112,7 @@ teardowns/           one folder per torn-down game: profile.json, teardown.json 
                      (the owner's words), chapters/; explorer/ is built and not versioned
 plugins/blender/     the blender plugin: .mcp.json (uvx mcp-for-blender, telemetry off, and the
                      blender-addons server in addon-tools/), skills
-                     blender-{mcp,assets,polyhaven-library,addon-tools}, agent blender-scene-reviewer, tests/
+                     blender-{mcp,assets,polyhaven-library,addon-tools,film-sets} and meshy-props, agent blender-scene-reviewer, tests/
 plugins/reach/       the reach plugin: reach-setup, reach-connect and a verbatim copy of the engine's agent-reach
                      skill; command reach-doctor
 plugins/graphic-design/ the graphic-design plugin: catalog/ (CSV tables, search.py, preflight.py, svg_lint.py, render.py,
@@ -126,7 +126,8 @@ plugins/audio/       the audio plugin: bin/au.py (launcher), src/audiotools/ (th
                      compose, resound, vocal, repair, follow, mix, doctor), skill audio with references/music.md (field notes),
                      command au-doctor, tests/, UNVERIFIED.md
 plugins/vast/        the vast plugin: server/ (the `vast` MCP server, stdlib: Vast.ai API, ssh/scp, ledger),
-                     limits.json (biweekly price-band hour budgets), recipes.json, skill vast-gpu,
+                     limits.json (biweekly price-band hour budgets), recipes.json, scripts/boxq.py (job queue and
+                     resource guard to run on the box), skill vast-gpu,
                      command vast-status, tests/, UNVERIFIED.md
 .github/workflows/   verify.yml: CI for the whole repo (see "Working on the ui-design plugin");
                      pages.yml: publishes docs/ and the Writing Museum to GitHub Pages from main
