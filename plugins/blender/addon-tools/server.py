@@ -33,7 +33,7 @@ import tempfile
 from pathlib import Path
 
 SERVER_NAME = "blender-addons"
-SERVER_VERSION = "0.2.0"
+SERVER_VERSION = "0.3.0"
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MARKER = "ADDON_TOOLS "
 TOOL_NAME = re.compile(r"^[a-z][a-z0-9_]{0,47}$")

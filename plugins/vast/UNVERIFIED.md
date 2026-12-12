@@ -30,6 +30,14 @@ carries what was seen. `[ ]` is still open.
 - [x] The `gpu_info` recipe runs.
 - [x] **Watchdog.** It stopped both rentals at their deadline (1.02 h and 1.04 h counted). The status
   word afterwards is `exited`, not `stopped`.
+  - **It failed once.** On 2026-12-11 an RTX 4090 rental, extended several times with `extend`, was
+    still `running` 7.5 h past its deadline. No watchdog `sleep` was left on the box, so it had fired; the
+    stop request did not take effect, and its output went to the null device. The cause is not known.
+  - [ ] `scripts/boxq.py` (0.1.3) has been syntax-checked only. Not yet run on a box: its admission
+    figures, the pause and resume, and the requeue have not been seen to work.
+  - [ ] The 0.1.2 watchdog (a stop every minute until the box is gone, logged to
+    `/var/log/vast-watchdog.log`) has run only against a fake `curl`. Not yet seen to stop a live rental,
+    and not yet tried after an `extend`.
 - [x] `destroy` with `confirm: true` removes the instance (`DELETE /instances/{id}/` on v0 still works),
   and `instances` no longer lists it.
 - [x] `instances` works after a fix: the v0 list answers HTTP 410, and 0.1.1 calls

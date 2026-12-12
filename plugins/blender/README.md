@@ -7,6 +7,8 @@ Claude Code plugin for working with a live Blender.
 | `.mcp.json` | Launches the [MCP for Blender](https://github.com/ahujasid/blender-mcp) server (`uvx mcp-for-blender==2.2.6`, the version the skills and tests are checked against) with telemetry disabled, and `blender-addons` (`addon-tools/server.py`) |
 | `blender-mcp` | Connect, inspect, script with bpy, verify with screenshots, export |
 | `blender-assets` | Choose and import models, textures, HDRIs and generated assets; scale and credit them |
+| `blender-film-sets` | Build a set in code to film quality with real geometry: parts, a shared spec, builder sub-agents, a render harness and an assembler |
+| `meshy-props` | Generate props and characters with the Meshy MCP server and bring them into a set: cost, prompts, the rig chain, a ledger |
 | `blender-polyhaven-library` | The Poly Haven Assets add-on: setup, catalogs, resolution/LOD, troubleshooting |
 | `blender-addon-tools` | Named, typed tools for your own Blender add-ons (the `blender-addons` server in `addon-tools/`) |
 | `blender-scene-reviewer` | Read-only agent that reviews the open scene |

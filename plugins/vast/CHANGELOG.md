@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.1.3 (2026-12-12)
+
+- `scripts/boxq.py`: a job queue and resource guard to run on the box. It logs GPU memory and load, RAM and
+  load average every 5 seconds, starts a job only when its card and the box have headroom, pauses the
+  youngest job when RAM runs low, and requeues it when memory is critical. Two of six texture bakes started
+  together had been killed by the kernel, and their work lost. Not yet run on a live rental.
+- `skills/vast-gpu/references/long-jobs.md`: how to use the guard, how to make jobs resumable, and the rules
+  that came out of the December rentals (end the rental yourself, build the scene on the box, one render
+  process per card, stop jobs by PID, absolute render paths).
+- The skill points at both.
+
+## 0.1.2 (2026-12-11)
+
+A rental ran 7.5 hours past its deadline: its on-box watchdog fired, the single stop request failed, and
+nothing recorded it.
+
+- The watchdog repeats the stop request every minute until the instance is gone, and logs every attempt
+  (attempt number, curl's exit code and output, time) to `/var/log/vast-watchdog.log` on the box.
+- Every result's `spend` block carries `warnings` while a rental in the ledger is past its deadline
+  and not yet seen stopped.
+- `extend` on such a rental no longer says the watchdog has fired; it says to check `instances`.
+- `instances` no longer ends a rental in the ledger when Vast lists it as `offline`: a host dropped off for a
+  few minutes and came back still running, but the ledger had closed it and the spend meter went blank. A
+  rental closed that way by 0.1.1 is reopened when it is seen running.
+- Why the one request failed is not known: the box was stopped before its state was looked at.
+  The new watchdog has run only against a fake `curl`, not on a live host.
+
 ## 0.1.1 (2026-11-19)
 
 Fixes from the first live run (two one-hour rentals of an RTX 3090; `UNVERIFIED.md` has the results).

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import socket
 import stat
 import subprocess
@@ -222,6 +223,12 @@ class RentTests(Base):
         self.assertIn("sleep 7200;", instance["onstart"])
         self.assertIn("$CONTAINER_ID", instance["onstart"])
         onstart = instance["onstart"]
+        # the stop is retried until the box is gone, and each attempt is logged where it can be read
+        self.assertIn("while :; do", onstart)
+        self.assertIn("sleep 60; done", onstart)
+        self.assertIn("stop attempt $n curl_exit=$?", onstart)
+        self.assertNotIn("%", onstart.split("apt-get install -y -qq wget")[0].split("sleep 7200;")[1])   # no printf-style text
+        self.assertIn("/var/log/vast-watchdog.log", onstart)
         self.assertIn("blender-5.2.1-linux-x64.tar.xz", onstart)
         self.assertIn("sha256sum -c", onstart)
         self.assertIn(".blender-failed", onstart)
@@ -262,6 +269,60 @@ class RentTests(Base):
         self.ok("instances")
         self.assertEqual(self.context.ledger.rental(first["instance_id"])["ended_how"], "observed_stopped")
         self.assertEqual(self.context.ledger.rental(second["instance_id"])["ended_how"], "gone")
+
+    def test_offline_does_not_end_a_rental(self):
+        # a host that drops off for a few minutes is still rented and may still be billing
+        _, rented = self.rent(hours=2)
+        iid = rented["instance_id"]
+        self.fake.instances[iid]["actual_status"] = "offline"
+        row = [r for r in self.ok("instances")["instances"] if r["instance_id"] == iid][0]
+        self.assertIn("offline", row["warning"])
+        self.assertIsNone(self.context.ledger.rental(iid)["ended"])
+        self.fake.instances[iid]["actual_status"] = "running"
+        self.assertEqual(len(self.ok("instances")["spend"]["live"]), 1)
+
+    def test_a_rental_closed_on_offline_is_reopened_when_seen_running(self):
+        _, rented = self.rent(hours=2)
+        iid = rented["instance_id"]
+        self.context.ledger.end_rental(iid, "observed_offline")       # what 0.1.1 did
+        self.assertEqual(self.ok("account")["spend"]["live"], [])
+        self.assertEqual(len(self.ok("instances")["spend"]["live"]), 1)
+        self.assertIsNone(self.context.ledger.rental(iid)["ended"])
+
+    def test_running_past_deadline_is_warned_on_every_result(self):
+        # the on-box watchdog can fail: a rental still running past its deadline must not pass unnoticed
+        _, rented = self.rent(hours=1)
+        self.assertNotIn("warnings", self.ok("instances")["spend"])
+        self.clock.now += 2 * HOUR
+        for name in ("instances", "account"):
+            warnings = self.ok(name)["spend"]["warnings"]
+            self.assertEqual(len(warnings), 1)
+            self.assertIn(str(rented["instance_id"]), warnings[0])
+            self.assertIn("past its deadline", warnings[0])
+        self.fake.instances[rented["instance_id"]]["actual_status"] = "stopped"
+        self.ok("instances")                                   # settles the ledger
+        self.assertNotIn("warnings", self.ok("instances")["spend"])
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "needs a POSIX bash")
+    def test_watchdog_retries_a_failed_stop_and_logs_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log, count = Path(tmp, "watchdog.log"), Path(tmp, "count")
+            fake_curl = Path(tmp, "curl")                      # fails twice, then answers 200
+            fake_curl.write_text('#!/bin/bash\nn=$(cat "%s" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "%s"\n'
+                                 '[ $n -lt 3 ] && { echo "curl: (6) could not resolve host" >&2; exit 6; }\n'
+                                 'echo stopped\n' % (count, count), encoding="utf-8")
+            fake_curl.chmod(0o755)
+            script = server.WATCHDOG.format(seconds=0).replace(server.WATCHDOG_LOG, str(log))
+            # one "stop" that works ends a real box; here the loop is ended after it instead
+            script = script.replace("sleep 60; done", 'grep -q "curl_exit=0" "$LOGF" && exit 0; sleep 0.05; done')
+            script = script.rsplit(" &", 1)[0]                 # run in the foreground
+            env = dict(os.environ, PATH=f"{tmp}{os.pathsep}{os.environ['PATH']}", CONTAINER_API_KEY="k", CONTAINER_ID="7", LOGF=str(log))
+            done = subprocess.run(["bash", "-c", script], env=env, capture_output=True, timeout=30)
+            self.assertEqual(done.returncode, 0)
+            lines = [l for l in log.read_text(encoding="utf-8").splitlines() if "stop attempt" in l]
+            self.assertEqual([l.split("stop attempt ")[1].split(" at ")[0] for l in lines], ["1 curl_exit=6", "2 curl_exit=6", "3 curl_exit=0"])
+            self.assertIn("could not resolve host", log.read_text(encoding="utf-8"))
+            self.assertNotIn("=k", log.read_text(encoding="utf-8"))
 
     def test_reap(self):
         _, rented = self.rent(hours=1)

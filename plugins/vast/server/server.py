@@ -45,7 +45,7 @@ from vast_api import VastAPI, VastError, has_key  # noqa: E402
 
 SERVER_NAME = "vast"
 SERVER_TITLE = "Vast.ai GPU"
-SERVER_VERSION = "0.1.1"
+SERVER_VERSION = "0.1.3"
 PROTOCOL_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
 DEFAULT_PROTOCOL_VERSION = "2025-11-25"
 
@@ -56,9 +56,15 @@ INVALID_PARAMS = -32602
 INTERNAL_ERROR = -32603
 MAX_LINE = 16 * 1024 * 1024
 
-WATCHDOG = ("(sleep {seconds}; curl -s -X PUT -H \"Authorization: Bearer $CONTAINER_API_KEY\" "
+# The stop request is repeated every minute until the instance is gone, and every attempt is logged on the
+# box: one silent failed request left a rental running 7.5 h past its deadline (2026-12-11).
+WATCHDOG_LOG = "/var/log/vast-watchdog.log"
+WATCHDOG = ("(sleep {seconds}; n=0; while :; do n=$((n+1)); "
+            "curl -fsS -m 30 -X PUT -H \"Authorization: Bearer $CONTAINER_API_KEY\" "
             "-H 'Content-Type: application/json' -d '{{\"state\":\"stopped\"}}' "
-            "\"https://console.vast.ai/api/v0/instances/$CONTAINER_ID/\") >/dev/null 2>&1 &")
+            "\"https://console.vast.ai/api/v0/instances/$CONTAINER_ID/\" >>" + WATCHDOG_LOG + " 2>&1; "
+            "echo \" stop attempt $n curl_exit=$? at $(date -u)\" >>" + WATCHDOG_LOG + "; "
+            "sleep 60; done) >/dev/null 2>&1 &")
 CURL_FIRST = ("command -v curl >/dev/null 2>&1 || (apt-get update -qq && "
               "DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl >/dev/null 2>&1)")
 LABEL_PREFIX = "claude-vast-"
@@ -370,9 +376,22 @@ def t_instances(arguments, context):
                "dph": round(num(item.get("dph_total")), 4), "label": item.get("label"),
                "in_ledger": rental is not None}
         if rental is not None:
-            if rental.get("ended") is None and status in ("exited", "stopped", "offline"):
+            # "offline" is not an end: a host can drop off Vast's list for minutes and come back still running
+            # and still billing (seen 2026-12-11), so only a stop that Vast reports ends the rental here.
+            if rental.get("ended") is None and status in ("exited", "stopped"):
                 context.ledger.end_rental(instance_id, "observed_" + str(status))
                 rental = context.ledger.rental(instance_id)
+            elif rental.get("ended_how") == "observed_offline" and status == "running":
+                state = context.ledger.load()               # an older version closed it on "offline": reopen it
+                for entry in state["rentals"]:
+                    if entry["instance_id"] == instance_id:
+                        entry["ended"] = None
+                        entry.pop("ended_how", None)
+                context.ledger.save(state)
+                context.ledger.event("rental_reopened", instance_id=instance_id)
+                rental = context.ledger.rental(instance_id)
+            if status == "offline":
+                row["warning"] = "offline: the host is unreachable; it may come back still running and billing"
             row["hours_run"] = round(((rental.get("ended") or now) - rental["started"]) / 3600, 2)
             row["hours_left"] = round((rental["deadline"] - now) / 3600, 2)
             row["over_deadline"] = rental.get("ended") is None and now > rental["deadline"]
@@ -612,7 +631,8 @@ def t_extend(arguments, context):
                "instances lists what is running")
     now = context.clock()
     if now > rental["deadline"]:
-        refuse("over_deadline", "the rental is past its deadline; its watchdog has fired", "rent again")
+        refuse("over_deadline", "the rental is past its deadline; its watchdog should have stopped it, but "
+               "that is not checked here", "call instances: if it is still running, stop or destroy it, then rent again")
     affordable = context.ledger.affordable_hours(rental["dph"], state)
     if hours > affordable + 1e-6:
         refuse("budget_spent", f"{hours} more hours at ${rental['dph']}/hr is ${round(hours * rental['dph'], 2)}; "

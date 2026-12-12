@@ -190,7 +190,14 @@ class Ledger:
                          "cost_so_far_usd": round(hours * rental["dph"], 2),
                          "hours_left": round((rental["deadline"] - now) / HOUR, 2),
                          "over_deadline": now > rental["deadline"]})
-        return {"live": live, "budget": self.budget(state), "bands": self.band_usage(state)}
+        result = {"live": live, "budget": self.budget(state), "bands": self.band_usage(state)}
+        late = [row for row in live if row["over_deadline"]]
+        if late:      # the on-box watchdog failed, or the ledger is stale: either way someone has to look now
+            result["warnings"] = [
+                f"instance {row['instance_id']} is {round(-row['hours_left'], 2)} h past its deadline and still "
+                "counted as running: it may still be billing. Call instances, then stop or destroy it."
+                for row in late]
+        return result
 
     # ── tunnels ──────────────────────────────────────────────────────────────
 

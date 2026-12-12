@@ -80,7 +80,9 @@ How the hours are counted:
 
 Every rental's onstart starts a watchdog that stops the instance at its deadline. It uses the
 instance-scoped `CONTAINER_API_KEY` Vast injects, so it works with your laptop closed. That watchdog is
-stopped two live rentals at their deadline (see `UNVERIFIED.md`). `reap` is the fallback.
+stopped two live rentals at their deadline (see `UNVERIFIED.md`), and on 2026-12-11 failed to stop a third. It now
+repeats the stop every minute and logs each attempt to `/var/log/vast-watchdog.log`, but do not rely on it:
+when the work is done, call `stop` or `destroy` and check `instances`. `reap` is the fallback.
 
 Every tool result carries a `spend` block with live rentals, dollars spent so far, and the hours each
 band has left.
