@@ -96,6 +96,40 @@ reference, the voice untouched under `natural`) it measured clean.
 - **Wet takes.** Reverb in the source is baked in. Saturation, exciters and stretching make the tails louder and
   messier; no chain removes them. Tell the user.
 
+### Polishing an a cappella take, stage by stage (2026-12-10)
+
+A singer who disliked every whole-take tune got a version they approved by building several variants per stage,
+measuring each per phrase (phrases cut in the gaps), and splicing the best variant into each phrase (the singer
+calls this "SFX-Sampling"). Then one stage at a time, with a version sent after each.
+
+- **Tuning keeps the voice only on the recording itself.** `au tune` resynthesises through WORLD, which the singer
+  heard as flattening "the unique tones"; blending WORLD with the original added grain and pops. Pitch-synchronous
+  overlap-add on the original samples kept the timbre. A tuner that chases a moving pitch centre made audible
+  robotic switches (73 places where the correction moved more than 25 c in 30 ms). One correction per held note,
+  with cosine glides between notes and notes over ~60 c off left alone, made none and was more accurate.
+- **EQ from the take's own spectrum.** A peak that stays at one frequency whatever note is sung (here about 620 Hz)
+  is the room or mic: cut it narrow (Q 4). Judge the cuts by absolute band levels at matched loudness, not by
+  shares of the total. Keep the mud cut above the sung fundamental, or it thins the voice.
+- **Air.** Compare the air band in sung frames against the gaps before boosting it. Here it sat about 40 dB above
+  the gaps, so the voice had real air to lift. The exciter raised the 5-9 kHz band by +3 to +5 dB, which the
+  de-esser then had to take back.
+- **De-ess back to where the take started**, not deeper: a cut that leaves the 's' at a third of its share is a lisp.
+- **A take already levelled by `au repair` needs little compression.** Phrases varied by only 2.4-5 dB. Every
+  level compressor pulled breaths and gaps up 5-16 dB. A peak-only setting on the widest phrases did the job.
+- **Saturation at gentle drive does nothing measurable on a -16 LUFS vocal** (under 0.35 dB in any band even
+  at 10-12 dB drive). Say so rather than send a version that differs only in name.
+- **Harmony (WORLD) follows the lead's scoops and drift.** A diatonic third flipped between major and minor
+  14-24 times per phrase, which is the strange switching the singer had complained about. Use harmony only on a
+  held, in-key note, and check it by rendering each harmony voice alone; two mixed voices confuse a pitch tracker.
+- **Doubles were safe.** In the mono fold-down, 90% of frames sat within 3-8 c of the lead, with under 1 dB of
+  comb notching.
+- **Throws** only where the gap is longer than the delay plus about 0.2 s, faded out before the next line. Even
+  then, this singer heard two throws as "a slight vocal repetition" and wanted them gone: offer throws as an
+  option, never as part of a natural polish.
+- **A listening model is not enough here.** Gemini could not hear 10-20 c tuning changes or a 6 dB air change,
+  called different clips identical, and twice rated a clip and its exact duplicate differently. Put a duplicate
+  in every comparison, discard a run whose duplicate scores differ, and rest the choice on measurements.
+
 ## 2. Loudness
 
 - `au mix` warns "the master will sound squashed" when the limiter works more than 30% of the time and more than
