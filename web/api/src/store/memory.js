@@ -75,8 +75,11 @@ export function createMemoryStore({clock = Date.now} = {}) {
     async deleteAccount(accountId) {
       const a = accounts.get(accountId);
       if (!a) return {status: "not_found"};
-      if (a.role === "admin" && admins() <= 1) return {status: "last_admin"};
+      // an admin leaving is an admin change: it goes in the log
+      const row = (outcome, detail) => logRow({actor: "account", actorAccountId: accountId, action: "account.delete_self", outcome, targetAccountId: accountId, detail}, clock());
+      if (a.role === "admin" && admins() <= 1) { row("failed", {reason: "last_admin"}); return {status: "last_admin"}; }
       dropAccount(accountId);
+      if (a.role === "admin") row("ok", {});
       return {status: "ok"};
     },
 

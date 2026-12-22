@@ -92,8 +92,13 @@ export function createPgStore(pool, {clock = Date.now} = {}) {
         await c.query("select pg_advisory_xact_lock($1)", [LOCK_ADMIN]);
         const a = (await c.query("select role from accounts where id = $1 for update", [accountId])).rows[0];
         if (!a) return {status: "not_found"};
-        if (a.role === "admin" && (await c.query("select count(*)::int as n from accounts where role = 'admin'")).rows[0].n <= 1) return {status: "last_admin"};
+        // an admin leaving is an admin change: it goes in the log, in this same transaction
+        const row = (outcome, detail) => logRow(c, {actor: "account", actorAccountId: accountId, action: "account.delete_self", outcome, targetAccountId: accountId, detail}, clock());
+        if (a.role === "admin" && (await c.query("select count(*)::int as n from accounts where role = 'admin'")).rows[0].n <= 1) {
+          await row("failed", {reason: "last_admin"}); return {status: "last_admin"};
+        }
         await c.query("delete from accounts where id = $1", [accountId]);
+        if (a.role === "admin") await row("ok", {});
         return {status: "ok"};
       });
     },

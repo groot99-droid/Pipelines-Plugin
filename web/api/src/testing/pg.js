@@ -23,5 +23,8 @@ export async function freshPool({max = 12} = {}) {
   const pool = new pg.Pool({connectionString: url, max});
   await pool.query("drop schema public cascade; create schema public");
   await migrate(pool);
+  // Open every connection now. A pool opens them one by one as they are needed, and opening is slow next to
+  // a query, so without this the first connection would finish a whole "race" alone before a second exists.
+  await Promise.all(Array.from({length: max}, () => pool.query("select pg_sleep(0.03)")));
   return pool;
 }

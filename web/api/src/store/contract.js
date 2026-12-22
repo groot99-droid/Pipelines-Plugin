@@ -204,6 +204,12 @@ export function storeContract(test, label, make) {
     assert.equal(await s.identityExists("discord", ann.providerUserId), false);
     const c = await s.counts();
     assert.deepEqual([c.accounts, c.identities, c.sessions], [1, 1, 1]);
+    // an admin who leaves is in the log; a user who leaves is not
+    const second = await s.signIn(bob, open(key()));
+    await s.setRole({actorId: adminId, targetId: second.accountId, role: "admin"});
+    assert.deepEqual(await s.deleteAccount(second.accountId), {status: "ok"});
+    const log = (await s.listAdminLog()).filter(r => r.action === "account.delete_self").reverse();
+    assert.deepEqual(log.map(r => [r.outcome, r.actorAccountId, r.detail.reason ?? null]), [["failed", adminId, "last_admin"], ["ok", second.accountId, null]]);
   });
 
   t("the admin log lists newest first and appended rows keep what they were given", async s => {
