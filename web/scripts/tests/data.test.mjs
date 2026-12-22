@@ -19,6 +19,16 @@ const standin = () => readJson(join(DATA, 'delivery.standin.json'));
 const catalogue = readJson(join(DATA, 'scene-catalogue.json'));
 const BS = String.fromCharCode(92);
 
+// Every text in a value, keys included. A path is looked for in these, not in the JSON text,
+// because JSON doubles each backslash and a doubled one hides a Windows path from the pattern.
+function texts(v, out = []) {
+  if (typeof v === 'string') out.push(v);
+  else if (Array.isArray(v)) for (const x of v) texts(x, out);
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { out.push(k); texts(x, out); }
+  return out;
+}
+const hasLocalPath = (v) => texts(v).some((t) => LOCAL_PATH.test(t));
+
 function take(doc) {
   const dir = mkdtempSync(join(tmpdir(), 'hub-delivery-'));
   const file = join(dir, 'delivery.json');
@@ -34,13 +44,14 @@ test('catalogue: 407 scenes, unique keys and numbers, no local path', () => {
   assert.equal(new Set(catalogue.scenes.map((s) => `${s.project}/${s.slug}`)).size, 407);
   assert.equal(catalogue.scenes.find((s) => s.id === 'wdi/tavern_bar').number, 'WDI 016');
   assert.equal(catalogue.scenes.find((s) => s.id === 'esc/behind-the-peephole/office').number, 'ESC 004');
-  assert.ok(!LOCAL_PATH.test(JSON.stringify(catalogue)));
+  assert.ok(!hasLocalPath(catalogue));
 });
 
 test('committed data holds no path from a machine and no held file', () => {
-  for (const f of ['scenes.json', 'delivery.snapshot.json', 'delivery.standin.json', 'film-sets.json', 'models.json', 'still-sizes.json', 'overnight-ok.json']) {
-    const text = JSON.stringify(readJson(join(DATA, f)));
-    assert.ok(!LOCAL_PATH.test(text), `${f}: local path`);
+  for (const f of ['scenes.json', 'delivery.snapshot.json', 'delivery.standin.json', 'film-sets.json', 'models.json', 'still-sizes.json', 'overnight-ok.json', 'clip-sizes.json']) {
+    const doc = readJson(join(DATA, f));
+    const text = JSON.stringify(doc);
+    assert.ok(!hasLocalPath(doc), `${f}: local path`);
     assert.ok(!/n7_windigo/i.test(text), `${f}: held file name`);
     assert.ok(!/plan\.jpe?g/i.test(text), `${f}: plan still`);
     assert.ok(!/"sources"/.test(text), `${f}: sources field`);
@@ -160,6 +171,13 @@ test('join: the three states, held scenes, and the cover rule', () => {
   assert.equal(after['lot/a'].stills.length, 1); assert.equal(after['lot/a'].cover.sizes[0].w, 480);
   assert.equal(after['lot/b'].state, 'in-production-slate');
   assert.equal(countStates(sized.scenes).all.ready, 1);
+});
+
+test('the path test sees a Windows path even though JSON doubles its backslashes', () => {
+  const doc = { note: ['C:', 'Users', 'someone', 'x.jpg'].join(BS) };
+  assert.ok(hasLocalPath(doc));
+  assert.ok(hasLocalPath({ a: [{ b: ['C:', 'Users', 'someone', 'x.jpg'].join('/') }] }));
+  assert.ok(!hasLocalPath({ url: 'https://example.com/Users/list', path: 'night2/1/lot/a/stills_final/x.jpg' }));
 });
 
 test('names: slugs, tidy titles, camera labels, never-listed files', () => {
