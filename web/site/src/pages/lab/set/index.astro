@@ -100,7 +100,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   const setUrl = `${base}/sets/${setName}/${setName}-${size}.glb`;
   const sidecarUrl = `${base}/sets/${setName}/${setName}-${size}.json`;
   const $ = (id) => document.getElementById(id);
-  const mb = (n) => (n / 1048576).toFixed(2) + ' MB';
+  const mb = (n) => (n / 1e6).toFixed(2) + ' MB';
   const note = (text) => { $('note').textContent = text; };
   const stage = $('stage');
 

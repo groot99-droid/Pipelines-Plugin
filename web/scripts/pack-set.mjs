@@ -73,7 +73,7 @@ function sidecar(extra) {
   return { ...out, ...extra };
 }
 
-const mb = (n) => (n / 1048576).toFixed(2) + ' MB';
+const mb = (n) => (n / 1e6).toFixed(2) + ' MB';
 const brotli = (file) =>
   brotliCompressSync(readFileSync(file), { params: { [zc.BROTLI_PARAM_QUALITY]: 9, [zc.BROTLI_PARAM_LGWIN]: 24 } }).length;
 

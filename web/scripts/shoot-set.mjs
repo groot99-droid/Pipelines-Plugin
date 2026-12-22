@@ -364,7 +364,7 @@ try {
         const { info, ...numbers } = report;
         results[key] = { ...numbers, canvas_hidden_before_first_frame: stillFirst === '0', packed: info.packed, frames_still: still, frames_moving: moving, shots, errors, requests_to_other_hosts: outside };
         console.log(`${key}: ${numbers.renderer}`);
-        console.log(`  download ${(numbers.downloadBytes / 1048576).toFixed(2)} MB, ${numbers.triangles} triangles, ${numbers.textures} textures (largest ${numbers.largestTexture}), texture memory ${(numbers.textureBytes / 1048576).toFixed(0)} MB`);
+        console.log(`  download ${(numbers.downloadBytes / 1e6).toFixed(2)} MB, ${numbers.triangles} triangles, ${numbers.textures} textures (largest ${numbers.largestTexture}), texture memory ${(numbers.textureBytes / 1e6).toFixed(0)} MB`);
         console.log(`  first frame ${numbers.firstFrameMs} ms (fetch ${numbers.fetchMs}, unpack ${numbers.parseMs}, compile ${numbers.compileMs})`);
         if (still) console.log(`  still:  average ${still.averageMs} ms, worst ${still.worstMs} ms, ${still.frames} frames in ${still.spanMs} ms; draw ${still.draw.averageMs} ms, worst ${still.draw.worstMs} ms`);
         if (moving) console.log(`  moving: average ${moving.averageMs} ms, worst ${moving.worstMs} ms, ${moving.frames} frames in ${moving.spanMs} ms; draw ${moving.draw.averageMs} ms, worst ${moving.draw.worstMs} ms`);
