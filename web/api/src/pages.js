@@ -30,6 +30,7 @@ th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-b
 th { font-weight: 600; color: var(--soft); white-space: nowrap; }
 td form { display: inline; }
 .scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.scroll table { min-width: 56rem; }
 code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.8125rem; word-break: break-all; }
 .tag { display: inline-block; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.4rem; font-size: 0.75rem; }
 .tag.admin, .tag.denied, .tag.failed, .tag.banned { border-color: var(--mark); color: var(--mark); }
