@@ -5,6 +5,8 @@ interface Props {
   description?: string;
 }
 const { title, description = '' } = Astro.props;
+// Search engines are kept out unless a build says otherwise (production, at publish).
+const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
 ---
 <!doctype html>
 <html lang="en">
@@ -13,6 +15,7 @@ const { title, description = '' } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
