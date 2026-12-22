@@ -43,9 +43,28 @@ const inputs = loadInputs();
 const jobs = []; // { key, source?: absolute file, url? }
 const wanted = new Set();
 const add = (key, source, url) => { if (!wanted.has(key)) { wanted.add(key); jobs.push({ key, source, url }); } };
+// Byte counts the delivery gave, by address: used to tell whether a file on this machine is the same file.
+const bytesOf = new Map();
+for (const doc of [inputs.snapshot, inputs.standin]) {
+  for (const sc of doc?.scenes || []) for (const st of sc.stills) if (st.url && st.bytes) bytesOf.set(st.url, st.bytes);
+}
+const HOSTED = /\/night2\/(\d+)\/out\/(esc|lot|wdi|itn)\/(.+)\/stills_final\/([^/]+)$/;
 const sceneSource = (st) => {
-  if (!st.path) return null;
-  const p = resolve(room, 'refine_out', st.path);
+  let rel = st.path;
+  if (!rel && st.url) {
+    // No path given: the stills host mirrors refine_out, so the same file may be on this machine.
+    // It is used only when its byte count is the one the delivery states.
+    let m = null;
+    try { m = HOSTED.exec(decodeURIComponent(new URL(st.url).pathname)); } catch { m = null; }
+    if (m) {
+      const guess = `night2/${m[1]}/${m[2]}/${m[3]}/stills_final/${m[4]}`;
+      const p = resolve(room, 'refine_out', guess);
+      const want = bytesOf.get(st.url);
+      if (within(p, SCENE_ROOT) && want && existsSync(p) && statSync(p).size === want) rel = guess;
+    }
+  }
+  if (!rel) return null;
+  const p = resolve(room, 'refine_out', rel);
   if (!within(p, SCENE_ROOT)) throw new Error(`a still path leaves the stills folder: ${st.media}`);
   return p;
 };
