@@ -22,9 +22,10 @@ node web/scripts/take-delivery.mjs web/site/src/data/delivery.standin.json
 node web/scripts/build-film-sets.mjs          # 4. film-sets.json and models.json
 node web/scripts/build-scenes.mjs             # 5. scenes.json: the join the pages read
 node web/scripts/resize-stills.mjs --fetch    # 6. WebP files, still-sizes.json, then 4 and 5 again
-node web/scripts/check-hub.mjs                # 7. checks web/hub.json
+node web/scripts/encode-clips.mjs             # 7. web-sized film-set clips (needs ffmpeg), clip-sizes.json
+node web/scripts/check-hub.mjs                # 8. checks web/hub.json
 node web/scripts/make-contact-sheets.mjs --out <folder outside git>
-                                              # 8. the covers on sheets, for a person to look at
+                                              # 9. the covers on sheets, for a person to look at
 ```
 
 Before a commit, run the output check over what changed, for example:
@@ -68,6 +69,7 @@ scene whose cover drops out becomes a title slate.
 | `scenes.json` | `build-scenes.mjs` | catalogue + snapshot + overnight check + sizes. This is what pages read |
 | `film-sets.json`, `models.json` | `build-film-sets.mjs` | the ten film sets and the model library |
 | `still-sizes.json` | `resize-stills.mjs` | width, height and bytes of every resized file |
+| `clip-sizes.json` | `encode-clips.mjs` | size and length of every web-sized clip |
 
 `src/content.config.ts` exposes `scenes`, `filmSets`, `models` and `works` (from `web/hub.json`) as
 content collections. `getCollection` does not keep the file's order: sort scenes by `n` inside a
@@ -97,6 +99,13 @@ A still has `media` (for example `stills/wdi/bakery/RF_Cam_Wide`) and `sizes`. I
 
 Film-set stills and clip posters are under `sets-stills/<set>/`. A still with no `sizes` has not been
 resized yet and must not be linked.
+
+A model's thumbnail is `thumb_web` in `models.json`: `<media base>/model-thumbs/<slug>-<w>.webp`, with
+w 480 or 640. A film-set clip's web-sized copy is `web` on the clip: `<media base>/sets-clips/<file>`.
+The model files themselves (`models/...glb`) are not copied anywhere by these scripts.
+
+The media folder also holds `stills-manifest.json`, `clips-manifest.json` and `_originals/` (downloaded
+stills). They are working files and are not for upload.
 
 ## Slugs and keys
 

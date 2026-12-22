@@ -1,16 +1,18 @@
 // Resized stills for the site: WebP at 480, 960 and 1600 px wide, metadata stripped.
 //
-//   node web/scripts/resize-stills.mjs [--what all|covers|scenes|sets] [--fetch] [--limit <n>] [--jobs <n>]
+//   node web/scripts/resize-stills.mjs [--what all|covers|scenes|sets|models] [--fetch] [--limit <n>] [--jobs <n>]
 //                                      [--room3d <folder>] [--media <folder>]
 //
 // What it resizes:
 //   scenes   every still scenes.json shows: the cover of a scene in production, all stills of a ready scene
 //            (--what covers: covers only);
-//   sets     every still and clip poster of the ten film sets in film-sets.json.
+//   sets     every still and clip poster of the ten film sets in film-sets.json;
+//   models   the thumbnail of every model in models.json (640 px sources: 480 and 640 px are made).
 // Where from: <room3d>/refine_out/<path> for scenes, <room3d>/site/<src> for film sets. No other folder is read.
 // With --fetch, a scene still that is not on this machine is downloaded from its address (the public stills
 // host only) into <media>/_originals first.
-// Where to: <media>/stills/<project>/<slug>/<camera>-<width>.webp and <media>/sets-stills/<set>/<name>-<width>.webp.
+// Where to: <media>/stills/<project>/<slug>/<camera>-<width>.webp, <media>/sets-stills/<set>/<name>-<width>.webp
+// and <media>/model-thumbs/<model>-<width>.webp.
 //
 // Safe to stop and to run again: each file is written under a temporary name and then renamed, and
 // <media>/stills-manifest.json remembers the size and time of every source it has done, so finished
@@ -29,7 +31,7 @@ const WIDTHS = [480, 960, 1600];
 const QUALITY = 72;
 const a = args();
 const what = a.what || 'all';
-if (!['all', 'covers', 'scenes', 'sets'].includes(what)) fail('usage: --what all|covers|scenes|sets');
+if (!['all', 'covers', 'scenes', 'sets', 'models'].includes(what)) fail('usage: --what all|covers|scenes|sets|models');
 const room = room3dDir(a);
 const media = mediaDir(a);
 const SCENE_ROOT = resolve(room, 'refine_out', 'night2');
@@ -69,7 +71,7 @@ const sceneSource = (st) => {
   return p;
 };
 const scenes = joinScenes(inputs);
-if (what !== 'sets') {
+if (what !== 'sets' && what !== 'models') {
   for (const sc of scenes) {
     const list = sc.state === 'ready' && what !== 'covers' ? sc.stills : sc.cover ? [sc.cover] : [];
     for (const st of list) add(st.media, sceneSource(st), st.url);
@@ -82,13 +84,23 @@ if (exists(FILES.filmSets)) {
     const list = [...set.images, ...set.clips.map((c) => c.poster).filter(Boolean)];
     for (const im of list) {
       setKeys.add(im.media);
-      if (what === 'scenes' || what === 'covers') continue;
+      if (what !== 'all' && what !== 'sets') continue;
       const p = resolve(room, 'site', im.src);
       if (!SET_ROOTS.some((r) => within(p, r))) throw new Error(`a film-set image leaves the old site folder: ${im.media}`);
       add(im.media, p, null);
     }
   }
 } else if (what === 'all' || what === 'sets') console.log('note: no film-sets.json yet (run build-film-sets.mjs): film sets skipped');
+if (exists(FILES.models)) {
+  for (const m of readJson(FILES.models).models) {
+    const key = `model-thumbs/${m.slug}`;
+    setKeys.add(key);
+    if (what !== 'all' && what !== 'models') continue;
+    const p = resolve(room, 'site', m.thumb);
+    if (!within(p, SET_ROOTS[0])) throw new Error(`a model thumbnail leaves the old site folder: ${m.slug}`);
+    add(key, p, null);
+  }
+}
 const todo = a.limit ? jobs.slice(0, Number(a.limit)) : jobs;
 
 // ---- the manifest of finished work

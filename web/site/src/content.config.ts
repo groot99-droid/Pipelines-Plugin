@@ -15,7 +15,7 @@ const size = z.object({ w: z.number().int().positive(), h: z.number().int().posi
 
 // A picture with its resized files. `sizes` is missing until resize-stills.mjs has made them.
 const picture = {
-  media: z.string().regex(/^(stills|sets-stills)\/[A-Za-z0-9_.\/-]+$/),
+  media: z.string().regex(/^(stills|sets-stills|model-thumbs)\/[A-Za-z0-9_.\/-]+$/),
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),
   sizes: z.array(size).optional(),
@@ -80,6 +80,14 @@ const filmSets = defineCollection({
       file: z.string().optional(),
       bytes: z.number().int().positive().nullable().optional(),
       pending: z.boolean().optional(),
+      // The web-sized copy: `${PUBLIC_MEDIA_BASE}/${web.media}`.
+      web: z.object({
+        media: z.string().regex(/^sets-clips\/[A-Za-z0-9_.-]+\.mp4$/),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+        seconds: z.number().positive(),
+        bytes: z.number().int().positive(),
+      }).optional(),
       poster: z.object({ src: z.string(), ...picture }).optional(),
     })),
     credits: z.array(z.string()),
@@ -99,6 +107,8 @@ const models = defineCollection({
     description: z.string().optional(),
     file: z.string().regex(/^models\//),
     thumb: z.string().regex(/^img\//),
+    // The thumbnail's resized files: `${PUBLIC_MEDIA_BASE}/${thumb_web.media}-${w}.webp`.
+    thumb_web: z.object(picture).optional(),
     triangles: z.number().int().nonnegative(),
     shown: z.number().int().nonnegative().optional(),
     bytes: z.number().int().positive(),

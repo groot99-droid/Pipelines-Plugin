@@ -13,6 +13,7 @@ export const FILES = {
   sizes: join(DATA, 'still-sizes.json'),
   scenes: join(DATA, 'scenes.json'),
   filmSets: join(DATA, 'film-sets.json'),
+  models: join(DATA, 'models.json'),
 };
 
 // The overnight check, frozen: { "<scene id>": { "<box>": ["<camera rated ok>", ...] } }.

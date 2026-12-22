@@ -39,7 +39,7 @@
     {"name":"WindowClose","label":"Window close","src":"img/great-hall/WindowClose.jpg","media":"sets-stills/great-hall/WindowClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14114},{"w":960,"h":540,"bytes":37940},{"w":1600,"h":900,"bytes":78252}]}
    ],
    "clips": [
-    {"title":"Down the long table to the fire","src":"video/hall.mp4","file":"hall.mp4","bytes":19157931,"poster":{"src":"video/hall.jpg","media":"sets-stills/great-hall/poster-hall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12754},{"w":960,"h":540,"bytes":36668},{"w":1600,"h":900,"bytes":73352}]}}
+    {"title":"Down the long table to the fire","src":"video/hall.mp4","file":"hall.mp4","bytes":19157931,"web":{"media":"sets-clips/hall.mp4","width":1920,"height":1080,"seconds":8,"bytes":3871435},"poster":{"src":"video/hall.jpg","media":"sets-stills/great-hall/poster-hall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12754},{"w":960,"h":540,"bytes":36668},{"w":1600,"h":900,"bytes":73352}]}}
    ],
    "credits": [
     "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
@@ -97,7 +97,7 @@
     {"name":"storm__Wall","label":"Wall, storm","src":"img/castle-exterior/storm__Wall.jpg","media":"sets-stills/castle-exterior/storm__Wall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17754},{"w":960,"h":540,"bytes":48700},{"w":1600,"h":900,"bytes":97084}]}
    ],
    "clips": [
-    {"title":"Out of the storm, down to the torchlit gate","src":"video/castle.mp4","file":"castle.mp4","bytes":11877808,"poster":{"src":"video/castle.jpg","media":"sets-stills/castle-exterior/poster-castle","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6294},{"w":960,"h":540,"bytes":18342},{"w":1600,"h":900,"bytes":36588}]}}
+    {"title":"Out of the storm, down to the torchlit gate","src":"video/castle.mp4","file":"castle.mp4","bytes":11877808,"web":{"media":"sets-clips/castle.mp4","width":1920,"height":1080,"seconds":6,"bytes":2611968},"poster":{"src":"video/castle.jpg","media":"sets-stills/castle-exterior/poster-castle","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6294},{"w":960,"h":540,"bytes":18342},{"w":1600,"h":900,"bytes":36588}]}}
    ],
    "credits": [
     "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
@@ -137,7 +137,7 @@
     {"name":"LAB2_WindowUp","label":"Window up","src":"img/castle-laboratory/LAB2_WindowUp.jpg","media":"sets-stills/castle-laboratory/LAB2_WindowUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7278},{"w":960,"h":540,"bytes":23328},{"w":1600,"h":900,"bytes":51536}]}
    ],
    "clips": [
-    {"title":"Round the operating table","src":"video/lab.mp4","file":"lab.mp4","bytes":13136379,"poster":{"src":"video/lab.jpg","media":"sets-stills/castle-laboratory/poster-lab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":15030},{"w":960,"h":540,"bytes":40090},{"w":1600,"h":900,"bytes":75182}]}}
+    {"title":"Round the operating table","src":"video/lab.mp4","file":"lab.mp4","bytes":13136379,"web":{"media":"sets-clips/lab.mp4","width":1920,"height":1080,"seconds":6,"bytes":3118718},"poster":{"src":"video/lab.jpg","media":"sets-stills/castle-laboratory/poster-lab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":15030},{"w":960,"h":540,"bytes":40090},{"w":1600,"h":900,"bytes":75182}]}}
    ],
    "credits": [
     "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
@@ -184,7 +184,7 @@
     {"name":"CELLAR2_Wine","label":"Wine","src":"img/castle-cellar/CELLAR2_Wine.jpg","media":"sets-stills/castle-cellar/CELLAR2_Wine","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6304},{"w":960,"h":540,"bytes":19616},{"w":1600,"h":900,"bytes":42554}]}
    ],
    "clips": [
-    {"title":"Past the tombs to the skull","src":"video/crypt.mp4","file":"crypt.mp4","bytes":9368558,"poster":{"src":"video/crypt.jpg","media":"sets-stills/castle-cellar/poster-crypt","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7988},{"w":960,"h":540,"bytes":22496},{"w":1600,"h":900,"bytes":43710}]}}
+    {"title":"Past the tombs to the skull","src":"video/crypt.mp4","file":"crypt.mp4","bytes":9368558,"web":{"media":"sets-clips/crypt.mp4","width":1920,"height":1080,"seconds":6,"bytes":2177601},"poster":{"src":"video/crypt.jpg","media":"sets-stills/castle-cellar/poster-crypt","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7988},{"w":960,"h":540,"bytes":22496},{"w":1600,"h":900,"bytes":43710}]}}
    ],
    "credits": [
     "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
@@ -234,8 +234,8 @@
     {"name":"night__WC2_ShopWindow","label":"Shop window, night","src":"img/whitechapel-1888/night__WC2_ShopWindow.jpg","media":"sets-stills/whitechapel-1888/night__WC2_ShopWindow","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7250},{"w":960,"h":540,"bytes":18026},{"w":1600,"h":900,"bytes":34100}]}
    ],
    "clips": [
-    {"title":"Up Dorset Street to the church","src":"video/street.mp4","file":"street.mp4","bytes":12095365,"poster":{"src":"video/street.jpg","media":"sets-stills/whitechapel-1888/poster-street","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10484},{"w":960,"h":540,"bytes":34230},{"w":1600,"h":900,"bytes":70352}]}},
-    {"title":"Under the arch, into the court","src":"video/court.mp4","file":"court.mp4","bytes":11054540,"poster":{"src":"video/court.jpg","media":"sets-stills/whitechapel-1888/poster-court","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12628},{"w":960,"h":540,"bytes":38194},{"w":1600,"h":900,"bytes":74702}]}}
+    {"title":"Up Dorset Street to the church","src":"video/street.mp4","file":"street.mp4","bytes":12095365,"web":{"media":"sets-clips/street.mp4","width":1920,"height":1080,"seconds":6,"bytes":3049896},"poster":{"src":"video/street.jpg","media":"sets-stills/whitechapel-1888/poster-street","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10484},{"w":960,"h":540,"bytes":34230},{"w":1600,"h":900,"bytes":70352}]}},
+    {"title":"Under the arch, into the court","src":"video/court.mp4","file":"court.mp4","bytes":11054540,"web":{"media":"sets-clips/court.mp4","width":1920,"height":1080,"seconds":7,"bytes":2662715},"poster":{"src":"video/court.jpg","media":"sets-stills/whitechapel-1888/poster-court","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12628},{"w":960,"h":540,"bytes":38194},{"w":1600,"h":900,"bytes":74702}]}}
    ],
    "credits": [
     "Some prop models were generated with Meshy."
@@ -296,7 +296,7 @@
     {"name":"PUB2_WindowLetters","label":"Window letters","src":"img/ten-bells/PUB2_WindowLetters.jpg","media":"sets-stills/ten-bells/PUB2_WindowLetters","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8130},{"w":960,"h":540,"bytes":26176},{"w":1600,"h":900,"bytes":60750}]}
    ],
    "clips": [
-    {"title":"In from the street door, up to the bar","src":"video/pub.mp4","file":"pub.mp4","bytes":14676978,"poster":{"src":"video/pub.jpg","media":"sets-stills/ten-bells/poster-pub","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12832},{"w":960,"h":540,"bytes":38698},{"w":1600,"h":900,"bytes":76066}]}}
+    {"title":"In from the street door, up to the bar","src":"video/pub.mp4","file":"pub.mp4","bytes":14676978,"web":{"media":"sets-clips/pub.mp4","width":1920,"height":1080,"seconds":6,"bytes":3692963},"poster":{"src":"video/pub.jpg","media":"sets-stills/ten-bells/poster-pub","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12832},{"w":960,"h":540,"bytes":38698},{"w":1600,"h":900,"bytes":76066}]}}
    ],
    "credits": [
     "All geometry, materials and artwork were made in code for this set; no generated prop models are used."
@@ -330,7 +330,7 @@
     {"name":"MILLERS2_Window","label":"Window","src":"img/millers-court/MILLERS2_Window.jpg","media":"sets-stills/millers-court/MILLERS2_Window","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10786},{"w":960,"h":540,"bytes":29136},{"w":1600,"h":900,"bytes":57860}]}
    ],
    "clips": [
-    {"title":"In at the door, towards the fire","src":"video/millers.mp4","file":"millers.mp4","bytes":8776471,"poster":{"src":"video/millers.jpg","media":"sets-stills/millers-court/poster-millers","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11020},{"w":960,"h":540,"bytes":30640},{"w":1600,"h":900,"bytes":59464}]}}
+    {"title":"In at the door, towards the fire","src":"video/millers.mp4","file":"millers.mp4","bytes":8776471,"web":{"media":"sets-clips/millers.mp4","width":1920,"height":1080,"seconds":6,"bytes":1815333},"poster":{"src":"video/millers.jpg","media":"sets-stills/millers-court/poster-millers","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11020},{"w":960,"h":540,"bytes":30640},{"w":1600,"h":900,"bytes":59464}]}}
    ],
    "credits": [
     "Some prop models were generated with Meshy."
@@ -373,7 +373,7 @@
     {"name":"LEMAN2_StreetWall","label":"Street wall","src":"img/leman-street/LEMAN2_StreetWall.jpg","media":"sets-stills/leman-street/LEMAN2_StreetWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9324},{"w":960,"h":540,"bytes":25212},{"w":1600,"h":900,"bytes":50992}]}
    ],
    "clips": [
-    {"title":"From the charge desk to the cells","src":"video/station.mp4","file":"station.mp4","bytes":8531299,"poster":{"src":"video/station.jpg","media":"sets-stills/leman-street/poster-station","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10150},{"w":960,"h":540,"bytes":28278},{"w":1600,"h":900,"bytes":55398}]}}
+    {"title":"From the charge desk to the cells","src":"video/station.mp4","file":"station.mp4","bytes":8531299,"web":{"media":"sets-clips/station.mp4","width":1920,"height":1080,"seconds":6,"bytes":2190606},"poster":{"src":"video/station.jpg","media":"sets-stills/leman-street/poster-station","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10150},{"w":960,"h":540,"bytes":28278},{"w":1600,"h":900,"bytes":55398}]}}
    ],
    "credits": [
     "Some prop models were generated with Meshy."
@@ -489,7 +489,7 @@
     {"name":"Smith_Office","label":"Smith office","src":"img/sector-4/Smith_Office.jpg","media":"sets-stills/sector-4/Smith_Office","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10214},{"w":960,"h":540,"bytes":26848},{"w":1600,"h":900,"bytes":54068}]}
    ],
    "clips": [
-    {"title":"A slow push in on SCP-049","src":"video/sector4.mp4","file":"sector4.mp4","bytes":6922923,"poster":{"src":"video/sector4.jpg","media":"sets-stills/sector-4/poster-sector4","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9248},{"w":960,"h":540,"bytes":24380},{"w":1600,"h":900,"bytes":46146}]}}
+    {"title":"A slow push in on SCP-049","src":"video/sector4.mp4","file":"sector4.mp4","bytes":6922923,"web":{"media":"sets-clips/sector4.mp4","width":1920,"height":1080,"seconds":6,"bytes":1588378},"poster":{"src":"video/sector4.jpg","media":"sets-stills/sector-4/poster-sector4","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9248},{"w":960,"h":540,"bytes":24380},{"w":1600,"h":900,"bytes":46146}]}}
    ],
    "credits": [
     "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",

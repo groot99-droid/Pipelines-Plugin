@@ -5,13 +5,14 @@
 // Reads <room3d>/site/data/scenes.json and models.json. Writes, under web/site/src/data:
 //   film-sets.json   slug, name, story, description, facts, images, clips with posters, credits (kept exactly)
 //   models.json      the 74 models
+// A clip's "bytes" is the size of the original; "web" is the smaller copy made by encode-clips.mjs.
 // Only named fields are carried; anything else (for example "sources") is dropped and counted.
 // "src" values are places inside the old site folder (img/..., video/..., models/...), never a path
 // from a machine. "share_alike" is true where the credits name a share-alike licence, so a page can
 // show the licence line. Sizes of resized stills are added from still-sizes.json when it exists.
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { DATA, LOCAL_PATH, args, room3dDir, readJson, writeJson, writeText, safeName, fail, exists } from './lib/common.mjs';
+import { DATA, LOCAL_PATH, args, room3dDir, readJson, writeText, writeRows, safeName, fail, exists } from './lib/common.mjs';
 
 const a = args();
 const site = join(room3dDir(a), 'site');
@@ -25,6 +26,8 @@ const sized = (o) => {
   const s = sizes[o.media];
   return s ? { ...o, width: s.w, height: s.h, sizes: s.sizes.map(([w, h, bytes]) => ({ w, h, bytes })) } : o;
 };
+const clipFile = join(DATA, 'clip-sizes.json');
+const clipSizes = exists(clipFile) ? readJson(clipFile).clips || {} : {};
 const problems = [];
 const dropped = {};
 const noteDropped = (obj, allowed, where) => {
@@ -70,6 +73,9 @@ for (const s of old.scenes) {
       clip.src = c.src;
       clip.file = c.src.split('/').pop();
       clip.bytes = bytesOf(c.src);
+      // The web-sized copy made by encode-clips.mjs, when there is one.
+      const web = clipSizes[c.src];
+      if (web) clip.web = { media: web.media, width: web.w, height: web.h, seconds: web.seconds, bytes: web.bytes };
     } else clip.pending = true;
     if (c.poster && inside(c.poster) && exists(join(site, c.poster))) {
       const pname = c.poster.split('/').pop().replace(/\.[A-Za-z0-9]+$/, '');
@@ -107,11 +113,14 @@ for (const m of readJson(srcModels).models) {
   if (!inside(m.file) || !inside(m.thumb)) { problems.push(`model ${m.slug}: file or thumb is not inside the old site folder`); continue; }
   const out = { id: m.slug };
   for (const k of MODEL_KEYS) if (m[k] !== undefined) out[k] = k === 'clips' ? m.clips.map((c) => ({ id: c.id, label: c.label, loop: Boolean(c.loop) })) : m[k];
+  // The thumbnail's resized files, when resize-stills.mjs has made them.
+  const t = sizes[`model-thumbs/${m.slug}`];
+  if (t) out.thumb_web = { media: `model-thumbs/${m.slug}`, width: t.w, height: t.h, sizes: t.sizes.map(([w, h, bytes]) => ({ w, h, bytes })) };
   models.push(out);
 }
 
 const filmDoc = { version: 1, hero: old.site?.hero?.scene || null, stills_note: old.site?.stillsNote || '', sets };
-const modelDoc = { version: 1, models };
+const modelDoc = { version: 1, models }; // checked below, written one model per line
 for (const [name, doc] of [['film-sets.json', filmDoc], ['models.json', modelDoc]]) {
   (function walk(v, where) {
     if (typeof v === 'string') { if (LOCAL_PATH.test(v)) problems.push(`${name}: a local path at ${where}`); }
@@ -130,7 +139,7 @@ const oneLine = (text, keys) => text.replace(new RegExp(`^(\\s*)"(${keys})": \\[
   return `${pad}"${key}": [\n${rows.map((r) => `${pad} ${JSON.stringify(r)}`).join(',\n')}\n${pad}]`;
 });
 writeText(join(DATA, 'film-sets.json'), oneLine(JSON.stringify(filmDoc, null, 1), 'images|clips|facts') + '\n');
-writeJson(join(DATA, 'models.json'), modelDoc);
+writeRows(join(DATA, 'models.json'), { version: 1 }, 'models', models);
 const nImg = sets.reduce((n, s) => n + s.images.length, 0);
 const nClip = sets.reduce((n, s) => n + s.clips.length, 0);
 console.log(`film-sets.json: ${sets.length} sets, ${nImg} stills, ${nClip} clips (${sets.reduce((n, s) => n + s.clips.filter((c) => c.pending).length, 0)} pending)`);
