@@ -110,7 +110,7 @@ try {
     const { default: sharp } = await import('sharp');
     for (const [name, size] of sets) {
       for (const [w, h] of [[1440, 900], [1920, 800], [390, 844]]) {
-        const key = `embed ${name}:${size} ${w}x${h}`;
+        const key = `embed ${name}:${size} ${w}x${h}${flag('software') ? ' software' : ''}${arg('probe') ? ' probe=' + arg('probe') : ''}`;
         await browser.close();
         browser = await launch();
         const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -124,26 +124,27 @@ try {
         const held = new Promise((r) => { release = r; });
         await page.route('**/_astro/three.*.js', async (route) => { await held; await route.continue(); });
         const t0 = Date.now();
-        await page.goto(`${url}/lab/set/embed/?set=${name}&size=${size}`);
+        await page.goto(`${url}/lab/set/embed/?set=${name}&size=${size}${arg('probe') ? '&probe=' + arg('probe') : ''}`);
         await page.waitForFunction(() => { const i = document.getElementById('still'); return i.complete && i.naturalWidth > 0; });
         await page.evaluate(() => document.getElementById('still').decode());
         await settle(page);
         const stillMs = Date.now() - t0;
         const firstView = requests.filter((r) => !/three\.|\.glb$|-\w+\.json$/.test(r.path));
         const stillPng = await page.screenshot({ type: 'png' });
-        writeFileSync(join(resolve(out), `embed-${name}-${w}x${h}-1-still.png`), stillPng);
+        writeFileSync(join(resolve(out), `embed-${name}-${w}x${h}${flag('software') ? '-software' : ''}${arg('probe') ? '-' + arg('probe') : ''}-1-still.png`), stillPng);
         const tLive = Date.now();
         release();
-        await page.waitForFunction(() => window.__embed.state === 'live' || window.__embed.state === 'error', null, { timeout: 120000 });
-        await page.waitForFunction(() => getComputedStyle(document.querySelector('#stage canvas')).opacity === '1', null, { timeout: 10000 }).catch(() => {});
+        await page.waitForFunction(() => window.__embed.state !== 'still', null, { timeout: 120000 });
+        await page.waitForTimeout(arg('probe') ? 9000 : 1500); // the first second of frames decides whether the set stays
+        await page.waitForFunction(() => { const c = document.querySelector('#stage canvas'); return !c || getComputedStyle(c).opacity === '1'; }, null, { timeout: 10000 }).catch(() => {});
         const livePng = await page.screenshot({ type: 'png' });
-        writeFileSync(join(resolve(out), `embed-${name}-${w}x${h}-2-live.png`), livePng);
+        writeFileSync(join(resolve(out), `embed-${name}-${w}x${h}${flag('software') ? '-software' : ''}${arg('probe') ? '-' + arg('probe') : ''}-2-live.png`), livePng);
         // Compare the upper half only: the slate and the stop buttons change below.
         const half = { left: 0, top: 0, width: w, height: Math.round(h * 0.55) };
         const [a, b] = await Promise.all([stillPng, livePng].map((png) => sharp(png).removeAlpha().extract(half).raw().toBuffer()));
         let sum = 0;
         for (let k = 0; k < a.length; k++) sum += Math.abs(a[k] - b[k]);
-        const state = await page.evaluate(() => ({ state: window.__embed.state, report: window.__embed.report && { firstFrameMs: window.__embed.report.firstFrameMs, renderer: window.__embed.report.renderer } }));
+        const state = await page.evaluate(() => ({ state: window.__embed.state, canvas_opacity: document.querySelector('#stage canvas') ? getComputedStyle(document.querySelector('#stage canvas')).opacity : 'no canvas', viewer_script_requested: performance.getEntriesByType('resource').some((r) => /_astro\/three\./.test(r.name)), glb_requested: performance.getEntriesByType('resource').some((r) => r.name.endsWith('.glb')), report: window.__embed.report && { firstFrameMs: window.__embed.report.firstFrameMs, renderer: window.__embed.report.renderer } }));
         results[key] = {
           still_shown_ms: stillMs,
           first_view_bytes: firstView.reduce((n, r) => n + r.bytes, 0),

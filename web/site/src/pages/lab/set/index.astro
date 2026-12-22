@@ -149,6 +149,26 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       g.beginPath(); g.moveTo(0, toY(y)); g.lineTo(innerWidth, toY(y)); g.stroke();
       if (y % 2 === 0) { g.fillStyle = '#f2c14e'; g.fillText(String(y), 2, toY(y) - 2); }
     }
+    // The hand-placed route, if the set has one: stops numbered, waypoints as small dots.
+    const hand = routes[setName];
+    if (hand) {
+      g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath();
+      hand.stops.forEach((n, i) => (i ? g.lineTo(toX(n.position[0]), toY(n.position[1])) : g.moveTo(toX(n.position[0]), toY(n.position[1]))));
+      if (hand.loop) g.closePath();
+      g.stroke();
+      let k = 0;
+      g.font = 'bold 13px monospace';
+      for (const n of hand.stops) {
+        const x = toX(n.position[0]), y = toY(n.position[1]);
+        g.fillStyle = n.id ? '#ffffff' : '#f2c14e';
+        g.beginPath(); g.arc(x, y, n.id ? 9 : 4, 0, 7); g.fill();
+        if (!n.id) continue;
+        k += 1;
+        g.fillStyle = '#000000'; g.fillText(String(k), x - 4, y + 5);
+        g.fillStyle = '#ffffff'; g.fillText(n.label, x + 13, y + 5);
+        if (n.lookAt) { g.strokeStyle = '#ff5d5d'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (toX(n.lookAt[0]) - x) * 0.3, y + (toY(n.lookAt[1]) - y) * 0.3); g.stroke(); }
+      }
+    }
     $('still').remove();
     fill({ ...set.stats, renderer: rendererName(renderer), info: set.info });
     const nodes = [];
@@ -163,6 +183,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       loop: hand ? hand.loop : false,
       start: view,
       continuous: true, // the read-out needs a frame every frame
+      fallback: false, // the lab measures slow machines too; it never gives way to the still
       syncDraw: q.has('sync'), // draw time then includes the graphics card's work
       keyTarget: mode === 'walk' ? new EventTarget() : window, // walking uses the arrow keys itself
       fov: mode === 'walk' ? 70 : 60,

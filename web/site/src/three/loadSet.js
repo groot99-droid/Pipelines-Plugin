@@ -32,6 +32,11 @@ export function rendererName(renderer) {
   return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
 }
 
+/** A material's own light as a plain colour, when it has one and no picture. */
+function flat(m) {
+  return m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0 ? m.emissive.clone() : null;
+}
+
 async function fetchBytes(url, onProgress) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${res.status} for ${url}`);
@@ -99,7 +104,10 @@ export async function loadSet({ setUrl, sidecarUrl, renderer, camera, onProgress
       o.frustumCulled = false;
       sparks.push(o);
     } else if (name.startsWith('WALK_Flame')) { // fire: its own light, added over what is behind, no obstacle
-      o.material = new THREE.MeshBasicMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      // The packer turns a one-colour texture into a plain colour. A flame whose picture
+      // was all black adds no light: draw it in that colour, or not at all.
+      o.material = new THREE.MeshBasicMaterial({ map: tex || null, color: tex ? 0xffffff : flat(m) || 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      if (!tex && !flat(m)) o.visible = false;
       // A packed file keeps part of each mesh's size and place on its node, so the
       // flicker multiplies the node's own scale instead of replacing it.
       o.userData.flame = { phase: Math.random() * 10, card: name.startsWith('WALK_FlameCard'), scale: o.scale.clone() };
@@ -114,7 +122,7 @@ export async function loadSet({ setUrl, sidecarUrl, renderer, camera, onProgress
       o.userData.block = true;
       solids.push(o);
     } else {
-      o.material = new THREE.MeshBasicMaterial({ map: tex || null, color: tex ? 0xffffff : 0x333333, side: THREE.DoubleSide });
+      o.material = new THREE.MeshBasicMaterial({ map: tex || null, color: tex ? 0xffffff : flat(m) || 0x333333, side: THREE.DoubleSide });
       solids.push(o);
     }
     m.dispose();
@@ -132,9 +140,10 @@ export async function loadSet({ setUrl, sidecarUrl, renderer, camera, onProgress
   }
 
   let gain = 1;
+  for (const o of solids) o.userData.base = o.material.color.clone();
   function setGain(g) {
     gain = g;
-    for (const o of solids) o.material.color.setScalar(g);
+    for (const o of solids) o.material.color.copy(o.userData.base).multiplyScalar(g);
   }
   if ((info.gain || 1) !== 1) setGain(info.gain);
 

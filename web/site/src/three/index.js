@@ -8,7 +8,9 @@
 //
 // The element already shows a still image. mount() puts a canvas over it, loads
 // the set, draws one frame and only then fades the canvas in. If anything fails,
-// the canvas never appears and the still stays.
+// the canvas never appears and the still stays. The same happens when the browser
+// has no graphics card to draw with (checked before the set is downloaded), or
+// when the first second of frames is too slow: the canvas fades out again.
 //
 // The camera rides a rail (see rail.js): arrow keys or the number keys step
 // between stops while the element has focus. With "reduce motion" set, a move
@@ -33,6 +35,9 @@ export { toThree, fromThree } from './loadSet.js';
  * @param {boolean} [options.continuous]       draw every frame, even when nothing moves (for measuring)
  * @param {boolean} [options.syncDraw]         wait for the graphics card after each frame, so the draw time is the
  *                                         whole cost of the frame (for measuring; it slows the page)
+ * @param {boolean | 'speed'} [options.fallback]  false: never give up. 'speed': only the speed test. By default the set gives way to the still when
+ *                                         the browser draws without a graphics card, or the first second runs
+ *                                         slower than about 20 frames a second
  * @param {boolean} [options.label]            false: do not add the stop label element
  * @param {EventTarget} [options.keyTarget]    what listens for keys; default: the element
  * @param {number} [options.fov]
@@ -76,6 +81,10 @@ export function mount(element, options) {
   let frame = 0;
   let last = 0;
   let hooks = []; // extra per-frame work (the lab page's free walk)
+  let probe = options.fallback === false ? null : []; // frame gaps of the first second
+  const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+  const PROBE_FRAMES = 40;
+  const TOO_SLOW_MS = 50;
   const onePixel = new Uint8Array(4);
   const meter = createMeter(5000);
   const drawMeter = createMeter(5000);
@@ -105,7 +114,16 @@ export function mount(element, options) {
     let changed = rail.update(dt);
     for (const h of hooks) changed = h(dt, now) || changed;
     changed = set.animate(now / 1000, camera) || changed;
-    if (!(changed || dirty || options.continuous)) return;
+    if (probe && !document.hidden) {
+      probe.push(gap);
+      if (probe.length >= PROBE_FRAMES) {
+        const sorted = probe.slice(5).sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)];
+        probe = null;
+        if (median > TOO_SLOW_MS) { giveUp('slow', `Frames took about ${Math.round(median)} ms each.`); return; }
+      }
+    }
+    if (!(changed || dirty || probe || options.continuous)) return;
     dirty = false;
     const t = performance.now();
     renderer.render(set.scene, camera);
@@ -131,6 +149,16 @@ export function mount(element, options) {
   const onMotion = () => { if (rail) rail.reducedMotion = reduced(); };
   const onLost = (e) => { e.preventDefault(); fail(new Error('The graphics context was lost.')); };
 
+  /** Back to the still: the canvas fades out and drawing stops. */
+  function giveUp(reason, detail) {
+    if (disposed) return;
+    live = false;
+    cancelAnimationFrame(frame);
+    canvas.style.opacity = '0';
+    element.dataset.setState = 'still';
+    emit('fallback', { reason, detail });
+  }
+
   function fail(err) {
     if (disposed) return;
     canvas.style.opacity = '0';
@@ -138,9 +166,16 @@ export function mount(element, options) {
     emit('error', err);
   }
 
-  const ready = (async () => {
+  // Started on the next turn, so the caller's on('error') and on('fallback') are in place first.
+  const ready = Promise.resolve().then(async () => {
+    if (disposed) return null;
     renderer = createRenderer({ canvas, maxPixelRatio: options.maxPixelRatio });
     canvas.addEventListener('webglcontextlost', onLost);
+    if (options.fallback !== false && options.fallback !== 'speed' && SOFTWARE.test(rendererName(renderer))) {
+      // No graphics card: do not download the set at all.
+      giveUp('software', rendererName(renderer));
+      return null;
+    }
     fit();
     set = await loadSet({
       setUrl: options.setUrl, sidecarUrl: options.sidecarUrl, renderer, camera,
@@ -172,7 +207,7 @@ export function mount(element, options) {
     const report = { ...set.stats, firstFrameMs: timing.firstFrameMs, renderer: rendererName(renderer), info: set.info };
     emit('ready', report);
     return report;
-  })();
+  });
   ready.catch(fail);
 
   return {

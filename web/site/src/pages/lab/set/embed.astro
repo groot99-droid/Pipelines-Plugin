@@ -56,6 +56,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
 
 <script>
   import { routes } from '../../../three/stops/index.js';
+  import { graphicsCard } from '../../../three/probe.js';
 
   const q = new URLSearchParams(location.search);
   const setName = /^[a-z0-9_]{1,40}$/.test(q.get('set') || '') ? q.get('set') : 'galleries';
@@ -82,11 +83,17 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       stops: route ? route.stops : undefined,
       loop: route ? route.loop : false,
       coverAspect: 1440 / 900,
+      fallback: speedOnly ? 'speed' : true,
       keyTarget: window,
     });
     window.__embed.set = set;
     set.on('progress', ({ loaded, total }) => { state.textContent = total ? `Loading the set, ${Math.round((100 * loaded) / total)}%` : 'Loading the set'; });
     set.on('error', () => { state.textContent = 'Still image'; window.__embed.state = 'error'; });
+    set.on('fallback', ({ reason }) => {
+      state.textContent = reason === 'software' ? 'Still image (this browser has no graphics card to draw with)' : 'Still image (the live set ran too slowly here)';
+      nav.replaceChildren();
+      window.__embed.state = 'fallback:' + reason;
+    });
     const show = (s) => {
       label.textContent = s.label;
       count.textContent = `Stop ${s.index + 1} of ${s.count}`;
@@ -111,9 +118,13 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
     window.__embed.liveAt = performance.now();
   }
 
+  // ?probe=speed skips the graphics card check and leaves only the speed test (for checking it).
+  const speedOnly = q.get('probe') === 'speed';
+  const card = graphicsCard();
   const start = () => (globalThis.requestIdleCallback ? requestIdleCallback(() => goLive(), { timeout: 1500 }) : setTimeout(goLive, 200));
   const saveData = navigator.connection && navigator.connection.saveData;
   if (saveData && !q.has('force')) state.textContent = 'Still image (data saver is on)';
+  else if (!card.ok && !speedOnly) { state.textContent = 'Still image (this browser has no graphics card to draw with)'; window.__embed.state = 'fallback:' + card.reason; }
   else if (still.complete && still.naturalWidth) start();
   else { still.addEventListener('load', start, { once: true }); still.addEventListener('error', start, { once: true }); }
 </script>
