@@ -53,9 +53,9 @@ const sets = [
   ['galleries', join(GAL, 'RF_Cam_Story_01_establishing.jpg')],
 ];
 for (const [name, src] of sets) {
-  await fit(src, `${name}-640.webp`, { width: 640, height: 360, limit: 45 * KB, start: 72 });
-  await fit(src, `${name}-1280.webp`, { width: 1280, height: 720, limit: 148 * KB, start: 78 });
-  await fit(src, `${name}-1920.webp`, { width: 1920, height: 1080, limit: 198 * KB, start: 70 });
+  await fit(src, `${name}-640.webp`, { width: 640, height: 360, limit: 45 * KB, start: 80 });
+  await fit(src, `${name}-1280.webp`, { width: 1280, height: 720, limit: 148 * KB, start: 90 });
+  await fit(src, `${name}-1920.webp`, { width: 1920, height: 1080, limit: 198 * KB, start: 86 });
 }
 
 // Frames for call-sheet rows and contact sheets, 480 px wide.

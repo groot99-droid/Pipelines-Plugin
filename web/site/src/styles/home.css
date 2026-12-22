@@ -25,8 +25,8 @@
 .loop__btn:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
 
 @media (max-width: 900px) {
-  .cs-head { --cs-size: 19.5vw; }
-  .cs-head__a, .cs-head__b { font-stretch: 56%; white-space: normal; }
+  .cs-head { --cs-size: 17.4vw; }
+  .cs-head .cs-head__a, .cs-head .cs-head__b { font-stretch: 56%; white-space: normal; }
   .cs-main > *, .dailies > * { grid-column: 1 / -1 !important; }
   .cs-info, .dailies__txt { border-right: 0; padding-right: var(--margin); }
   .cs-main { display: flex; flex-direction: column-reverse; }
@@ -47,8 +47,7 @@
 .os-mark__tag b { font-weight: 500; color: var(--bone-2); font-variant-numeric: tabular-nums; }
 .os-marks .is-left .os-mark { flex-direction: row-reverse; transform: translate(calc(-100% + 9px), -50%); }
 .os-mark:hover .os-mark__tag, .os-mark:focus-visible .os-mark__tag { background: var(--bone); color: var(--set); }
-.os-mark:hover .os-mark__tag b, .os-mark:focus-visible .os-mark__tag::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--tape); }
-.os-mark__tag b { color: var(--set); }
+.os-mark:hover .os-mark__tag b, .os-mark:focus-visible .os-mark__tag b { color: var(--set); }
 .os-mark:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
 
 .os-low { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; padding: 0 var(--margin) var(--s-5); pointer-events: none; }
@@ -76,8 +75,10 @@
 .os-shot__what .lbl { color: var(--fg-2); }
 .os-shot__go { font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; color: var(--sig-text); text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
 .os-shot__go::after { content: ''; position: absolute; inset: 0; }
-.os-shot__go:focus-visible { outline: none; }
-.os-shot:has(.os-shot__go:focus-visible) { outline: 3px solid var(--fg); outline-offset: -3px; }
+@supports selector(:has(a)) {
+  .os-shot__go:focus-visible { outline: none; }
+  .os-shot:has(.os-shot__go:focus-visible) { outline: 3px solid var(--fg); outline-offset: -3px; }
+}
 .os-shot:hover { background: var(--bg-2); }
 .os-shot:hover .os-shot__name { color: var(--sig-text); }
 /* A detail of the set at the section's mark: the same still, moved and enlarged. */

@@ -84,9 +84,12 @@ for (const [name, path] of pages) {
     report.weights[`${name}-${vn}`] = { firstViewKB: Math.round(bytes / 1024), files: asked };
     await page.screenshot({ path: join(OUT, `${name}-${vn}-a-first-screen.png`) });
     if (vn === '1440' && !name.startsWith('06')) {
-      await page.evaluate(() => scrollTo(0, 520));
-      await page.waitForTimeout(250);
-      await page.screenshot({ path: join(OUT, `${name}-${vn}-c-scrolled-520.png`) });
+      // Three stops down the page, motion on, to show the scroll-driven type.
+      for (const y of [180, 360, 700]) {
+        await page.evaluate((v) => scrollTo(0, v), y);
+        await page.waitForTimeout(250);
+        await page.screenshot({ path: join(OUT, `${name}-${vn}-c-scrolled-${y}.png`) });
+      }
     }
     await ctx.close();
 

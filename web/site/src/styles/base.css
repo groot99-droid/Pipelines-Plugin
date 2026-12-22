@@ -61,11 +61,8 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .grid > * { grid-column: var(--at, auto) / span var(--span, 12); min-width: 0; }
 
-/* Paper grain: one small noise tile, drawn by the browser, no request. */
-[data-theme='paper'] body::before {
-  content: '';
-  position: fixed; inset: 0; z-index: 40; pointer-events: none;
-  opacity: 0.11; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Paper grain: one small noise tile under the page, drawn by the browser, no request. */
+[data-theme='paper'] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-@media print { body::before { display: none; } }
+@media print { [data-theme='paper'] body { background-image: none; } }
