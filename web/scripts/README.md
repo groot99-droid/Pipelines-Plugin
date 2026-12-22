@@ -34,6 +34,12 @@ Before a commit, run the output check over what changed, for example:
 node web/scripts/check-output.mjs web/site/src/data --no-links
 ```
 
+Tests, which need only the committed data and never write into it:
+
+```
+node --test web/scripts/tests/
+```
+
 ## Taking a new delivery file
 
 One command, then the join and the resize:

@@ -91,6 +91,7 @@ const kept = scenes.filter((s) => frozen.has(s.id)).length;
 console.log(`scenes ${scenes.length}: ` + PROJECT_CODES.map((c) => `${c} ${per[c]}`).join(', '));
 console.log(`titles: ${scenes.filter((s) => s.titled === 'inventory').length} from the inventory, ${scenes.filter((s) => s.titled === 'name').length} from the scene name`);
 console.log(`numbers: ${kept} kept, ${scenes.length - kept} new`);
+if (old.length) for (const s of scenes.filter((x) => !frozen.has(x.id)).slice(0, 30)) console.log(`  new: ${s.number}  ${s.id}`);
 if (a.check) console.log('check only: nothing written');
 else {
   writeRows(OUT, { version: 1 }, 'scenes', scenes);
