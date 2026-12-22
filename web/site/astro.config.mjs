@@ -12,7 +12,10 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap()],
+  integrations: [
+    // Lab pages and the not-found page are never listed.
+    sitemap({ filter: (page) => !/\/lab\//.test(page) && !/\/404\/?$/.test(page) }),
+  ],
   vite: {
     build: { assetsInlineLimit: 0 },
   },

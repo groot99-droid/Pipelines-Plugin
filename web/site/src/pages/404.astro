@@ -1,0 +1,20 @@
+---
+// No page at this address: say so, and show the doors.
+import Base from '../layouts/Base.astro';
+import Door from '../components/Door.astro';
+import { SECTIONS } from '../components/site';
+---
+<Base title="Scene missing" description="There is no page at this address." section="Not found" scene="404" noindex>
+  <div class="pagehead">
+    <h1 class="display"><span style="display:block">Scene missing</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">There is no page at this address. Pick a door, or go back to the <a href="/">home page</a>.</p>
+    </div>
+  </div>
+  <section class="block" aria-labelledby="doors-h">
+    <h2 id="doors-h" class="lbl" style="padding-bottom: var(--s-3)">Doors</h2>
+    <div class="doorway">
+      {SECTIONS.map((s) => <Door no={s.no} title={s.nav} href={s.href} action={s.action} sig={s.sig} />)}
+    </div>
+  </section>
+</Base>

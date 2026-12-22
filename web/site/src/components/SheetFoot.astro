@@ -1,0 +1,16 @@
+---
+import { SITE, SECTIONS, PAGES } from './site';
+---
+<footer class="foot">
+  <div class="foot__row">
+    <p>{SITE.title}. {SITE.line}</p>
+    <nav aria-label="All pages">
+      <ul>
+        {SECTIONS.map((s) => <li><a href={s.href}>{s.nav}</a></li>)}
+        {PAGES.map((p) => <li><a href={p.href}>{p.title}</a></li>)}
+      </ul>
+    </nav>
+    <p>{SITE.licence}</p>
+  </div>
+  <div class="foot__end" aria-hidden="true"><span>End of sheet</span><span>{SITE.title}</span></div>
+</footer>

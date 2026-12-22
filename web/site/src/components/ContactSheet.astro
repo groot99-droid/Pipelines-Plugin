@@ -1,0 +1,28 @@
+---
+// Contact sheet: a strip of frames on black, each with its frame number.
+import Frame from './Frame.astro';
+interface Shot { img: ImageMetadata; alt: string; cap: string; pick?: boolean }
+interface Props {
+  roll: string;
+  title: string;
+  note?: string;
+  shots: Shot[];
+  start?: number;
+  sig?: string;
+}
+const { roll, title, note, shots, start = 1, sig = 'sig-none' } = Astro.props;
+---
+<figure class:list={['contact', sig]}>
+  <figcaption class="contact__head">
+    <span class="lbl">Roll {roll} / <strong>{title}</strong></span>
+    {note && <span class="lbl">{note}</span>}
+  </figcaption>
+  <ol class="contact__strip">
+    {shots.map((s, i) => (
+      <li class:list={['contact__frame', { 'contact__frame--pick': s.pick }]}>
+        <Frame img={s.img} alt={s.alt} />
+        <div class="contact__edge"><b>{String(start + i).padStart(2, '0')}{i % 2 ? 'A' : ''}</b><span>{s.cap}</span></div>
+      </li>
+    ))}
+  </ol>
+</figure>

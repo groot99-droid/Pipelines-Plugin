@@ -60,7 +60,10 @@ const files = [];
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     const st = statSync(p);
-    if (st.isDirectory()) walk(p);
+    if (st.isDirectory()) {
+      if (name === 'node_modules' || name === '.git' || name === '.astro') continue;
+      walk(p);
+    }
     else files.push({ p, size: st.size });
   }
 })(root);
@@ -86,7 +89,8 @@ for (const { p } of files) {
     }
   }
   if (text === null) continue;
-  const lines = text.split('\n');
+  // In JSON and scripts a backslash is written twice; fold doubles so a path is still seen.
+  const lines = text.split('\n').map((l) => l.replace(/\\\\/g, '\\'));
   lines.forEach((line, i) => {
     const at = `${r}:${i + 1}`;
     if (exceptions.has(at)) return;

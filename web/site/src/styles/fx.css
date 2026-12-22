@@ -1,0 +1,81 @@
+/* Type that behaves like a camera. CSS only, tied to scroll.
+   Every effect starts from the finished, readable state: a browser without
+   scroll timelines, or a visitor who asked for less motion, sees plain type.
+
+   The timeline sits in its own rule (":root .fx-...") on purpose: the build's
+   minifier folds animation-timeline into the animation shorthand when they
+   share a rule, and browsers then drop the whole declaration. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Rack focus: a line comes into focus as it enters the frame.
+       It is sharp well before it reaches the middle of the screen. */
+    .fx-rack {
+      animation: fx-rack linear both;
+    }
+    :root .fx-rack {
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    @keyframes fx-rack {
+      from { filter: blur(0.08em); font-weight: 300; opacity: 0.5; }
+      55% { filter: blur(0.02em); opacity: 1; }
+      to { filter: blur(0); font-weight: 800; opacity: 1; }
+    }
+
+    /* Rack out: the headline loses focus as the page leaves it, so the eye
+       goes to what comes in. Tied to the first screen of scrolling. */
+    .fx-rack-out {
+      animation: fx-rack-out linear both;
+    }
+    :root .fx-rack-out {
+      animation-timeline: scroll(root);
+      animation-range: 6vh 46vh;
+    }
+    @keyframes fx-rack-out {
+      to { filter: blur(0.07em); opacity: 0.3; }
+    }
+
+    /* Pan: a line slides sideways as the page moves, like a camera crossing
+       a title. --pan sets direction and distance. */
+    .fx-pan {
+      animation: fx-pan linear both;
+      will-change: transform;
+    }
+    :root .fx-pan {
+      animation-timeline: scroll(root);
+      animation-range: 0 46vh;
+    }
+    @keyframes fx-pan {
+      to { transform: translateX(var(--pan, -6vw)); }
+    }
+
+    /* Squeeze: the width axis runs from wide to narrow as a line crosses the
+       frame, the way an anamorphic lens unsqueezes. The box keeps its height. */
+    .fx-squeeze {
+      animation: fx-squeeze linear both;
+      white-space: nowrap;
+    }
+    :root .fx-squeeze {
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+    @keyframes fx-squeeze {
+      from { font-stretch: 100%; font-weight: 200; }
+      to { font-stretch: 56%; font-weight: 800; }
+    }
+
+    /* Cut: no easing. One state, then the other, on a single frame. */
+    .fx-cut {
+      animation: fx-cut steps(1, jump-end) both;
+    }
+    :root .fx-cut {
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    @keyframes fx-cut {
+      from { font-weight: 800; color: var(--fg-2); }
+      to { font-weight: 300; color: var(--fg); }
+    }
+  }
+}

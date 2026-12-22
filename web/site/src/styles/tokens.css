@@ -1,0 +1,100 @@
+/* Design tokens. Every colour pair that carries text is checked by web/mockups/contrast.mjs. */
+:root {
+  /* Paper and ink: the call sheet. */
+  --paper: #efeadd;
+  --paper-2: #e2dbc9;
+  --ink: #14120e;
+  --ink-2: #4a453b;
+  --hair: #a69f8d;
+
+  /* The stage: pages that sit in the picture. */
+  --set: #0c0b09;
+  --set-2: #1c1a15;
+  --bone: #efeadd;
+  --bone-2: #b6af9f;
+  --hair-set: #57524a;
+
+  /* One signal colour per project, named after spike tape. Each has a tape
+     colour (ink text goes on it; it is also the text colour on the stage)
+     and a darker ink for text on paper. */
+  --sig-scenes: #ff5a1f;
+  --sig-scenes-ink: #a83608;
+  --sig-esc: #ff5fa2;
+  --sig-esc-ink: #a8124f;
+  --sig-lot: #f2c80f;
+  --sig-lot-ink: #6e5800;
+  --sig-wdi: #5b9bff;
+  --sig-wdi-ink: #1848b8;
+  --sig-intern: #25c685;
+  --sig-intern-ink: #0a6a43;
+  --sig-tools: #a58bff;
+  --sig-tools-ink: #5330c9;
+}
+
+:root {
+  /* Type: a condensed variable display face against a small monospace. */
+  --display: 'Anybody Variable', 'Haettenschweiler', 'Arial Narrow', Impact, sans-serif;
+  --mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  --t-micro: 0.6875rem;
+  --t-small: 0.75rem;
+  --t-body: 0.875rem;
+  --t-lead: 1rem;
+  --t-row: clamp(2.5rem, 5.4vw, 5.25rem);
+  --t-head: clamp(3.25rem, 9.2vw, 9.5rem);
+  --w-display: 56%;   /* width axis of the display face: 50 is its narrowest */
+  --w-mono: 82%;
+
+  /* Hard grid: twelve columns, no gutters, cells share their rules. */
+  --cols: 12;
+  --margin: clamp(0.75rem, 1.9vw, 1.75rem);
+  --rule-w: 2px;
+  --hair-w: 1px;
+
+  /* Spacing steps. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2.5rem;
+  --s-7: 4rem;
+  --s-8: 6.5rem;
+}
+
+/* A page is on paper or on the stage. Parts read these, never the raw colours. */
+[data-theme='paper'] {
+  --bg: var(--paper);
+  --bg-2: var(--paper-2);
+  --fg: var(--ink);
+  --fg-2: var(--ink-2);
+  --line: var(--ink);
+  --hairline: var(--hair);
+}
+[data-theme='set'] {
+  --bg: var(--set);
+  --bg-2: var(--set-2);
+  --fg: var(--bone);
+  --fg-2: var(--bone-2);
+  --line: var(--bone);
+  --hairline: var(--hair-set);
+}
+
+/* Signal colours. --tape is a background (a section with several projects gets stripes);
+   --sig-text is the readable text colour for the current theme. */
+.sig-scenes { --tape: var(--sig-scenes); --sig-text: var(--sig-scenes-ink); }
+.sig-esc { --tape: var(--sig-esc); --sig-text: var(--sig-esc-ink); }
+.sig-lot { --tape: var(--sig-lot); --sig-text: var(--sig-lot-ink); }
+.sig-wdi { --tape: var(--sig-wdi); --sig-text: var(--sig-wdi-ink); }
+.sig-intern { --tape: var(--sig-intern); --sig-text: var(--sig-intern-ink); }
+.sig-tools { --tape: var(--sig-tools); --sig-text: var(--sig-tools-ink); }
+.sig-games {
+  --tape: linear-gradient(90deg, var(--sig-lot) 0 33.4%, var(--sig-wdi) 33.4% 66.7%, var(--sig-intern) 66.7%);
+  --sig-text: var(--fg);
+}
+.sig-work, .sig-none { --tape: var(--fg); --sig-text: var(--fg); }
+[data-theme='set'] .sig-scenes { --sig-text: var(--sig-scenes); }
+[data-theme='set'] .sig-esc { --sig-text: var(--sig-esc); }
+[data-theme='set'] .sig-lot { --sig-text: var(--sig-lot); }
+[data-theme='set'] .sig-wdi { --sig-text: var(--sig-wdi); }
+[data-theme='set'] .sig-intern { --sig-text: var(--sig-intern); }
+[data-theme='set'] .sig-tools { --sig-text: var(--sig-tools); }
