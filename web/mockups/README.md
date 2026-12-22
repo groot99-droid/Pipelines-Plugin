@@ -47,4 +47,4 @@ ffmpeg -i pub.mp4 -an -filter_complex "[0:v]scale=1024:-2,split[a][b];[b]reverse
   -map "[o]" -c:v libx264 -profile:v high -pix_fmt yuv420p -preset slow -crf 30 -movflags +faststart ten-bells-loop.mp4
 ```
 
-With no film at that address the page keeps the poster and hides the pause button.
+With no film at that address the page keeps the poster and hides the play button.

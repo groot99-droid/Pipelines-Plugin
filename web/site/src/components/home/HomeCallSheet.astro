@@ -149,24 +149,29 @@ const loopSrc = `${media}/home/ten-bells-loop.mp4`;
   </section>
   <noscript><style>video.loop::-webkit-media-controls { display: none; }</style></noscript>
   <script is:inline>
-    // Start the silent loop when it comes into view. With no film at the
-    // address, or with scripts off, the poster stays.
+    // The silent loop. The button is a real control from the start, so the
+    // keyboard reaches it; the film itself is fetched only when it comes into
+    // view or when the button is pressed. With no film at the address, or with
+    // scripts off, the poster stays.
     (() => {
       const v = document.querySelector('video.loop');
       const b = document.querySelector('.loop__btn');
-      if (!v || !b || !('IntersectionObserver' in window)) return;
+      if (!v || !b) return;
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const label = () => { b.textContent = v.paused ? 'Play' : 'Pause'; };
-      b.addEventListener('click', () => { v.paused ? v.play().catch(() => {}) : v.pause(); });
+      const load = () => { if (!v.getAttribute('src')) v.src = v.dataset.src; };
+      b.hidden = false;
+      label();
+      b.addEventListener('click', () => { load(); v.paused ? v.play().catch(() => {}) : v.pause(); });
       v.addEventListener('play', label);
       v.addEventListener('pause', label);
       v.addEventListener('error', () => { b.hidden = true; v.removeAttribute('src'); });
+      if (calm || !('IntersectionObserver' in window)) return;
       new IntersectionObserver((entries, io) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
-        v.addEventListener('loadeddata', () => { b.hidden = false; label(); }, { once: true });
-        v.src = v.dataset.src;
-        if (calm) v.load(); else v.play().catch(() => {});
+        load();
+        v.play().catch(() => {});
       }, { rootMargin: '200px' }).observe(v);
     })();
   </script>
