@@ -1,0 +1,22 @@
+{
+  "name": "hub-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Accounts API for the hub website: sessions, sign-in by email link and Discord, an admin page and its log.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 --test-force-exit --test-timeout=60000",
+    "test:pg": "node scripts/with-postgres.js",
+    "create-admin": "node bin/create-admin.js"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  }
+}
