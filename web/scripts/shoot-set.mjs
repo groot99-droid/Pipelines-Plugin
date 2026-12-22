@@ -1,0 +1,186 @@
+// Evidence for the home-page set: screenshots and measurements of packed sets,
+// taken from the built lab page in a test browser.
+//
+//   node shoot-set.mjs --out <folder> [--sets galleries:2048,galleries:1024,galleries:orig]
+//                      [--stops 0,1,2,3] [--map] [--collision] [--software] [--no-measure]
+//
+// Build the site first (npm run build in web/site). The media folder comes from
+// --media or HUB_MEDIA_LOCAL. Screenshots are 1440 by 900 and are named
+// <set>-<size>-<stop>.png; the numbers go to results.json in the same folder.
+//
+// The browser is asked for the real graphics card (ANGLE on Direct3D 11). The
+// renderer it actually got is printed and saved, because a frame time means
+// nothing without it. --software forces the software renderer for comparison.
+import { chromium } from 'playwright';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { startServer } from './serve-media.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const arg = (name, fallback = null) => { const i = process.argv.indexOf('--' + name); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback; };
+const flag = (name) => process.argv.includes('--' + name);
+
+const out = arg('out', process.env.HUB_SHOW_DIR || '');
+const media = arg('media', process.env.HUB_MEDIA_LOCAL || '');
+const site = arg('site', join(HERE, '..', 'site', 'dist'));
+if (!out || !media) { console.error('Give --out <folder> and the media folder (--media or HUB_MEDIA_LOCAL).'); process.exit(2); }
+if (!existsSync(join(site, 'lab', 'set', 'index.html'))) { console.error('Build the site first: npm run build in web/site.'); process.exit(2); }
+mkdirSync(resolve(out), { recursive: true });
+
+const sets = (arg('sets', 'galleries:2048,galleries:1024,galleries:orig,ten_bells:2048,ten_bells:1024,ten_bells:orig,millers_court:2048,millers_court:orig'))
+  .split(',').map((s) => s.trim().split(':')).filter((p) => p.length === 2);
+const stops = arg('stops', '0,1,2,3').split(',').map(Number);
+const tag = arg('tag', ''); // added to file names, for a second pass
+
+const { server, url } = await startServer({ site, media, port: Number(arg('port', 0)) });
+const browser = await chromium.launch({
+  headless: true,
+  args: flag('software') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+});
+
+const resultsFile = join(resolve(out), 'results.json');
+const results = existsSync(resultsFile) ? JSON.parse(readFileSync(resultsFile, 'utf8')) : {};
+const save = () => writeFileSync(resultsFile, JSON.stringify(results, null, 1));
+
+async function open(query) {
+  // A new context each time: nothing cached, so the first-frame time is a cold load.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e.message)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('requestfailed', (r) => errors.push('request failed: ' + r.url().replace(url, '')));
+  const outside = [];
+  page.on('request', (r) => { if (!r.url().startsWith(url) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) outside.push(r.url()); });
+  await page.goto(`${url}/lab/set/?${query}`);
+  return { context, page, errors, outside };
+}
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+
+try {
+  if (flag('map')) {
+    for (const [name, size] of sets) {
+      const { context, page, errors } = await open(`set=${name}&size=${size}&mode=map&cut=${arg('cut', '2.2')}`);
+      await page.waitForFunction(() => window.__lab && window.__lab.nodes, null, { timeout: 120000 });
+      await page.screenshot({ path: join(resolve(out), `map-${name}-${size}${tag}.png`) });
+      const info = await page.evaluate(() => ({ nodes: window.__lab.nodes, bounds: window.__lab.bounds }));
+      results[`map ${name}:${size}`] = info;
+      console.log(`map ${name}:${size}`, JSON.stringify(info.bounds), errors.length ? errors : '');
+      await context.close();
+    }
+  } else if (flag('collision')) {
+    // Walk straight at a wall from the first camera position, with each way of
+    // colliding, and see where the visitor ends up.
+    for (const [name, size] of sets) {
+      for (const collide of ['local', 'world']) {
+        const key = `collision ${name}:${size} ${collide}`;
+        const { context, page, errors } = await open(`set=${name}&size=${size}&mode=walk&collide=${collide}&view=${arg('view', '0')}`);
+        try {
+          await page.waitForFunction(() => window.__lab && window.__lab.walk, null, { timeout: 120000 });
+          const r = await page.evaluate(async (yawArg) => {
+            const lab = window.__lab;
+            const w = lab.walk;
+            const cam = lab.handle.camera;
+            const pos = () => lab.fromThree(cam.position);
+            const frames = (n) => new Promise((done) => { let i = 0; const f = () => (++i >= n ? done(null) : requestAnimationFrame(f)); requestAnimationFrame(f); });
+            lab.force = true; // run the walk without capturing the mouse
+            await frames(30); // settle onto the floor
+            const start = pos();
+            const tests = [];
+            for (const yaw of yawArg) {
+              w.spawn(Number(new URLSearchParams(location.search).get('view')) || 0);
+              w.look(yaw);
+              await frames(20);
+              const from = pos();
+              const ahead = w.probeAhead();
+              w.keys.add('KeyW');
+              const t0 = performance.now();
+              let frozen = 0, last = pos();
+              while (performance.now() - t0 < 12000 && frozen < 45) {
+                await frames(1);
+                const p = pos();
+                frozen = Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.002 ? frozen + 1 : 0;
+                last = p;
+              }
+              w.keys.delete('KeyW');
+              const to = pos();
+              const left = w.probeAhead();
+              tests.push({
+                yaw, from, to,
+                wall_ahead_m: ahead ? +ahead.distance.toFixed(3) : null,
+                walked_m: +Math.hypot(to[0] - from[0], to[1] - from[1]).toFixed(3),
+                gap_left_m: left ? +left.distance.toFixed(3) : null,
+                height_change_m: +(to[2] - from[2]).toFixed(3),
+                seconds: +((performance.now() - t0) / 1000).toFixed(1),
+              });
+            }
+            return { start, collider: { triangles: Math.round(w.collider.triangles), buildMs: w.collider.buildMs }, tests };
+          }, (arg('yaws', '0,1.5708,3.1416,-1.5708')).split(',').map(Number));
+          results[key] = r;
+          console.log(key, JSON.stringify(r));
+        } catch (e) {
+          results[key] = { failed: String(e.message).split('\n')[0], errors };
+          console.log(key, 'FAILED', String(e.message).split('\n')[0], errors);
+        }
+        await page.screenshot({ path: join(resolve(out), `collision-${name}-${size}-${collide}.png`) });
+        await context.close();
+      }
+    }
+  } else {
+    for (const [name, size] of sets) {
+      const key = `${name}:${size}${flag('software') ? ' software' : ''}`;
+      const { context, page, errors, outside } = await open(`set=${name}&size=${size}&view=${stops[0]}&bare${arg('route') === 'sidecar' ? '&stops=sidecar' : ''}`);
+      try {
+        // The still must be what shows until the first frame is drawn.
+        const stillFirst = await page.evaluate(() => getComputedStyle(document.querySelector('#stage canvas') || document.body).opacity);
+        const report = await page.evaluate(() => window.__lab.ready);
+        if (!report) throw new Error('the set did not load');
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('#stage canvas')).opacity === '1', null, { timeout: 10000 });
+        const names = await page.evaluate(() => window.__lab.handle.stops);
+        const shots = [];
+        for (const i of stops) {
+          if (i >= names.length) continue;
+          await page.evaluate((n) => window.__lab.handle.goTo(n, { immediate: true }), i);
+          await settle(page);
+          const file = `${name}-${size}-${i + 1}-${names[i].id}${tag}.png`.replace(/[^A-Za-z0-9._-]/g, '_');
+          await page.screenshot({ path: join(resolve(out), file) });
+          shots.push(file);
+        }
+        let still = null, moving = null;
+        if (!flag('no-measure')) {
+          await page.evaluate(() => window.__lab.handle.goTo(0, { immediate: true }));
+          still = await page.evaluate(() => window.__lab.measure(5));
+          // Five seconds of travel along the rail, stop to stop.
+          moving = await page.evaluate(async () => {
+            const h = window.__lab.handle;
+            let on = true;
+            const off = h.on('stop', () => { if (on) h.next(); });
+            h.next();
+            const m = await window.__lab.measure(5);
+            on = false; off();
+            return m;
+          });
+        }
+        const { info, ...numbers } = report;
+        results[key] = { ...numbers, canvas_hidden_before_first_frame: stillFirst === '0', packed: info.packed, frames_still: still, frames_moving: moving, shots, errors, requests_to_other_hosts: outside };
+        console.log(`${key}: ${numbers.renderer}`);
+        console.log(`  download ${(numbers.downloadBytes / 1048576).toFixed(2)} MB, ${numbers.triangles} triangles, ${numbers.textures} textures (largest ${numbers.largestTexture}), texture memory ${(numbers.textureBytes / 1048576).toFixed(0)} MB`);
+        console.log(`  first frame ${numbers.firstFrameMs} ms (fetch ${numbers.fetchMs}, unpack ${numbers.parseMs}, compile ${numbers.compileMs})`);
+        if (still) console.log(`  still:  average ${still.averageMs} ms, worst ${still.worstMs} ms, ${still.frames} frames in ${still.spanMs} ms; draw ${still.draw.averageMs} ms`);
+        if (moving) console.log(`  moving: average ${moving.averageMs} ms, worst ${moving.worstMs} ms, ${moving.frames} frames in ${moving.spanMs} ms; draw ${moving.draw.averageMs} ms`);
+        if (errors.length) console.log('  errors:', errors);
+        if (outside.length) console.log('  REQUESTS TO OTHER HOSTS:', outside);
+      } catch (e) {
+        results[key] = { failed: String(e.message).split('\n')[0], errors };
+        console.log(key, 'FAILED', String(e.message).split('\n')[0], errors);
+      }
+      await context.close();
+      save();
+    }
+  }
+} finally {
+  save();
+  await browser.close();
+  server.close();
+}

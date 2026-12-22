@@ -1,0 +1,228 @@
+---
+// Lab page for the home-page set. Not linked from anywhere; search engines are told to stay away.
+//
+//   /lab/set/?set=galleries&size=2048&view=0
+//
+//   set      a packed set's name (galleries, ten_bells, millers_court)
+//   size     1024, 2048, or orig (the unpacked file, for comparison)
+//   view     which stop to start at, counted from 0
+//   mode     rail (default), walk (free walking, as in the first viewer), map (plan view with a metre grid)
+//   stops    sidecar: ignore the hand-placed route and use the sidecar's camera positions
+//   collide  world (default) or local (the first viewer's way), for the walk mode
+//
+// Models come from PUBLIC_MEDIA_BASE, or from /media on the same address.
+import '@fontsource-variable/jetbrains-mono';
+const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Set lab</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body data-media-base={mediaBase}>
+    <main id="main">
+      <h1 class="visually-hidden">Set lab</h1>
+      <div id="stage" aria-label="The set. Arrow keys or number keys move between stops.">
+        <div id="still">
+          <p id="still-text">Loading the set</p>
+        </div>
+      </div>
+      <canvas id="grid" hidden></canvas>
+      <section id="readout" aria-label="Measurements">
+        <dl>
+          <div><dt>Set</dt><dd id="r-set">-</dd></div>
+          <div><dt>Download</dt><dd id="r-download">-</dd></div>
+          <div><dt>Triangles</dt><dd id="r-triangles">-</dd></div>
+          <div><dt>Textures</dt><dd id="r-textures">-</dd></div>
+          <div><dt>Texture memory</dt><dd id="r-memory">-</dd></div>
+          <div><dt>First frame</dt><dd id="r-first">-</dd></div>
+          <div><dt>Frame time, 5 s</dt><dd id="r-frames">-</dd></div>
+          <div><dt>Graphics</dt><dd id="r-gpu">-</dd></div>
+          <div><dt>Camera</dt><dd id="r-camera">-</dd></div>
+        </dl>
+      </section>
+      <nav id="stops" aria-label="Stops"></nav>
+      <p id="note" role="status"></p>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  html, body { margin: 0; height: 100%; background: #0b0c0d; color: #e8e6df; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 12px; }
+  main { position: fixed; inset: 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #stage { position: absolute; inset: 0; outline: none; }
+  #stage:focus-visible { box-shadow: inset 0 0 0 2px #f2c14e; }
+  #still { position: absolute; inset: 0; display: grid; place-items: center; background: #15171a; }
+  #still-text { letter-spacing: 0.12em; text-transform: uppercase; color: #a9a59a; }
+  #grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #readout { position: absolute; left: 12px; top: 12px; background: rgba(11, 12, 13, 0.82); border: 1px solid #3a3d41; padding: 8px 10px; max-width: 30em; }
+  #readout dl { margin: 0; display: grid; gap: 3px; }
+  #readout dl div { display: grid; grid-template-columns: 11em 1fr; gap: 8px; }
+  #readout dt { color: #a9a59a; }
+  #readout dd { margin: 0; overflow-wrap: anywhere; }
+  #stops { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px); }
+  #stops button { font: inherit; color: #e8e6df; background: rgba(11, 12, 13, 0.82); border: 1px solid #3a3d41; padding: 6px 10px; cursor: pointer; }
+  #stops button[aria-current='true'] { border-color: #f2c14e; color: #f2c14e; }
+  #stops button:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
+  #note { position: absolute; right: 12px; bottom: 12px; margin: 0; background: rgba(11, 12, 13, 0.82); padding: 6px 10px; max-width: 40em; }
+  #note:empty { display: none; }
+  .set-stop-label { position: absolute; right: 12px; top: 12px; margin: 0; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 0 6px #000; }
+  body.bare #readout, body.bare #stops, body.bare #note, body.bare .set-stop-label { display: none; }
+</style>
+
+<script>
+  import * as THREE from 'three';
+  import { mount, fromThree } from '../../../three/index.js';
+  import { createRenderer, loadSet, rendererName } from '../../../three/loadSet.js';
+  import { createWalk } from '../../../three/walk.js';
+  import { routes } from '../../../three/stops/index.js';
+
+  const q = new URLSearchParams(location.search);
+  const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
+  const setName = /^[a-z0-9_]{1,40}$/.test(q.get('set') || '') ? q.get('set') : 'galleries';
+  const size = pick(q.get('size'), ['1024', '2048', 'orig'], '2048');
+  const mode = pick(q.get('mode'), ['rail', 'walk', 'map'], 'rail');
+  const collide = pick(q.get('collide'), ['world', 'local'], 'world');
+  const view = Math.max(0, Math.min(99, Number(q.get('view')) || 0));
+  if (q.has('bare')) document.body.classList.add('bare'); // no read-out: for clean screenshots
+
+  const base = document.body.dataset.mediaBase;
+  const setUrl = `${base}/sets/${setName}/${setName}-${size}.glb`;
+  const sidecarUrl = `${base}/sets/${setName}/${setName}-${size}.json`;
+  const $ = (id) => document.getElementById(id);
+  const mb = (n) => (n / 1048576).toFixed(2) + ' MB';
+  const note = (text) => { $('note').textContent = text; };
+  const stage = $('stage');
+
+  function fill(report) {
+    $('r-set').textContent = `${setName}, ${size === 'orig' ? 'unpacked' : size + ' px textures'}`;
+    const packed = report.info.packed;
+    $('r-download').textContent = mb(report.downloadBytes) + (packed?.brotli_bytes ? ` (${mb(packed.brotli_bytes)} with brotli)` : '');
+    $('r-triangles').textContent = report.triangles.toLocaleString('en-GB');
+    $('r-textures').textContent = `${report.textures}, largest ${report.largestTexture} px`;
+    $('r-memory').textContent = mb(report.textureBytes) + ' (estimate)';
+    if (report.firstFrameMs) $('r-first').textContent = `${(report.firstFrameMs / 1000).toFixed(2)} s (fetch ${report.fetchMs} ms, unpack ${report.parseMs} ms, compile ${report.compileMs} ms)`;
+    $('r-gpu').textContent = report.renderer;
+  }
+
+  if (mode === 'map') (async () => {
+    // A plan view: straight down, the ceiling cut away, a metre grid in the sidecar's axes.
+    const renderer = createRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    stage.appendChild(renderer.domElement);
+    const set = await loadSet({ setUrl, sidecarUrl });
+    const box = new THREE.Box3().setFromObject(set.root);
+    const cut = Number(q.get('cut')) || 2.2; // metres above the floor
+    renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), cut)];
+    const c = box.getCenter(new THREE.Vector3());
+    const s = box.getSize(new THREE.Vector3());
+    const aspect = innerWidth / innerHeight;
+    const half = Math.max(s.z / 2, s.x / 2 / aspect) * 1.04;
+    const cam = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 500);
+    cam.position.set(c.x, 200, c.z);
+    cam.up.set(0, 0, -1);
+    cam.lookAt(c.x, 0, c.z);
+    renderer.render(set.scene, cam);
+    const grid = $('grid');
+    grid.hidden = false;
+    grid.width = innerWidth; grid.height = innerHeight;
+    const g = grid.getContext('2d');
+    const toX = (x) => ((x - c.x) / (half * aspect) + 1) * 0.5 * innerWidth; // sidecar x
+    const toY = (y) => ((-y - c.z) / half + 1) * 0.5 * innerHeight;          // sidecar y (north is up)
+    g.font = '11px monospace';
+    for (let x = Math.ceil(c.x - half * aspect); x <= c.x + half * aspect; x++) {
+      g.strokeStyle = x % 5 === 0 ? 'rgba(242,193,78,0.8)' : 'rgba(242,193,78,0.25)';
+      g.beginPath(); g.moveTo(toX(x), 0); g.lineTo(toX(x), innerHeight); g.stroke();
+      if (x % 2 === 0) { g.fillStyle = '#f2c14e'; g.fillText(String(x), toX(x) + 2, 12); }
+    }
+    for (let y = Math.ceil(-c.z - half); y <= -c.z + half; y++) {
+      g.strokeStyle = y % 5 === 0 ? 'rgba(242,193,78,0.8)' : 'rgba(242,193,78,0.25)';
+      g.beginPath(); g.moveTo(0, toY(y)); g.lineTo(innerWidth, toY(y)); g.stroke();
+      if (y % 2 === 0) { g.fillStyle = '#f2c14e'; g.fillText(String(y), 2, toY(y) - 2); }
+    }
+    $('still').remove();
+    fill({ ...set.stats, renderer: rendererName(renderer), info: set.info });
+    const nodes = [];
+    set.root.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); nodes.push({ name: o.name, material: o.material.name, min: fromThree(b.min), max: fromThree(b.max) }); } });
+    window.__lab = { ready: Promise.resolve({ ...set.stats }), set, nodes, bounds: { min: fromThree(box.min), max: fromThree(box.max) } };
+  })().catch((err) => { $('still-text').textContent = 'The plan could not be drawn.'; note(String(err.message || err)); });
+  else {
+    const hand = q.get('stops') === 'sidecar' ? null : routes[setName];
+    const handle = mount(stage, {
+      setUrl, sidecarUrl,
+      stops: hand || undefined,
+      start: view,
+      continuous: true, // the read-out needs a frame every frame
+      keyTarget: mode === 'walk' ? new EventTarget() : window, // walking uses the arrow keys itself
+      fov: mode === 'walk' ? 70 : 60,
+      reducedMotion: q.has('reduce') ? true : undefined,
+    });
+    handle.on('progress', ({ loaded, total }) => { $('still-text').textContent = total ? `Loading the set, ${Math.round((100 * loaded) / total)}%` : `Loading the set, ${mb(loaded)}`; });
+    handle.on('error', (err) => { $('still-text').textContent = 'The set could not be shown. The still stays.'; note(String(err.message || err)); });
+
+    const nav = $('stops');
+    let walk = null;
+    const lab = { handle, mode, walk: null, report: null, fromThree };
+    window.__lab = lab;
+
+    lab.ready = handle.ready.then((report) => {
+      if (!report) return null;
+      lab.report = report;
+      fill(report);
+      if (mode === 'rail') {
+        handle.stops.forEach((s, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = `${i + 1} ${s.label}`;
+          b.dataset.stop = s.id;
+          b.addEventListener('click', () => handle.goTo(s.id));
+          nav.appendChild(b);
+        });
+        const mark = (s) => { for (const b of nav.children) b.setAttribute('aria-current', String(b.dataset.stop === s.id)); };
+        handle.on('stop', mark);
+        handle.on('move', mark);
+        mark(handle.current);
+        note('Arrow keys or number keys move between stops. Alt and click reads a position off the model.');
+      } else {
+        walk = createWalk({ camera: handle.camera, element: handle.canvas, set: handle.set, collide, onNote: note });
+        lab.walk = walk;
+        walk.spawn(view);
+        handle.addHook((dt) => walk.update(dt, lab.force === true));
+        handle.canvas.addEventListener('click', (e) => { if (!e.altKey) walk.enter(); });
+        note(`Click to walk. W A S D move, Shift runs, Space jumps, F flies, 1 to 9 jump to a camera. Collision: ${collide}, ${Math.round(walk.collider.triangles).toLocaleString('en-GB')} triangles, built in ${walk.collider.buildMs} ms.`);
+      }
+      // Alt and click: where is that, in the sidecar's axes?
+      const ray = new THREE.Raycaster();
+      handle.canvas.addEventListener('click', (e) => {
+        if (!e.altKey) return;
+        const r = handle.canvas.getBoundingClientRect();
+        ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), handle.camera);
+        const hit = ray.intersectObject(handle.set.root, true)[0];
+        note(hit ? `Point ${JSON.stringify(fromThree(hit.point))}, ${hit.distance.toFixed(2)} m away, on ${hit.object.name}` : 'Nothing there.');
+      });
+      return report;
+    });
+
+    setInterval(() => {
+      const f = handle.frames.read();
+      const d = handle.frames.readDraw();
+      if (f.frames) $('r-frames').textContent = `average ${f.averageMs} ms, worst ${f.worstMs} ms, ${f.fps} a second (${f.frames} frames; draw call time ${d.averageMs} ms)`;
+      const p = fromThree(handle.camera.position);
+      const e = new THREE.Euler().setFromQuaternion(handle.camera.quaternion, 'YXZ');
+      $('r-camera').textContent = `[${p.join(', ')}] yaw ${(-e.y).toFixed(3)} pitch ${e.x.toFixed(3)}`;
+    }, 500);
+
+    /** For scripts: measure frames for a while, then report. */
+    lab.measure = async (seconds = 5) => {
+      handle.frames.reset();
+      await new Promise((r) => setTimeout(r, seconds * 1000));
+      return { ...handle.frames.read(), draw: handle.frames.readDraw() };
+    };
+  }
+</script>
