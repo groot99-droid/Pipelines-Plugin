@@ -157,12 +157,14 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
 .door__no { grid-row: 1; font-size: var(--t-small); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); }
 .door__name { grid-row: 2; align-self: end; font-size: clamp(2rem, 4vw, 3.5rem); overflow-wrap: anywhere; }
 .door__go { grid-row: 3; font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.07em; border-top: var(--hair-w) solid var(--line); }
-.door__knob { position: absolute; right: 14px; top: 50%; width: 8px; height: 22px; background: var(--fg); }
+.door__knob { position: absolute; right: 14px; top: 38%; width: 8px; height: 22px; background: var(--fg); }
 .door:hover .door__leaf, .door:focus-visible .door__leaf { transform: scaleX(0.9); }
 .door:hover .door__knob, .door:focus-visible .door__knob { right: calc(10% + 14px); }
 .door__knob { transition: right 0.22s ease-out; }
-.doorway { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
-.doorway .door + .door { border-left: 0; }
+/* Doors in a row share their rules: each overlaps the next by one rule width. */
+.doorway { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 var(--rule-w) var(--rule-w) 0; }
+.doorway--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.doorway .door { margin: 0 calc(var(--rule-w) * -1) calc(var(--rule-w) * -1) 0; }
 
 /* ---------- Set stage and monitor ---------- */
 .set-stage { position: relative; background: var(--set); overflow: hidden; }
@@ -187,7 +189,7 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
 .monitor__cap strong { color: var(--bone); font-weight: 600; }
 .monitor__cap { align-items: center; }
 .monitor__state { display: flex; align-items: center; gap: 1rem; }
-.monitor__state .stamp { font-size: 0.625rem; transform: rotate(-2deg); }
+.monitor__state .stamp { transform: rotate(-2deg); }
 
 /* ---------- Sheet foot ---------- */
 .foot { border-top: var(--rule-w) solid var(--line); margin-top: var(--s-8); font-size: var(--t-small); }
@@ -202,7 +204,7 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
 
 /* ---------- Section head for inside pages ---------- */
 .pagehead { padding: var(--s-6) var(--margin) var(--s-5); border-bottom: var(--rule-w) solid var(--line); }
-.pagehead h1 { font-size: var(--t-head); }
+.pagehead h1 { font-size: var(--t-head); overflow: clip; }
 .pagehead__meta { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); align-items: center; margin-top: var(--s-5); }
 .block { padding: var(--s-5) var(--margin); }
 
@@ -215,9 +217,8 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
   .row__end { grid-column: span 12; border-left: 0; padding-left: var(--margin); flex-direction: row; align-items: center; border-top: var(--hair-w) solid var(--hairline); }
   .rows__head { display: none; }
   .contact__strip { --frames: 3; }
-  .doorway { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .doorway .door + .door { border-left: var(--rule-w) solid var(--line); }
-  .doorway .door { margin: 0 calc(var(--rule-w) * -1) calc(var(--rule-w) * -1) 0; }
+  .doorway, .doorway--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .door { min-height: 11rem; }
   .foot__row > * { grid-column: span 12 !important; border-left: 0; padding-left: var(--margin); border-top: var(--hair-w) solid var(--hairline); }
   .foot__row > :first-child { border-top: 0; }
 }

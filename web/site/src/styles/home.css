@@ -34,11 +34,22 @@
 }
 
 /* ---------- On set ---------- */
-.os-stage { position: relative; height: 100svh; min-height: 34rem; overflow: hidden; background: var(--set); }
-/* The plate keeps the picture's shape and covers the screen, so a mark stays on its door. */
-.os-plate { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(100svh * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+.os-stage {
+  --stage-h: max(100svh, 34rem);
+  --plate-w: max(100vw, calc(var(--stage-h) * 16 / 9));
+  position: relative; height: var(--stage-h); overflow: hidden; background: var(--set);
+}
+/* The plate keeps the picture's shape and covers the screen. */
+.os-plate { position: absolute; left: 50%; top: 50%; width: var(--plate-w); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
 .os-plate .set-stage { position: absolute; inset: 0; }
-.os-marks li { position: absolute; left: var(--x); top: var(--y); }
+/* A mark is placed where its door falls on the screen (--x and --y are shares of
+   the picture). When the picture is cropped past a door, the mark stops at the edge. */
+.os-marks-nav { position: absolute; inset: 0; pointer-events: none; }
+.os-marks li {
+  position: absolute; pointer-events: auto;
+  left: clamp(1.25rem, calc(50% + (var(--x) - 50) * var(--plate-w) / 100), calc(100% - 1.25rem));
+  top: calc(50% + (var(--y) - 50) * var(--plate-w) * 9 / 1600);
+}
 .os-mark { position: absolute; left: 0; top: 0; display: flex; align-items: center; transform: translate(-9px, -50%); text-decoration: none; color: var(--bone); min-height: 44px; }
 .os-mark__dot { flex: none; width: 18px; height: 18px; background: var(--tape); border: 3px solid var(--set); outline: 1px solid var(--bone); }
 .os-mark__line { flex: none; width: 26px; height: 1px; background: var(--bone); }
@@ -87,7 +98,7 @@
 .os-exits h2 { font-size: var(--t-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; padding-bottom: var(--s-3); }
 
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
-  .os-marks { display: none; }
+  .os-marks-nav { display: none; }
   .os-low { grid-template-columns: 1fr; gap: var(--s-4); justify-items: center; }
   .os-low > * { grid-column: 1 !important; }
   .os-slug { align-items: center; flex-direction: row; flex-wrap: wrap; justify-content: center; }

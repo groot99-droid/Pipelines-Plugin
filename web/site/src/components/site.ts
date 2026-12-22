@@ -4,7 +4,7 @@ export const SITE = {
   title: 'ROSW',
   line: 'Film sets, games and the tools that made them.',
   about:
-    'One production, kept in one place. 407 scenes in four projects, each built in code, ten of them finished film sets. 11 games with 84 playable prototypes. The 14 tools that made them, three of which run in your browser.',
+    'All the work in one place. 407 scenes in four projects, each built in code, 10 of them finished film sets. 11 games with 84 playable prototypes. The 14 tools that made them, 3 of which run in your browser.',
   licence: 'All rights reserved, except where a page says otherwise.',
 };
 

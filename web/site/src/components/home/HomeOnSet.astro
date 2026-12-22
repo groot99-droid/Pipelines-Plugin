@@ -20,20 +20,20 @@ const posY = (v: number) => clamp((((v / 100) * 3.15 - 0.5) / 2.15) * 100);
 <section class="os-stage" aria-label={`The set: ${set.name}`}>
   <div class="os-plate">
     <SetStage set={set} sizes="max(100vw, 178vh)" />
-    <nav aria-label="Sections, in the picture">
-      <ol class="os-marks">
-        {SECTIONS.map((s, i) => (
-          <li class:list={[s.sig, { 'is-left': set.marks[i].x > 68 }]} style={`--x:${set.marks[i].x}%;--y:${set.marks[i].y}%`}>
-            <a class="os-mark" href={s.href}>
-              <span class="os-mark__dot" aria-hidden="true"></span>
-              <span class="os-mark__line" aria-hidden="true"></span>
-              <span class="os-mark__tag"><b aria-hidden="true">{s.no}</b><span>{s.nav}</span><span class="vh">, at {set.marks[i].thing}</span></span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
   </div>
+  <nav class="os-marks-nav" aria-label="Sections, in the picture">
+    <ol class="os-marks">
+      {SECTIONS.map((s, i) => (
+        <li class:list={[s.sig, { 'is-left': set.marks[i].x > 68 }]} style={`--x:${set.marks[i].x};--y:${set.marks[i].y}`}>
+          <a class="os-mark" href={s.href}>
+            <span class="os-mark__dot" aria-hidden="true"></span>
+            <span class="os-mark__line" aria-hidden="true"></span>
+            <span class="os-mark__tag"><b aria-hidden="true">{s.no}</b><span>{s.nav}</span><span class="vh">, at {set.marks[i].thing}</span></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
   <div class="os-low">
     <p class="os-slug"><span>{set.slug}</span><span>Still. {set.note}.</span></p>
     <h1 class="os-sub"><span>Film sets, games<br />and the tools that made them.</span></h1>
