@@ -20,6 +20,7 @@ One repo, several tools. Each tool is a self-contained folder: `creative-writing
 | `sound-library/` | The author's own sound effects, catalogued by name, category, duration and hash; the files live on GitHub Releases and are fetched on request. | - |
 | `studio/` | Checkpointed production pipelines and the notes they leave behind. | - |
 | `teardowns/` | Game teardowns made with the udgt plugin, one folder per game: its profile, the extracted dataset, the owner's answers to the briefs, and the chapters. | - |
+| `web/` | The hub website: a static site that shows the tools here and the work kept in the author's other repositories, a small accounts API, and the scripts that build its data. | - |
 | `writing-museum/` | A walkable 3D museum of the creative-writing vault, one room per work, built through the studio's scene-3d pipeline. | - |
 
 ## Skills (37)

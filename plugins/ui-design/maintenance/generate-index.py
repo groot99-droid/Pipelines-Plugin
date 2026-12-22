@@ -111,6 +111,8 @@ TOOL_PURPOSE = {
     "studio": "Checkpointed production pipelines and the notes they leave behind.",
     "teardowns": "Game teardowns made with the udgt plugin, one folder per game: its profile, the "
                  "extracted dataset, the owner's answers to the briefs, and the chapters.",
+    "web": "The hub website: a static site that shows the tools here and the work kept in the author's "
+           "other repositories, a small accounts API, and the scripts that build its data.",
     "writing-museum": "A walkable 3D museum of the creative-writing vault, one room per work, built "
                       "through the studio's scene-3d pipeline.",
 }

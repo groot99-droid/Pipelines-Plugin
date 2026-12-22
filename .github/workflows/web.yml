@@ -1,0 +1,60 @@
+# Builds and checks the hub website (web/) and runs the accounts API's tests
+# against a real Postgres. Separate from verify.yml, which is Python only.
+name: web
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", ".github/workflows/web.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: site build and checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install
+        run: |
+          npm ci --prefix web/site
+          npm ci --prefix web/scripts
+      - name: Build
+        run: npm run build --prefix web/site
+      - name: Checks
+        env:
+          HUB_DENY: ${{ secrets.HUB_DENY }}
+        run: node web/scripts/check-output.mjs web/site/dist --budget index.html 1572864
+
+  api:
+    name: api tests (Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hub_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install
+        if: hashFiles('web/api/package.json') != ''
+        run: npm ci --prefix web/api
+      - name: Tests
+        if: hashFiles('web/api/package.json') != ''
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/hub_test
+        run: npm test --prefix web/api
