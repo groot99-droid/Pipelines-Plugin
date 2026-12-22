@@ -4,7 +4,7 @@
 .cs-head { overflow: clip; padding: var(--s-4) var(--margin) var(--s-3); font-size: var(--cs-size, 8.9vw); border-bottom: var(--rule-w) solid var(--line); }
 .cs-head span { display: block; white-space: nowrap; }
 .cs-head__a { font-stretch: 109%; }
-.cs-head__b { font-stretch: 61.5%; }
+.cs-head__b { font-stretch: 61.5%; margin-top: 0.2em; } /* room for the comma above, which otherwise reads as an accent */
 .cs-main { border-bottom: var(--rule-w) solid var(--line); }
 .cs-info { display: flex; flex-direction: column; gap: var(--s-5); justify-content: space-between; padding: var(--s-4) var(--s-5) var(--s-4) var(--margin); border-right: var(--hair-w) solid var(--line); }
 .cs-info .sheet { border-width: var(--hair-w); }
