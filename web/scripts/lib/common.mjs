@@ -78,6 +78,13 @@ export function writeRows(p, head, key, rows) {
   writeText(p, `${lead} ${JSON.stringify(key)}: [\n${body}\n ]\n}\n`);
 }
 
+// An object with one entry per line.
+export function writeMap(p, head, key, map) {
+  const top = JSON.stringify(head, null, 1).replace(/\n?\}\s*$/, '');
+  const body = Object.keys(map).map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(map[k])}`).join(',\n');
+  writeText(p, `${top},\n ${JSON.stringify(key)}: {\n${body}\n }\n}\n`);
+}
+
 export function readTsv(p) {
   const lines = readFileSync(p, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.length);
   const cols = lines[0].split('\t');
@@ -97,9 +104,9 @@ export function tidyTitle(scene) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-// "RF_Cam_Story_05_silhouette" -> "Story 05 silhouette"; "n6_back_office" -> "Back office"; "1_arrival" -> "Arrival".
+// "RF_Cam_Story_05_silhouette" -> "Story 05 silhouette"; "n6_back_office" -> "Back office"; "s3_summit_night" -> "Summit night"; "1_arrival" -> "Arrival".
 export function cameraLabel(camera) {
-  let s = camera.replace(/^RF_Cam_/, '').replace(/^HM_/, '').replace(/^n\d+_/, '').replace(/^\d+_/, '');
+  let s = camera.replace(/^RF_Cam_/, '').replace(/^HM_/, '').replace(/^[a-z]\d*[_-]/, '').replace(/^\d+_/, '');
   s = s.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
   if (!s) s = camera;
   return s.charAt(0).toUpperCase() + s.slice(1);

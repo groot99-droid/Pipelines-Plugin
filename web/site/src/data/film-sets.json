@@ -1,0 +1,502 @@
+{
+ "version": 1,
+ "hero": "whitechapel-1888",
+ "stills_note": "Stills rendered at 1920 x 1080 from the project as it stands. Frames too dark to show anything are left out.",
+ "sets": [
+  {
+   "id": "great-hall",
+   "slug": "great-hall",
+   "name": "The Great Hall",
+   "story": "Frankenstein's Castle · SCP-049 Origins",
+   "status": "Finished",
+   "note": "",
+   "description": "A hammerbeam roof, ten leaded windows, a carved hearth with a simulated fire, flagstones, a gallery and screen, forged chandeliers, cloth-simulated banners and tapestry.",
+   "facts": [
+    {"label":"Size","value":"28 x 14 m"},
+    {"label":"Height","value":"11 m to the ridge"},
+    {"label":"Triangles","value":"About 14 million, in eight parts"},
+    {"label":"Cameras","value":"17"},
+    {"label":"Look","value":"Night, firelight and candlelight"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/great-hall/hero.jpg","media":"sets-stills/great-hall/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12564},{"w":960,"h":540,"bytes":37136},{"w":1600,"h":900,"bytes":76928}]},
+    {"name":"Armour","label":"Armour","src":"img/great-hall/Armour.jpg","media":"sets-stills/great-hall/Armour","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5216},{"w":960,"h":540,"bytes":14824},{"w":1600,"h":900,"bytes":31158}]},
+    {"name":"BannerClose","label":"Banner close","src":"img/great-hall/BannerClose.jpg","media":"sets-stills/great-hall/BannerClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10890},{"w":960,"h":540,"bytes":34362},{"w":1600,"h":900,"bytes":70600}]},
+    {"name":"Chandelier","label":"Chandelier","src":"img/great-hall/Chandelier.jpg","media":"sets-stills/great-hall/Chandelier","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11722},{"w":960,"h":540,"bytes":33026},{"w":1600,"h":900,"bytes":64286}]},
+    {"name":"Corbel","label":"Corbel","src":"img/great-hall/Corbel.jpg","media":"sets-stills/great-hall/Corbel","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6160},{"w":960,"h":540,"bytes":17932},{"w":1600,"h":900,"bytes":41802}]},
+    {"name":"Dais","label":"Dais","src":"img/great-hall/Dais.jpg","media":"sets-stills/great-hall/Dais","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9896},{"w":960,"h":540,"bytes":29150},{"w":1600,"h":900,"bytes":60860}]},
+    {"name":"Door","label":"Door","src":"img/great-hall/Door.jpg","media":"sets-stills/great-hall/Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12564},{"w":960,"h":540,"bytes":37136},{"w":1600,"h":900,"bytes":76928}]},
+    {"name":"FireClose","label":"Fire close","src":"img/great-hall/FireClose.jpg","media":"sets-stills/great-hall/FireClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14294},{"w":960,"h":540,"bytes":39032},{"w":1600,"h":900,"bytes":77422}]},
+    {"name":"FloorRake","label":"Floor rake","src":"img/great-hall/FloorRake.jpg","media":"sets-stills/great-hall/FloorRake","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9514},{"w":960,"h":540,"bytes":28348},{"w":1600,"h":900,"bytes":57686}]},
+    {"name":"Gallery","label":"Gallery","src":"img/great-hall/Gallery.jpg","media":"sets-stills/great-hall/Gallery","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11986},{"w":960,"h":540,"bytes":35762},{"w":1600,"h":900,"bytes":71700}]},
+    {"name":"Hearth","label":"Hearth","src":"img/great-hall/Hearth.jpg","media":"sets-stills/great-hall/Hearth","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13378},{"w":960,"h":540,"bytes":40318},{"w":1600,"h":900,"bytes":80664}]},
+    {"name":"RoofUp","label":"Roof up","src":"img/great-hall/RoofUp.jpg","media":"sets-stills/great-hall/RoofUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8794},{"w":960,"h":540,"bytes":25904},{"w":1600,"h":900,"bytes":53120}]},
+    {"name":"ScreenUp","label":"Screen up","src":"img/great-hall/ScreenUp.jpg","media":"sets-stills/great-hall/ScreenUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7818},{"w":960,"h":540,"bytes":21956},{"w":1600,"h":900,"bytes":45112}]},
+    {"name":"StairFoot","label":"Stair foot","src":"img/great-hall/StairFoot.jpg","media":"sets-stills/great-hall/StairFoot","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6000},{"w":960,"h":540,"bytes":18392},{"w":1600,"h":900,"bytes":37636}]},
+    {"name":"TableClose","label":"Table close","src":"img/great-hall/TableClose.jpg","media":"sets-stills/great-hall/TableClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13108},{"w":960,"h":540,"bytes":40040},{"w":1600,"h":900,"bytes":87342}]},
+    {"name":"Tapestry","label":"Tapestry","src":"img/great-hall/Tapestry.jpg","media":"sets-stills/great-hall/Tapestry","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6110},{"w":960,"h":540,"bytes":19582},{"w":1600,"h":900,"bytes":41720}]},
+    {"name":"WallClose","label":"Wall close","src":"img/great-hall/WallClose.jpg","media":"sets-stills/great-hall/WallClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8524},{"w":960,"h":540,"bytes":36748},{"w":1600,"h":900,"bytes":88070}]},
+    {"name":"WindowClose","label":"Window close","src":"img/great-hall/WindowClose.jpg","media":"sets-stills/great-hall/WindowClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14114},{"w":960,"h":540,"bytes":37940},{"w":1600,"h":900,"bytes":78252}]}
+   ],
+   "clips": [
+    {"title":"Down the long table to the fire","src":"video/hall.mp4","file":"hall.mp4","bytes":19157931,"poster":{"src":"video/hall.jpg","media":"sets-stills/great-hall/poster-hall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12754},{"w":960,"h":540,"bytes":36668},{"w":1600,"h":900,"bytes":73352}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "castle_hall2.glb"
+  },
+  {
+   "id": "castle-exterior",
+   "slug": "castle-exterior",
+   "name": "Frankenstein's Castle",
+   "story": "Exterior and graveyard",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry. The walkable version still shows the earlier build.",
+   "description": "Frankenstein's castle on its crag above a pine valley: a rutted causeway and torchlit gatehouse, a courtyard with a well, hay cart and stocks, the great hall on its buttresses, a ruined keep with the laboratory tower and its lightning mast, and a graveyard under the walls.",
+   "facts": [
+    {"label":"Cameras","value":"11"},
+    {"label":"Looks","value":"Storm; moonlight; dawn"},
+    {"label":"Matches","value":"The hall and laboratory windows line up with the interior sets"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/castle-exterior/hero.jpg","media":"sets-stills/castle-exterior/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12974},{"w":960,"h":540,"bytes":41712},{"w":1600,"h":900,"bytes":90638}]},
+    {"name":"dawn__Aerial","label":"Aerial, dawn","src":"img/castle-exterior/dawn__Aerial.jpg","media":"sets-stills/castle-exterior/dawn__Aerial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3322},{"w":960,"h":540,"bytes":10526},{"w":1600,"h":900,"bytes":23400}]},
+    {"name":"dawn__Approach","label":"Approach, dawn","src":"img/castle-exterior/dawn__Approach.jpg","media":"sets-stills/castle-exterior/dawn__Approach","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8210},{"w":960,"h":540,"bytes":26704},{"w":1600,"h":900,"bytes":56264}]},
+    {"name":"dawn__Buttress","label":"Buttress, dawn","src":"img/castle-exterior/dawn__Buttress.jpg","media":"sets-stills/castle-exterior/dawn__Buttress","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7498},{"w":960,"h":540,"bytes":22790},{"w":1600,"h":900,"bytes":47144}]},
+    {"name":"dawn__Courtyard","label":"Courtyard, dawn","src":"img/castle-exterior/dawn__Courtyard.jpg","media":"sets-stills/castle-exterior/dawn__Courtyard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9048},{"w":960,"h":540,"bytes":31440},{"w":1600,"h":900,"bytes":70258}]},
+    {"name":"dawn__Gate","label":"Gate, dawn","src":"img/castle-exterior/dawn__Gate.jpg","media":"sets-stills/castle-exterior/dawn__Gate","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12356},{"w":960,"h":540,"bytes":34752},{"w":1600,"h":900,"bytes":70552}]},
+    {"name":"dawn__Graveyard","label":"Graveyard, dawn","src":"img/castle-exterior/dawn__Graveyard.jpg","media":"sets-stills/castle-exterior/dawn__Graveyard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5722},{"w":960,"h":540,"bytes":16904},{"w":1600,"h":900,"bytes":37176}]},
+    {"name":"dawn__Hero","label":"Hero, dawn","src":"img/castle-exterior/dawn__Hero.jpg","media":"sets-stills/castle-exterior/dawn__Hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4952},{"w":960,"h":540,"bytes":13354},{"w":1600,"h":900,"bytes":27880}]},
+    {"name":"dawn__KeepDoor","label":"Keep door, dawn","src":"img/castle-exterior/dawn__KeepDoor.jpg","media":"sets-stills/castle-exterior/dawn__KeepDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9992},{"w":960,"h":540,"bytes":27944},{"w":1600,"h":900,"bytes":58502}]},
+    {"name":"dawn__Road","label":"Road, dawn","src":"img/castle-exterior/dawn__Road.jpg","media":"sets-stills/castle-exterior/dawn__Road","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8426},{"w":960,"h":540,"bytes":28668},{"w":1600,"h":900,"bytes":61186}]},
+    {"name":"dawn__Tower","label":"Tower, dawn","src":"img/castle-exterior/dawn__Tower.jpg","media":"sets-stills/castle-exterior/dawn__Tower","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6254},{"w":960,"h":540,"bytes":19844},{"w":1600,"h":900,"bytes":41404}]},
+    {"name":"moon__Aerial","label":"Aerial, moon","src":"img/castle-exterior/moon__Aerial.jpg","media":"sets-stills/castle-exterior/moon__Aerial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6110},{"w":960,"h":540,"bytes":19236},{"w":1600,"h":900,"bytes":42702}]},
+    {"name":"moon__Approach","label":"Approach, moon","src":"img/castle-exterior/moon__Approach.jpg","media":"sets-stills/castle-exterior/moon__Approach","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10112},{"w":960,"h":540,"bytes":34066},{"w":1600,"h":900,"bytes":76306}]},
+    {"name":"moon__Buttress","label":"Buttress, moon","src":"img/castle-exterior/moon__Buttress.jpg","media":"sets-stills/castle-exterior/moon__Buttress","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8868},{"w":960,"h":540,"bytes":26926},{"w":1600,"h":900,"bytes":56872}]},
+    {"name":"moon__Courtyard","label":"Courtyard, moon","src":"img/castle-exterior/moon__Courtyard.jpg","media":"sets-stills/castle-exterior/moon__Courtyard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10904},{"w":960,"h":540,"bytes":37688},{"w":1600,"h":900,"bytes":82224}]},
+    {"name":"moon__Gate","label":"Gate, moon","src":"img/castle-exterior/moon__Gate.jpg","media":"sets-stills/castle-exterior/moon__Gate","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17056},{"w":960,"h":540,"bytes":49298},{"w":1600,"h":900,"bytes":101684}]},
+    {"name":"moon__Graveyard","label":"Graveyard, moon","src":"img/castle-exterior/moon__Graveyard.jpg","media":"sets-stills/castle-exterior/moon__Graveyard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7144},{"w":960,"h":540,"bytes":22448},{"w":1600,"h":900,"bytes":48066}]},
+    {"name":"moon__Hero","label":"Hero, moon","src":"img/castle-exterior/moon__Hero.jpg","media":"sets-stills/castle-exterior/moon__Hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5936},{"w":960,"h":540,"bytes":16292},{"w":1600,"h":900,"bytes":34278}]},
+    {"name":"moon__KeepDoor","label":"Keep door, moon","src":"img/castle-exterior/moon__KeepDoor.jpg","media":"sets-stills/castle-exterior/moon__KeepDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14516},{"w":960,"h":540,"bytes":40898},{"w":1600,"h":900,"bytes":84784}]},
+    {"name":"moon__Road","label":"Road, moon","src":"img/castle-exterior/moon__Road.jpg","media":"sets-stills/castle-exterior/moon__Road","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11996},{"w":960,"h":540,"bytes":41262},{"w":1600,"h":900,"bytes":89908}]},
+    {"name":"moon__Tower","label":"Tower, moon","src":"img/castle-exterior/moon__Tower.jpg","media":"sets-stills/castle-exterior/moon__Tower","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7886},{"w":960,"h":540,"bytes":24626},{"w":1600,"h":900,"bytes":51832}]},
+    {"name":"moon__Wall","label":"Wall, moon","src":"img/castle-exterior/moon__Wall.jpg","media":"sets-stills/castle-exterior/moon__Wall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12778},{"w":960,"h":540,"bytes":34428},{"w":1600,"h":900,"bytes":66122}]},
+    {"name":"storm__Aerial","label":"Aerial, storm","src":"img/castle-exterior/storm__Aerial.jpg","media":"sets-stills/castle-exterior/storm__Aerial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6324},{"w":960,"h":540,"bytes":19492},{"w":1600,"h":900,"bytes":40726}]},
+    {"name":"storm__Approach","label":"Approach, storm","src":"img/castle-exterior/storm__Approach.jpg","media":"sets-stills/castle-exterior/storm__Approach","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12974},{"w":960,"h":540,"bytes":41712},{"w":1600,"h":900,"bytes":90638}]},
+    {"name":"storm__Buttress","label":"Buttress, storm","src":"img/castle-exterior/storm__Buttress.jpg","media":"sets-stills/castle-exterior/storm__Buttress","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6846},{"w":960,"h":540,"bytes":21282},{"w":1600,"h":900,"bytes":45326}]},
+    {"name":"storm__Courtyard","label":"Courtyard, storm","src":"img/castle-exterior/storm__Courtyard.jpg","media":"sets-stills/castle-exterior/storm__Courtyard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12992},{"w":960,"h":540,"bytes":44920},{"w":1600,"h":900,"bytes":97092}]},
+    {"name":"storm__Gate","label":"Gate, storm","src":"img/castle-exterior/storm__Gate.jpg","media":"sets-stills/castle-exterior/storm__Gate","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":15226},{"w":960,"h":540,"bytes":45412},{"w":1600,"h":900,"bytes":96722}]},
+    {"name":"storm__Graveyard","label":"Graveyard, storm","src":"img/castle-exterior/storm__Graveyard.jpg","media":"sets-stills/castle-exterior/storm__Graveyard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7622},{"w":960,"h":540,"bytes":22580},{"w":1600,"h":900,"bytes":46044}]},
+    {"name":"storm__Hero","label":"Hero, storm","src":"img/castle-exterior/storm__Hero.jpg","media":"sets-stills/castle-exterior/storm__Hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6434},{"w":960,"h":540,"bytes":16900},{"w":1600,"h":900,"bytes":34854}]},
+    {"name":"storm__KeepDoor","label":"Keep door, storm","src":"img/castle-exterior/storm__KeepDoor.jpg","media":"sets-stills/castle-exterior/storm__KeepDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13514},{"w":960,"h":540,"bytes":40052},{"w":1600,"h":900,"bytes":85288}]},
+    {"name":"storm__Road","label":"Road, storm","src":"img/castle-exterior/storm__Road.jpg","media":"sets-stills/castle-exterior/storm__Road","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17900},{"w":960,"h":540,"bytes":62242},{"w":1600,"h":900,"bytes":137680}]},
+    {"name":"storm__Tower","label":"Tower, storm","src":"img/castle-exterior/storm__Tower.jpg","media":"sets-stills/castle-exterior/storm__Tower","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8072},{"w":960,"h":540,"bytes":24824},{"w":1600,"h":900,"bytes":52438}]},
+    {"name":"storm__Wall","label":"Wall, storm","src":"img/castle-exterior/storm__Wall.jpg","media":"sets-stills/castle-exterior/storm__Wall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17754},{"w":960,"h":540,"bytes":48700},{"w":1600,"h":900,"bytes":97084}]}
+   ],
+   "clips": [
+    {"title":"Out of the storm, down to the torchlit gate","src":"video/castle.mp4","file":"castle.mp4","bytes":11877808,"poster":{"src":"video/castle.jpg","media":"sets-stills/castle-exterior/poster-castle","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6294},{"w":960,"h":540,"bytes":18342},{"w":1600,"h":900,"bytes":36588}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "frankenstein_castle__castle_creation.glb"
+  },
+  {
+   "id": "castle-laboratory",
+   "slug": "castle-laboratory",
+   "name": "The Laboratory",
+   "story": "Frankenstein's Castle",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry.",
+   "description": "A round stone tower under an open roof hatch: lightning between two brass and porcelain terminals, an operating table on chains, copper coils, a belt-driven generator, a slate switchboard, shelves of specimen jars, and an iron gallery and stair.",
+   "facts": [
+    {"label":"Triangles","value":"About 8 million"},
+    {"label":"Cameras","value":"14"},
+    {"label":"Look","value":"Night, lightning, torch and furnace light"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/castle-laboratory/hero.jpg","media":"sets-stills/castle-laboratory/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16170},{"w":960,"h":540,"bytes":45014},{"w":1600,"h":900,"bytes":89738}]},
+    {"name":"LAB2_DomeUp","label":"Dome up","src":"img/castle-laboratory/LAB2_DomeUp.jpg","media":"sets-stills/castle-laboratory/LAB2_DomeUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5484},{"w":960,"h":540,"bytes":16164},{"w":1600,"h":900,"bytes":33990}]},
+    {"name":"LAB2_Door","label":"Door","src":"img/castle-laboratory/LAB2_Door.jpg","media":"sets-stills/castle-laboratory/LAB2_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16170},{"w":960,"h":540,"bytes":45014},{"w":1600,"h":900,"bytes":89738}]},
+    {"name":"LAB2_DoorIn","label":"Door in","src":"img/castle-laboratory/LAB2_DoorIn.jpg","media":"sets-stills/castle-laboratory/LAB2_DoorIn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5740},{"w":960,"h":540,"bytes":15048},{"w":1600,"h":900,"bytes":31590}]},
+    {"name":"LAB2_FloorRake","label":"Floor rake","src":"img/castle-laboratory/LAB2_FloorRake.jpg","media":"sets-stills/castle-laboratory/LAB2_FloorRake","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16396},{"w":960,"h":540,"bytes":48366},{"w":1600,"h":900,"bytes":98626}]},
+    {"name":"LAB2_Furnace","label":"Furnace","src":"img/castle-laboratory/LAB2_Furnace.jpg","media":"sets-stills/castle-laboratory/LAB2_Furnace","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7254},{"w":960,"h":540,"bytes":20034},{"w":1600,"h":900,"bytes":39140}]},
+    {"name":"LAB2_Gallery","label":"Gallery","src":"img/castle-laboratory/LAB2_Gallery.jpg","media":"sets-stills/castle-laboratory/LAB2_Gallery","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17002},{"w":960,"h":540,"bytes":48354},{"w":1600,"h":900,"bytes":93084}]},
+    {"name":"LAB2_GalleryAlong","label":"Gallery along","src":"img/castle-laboratory/LAB2_GalleryAlong.jpg","media":"sets-stills/castle-laboratory/LAB2_GalleryAlong","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6012},{"w":960,"h":540,"bytes":17418},{"w":1600,"h":900,"bytes":35662}]},
+    {"name":"LAB2_Hatch","label":"Hatch","src":"img/castle-laboratory/LAB2_Hatch.jpg","media":"sets-stills/castle-laboratory/LAB2_Hatch","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7966},{"w":960,"h":540,"bytes":22784},{"w":1600,"h":900,"bytes":47040}]},
+    {"name":"LAB2_Shelving","label":"Shelving","src":"img/castle-laboratory/LAB2_Shelving.jpg","media":"sets-stills/castle-laboratory/LAB2_Shelving","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10802},{"w":960,"h":540,"bytes":31666},{"w":1600,"h":900,"bytes":68964}]},
+    {"name":"LAB2_StairFoot","label":"Stair foot","src":"img/castle-laboratory/LAB2_StairFoot.jpg","media":"sets-stills/castle-laboratory/LAB2_StairFoot","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8958},{"w":960,"h":540,"bytes":27368},{"w":1600,"h":900,"bytes":60724}]},
+    {"name":"LAB2_Table","label":"Table","src":"img/castle-laboratory/LAB2_Table.jpg","media":"sets-stills/castle-laboratory/LAB2_Table","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16296},{"w":960,"h":540,"bytes":43352},{"w":1600,"h":900,"bytes":82290}]},
+    {"name":"LAB2_Torch","label":"Torch","src":"img/castle-laboratory/LAB2_Torch.jpg","media":"sets-stills/castle-laboratory/LAB2_Torch","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9492},{"w":960,"h":540,"bytes":40428},{"w":1600,"h":900,"bytes":101182}]},
+    {"name":"LAB2_WallClose","label":"Wall close","src":"img/castle-laboratory/LAB2_WallClose.jpg","media":"sets-stills/castle-laboratory/LAB2_WallClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5768},{"w":960,"h":540,"bytes":31204},{"w":1600,"h":900,"bytes":81836}]},
+    {"name":"LAB2_WindowUp","label":"Window up","src":"img/castle-laboratory/LAB2_WindowUp.jpg","media":"sets-stills/castle-laboratory/LAB2_WindowUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7278},{"w":960,"h":540,"bytes":23328},{"w":1600,"h":900,"bytes":51536}]}
+   ],
+   "clips": [
+    {"title":"Round the operating table","src":"video/lab.mp4","file":"lab.mp4","bytes":13136379,"poster":{"src":"video/lab.jpg","media":"sets-stills/castle-laboratory/poster-lab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":15030},{"w":960,"h":540,"bytes":40090},{"w":1600,"h":900,"bytes":75182}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "castle_lab2.glb"
+  },
+  {
+   "id": "castle-cellar",
+   "slug": "castle-cellar",
+   "name": "The Cellar",
+   "story": "Frankenstein's Castle",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry.",
+   "description": "Four vaulted stone rooms under the castle: a wine cellar with coopered tuns and racked bottles, a dissection room with a marble slab, a torchlit tunnel, and a crypt of carved tombs behind an iron gate, with moonlight through the graveyard door.",
+   "facts": [
+    {"label":"Triangles","value":"About 8 million"},
+    {"label":"Cameras","value":"17"},
+    {"label":"Look","value":"Night, torchlight and moonlight"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/castle-cellar/hero.jpg","media":"sets-stills/castle-cellar/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8576},{"w":960,"h":540,"bytes":24866},{"w":1600,"h":900,"bytes":49830}]},
+    {"name":"CELLAR2_ArchThrough","label":"Arch through","src":"img/castle-cellar/CELLAR2_ArchThrough.jpg","media":"sets-stills/castle-cellar/CELLAR2_ArchThrough","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4394},{"w":960,"h":540,"bytes":13378},{"w":1600,"h":900,"bytes":29514}]},
+    {"name":"CELLAR2_Bones","label":"Bones","src":"img/castle-cellar/CELLAR2_Bones.jpg","media":"sets-stills/castle-cellar/CELLAR2_Bones","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6466},{"w":960,"h":540,"bytes":25480},{"w":1600,"h":900,"bytes":66678}]},
+    {"name":"CELLAR2_Coffin","label":"Coffin","src":"img/castle-cellar/CELLAR2_Coffin.jpg","media":"sets-stills/castle-cellar/CELLAR2_Coffin","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4844},{"w":960,"h":540,"bytes":19088},{"w":1600,"h":900,"bytes":51294}]},
+    {"name":"CELLAR2_Crypt","label":"Crypt","src":"img/castle-cellar/CELLAR2_Crypt.jpg","media":"sets-stills/castle-cellar/CELLAR2_Crypt","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8576},{"w":960,"h":540,"bytes":24866},{"w":1600,"h":900,"bytes":49830}]},
+    {"name":"CELLAR2_Dissect","label":"Dissect","src":"img/castle-cellar/CELLAR2_Dissect.jpg","media":"sets-stills/castle-cellar/CELLAR2_Dissect","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7548},{"w":960,"h":540,"bytes":21960},{"w":1600,"h":900,"bytes":45592}]},
+    {"name":"CELLAR2_FloorRake","label":"Floor rake","src":"img/castle-cellar/CELLAR2_FloorRake.jpg","media":"sets-stills/castle-cellar/CELLAR2_FloorRake","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6694},{"w":960,"h":540,"bytes":21350},{"w":1600,"h":900,"bytes":45832}]},
+    {"name":"CELLAR2_Lamp","label":"Lamp","src":"img/castle-cellar/CELLAR2_Lamp.jpg","media":"sets-stills/castle-cellar/CELLAR2_Lamp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":2672},{"w":960,"h":540,"bytes":7220},{"w":1600,"h":900,"bytes":15260}]},
+    {"name":"CELLAR2_LeaningSlab","label":"Leaning slab","src":"img/castle-cellar/CELLAR2_LeaningSlab.jpg","media":"sets-stills/castle-cellar/CELLAR2_LeaningSlab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5808},{"w":960,"h":540,"bytes":22690},{"w":1600,"h":900,"bytes":61576}]},
+    {"name":"CELLAR2_Ledge","label":"Ledge","src":"img/castle-cellar/CELLAR2_Ledge.jpg","media":"sets-stills/castle-cellar/CELLAR2_Ledge","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5718},{"w":960,"h":540,"bytes":17910},{"w":1600,"h":900,"bytes":43390}]},
+    {"name":"CELLAR2_Racks","label":"Racks","src":"img/castle-cellar/CELLAR2_Racks.jpg","media":"sets-stills/castle-cellar/CELLAR2_Racks","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4048},{"w":960,"h":540,"bytes":10916},{"w":1600,"h":900,"bytes":22484}]},
+    {"name":"CELLAR2_Sink","label":"Sink","src":"img/castle-cellar/CELLAR2_Sink.jpg","media":"sets-stills/castle-cellar/CELLAR2_Sink","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":2706},{"w":960,"h":540,"bytes":8616},{"w":1600,"h":900,"bytes":24334}]},
+    {"name":"CELLAR2_Skull","label":"Skull","src":"img/castle-cellar/CELLAR2_Skull.jpg","media":"sets-stills/castle-cellar/CELLAR2_Skull","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5106},{"w":960,"h":540,"bytes":16730},{"w":1600,"h":900,"bytes":38802}]},
+    {"name":"CELLAR2_Slab","label":"Slab","src":"img/castle-cellar/CELLAR2_Slab.jpg","media":"sets-stills/castle-cellar/CELLAR2_Slab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7378},{"w":960,"h":540,"bytes":19780},{"w":1600,"h":900,"bytes":38280}]},
+    {"name":"CELLAR2_Steps","label":"Steps","src":"img/castle-cellar/CELLAR2_Steps.jpg","media":"sets-stills/castle-cellar/CELLAR2_Steps","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6054},{"w":960,"h":540,"bytes":16662},{"w":1600,"h":900,"bytes":34052}]},
+    {"name":"CELLAR2_Torch","label":"Torch","src":"img/castle-cellar/CELLAR2_Torch.jpg","media":"sets-stills/castle-cellar/CELLAR2_Torch","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12722},{"w":960,"h":540,"bytes":55010},{"w":1600,"h":900,"bytes":134172}]},
+    {"name":"CELLAR2_Tunnel","label":"Tunnel","src":"img/castle-cellar/CELLAR2_Tunnel.jpg","media":"sets-stills/castle-cellar/CELLAR2_Tunnel","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7368},{"w":960,"h":540,"bytes":23396},{"w":1600,"h":900,"bytes":54468}]},
+    {"name":"CELLAR2_TunnelIn","label":"Tunnel in","src":"img/castle-cellar/CELLAR2_TunnelIn.jpg","media":"sets-stills/castle-cellar/CELLAR2_TunnelIn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6444},{"w":960,"h":540,"bytes":21206},{"w":1600,"h":900,"bytes":48712}]},
+    {"name":"CELLAR2_VaultUp","label":"Vault up","src":"img/castle-cellar/CELLAR2_VaultUp.jpg","media":"sets-stills/castle-cellar/CELLAR2_VaultUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":2338},{"w":960,"h":540,"bytes":7410},{"w":1600,"h":900,"bytes":16660}]},
+    {"name":"CELLAR2_WallClose","label":"Wall close","src":"img/castle-cellar/CELLAR2_WallClose.jpg","media":"sets-stills/castle-cellar/CELLAR2_WallClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9022},{"w":960,"h":540,"bytes":41426},{"w":1600,"h":900,"bytes":109364}]},
+    {"name":"CELLAR2_WestDoor","label":"West door","src":"img/castle-cellar/CELLAR2_WestDoor.jpg","media":"sets-stills/castle-cellar/CELLAR2_WestDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3598},{"w":960,"h":540,"bytes":10874},{"w":1600,"h":900,"bytes":22668}]},
+    {"name":"CELLAR2_Wine","label":"Wine","src":"img/castle-cellar/CELLAR2_Wine.jpg","media":"sets-stills/castle-cellar/CELLAR2_Wine","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6304},{"w":960,"h":540,"bytes":19616},{"w":1600,"h":900,"bytes":42554}]}
+   ],
+   "clips": [
+    {"title":"Past the tombs to the skull","src":"video/crypt.mp4","file":"crypt.mp4","bytes":9368558,"poster":{"src":"video/crypt.jpg","media":"sets-stills/castle-cellar/poster-crypt","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7988},{"w":960,"h":540,"bytes":22496},{"w":1600,"h":900,"bytes":43710}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "castle_cellar2.glb"
+  },
+  {
+   "id": "whitechapel-1888",
+   "slug": "whitechapel-1888",
+   "name": "Whitechapel, 1888",
+   "story": "Street and market",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry, with washing, coats and shop goods made from real cloth patterns.",
+   "description": "Dorset Street and Commercial Street on an autumn evening in 1888: wet cobbles and gas lamps, shop fronts, market stalls, a hansom cab, the arch into Miller's Court, Christ Church looming at the end of the street, and Big Ben glowing through the smog above the rooftops.",
+   "facts": [
+    {"label":"Streets","value":"Dorset Street, Commercial Street, Miller's Court"},
+    {"label":"Cameras","value":"12"},
+    {"label":"Looks","value":"Smoky dusk; foggy night"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/whitechapel-1888/hero.jpg","media":"sets-stills/whitechapel-1888/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9720},{"w":960,"h":540,"bytes":30646},{"w":1600,"h":900,"bytes":65810}]},
+    {"name":"dusk__WC2_Aerial","label":"Aerial, dusk","src":"img/whitechapel-1888/dusk__WC2_Aerial.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Aerial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7048},{"w":960,"h":540,"bytes":21048},{"w":1600,"h":900,"bytes":45108}]},
+    {"name":"dusk__WC2_Commercial","label":"Commercial, dusk","src":"img/whitechapel-1888/dusk__WC2_Commercial.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Commercial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9204},{"w":960,"h":540,"bytes":28004},{"w":1600,"h":900,"bytes":59330}]},
+    {"name":"dusk__WC2_Corner","label":"Corner, dusk","src":"img/whitechapel-1888/dusk__WC2_Corner.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Corner","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8816},{"w":960,"h":540,"bytes":28856},{"w":1600,"h":900,"bytes":61908}]},
+    {"name":"dusk__WC2_CourtIn","label":"Court in, dusk","src":"img/whitechapel-1888/dusk__WC2_CourtIn.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_CourtIn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10152},{"w":960,"h":540,"bytes":28196},{"w":1600,"h":900,"bytes":54314}]},
+    {"name":"dusk__WC2_Doorway","label":"Doorway, dusk","src":"img/whitechapel-1888/dusk__WC2_Doorway.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Doorway","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4802},{"w":960,"h":540,"bytes":14588},{"w":1600,"h":900,"bytes":27776}]},
+    {"name":"dusk__WC2_Dorset","label":"Dorset, dusk","src":"img/whitechapel-1888/dusk__WC2_Dorset.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Dorset","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8932},{"w":960,"h":540,"bytes":27736},{"w":1600,"h":900,"bytes":58544}]},
+    {"name":"dusk__WC2_DorsetEast","label":"Dorset east, dusk","src":"img/whitechapel-1888/dusk__WC2_DorsetEast.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_DorsetEast","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9720},{"w":960,"h":540,"bytes":30646},{"w":1600,"h":900,"bytes":65810}]},
+    {"name":"dusk__WC2_HighStreet","label":"High street, dusk","src":"img/whitechapel-1888/dusk__WC2_HighStreet.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_HighStreet","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10188},{"w":960,"h":540,"bytes":32130},{"w":1600,"h":900,"bytes":67480}]},
+    {"name":"dusk__WC2_Lamp","label":"Lamp, dusk","src":"img/whitechapel-1888/dusk__WC2_Lamp.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Lamp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14626},{"w":960,"h":540,"bytes":40878},{"w":1600,"h":900,"bytes":79398}]},
+    {"name":"dusk__WC2_MillersCourt","label":"Millers court, dusk","src":"img/whitechapel-1888/dusk__WC2_MillersCourt.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_MillersCourt","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10602},{"w":960,"h":540,"bytes":32608},{"w":1600,"h":900,"bytes":64530}]},
+    {"name":"dusk__WC2_Setts","label":"Setts, dusk","src":"img/whitechapel-1888/dusk__WC2_Setts.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Setts","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11086},{"w":960,"h":540,"bytes":31046},{"w":1600,"h":900,"bytes":61966}]},
+    {"name":"dusk__WC2_ShopWindow","label":"Shop window, dusk","src":"img/whitechapel-1888/dusk__WC2_ShopWindow.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_ShopWindow","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6246},{"w":960,"h":540,"bytes":15770},{"w":1600,"h":900,"bytes":30240}]},
+    {"name":"night__WC2_Aerial","label":"Aerial, night","src":"img/whitechapel-1888/night__WC2_Aerial.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Aerial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6504},{"w":960,"h":540,"bytes":21994},{"w":1600,"h":900,"bytes":48882}]},
+    {"name":"night__WC2_Commercial","label":"Commercial, night","src":"img/whitechapel-1888/night__WC2_Commercial.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Commercial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8676},{"w":960,"h":540,"bytes":26456},{"w":1600,"h":900,"bytes":56586}]},
+    {"name":"night__WC2_Corner","label":"Corner, night","src":"img/whitechapel-1888/night__WC2_Corner.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Corner","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9186},{"w":960,"h":540,"bytes":29134},{"w":1600,"h":900,"bytes":59488}]},
+    {"name":"night__WC2_CourtIn","label":"Court in, night","src":"img/whitechapel-1888/night__WC2_CourtIn.jpg","media":"sets-stills/whitechapel-1888/night__WC2_CourtIn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11852},{"w":960,"h":540,"bytes":32014},{"w":1600,"h":900,"bytes":60916}]},
+    {"name":"night__WC2_Doorway","label":"Doorway, night","src":"img/whitechapel-1888/night__WC2_Doorway.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Doorway","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5024},{"w":960,"h":540,"bytes":14562},{"w":1600,"h":900,"bytes":29982}]},
+    {"name":"night__WC2_Dorset","label":"Dorset, night","src":"img/whitechapel-1888/night__WC2_Dorset.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Dorset","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10502},{"w":960,"h":540,"bytes":33782},{"w":1600,"h":900,"bytes":69670}]},
+    {"name":"night__WC2_DorsetEast","label":"Dorset east, night","src":"img/whitechapel-1888/night__WC2_DorsetEast.jpg","media":"sets-stills/whitechapel-1888/night__WC2_DorsetEast","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10084},{"w":960,"h":540,"bytes":32964},{"w":1600,"h":900,"bytes":69392}]},
+    {"name":"night__WC2_HighStreet","label":"High street, night","src":"img/whitechapel-1888/night__WC2_HighStreet.jpg","media":"sets-stills/whitechapel-1888/night__WC2_HighStreet","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11982},{"w":960,"h":540,"bytes":40708},{"w":1600,"h":900,"bytes":88086}]},
+    {"name":"night__WC2_Lamp","label":"Lamp, night","src":"img/whitechapel-1888/night__WC2_Lamp.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Lamp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14086},{"w":960,"h":540,"bytes":38598},{"w":1600,"h":900,"bytes":75402}]},
+    {"name":"night__WC2_MillersCourt","label":"Millers court, night","src":"img/whitechapel-1888/night__WC2_MillersCourt.jpg","media":"sets-stills/whitechapel-1888/night__WC2_MillersCourt","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12972},{"w":960,"h":540,"bytes":38138},{"w":1600,"h":900,"bytes":76300}]},
+    {"name":"night__WC2_Setts","label":"Setts, night","src":"img/whitechapel-1888/night__WC2_Setts.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Setts","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14998},{"w":960,"h":540,"bytes":43982},{"w":1600,"h":900,"bytes":86658}]},
+    {"name":"night__WC2_ShopWindow","label":"Shop window, night","src":"img/whitechapel-1888/night__WC2_ShopWindow.jpg","media":"sets-stills/whitechapel-1888/night__WC2_ShopWindow","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7250},{"w":960,"h":540,"bytes":18026},{"w":1600,"h":900,"bytes":34100}]}
+   ],
+   "clips": [
+    {"title":"Up Dorset Street to the church","src":"video/street.mp4","file":"street.mp4","bytes":12095365,"poster":{"src":"video/street.jpg","media":"sets-stills/whitechapel-1888/poster-street","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10484},{"w":960,"h":540,"bytes":34230},{"w":1600,"h":900,"bytes":70352}]}},
+    {"title":"Under the arch, into the court","src":"video/court.mp4","file":"court.mp4","bytes":11054540,"poster":{"src":"video/court.jpg","media":"sets-stills/whitechapel-1888/poster-court","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12628},{"w":960,"h":540,"bytes":38194},{"w":1600,"h":900,"bytes":74702}]}}
+   ],
+   "credits": [
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": false,
+   "walk_file": "whitechapel2.glb"
+  },
+  {
+   "id": "ten-bells",
+   "slug": "ten-bells",
+   "name": "The Ten Bells",
+   "story": "Whitechapel, 1888 · Public house",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry.",
+   "description": "A Victorian public house on a wet night in 1888: a panelled mahogany bar with beer engines and spirit barrels, a mirrored back bar, etched and lettered windows, gas lamps, a pressed-tin ceiling, green tiles under patterned paper, marble tables, a piano, and sawdust on worn boards.",
+   "facts": [
+    {"label":"Size","value":"12 x 11 m"},
+    {"label":"Height","value":"4.2 m"},
+    {"label":"Triangles","value":"About 6.6 million, in four parts"},
+    {"label":"Cameras","value":"34"},
+    {"label":"Look","value":"Night, gaslight"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/ten-bells/hero.jpg","media":"sets-stills/ten-bells/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14360},{"w":960,"h":540,"bytes":42030},{"w":1600,"h":900,"bytes":84346}]},
+    {"name":"PUB2_BackBarClose","label":"Back bar close","src":"img/ten-bells/PUB2_BackBarClose.jpg","media":"sets-stills/ten-bells/PUB2_BackBarClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":18330},{"w":960,"h":540,"bytes":47070},{"w":1600,"h":900,"bytes":87804}]},
+    {"name":"PUB2_Bar","label":"Bar","src":"img/ten-bells/PUB2_Bar.jpg","media":"sets-stills/ten-bells/PUB2_Bar","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14360},{"w":960,"h":540,"bytes":42030},{"w":1600,"h":900,"bytes":84346}]},
+    {"name":"PUB2_BehindBar","label":"Behind bar","src":"img/ten-bells/PUB2_BehindBar.jpg","media":"sets-stills/ten-bells/PUB2_BehindBar","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13674},{"w":960,"h":540,"bytes":40462},{"w":1600,"h":900,"bytes":79388}]},
+    {"name":"PUB2_Bench","label":"Bench","src":"img/ten-bells/PUB2_Bench.jpg","media":"sets-stills/ten-bells/PUB2_Bench","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4252},{"w":960,"h":540,"bytes":14428},{"w":1600,"h":900,"bytes":36942}]},
+    {"name":"PUB2_Bracket","label":"Bracket","src":"img/ten-bells/PUB2_Bracket.jpg","media":"sets-stills/ten-bells/PUB2_Bracket","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9772},{"w":960,"h":540,"bytes":25616},{"w":1600,"h":900,"bytes":49364}]},
+    {"name":"PUB2_CeilingUp","label":"Ceiling up","src":"img/ten-bells/PUB2_CeilingUp.jpg","media":"sets-stills/ten-bells/PUB2_CeilingUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8804},{"w":960,"h":540,"bytes":25220},{"w":1600,"h":900,"bytes":51446}]},
+    {"name":"PUB2_ChairClose","label":"Chair close","src":"img/ten-bells/PUB2_ChairClose.jpg","media":"sets-stills/ten-bells/PUB2_ChairClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9630},{"w":960,"h":540,"bytes":30654},{"w":1600,"h":900,"bytes":68856}]},
+    {"name":"PUB2_CoatStand","label":"Coat stand","src":"img/ten-bells/PUB2_CoatStand.jpg","media":"sets-stills/ten-bells/PUB2_CoatStand","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5324},{"w":960,"h":540,"bytes":19968},{"w":1600,"h":900,"bytes":68876}]},
+    {"name":"PUB2_ColumnFoot","label":"Column foot","src":"img/ten-bells/PUB2_ColumnFoot.jpg","media":"sets-stills/ten-bells/PUB2_ColumnFoot","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6346},{"w":960,"h":540,"bytes":27232},{"w":1600,"h":900,"bytes":72160}]},
+    {"name":"PUB2_CorniceClose","label":"Cornice close","src":"img/ten-bells/PUB2_CorniceClose.jpg","media":"sets-stills/ten-bells/PUB2_CorniceClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3870},{"w":960,"h":540,"bytes":10504},{"w":1600,"h":900,"bytes":21772}]},
+    {"name":"PUB2_CounterFront","label":"Counter front","src":"img/ten-bells/PUB2_CounterFront.jpg","media":"sets-stills/ten-bells/PUB2_CounterFront","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5302},{"w":960,"h":540,"bytes":15676},{"w":1600,"h":900,"bytes":34226}]},
+    {"name":"PUB2_DadoClose","label":"Dado close","src":"img/ten-bells/PUB2_DadoClose.jpg","media":"sets-stills/ten-bells/PUB2_DadoClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6040},{"w":960,"h":540,"bytes":15568},{"w":1600,"h":900,"bytes":31378}]},
+    {"name":"PUB2_Door","label":"Door","src":"img/ten-bells/PUB2_Door.jpg","media":"sets-stills/ten-bells/PUB2_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13582},{"w":960,"h":540,"bytes":41402},{"w":1600,"h":900,"bytes":85020}]},
+    {"name":"PUB2_DoorClose","label":"Door close","src":"img/ten-bells/PUB2_DoorClose.jpg","media":"sets-stills/ten-bells/PUB2_DoorClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6732},{"w":960,"h":540,"bytes":16412},{"w":1600,"h":900,"bytes":32256}]},
+    {"name":"PUB2_FireClose","label":"Fire close","src":"img/ten-bells/PUB2_FireClose.jpg","media":"sets-stills/ten-bells/PUB2_FireClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12380},{"w":960,"h":540,"bytes":32838},{"w":1600,"h":900,"bytes":62284}]},
+    {"name":"PUB2_FloorRake","label":"Floor rake","src":"img/ten-bells/PUB2_FloorRake.jpg","media":"sets-stills/ten-bells/PUB2_FloorRake","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11026},{"w":960,"h":540,"bytes":34924},{"w":1600,"h":900,"bytes":74736}]},
+    {"name":"PUB2_FootRail","label":"Foot rail","src":"img/ten-bells/PUB2_FootRail.jpg","media":"sets-stills/ten-bells/PUB2_FootRail","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4846},{"w":960,"h":540,"bytes":18276},{"w":1600,"h":900,"bytes":47382}]},
+    {"name":"PUB2_Gasolier","label":"Gasolier","src":"img/ten-bells/PUB2_Gasolier.jpg","media":"sets-stills/ten-bells/PUB2_Gasolier","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8886},{"w":960,"h":540,"bytes":23696},{"w":1600,"h":900,"bytes":47514}]},
+    {"name":"PUB2_Hearth","label":"Hearth","src":"img/ten-bells/PUB2_Hearth.jpg","media":"sets-stills/ten-bells/PUB2_Hearth","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12548},{"w":960,"h":540,"bytes":37474},{"w":1600,"h":900,"bytes":78464}]},
+    {"name":"PUB2_MantelClose","label":"Mantel close","src":"img/ten-bells/PUB2_MantelClose.jpg","media":"sets-stills/ten-bells/PUB2_MantelClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9324},{"w":960,"h":540,"bytes":24234},{"w":1600,"h":900,"bytes":45564}]},
+    {"name":"PUB2_MirrorClose","label":"Mirror close","src":"img/ten-bells/PUB2_MirrorClose.jpg","media":"sets-stills/ten-bells/PUB2_MirrorClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11574},{"w":960,"h":540,"bytes":31022},{"w":1600,"h":900,"bytes":57304}]},
+    {"name":"PUB2_Overmantel","label":"Overmantel","src":"img/ten-bells/PUB2_Overmantel.jpg","media":"sets-stills/ten-bells/PUB2_Overmantel","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12546},{"w":960,"h":540,"bytes":37256},{"w":1600,"h":900,"bytes":72578}]},
+    {"name":"PUB2_Piano","label":"Piano","src":"img/ten-bells/PUB2_Piano.jpg","media":"sets-stills/ten-bells/PUB2_Piano","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9152},{"w":960,"h":540,"bytes":28348},{"w":1600,"h":900,"bytes":60506}]},
+    {"name":"PUB2_Prints","label":"Prints","src":"img/ten-bells/PUB2_Prints.jpg","media":"sets-stills/ten-bells/PUB2_Prints","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8792},{"w":960,"h":540,"bytes":24596},{"w":1600,"h":900,"bytes":62938}]},
+    {"name":"PUB2_PumpClose","label":"Pump close","src":"img/ten-bells/PUB2_PumpClose.jpg","media":"sets-stills/ten-bells/PUB2_PumpClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12164},{"w":960,"h":540,"bytes":33252},{"w":1600,"h":900,"bytes":63130}]},
+    {"name":"PUB2_Sawdust","label":"Sawdust","src":"img/ten-bells/PUB2_Sawdust.jpg","media":"sets-stills/ten-bells/PUB2_Sawdust","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8188},{"w":960,"h":540,"bytes":30810},{"w":1600,"h":900,"bytes":74736}]},
+    {"name":"PUB2_Settle","label":"Settle","src":"img/ten-bells/PUB2_Settle.jpg","media":"sets-stills/ten-bells/PUB2_Settle","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7130},{"w":960,"h":540,"bytes":21804},{"w":1600,"h":900,"bytes":45732}]},
+    {"name":"PUB2_SnobScreen","label":"Snob screen","src":"img/ten-bells/PUB2_SnobScreen.jpg","media":"sets-stills/ten-bells/PUB2_SnobScreen","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14946},{"w":960,"h":540,"bytes":39646},{"w":1600,"h":900,"bytes":76358}]},
+    {"name":"PUB2_Stillage","label":"Stillage","src":"img/ten-bells/PUB2_Stillage.jpg","media":"sets-stills/ten-bells/PUB2_Stillage","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6588},{"w":960,"h":540,"bytes":18124},{"w":1600,"h":900,"bytes":35472}]},
+    {"name":"PUB2_TableClose","label":"Table close","src":"img/ten-bells/PUB2_TableClose.jpg","media":"sets-stills/ten-bells/PUB2_TableClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7968},{"w":960,"h":540,"bytes":22048},{"w":1600,"h":900,"bytes":45378}]},
+    {"name":"PUB2_Till","label":"Till","src":"img/ten-bells/PUB2_Till.jpg","media":"sets-stills/ten-bells/PUB2_Till","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8502},{"w":960,"h":540,"bytes":22790},{"w":1600,"h":900,"bytes":44710}]},
+    {"name":"PUB2_UnderCounter","label":"Under counter","src":"img/ten-bells/PUB2_UnderCounter.jpg","media":"sets-stills/ten-bells/PUB2_UnderCounter","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6216},{"w":960,"h":540,"bytes":16020},{"w":1600,"h":900,"bytes":31834}]},
+    {"name":"PUB2_WindowClose","label":"Window close","src":"img/ten-bells/PUB2_WindowClose.jpg","media":"sets-stills/ten-bells/PUB2_WindowClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12636},{"w":960,"h":540,"bytes":33848},{"w":1600,"h":900,"bytes":62758}]},
+    {"name":"PUB2_WindowLetters","label":"Window letters","src":"img/ten-bells/PUB2_WindowLetters.jpg","media":"sets-stills/ten-bells/PUB2_WindowLetters","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8130},{"w":960,"h":540,"bytes":26176},{"w":1600,"h":900,"bytes":60750}]}
+   ],
+   "clips": [
+    {"title":"In from the street door, up to the bar","src":"video/pub.mp4","file":"pub.mp4","bytes":14676978,"poster":{"src":"video/pub.jpg","media":"sets-stills/ten-bells/poster-pub","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12832},{"w":960,"h":540,"bytes":38698},{"w":1600,"h":900,"bytes":76066}]}}
+   ],
+   "credits": [
+    "All geometry, materials and artwork were made in code for this set; no generated prop models are used."
+   ],
+   "share_alike": false,
+   "walk_file": "ten_bells2.glb"
+  },
+  {
+   "id": "millers-court",
+   "slug": "millers-court",
+   "name": "13 Miller's Court",
+   "story": "Whitechapel, 1888",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry: bed, clothes and windows all made new.",
+   "description": "One small rented room: an iron bedstead, a table and chairs, a coal grate, a pine cupboard, a washstand with jug and bowl, and two patched windows onto the court.",
+   "facts": [
+    {"label":"Cameras","value":"11"},
+    {"label":"Look","value":"Night, firelight"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/millers-court/hero.jpg","media":"sets-stills/millers-court/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10742},{"w":960,"h":540,"bytes":29862},{"w":1600,"h":900,"bytes":60700}]},
+    {"name":"MILLERS2_Bed","label":"Bed","src":"img/millers-court/MILLERS2_Bed.jpg","media":"sets-stills/millers-court/MILLERS2_Bed","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7888},{"w":960,"h":540,"bytes":22798},{"w":1600,"h":900,"bytes":46824}]},
+    {"name":"MILLERS2_Corner","label":"Corner","src":"img/millers-court/MILLERS2_Corner.jpg","media":"sets-stills/millers-court/MILLERS2_Corner","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10288},{"w":960,"h":540,"bytes":27832},{"w":1600,"h":900,"bytes":54760}]},
+    {"name":"MILLERS2_Door","label":"Door","src":"img/millers-court/MILLERS2_Door.jpg","media":"sets-stills/millers-court/MILLERS2_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10742},{"w":960,"h":540,"bytes":29862},{"w":1600,"h":900,"bytes":60700}]},
+    {"name":"MILLERS2_DoorWall","label":"Door wall","src":"img/millers-court/MILLERS2_DoorWall.jpg","media":"sets-stills/millers-court/MILLERS2_DoorWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9112},{"w":960,"h":540,"bytes":25090},{"w":1600,"h":900,"bytes":48902}]},
+    {"name":"MILLERS2_Fireplace","label":"Fireplace","src":"img/millers-court/MILLERS2_Fireplace.jpg","media":"sets-stills/millers-court/MILLERS2_Fireplace","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11122},{"w":960,"h":540,"bytes":31242},{"w":1600,"h":900,"bytes":62936}]},
+    {"name":"MILLERS2_Hearth","label":"Hearth","src":"img/millers-court/MILLERS2_Hearth.jpg","media":"sets-stills/millers-court/MILLERS2_Hearth","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12832},{"w":960,"h":540,"bytes":35928},{"w":1600,"h":900,"bytes":71922}]},
+    {"name":"MILLERS2_PaperTorn","label":"Paper torn","src":"img/millers-court/MILLERS2_PaperTorn.jpg","media":"sets-stills/millers-court/MILLERS2_PaperTorn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7628},{"w":960,"h":540,"bytes":21294},{"w":1600,"h":900,"bytes":43818}]},
+    {"name":"MILLERS2_SmallWindow","label":"Small window","src":"img/millers-court/MILLERS2_SmallWindow.jpg","media":"sets-stills/millers-court/MILLERS2_SmallWindow","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6764},{"w":960,"h":540,"bytes":20336},{"w":1600,"h":900,"bytes":40774}]},
+    {"name":"MILLERS2_Table","label":"Table","src":"img/millers-court/MILLERS2_Table.jpg","media":"sets-stills/millers-court/MILLERS2_Table","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10480},{"w":960,"h":540,"bytes":26484},{"w":1600,"h":900,"bytes":52298}]},
+    {"name":"MILLERS2_Window","label":"Window","src":"img/millers-court/MILLERS2_Window.jpg","media":"sets-stills/millers-court/MILLERS2_Window","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10786},{"w":960,"h":540,"bytes":29136},{"w":1600,"h":900,"bytes":57860}]}
+   ],
+   "clips": [
+    {"title":"In at the door, towards the fire","src":"video/millers.mp4","file":"millers.mp4","bytes":8776471,"poster":{"src":"video/millers.jpg","media":"sets-stills/millers-court/poster-millers","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11020},{"w":960,"h":540,"bytes":30640},{"w":1600,"h":900,"bytes":59464}]}}
+   ],
+   "credits": [
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": false,
+   "walk_file": "millers_court2.glb"
+  },
+  {
+   "id": "leman-street",
+   "slug": "leman-street",
+   "name": "Leman Street Police Station",
+   "story": "Whitechapel, 1888",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry.",
+   "description": "H Division's police station at night: a panelled oak charge desk with its open charge book, a wall of pigeonholes, police bills about the murders, capes and helmets on their pegs, a prisoners' bench, and a cold passage of iron cell doors.",
+   "facts": [
+    {"label":"Rooms","value":"Charge room, cell passage, one open cell"},
+    {"label":"Cameras","value":"18"},
+    {"label":"Look","value":"Night, gaslight"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/leman-street/hero.jpg","media":"sets-stills/leman-street/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9940},{"w":960,"h":540,"bytes":28134},{"w":1600,"h":900,"bytes":58484}]},
+    {"name":"LEMAN2_BehindDesk","label":"Behind desk","src":"img/leman-street/LEMAN2_BehindDesk.jpg","media":"sets-stills/leman-street/LEMAN2_BehindDesk","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10612},{"w":960,"h":540,"bytes":29444},{"w":1600,"h":900,"bytes":58604}]},
+    {"name":"LEMAN2_Bench","label":"Bench","src":"img/leman-street/LEMAN2_Bench.jpg","media":"sets-stills/leman-street/LEMAN2_Bench","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5916},{"w":960,"h":540,"bytes":17160},{"w":1600,"h":900,"bytes":35382}]},
+    {"name":"LEMAN2_CellBed","label":"Cell bed","src":"img/leman-street/LEMAN2_CellBed.jpg","media":"sets-stills/leman-street/LEMAN2_CellBed","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3088},{"w":960,"h":540,"bytes":9800},{"w":1600,"h":900,"bytes":20680}]},
+    {"name":"LEMAN2_CellIn","label":"Cell in","src":"img/leman-street/LEMAN2_CellIn.jpg","media":"sets-stills/leman-street/LEMAN2_CellIn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4882},{"w":960,"h":540,"bytes":13620},{"w":1600,"h":900,"bytes":27006}]},
+    {"name":"LEMAN2_Cells","label":"Cells","src":"img/leman-street/LEMAN2_Cells.jpg","media":"sets-stills/leman-street/LEMAN2_Cells","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10388},{"w":960,"h":540,"bytes":30008},{"w":1600,"h":900,"bytes":60366}]},
+    {"name":"LEMAN2_ChargeBook","label":"Charge book","src":"img/leman-street/LEMAN2_ChargeBook.jpg","media":"sets-stills/leman-street/LEMAN2_ChargeBook","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13908},{"w":960,"h":540,"bytes":39586},{"w":1600,"h":900,"bytes":76704}]},
+    {"name":"LEMAN2_Dado","label":"Dado","src":"img/leman-street/LEMAN2_Dado.jpg","media":"sets-stills/leman-street/LEMAN2_Dado","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7236},{"w":960,"h":540,"bytes":19796},{"w":1600,"h":900,"bytes":38692}]},
+    {"name":"LEMAN2_Desk","label":"Desk","src":"img/leman-street/LEMAN2_Desk.jpg","media":"sets-stills/leman-street/LEMAN2_Desk","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9410},{"w":960,"h":540,"bytes":26338},{"w":1600,"h":900,"bytes":53920}]},
+    {"name":"LEMAN2_Doorway","label":"Doorway","src":"img/leman-street/LEMAN2_Doorway.jpg","media":"sets-stills/leman-street/LEMAN2_Doorway","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5124},{"w":960,"h":540,"bytes":14254},{"w":1600,"h":900,"bytes":28654}]},
+    {"name":"LEMAN2_EastWall","label":"East wall","src":"img/leman-street/LEMAN2_EastWall.jpg","media":"sets-stills/leman-street/LEMAN2_EastWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12212},{"w":960,"h":540,"bytes":32308},{"w":1600,"h":900,"bytes":62862}]},
+    {"name":"LEMAN2_Entrance","label":"Entrance","src":"img/leman-street/LEMAN2_Entrance.jpg","media":"sets-stills/leman-street/LEMAN2_Entrance","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9940},{"w":960,"h":540,"bytes":28134},{"w":1600,"h":900,"bytes":58484}]},
+    {"name":"LEMAN2_InCell","label":"In cell","src":"img/leman-street/LEMAN2_InCell.jpg","media":"sets-stills/leman-street/LEMAN2_InCell","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3610},{"w":960,"h":540,"bytes":10868},{"w":1600,"h":900,"bytes":23354}]},
+    {"name":"LEMAN2_NorthWall","label":"North wall","src":"img/leman-street/LEMAN2_NorthWall.jpg","media":"sets-stills/leman-street/LEMAN2_NorthWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6638},{"w":960,"h":540,"bytes":18626},{"w":1600,"h":900,"bytes":38688}]},
+    {"name":"LEMAN2_NoticeBoard","label":"Notice board","src":"img/leman-street/LEMAN2_NoticeBoard.jpg","media":"sets-stills/leman-street/LEMAN2_NoticeBoard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":15110},{"w":960,"h":540,"bytes":48298},{"w":1600,"h":900,"bytes":101884}]},
+    {"name":"LEMAN2_PassageEnd","label":"Passage end","src":"img/leman-street/LEMAN2_PassageEnd.jpg","media":"sets-stills/leman-street/LEMAN2_PassageEnd","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10186},{"w":960,"h":540,"bytes":29542},{"w":1600,"h":900,"bytes":56962}]},
+    {"name":"LEMAN2_Pegs","label":"Pegs","src":"img/leman-street/LEMAN2_Pegs.jpg","media":"sets-stills/leman-street/LEMAN2_Pegs","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5304},{"w":960,"h":540,"bytes":13368},{"w":1600,"h":900,"bytes":26786}]},
+    {"name":"LEMAN2_Pendant","label":"Pendant","src":"img/leman-street/LEMAN2_Pendant.jpg","media":"sets-stills/leman-street/LEMAN2_Pendant","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5688},{"w":960,"h":540,"bytes":15720},{"w":1600,"h":900,"bytes":31436}]},
+    {"name":"LEMAN2_StreetWall","label":"Street wall","src":"img/leman-street/LEMAN2_StreetWall.jpg","media":"sets-stills/leman-street/LEMAN2_StreetWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9324},{"w":960,"h":540,"bytes":25212},{"w":1600,"h":900,"bytes":50992}]}
+   ],
+   "clips": [
+    {"title":"From the charge desk to the cells","src":"video/station.mp4","file":"station.mp4","bytes":8531299,"poster":{"src":"video/station.jpg","media":"sets-stills/leman-street/poster-station","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10150},{"w":960,"h":540,"bytes":28278},{"w":1600,"h":900,"bytes":55398}]}}
+   ],
+   "credits": [
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": false,
+   "walk_file": "leman_street2.glb"
+  },
+  {
+   "id": "whitechapel-lab",
+   "slug": "whitechapel-lab",
+   "name": "The Underground Laboratory",
+   "story": "Whitechapel, 1888 · Beneath Dorset Street",
+   "status": "New",
+   "note": "Refined 17 December 2026. The fly-through is still rendering. The walkable version is dark, and lets you stand on the culvert water.",
+   "description": "The plague doctor's hidden surgery under Dorset Street, 1888, entered through a boarded shop at No. 27 beside the Miller's Court arch. A stair drops to low barrel vaults of London stock brick gone brown and black, limewash flaking above green, salt-white damp. An operating slab waits under a gas pendant, instruments laid out in rows on linen, the beaked mask and waxed coat on their hooks; through the arches, specimen jars with hand-written labels, a skeleton on a stand, a cell with a grille and straw, and a brick furnace glowing in the corner. At the west end an iron gate leads down to an old sewer culvert of black standing water, lit by one cold shaft through the gully grate from Miller's Court above.",
+   "facts": [
+    {"label":"Way in","value":"A boarded shop at No. 27 Dorset Street, beside the Miller's Court arch"},
+    {"label":"Rooms","value":"Stair, passage, surgery, specimen bay, cell, furnace, culvert"},
+    {"label":"Cameras","value":"12"},
+    {"label":"Look","value":"Night: warm gaslight in pools, furnace glow, one cold shaft in the culvert"},
+    {"label":"Walk","value":"Starts on the pavement before No. 27, facing the open street door"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/whitechapel-lab/hero.jpg","media":"sets-stills/whitechapel-lab/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14814},{"w":960,"h":540,"bytes":46446},{"w":1600,"h":900,"bytes":96808}]},
+    {"name":"WLAB2_Cell","label":"Cell","src":"img/whitechapel-lab/WLAB2_Cell.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Cell","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9736},{"w":960,"h":540,"bytes":30112},{"w":1600,"h":900,"bytes":64386}]},
+    {"name":"WLAB2_Culvert","label":"Culvert","src":"img/whitechapel-lab/WLAB2_Culvert.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Culvert","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7532},{"w":960,"h":540,"bytes":24368},{"w":1600,"h":900,"bytes":53084}]},
+    {"name":"WLAB2_CulvertBack","label":"Culvert back","src":"img/whitechapel-lab/WLAB2_CulvertBack.jpg","media":"sets-stills/whitechapel-lab/WLAB2_CulvertBack","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3916},{"w":960,"h":540,"bytes":13618},{"w":1600,"h":900,"bytes":31148}]},
+    {"name":"WLAB2_Furnace","label":"Furnace","src":"img/whitechapel-lab/WLAB2_Furnace.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Furnace","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11322},{"w":960,"h":540,"bytes":35104},{"w":1600,"h":900,"bytes":72338}]},
+    {"name":"WLAB2_Instruments","label":"Instruments","src":"img/whitechapel-lab/WLAB2_Instruments.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Instruments","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16030},{"w":960,"h":540,"bytes":48854},{"w":1600,"h":900,"bytes":106474}]},
+    {"name":"WLAB2_Passage","label":"Passage","src":"img/whitechapel-lab/WLAB2_Passage.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Passage","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8586},{"w":960,"h":540,"bytes":25870},{"w":1600,"h":900,"bytes":55548}]},
+    {"name":"WLAB2_Slab","label":"Slab","src":"img/whitechapel-lab/WLAB2_Slab.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Slab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12286},{"w":960,"h":540,"bytes":34462},{"w":1600,"h":900,"bytes":68744}]},
+    {"name":"WLAB2_Specimens","label":"Specimens","src":"img/whitechapel-lab/WLAB2_Specimens.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Specimens","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14302},{"w":960,"h":540,"bytes":39242},{"w":1600,"h":900,"bytes":75568}]},
+    {"name":"WLAB2_StairDown","label":"Stair down","src":"img/whitechapel-lab/WLAB2_StairDown.jpg","media":"sets-stills/whitechapel-lab/WLAB2_StairDown","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5698},{"w":960,"h":540,"bytes":18724},{"w":1600,"h":900,"bytes":41178}]},
+    {"name":"WLAB2_StreetDoor","label":"Street door","src":"img/whitechapel-lab/WLAB2_StreetDoor.jpg","media":"sets-stills/whitechapel-lab/WLAB2_StreetDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8780},{"w":960,"h":540,"bytes":25484},{"w":1600,"h":900,"bytes":50334}]},
+    {"name":"WLAB2_Surgery","label":"Surgery","src":"img/whitechapel-lab/WLAB2_Surgery.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Surgery","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14814},{"w":960,"h":540,"bytes":46446},{"w":1600,"h":900,"bytes":96808}]},
+    {"name":"WLAB2_SurgeryEast","label":"Surgery east","src":"img/whitechapel-lab/WLAB2_SurgeryEast.jpg","media":"sets-stills/whitechapel-lab/WLAB2_SurgeryEast","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17244},{"w":960,"h":540,"bytes":55112},{"w":1600,"h":900,"bytes":112250}]}
+   ],
+   "clips": [
+    {"title":"From the street door down to the culvert","pending":true,"poster":{"src":"img/whitechapel-lab/WLAB2_StreetDoor.jpg","media":"sets-stills/whitechapel-lab/WLAB2_StreetDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8780},{"w":960,"h":540,"bytes":25484},{"w":1600,"h":900,"bytes":50334}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "whitechapel_lab2.glb"
+  },
+  {
+   "id": "sector-4",
+   "slug": "sector-4",
+   "name": "Sector 4, INT-04 Containment",
+   "story": "SCP Foundation · Site-19",
+   "status": "Finished",
+   "note": "Refined to film quality: live camera feeds on every screen, new lighting, and SCP-049 remade.",
+   "description": "An interview chamber behind an observation window, with SCP-049 seated at the table; a control booth of monitors and consoles, corridors and a checkpoint, a medical bay door, a break room and the case supervisor's office.",
+   "facts": [
+    {"label":"Look","value":"Cold overhead light on concrete and steel"}
+   ],
+   "images": [
+    {"name":"hero","label":"Hero","src":"img/sector-4/hero.jpg","media":"sets-stills/sector-4/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7892},{"w":960,"h":540,"bytes":19988},{"w":1600,"h":900,"bytes":37862}]},
+    {"name":"049_Close","label":"049 close","src":"img/sector-4/049_Close.jpg","media":"sets-stills/sector-4/049_Close","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5784},{"w":960,"h":540,"bytes":18106},{"w":1600,"h":900,"bytes":47958}]},
+    {"name":"049_Interviewer","label":"049 interviewer","src":"img/sector-4/049_Interviewer.jpg","media":"sets-stills/sector-4/049_Interviewer","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7892},{"w":960,"h":540,"bytes":19988},{"w":1600,"h":900,"bytes":37862}]},
+    {"name":"049_Wide","label":"049 wide","src":"img/sector-4/049_Wide.jpg","media":"sets-stills/sector-4/049_Wide","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9956},{"w":960,"h":540,"bytes":26950},{"w":1600,"h":900,"bytes":50970}]},
+    {"name":"Booth","label":"Booth","src":"img/sector-4/Booth.jpg","media":"sets-stills/sector-4/Booth","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9782},{"w":960,"h":540,"bytes":25168},{"w":1600,"h":900,"bytes":47374}]},
+    {"name":"Break_Door","label":"Break door","src":"img/sector-4/Break_Door.jpg","media":"sets-stills/sector-4/Break_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6726},{"w":960,"h":540,"bytes":19910},{"w":1600,"h":900,"bytes":40290}]},
+    {"name":"Break_Vending","label":"Break vending","src":"img/sector-4/Break_Vending.jpg","media":"sets-stills/sector-4/Break_Vending","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":22086},{"w":960,"h":540,"bytes":66312},{"w":1600,"h":900,"bytes":128392}]},
+    {"name":"Break_Wide","label":"Break wide","src":"img/sector-4/Break_Wide.jpg","media":"sets-stills/sector-4/Break_Wide","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17046},{"w":960,"h":540,"bytes":59744},{"w":1600,"h":900,"bytes":125140}]},
+    {"name":"Checkpoint","label":"Checkpoint","src":"img/sector-4/Checkpoint.jpg","media":"sets-stills/sector-4/Checkpoint","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6730},{"w":960,"h":540,"bytes":14982},{"w":1600,"h":900,"bytes":27486}]},
+    {"name":"Close_Ceiling","label":"Close ceiling","src":"img/sector-4/Close_Ceiling.jpg","media":"sets-stills/sector-4/Close_Ceiling","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4562},{"w":960,"h":540,"bytes":11798},{"w":1600,"h":900,"bytes":23480}]},
+    {"name":"Close_Door","label":"Close door","src":"img/sector-4/Close_Door.jpg","media":"sets-stills/sector-4/Close_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5660},{"w":960,"h":540,"bytes":14170},{"w":1600,"h":900,"bytes":26198}]},
+    {"name":"Close_Intercom","label":"Close intercom","src":"img/sector-4/Close_Intercom.jpg","media":"sets-stills/sector-4/Close_Intercom","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4682},{"w":960,"h":540,"bytes":12918},{"w":1600,"h":900,"bytes":25454}]},
+    {"name":"Close_Table","label":"Close table","src":"img/sector-4/Close_Table.jpg","media":"sets-stills/sector-4/Close_Table","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9776},{"w":960,"h":540,"bytes":24898},{"w":1600,"h":900,"bytes":49672}]},
+    {"name":"Corner_High","label":"Corner high","src":"img/sector-4/Corner_High.jpg","media":"sets-stills/sector-4/Corner_High","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9526},{"w":960,"h":540,"bytes":26550},{"w":1600,"h":900,"bytes":55114}]},
+    {"name":"Detail_BoothIn","label":"Detail booth in","src":"img/sector-4/Detail_BoothIn.jpg","media":"sets-stills/sector-4/Detail_BoothIn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10476},{"w":960,"h":540,"bytes":28894},{"w":1600,"h":900,"bytes":56750}]},
+    {"name":"Detail_Console","label":"Detail console","src":"img/sector-4/Detail_Console.jpg","media":"sets-stills/sector-4/Detail_Console","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7920},{"w":960,"h":540,"bytes":19858},{"w":1600,"h":900,"bytes":37782}]},
+    {"name":"Detail_Keypad","label":"Detail keypad","src":"img/sector-4/Detail_Keypad.jpg","media":"sets-stills/sector-4/Detail_Keypad","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3142},{"w":960,"h":540,"bytes":7726},{"w":1600,"h":900,"bytes":14648}]},
+    {"name":"Detail_Medical","label":"Detail medical","src":"img/sector-4/Detail_Medical.jpg","media":"sets-stills/sector-4/Detail_Medical","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8028},{"w":960,"h":540,"bytes":20834},{"w":1600,"h":900,"bytes":39884}]},
+    {"name":"Elev_East","label":"Elev east","src":"img/sector-4/Elev_East.jpg","media":"sets-stills/sector-4/Elev_East","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6288},{"w":960,"h":540,"bytes":15884},{"w":1600,"h":900,"bytes":30044}]},
+    {"name":"Elev_North","label":"Elev north","src":"img/sector-4/Elev_North.jpg","media":"sets-stills/sector-4/Elev_North","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8828},{"w":960,"h":540,"bytes":21342},{"w":1600,"h":900,"bytes":39342}]},
+    {"name":"Elev_South","label":"Elev south","src":"img/sector-4/Elev_South.jpg","media":"sets-stills/sector-4/Elev_South","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5756},{"w":960,"h":540,"bytes":14626},{"w":1600,"h":900,"bytes":27166}]},
+    {"name":"Elev_West","label":"Elev west","src":"img/sector-4/Elev_West.jpg","media":"sets-stills/sector-4/Elev_West","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6040},{"w":960,"h":540,"bytes":15184},{"w":1600,"h":900,"bytes":28214}]},
+    {"name":"FEED_BOOTH","label":"Feed booth","src":"img/sector-4/FEED_BOOTH.jpg","media":"sets-stills/sector-4/FEED_BOOTH","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8694},{"w":960,"h":540,"bytes":22768},{"w":1600,"h":900,"bytes":43170}]},
+    {"name":"FEED_BREAK","label":"Feed break","src":"img/sector-4/FEED_BREAK.jpg","media":"sets-stills/sector-4/FEED_BREAK","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16260},{"w":960,"h":540,"bytes":57190},{"w":1600,"h":900,"bytes":122272}]},
+    {"name":"FEED_CHECKPOINT","label":"Feed checkpoint","src":"img/sector-4/FEED_CHECKPOINT.jpg","media":"sets-stills/sector-4/FEED_CHECKPOINT","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6088},{"w":960,"h":540,"bytes":17448},{"w":1600,"h":900,"bytes":34762}]},
+    {"name":"FEED_HALL_DOOR","label":"Feed hall door","src":"img/sector-4/FEED_HALL_DOOR.jpg","media":"sets-stills/sector-4/FEED_HALL_DOOR","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8932},{"w":960,"h":540,"bytes":23160},{"w":1600,"h":900,"bytes":44800}]},
+    {"name":"FEED_HALL_EAST","label":"Feed hall east","src":"img/sector-4/FEED_HALL_EAST.jpg","media":"sets-stills/sector-4/FEED_HALL_EAST","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7246},{"w":960,"h":540,"bytes":19596},{"w":1600,"h":900,"bytes":37956}]},
+    {"name":"FEED_HALL_WEST","label":"Feed hall west","src":"img/sector-4/FEED_HALL_WEST.jpg","media":"sets-stills/sector-4/FEED_HALL_WEST","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4558},{"w":960,"h":540,"bytes":12204},{"w":1600,"h":900,"bytes":24482}]},
+    {"name":"FEED_INT04_DOOR","label":"Feed int04 door","src":"img/sector-4/FEED_INT04_DOOR.jpg","media":"sets-stills/sector-4/FEED_INT04_DOOR","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9388},{"w":960,"h":540,"bytes":25530},{"w":1600,"h":900,"bytes":49648}]},
+    {"name":"FEED_INT04_NE","label":"Feed int04 ne","src":"img/sector-4/FEED_INT04_NE.jpg","media":"sets-stills/sector-4/FEED_INT04_NE","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8296},{"w":960,"h":540,"bytes":23462},{"w":1600,"h":900,"bytes":47144}]},
+    {"name":"FEED_INT04_SW","label":"Feed int04 sw","src":"img/sector-4/FEED_INT04_SW.jpg","media":"sets-stills/sector-4/FEED_INT04_SW","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9936},{"w":960,"h":540,"bytes":27208},{"w":1600,"h":900,"bytes":55204}]},
+    {"name":"FEED_INT04_TABLE","label":"Feed int04 table","src":"img/sector-4/FEED_INT04_TABLE.jpg","media":"sets-stills/sector-4/FEED_INT04_TABLE","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7638},{"w":960,"h":540,"bytes":26288},{"w":1600,"h":900,"bytes":59106}]},
+    {"name":"FEED_OBSERVATION","label":"Feed observation","src":"img/sector-4/FEED_OBSERVATION.jpg","media":"sets-stills/sector-4/FEED_OBSERVATION","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8630},{"w":960,"h":540,"bytes":22880},{"w":1600,"h":900,"bytes":45000}]},
+    {"name":"FEED_OFFICE","label":"Feed office","src":"img/sector-4/FEED_OFFICE.jpg","media":"sets-stills/sector-4/FEED_OFFICE","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10572},{"w":960,"h":540,"bytes":28006},{"w":1600,"h":900,"bytes":55628}]},
+    {"name":"Fine_Desk","label":"Fine desk","src":"img/sector-4/Fine_Desk.jpg","media":"sets-stills/sector-4/Fine_Desk","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14112},{"w":960,"h":540,"bytes":37810},{"w":1600,"h":900,"bytes":69774}]},
+    {"name":"Fine_Frames","label":"Fine frames","src":"img/sector-4/Fine_Frames.jpg","media":"sets-stills/sector-4/Fine_Frames","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4422},{"w":960,"h":540,"bytes":12094},{"w":1600,"h":900,"bytes":24538}]},
+    {"name":"Fine_Notices","label":"Fine notices","src":"img/sector-4/Fine_Notices.jpg","media":"sets-stills/sector-4/Fine_Notices","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":28208},{"w":960,"h":540,"bytes":87090},{"w":1600,"h":900,"bytes":171704}]},
+    {"name":"Fine_Placard","label":"Fine placard","src":"img/sector-4/Fine_Placard.jpg","media":"sets-stills/sector-4/Fine_Placard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4032},{"w":960,"h":540,"bytes":8526},{"w":1600,"h":900,"bytes":15280}]},
+    {"name":"Fine_Shelf","label":"Fine shelf","src":"img/sector-4/Fine_Shelf.jpg","media":"sets-stills/sector-4/Fine_Shelf","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12194},{"w":960,"h":540,"bytes":33824},{"w":1600,"h":900,"bytes":64648}]},
+    {"name":"Hall_Door","label":"Hall door","src":"img/sector-4/Hall_Door.jpg","media":"sets-stills/sector-4/Hall_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7690},{"w":960,"h":540,"bytes":19956},{"w":1600,"h":900,"bytes":37492}]},
+    {"name":"Hall_East","label":"Hall east","src":"img/sector-4/Hall_East.jpg","media":"sets-stills/sector-4/Hall_East","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6860},{"w":960,"h":540,"bytes":17270},{"w":1600,"h":900,"bytes":31592}]},
+    {"name":"Hall_Long","label":"Hall long","src":"img/sector-4/Hall_Long.jpg","media":"sets-stills/sector-4/Hall_Long","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5810},{"w":960,"h":540,"bytes":14812},{"w":1600,"h":900,"bytes":28442}]},
+    {"name":"Hall_West","label":"Hall west","src":"img/sector-4/Hall_West.jpg","media":"sets-stills/sector-4/Hall_West","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5342},{"w":960,"h":540,"bytes":14384},{"w":1600,"h":900,"bytes":27436}]},
+    {"name":"Hero_Door","label":"Hero door","src":"img/sector-4/Hero_Door.jpg","media":"sets-stills/sector-4/Hero_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8130},{"w":960,"h":540,"bytes":21692},{"w":1600,"h":900,"bytes":43178}]},
+    {"name":"Hero_Interviewer","label":"Hero interviewer","src":"img/sector-4/Hero_Interviewer.jpg","media":"sets-stills/sector-4/Hero_Interviewer","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9368},{"w":960,"h":540,"bytes":24830},{"w":1600,"h":900,"bytes":47748}]},
+    {"name":"Ops_Wide","label":"Ops wide","src":"img/sector-4/Ops_Wide.jpg","media":"sets-stills/sector-4/Ops_Wide","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9314},{"w":960,"h":540,"bytes":24506},{"w":1600,"h":900,"bytes":46508}]},
+    {"name":"Ops_Window","label":"Ops window","src":"img/sector-4/Ops_Window.jpg","media":"sets-stills/sector-4/Ops_Window","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7096},{"w":960,"h":540,"bytes":17474},{"w":1600,"h":900,"bytes":33110}]},
+    {"name":"Props_Break","label":"Props break","src":"img/sector-4/Props_Break.jpg","media":"sets-stills/sector-4/Props_Break","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":22396},{"w":960,"h":540,"bytes":70512},{"w":1600,"h":900,"bytes":139554}]},
+    {"name":"Props_Kitchen2","label":"Props kitchen2","src":"img/sector-4/Props_Kitchen2.jpg","media":"sets-stills/sector-4/Props_Kitchen2","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13210},{"w":960,"h":540,"bytes":38942},{"w":1600,"h":900,"bytes":76088}]},
+    {"name":"Props_Kitchen","label":"Props kitchen","src":"img/sector-4/Props_Kitchen.jpg","media":"sets-stills/sector-4/Props_Kitchen","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10824},{"w":960,"h":540,"bytes":32872},{"w":1600,"h":900,"bytes":65504}]},
+    {"name":"Props_Ops","label":"Props ops","src":"img/sector-4/Props_Ops.jpg","media":"sets-stills/sector-4/Props_Ops","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6990},{"w":960,"h":540,"bytes":18970},{"w":1600,"h":900,"bytes":37580}]},
+    {"name":"Props_Phone","label":"Props phone","src":"img/sector-4/Props_Phone.jpg","media":"sets-stills/sector-4/Props_Phone","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6032},{"w":960,"h":540,"bytes":15228},{"w":1600,"h":900,"bytes":27638}]},
+    {"name":"Props_Racks","label":"Props racks","src":"img/sector-4/Props_Racks.jpg","media":"sets-stills/sector-4/Props_Racks","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5602},{"w":960,"h":540,"bytes":23628},{"w":1600,"h":900,"bytes":53664}]},
+    {"name":"Smith_Office","label":"Smith office","src":"img/sector-4/Smith_Office.jpg","media":"sets-stills/sector-4/Smith_Office","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10214},{"w":960,"h":540,"bytes":26848},{"w":1600,"h":900,"bytes":54068}]}
+   ],
+   "clips": [
+    {"title":"A slow push in on SCP-049","src":"video/sector4.mp4","file":"sector4.mp4","bytes":6922923,"poster":{"src":"video/sector4.jpg","media":"sets-stills/sector-4/poster-sector4","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9248},{"w":960,"h":540,"bytes":24380},{"w":1600,"h":900,"bytes":46146}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "sector4.glb"
+  }
+ ]
+}
