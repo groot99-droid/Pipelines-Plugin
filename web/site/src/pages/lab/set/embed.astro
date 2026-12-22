@@ -1,0 +1,131 @@
+---
+// The set as the home page would hold it: a still image first, the live set
+// loaded afterwards and faded in over it, a rail camera between named stops.
+// A working reference for the shell; not linked from anywhere.
+//
+//   /lab/set/embed/?set=galleries&size=2048q16
+//
+// The script that draws the set (three.js and the viewer) is fetched only after
+// the still has been shown, so it is not part of the first view.
+import '@fontsource-variable/big-shoulders';
+import '@fontsource-variable/jetbrains-mono';
+const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Set embed</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body data-media-base={mediaBase}>
+    <main id="main">
+      <div id="stage">
+        <img id="still" alt="A still image of the set." width="1440" height="900" decoding="async" />
+      </div>
+      <div id="foot">
+        <div id="slate">
+          <p id="count">Stop 1</p>
+          <h1 id="label">The hall</h1>
+          <p id="state">Still image</p>
+        </div>
+        <nav id="stops" aria-label="Stops in the set"></nav>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  html, body { margin: 0; height: 100%; background: #0b0c0d; color: #f3efe4; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 13px; }
+  main { position: fixed; inset: 0; }
+  #stage { position: absolute; inset: 0; }
+  #stage:focus-visible { outline: 3px solid #f2c14e; outline-offset: -3px; }
+  #still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #foot { position: absolute; left: 20px; right: 20px; bottom: 18px; display: grid; gap: 12px; pointer-events: none; }
+  #slate { text-shadow: 0 1px 10px #000, 0 0 2px #000; }
+  #slate p { margin: 0; letter-spacing: 0.14em; text-transform: uppercase; }
+  #label { margin: 2px 0; font-family: 'Big Shoulders Variable', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(48px, 9vw, 132px); line-height: 0.9; text-transform: uppercase; }
+  #stops { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; min-height: 38px; }
+  #stops button { font: inherit; letter-spacing: 0.08em; text-transform: uppercase; color: #f3efe4; background: rgba(11, 12, 13, 0.86); border: 1px solid #6d6a62; padding: 9px 12px; cursor: pointer; }
+  #stops button[aria-current='true'] { background: #f2c14e; border-color: #f2c14e; color: #0b0c0d; }
+  #stops button:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
+  .set-stop-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script>
+  import { routes } from '../../../three/stops/index.js';
+  import { graphicsCard } from '../../../three/probe.js';
+
+  const q = new URLSearchParams(location.search);
+  const setName = /^[a-z0-9_]{1,40}$/.test(q.get('set') || '') ? q.get('set') : 'galleries';
+  const size = /^(1024|2048|orig)[a-z0-9]{0,8}$/.test(q.get('size') || '') ? q.get('size') : '2048q16';
+  const base = document.body.dataset.mediaBase;
+  const folder = `${base}/sets/${setName}`;
+  const stage = document.getElementById('stage');
+  const still = document.getElementById('still');
+  const label = document.getElementById('label');
+  const count = document.getElementById('count');
+  const state = document.getElementById('state');
+  const nav = document.getElementById('stops');
+  const route = routes[setName];
+  window.__embed = { state: 'still', startedAt: performance.now() };
+
+  if (setName === 'galleries') still.alt = 'A long museum hall with red walls, framed pictures and a skeleton at the far end.';
+  still.src = `${folder}/${setName}-still-1.webp`;
+
+  async function goLive() {
+    // Fetched only now: none of this is in the first view.
+    const { mount } = await import('../../../three/index.js');
+    const set = mount(stage, {
+      setUrl: `${folder}/${setName}-${size}.glb`,
+      sidecarUrl: `${folder}/${setName}-${size}.json`,
+      stops: route ? route.stops : undefined,
+      loop: route ? route.loop : false,
+      coverAspect: 1440 / 900,
+      fallback: speedOnly ? 'speed' : true,
+      keyTarget: window,
+    });
+    window.__embed.set = set;
+    set.on('progress', ({ loaded, total }) => { state.textContent = total ? `Loading the set, ${Math.round((100 * loaded) / total)}%` : 'Loading the set'; });
+    set.on('error', () => { state.textContent = 'Still image'; window.__embed.state = 'error'; });
+    set.on('fallback', ({ reason }) => {
+      state.textContent = reason === 'software' ? 'Still image (this browser has no graphics card to draw with)' : 'Still image (the live set ran too slowly here)';
+      nav.replaceChildren();
+      window.__embed.state = 'fallback:' + reason;
+    });
+    const show = (s) => {
+      label.textContent = s.label;
+      count.textContent = `Stop ${s.index + 1} of ${s.count}`;
+      for (const b of nav.children) b.setAttribute('aria-current', String(b.dataset.stop === s.id));
+    };
+    set.on('stop', show);
+    set.on('move', show);
+    const report = await set.ready;
+    if (!report) return;
+    for (const s of set.stops) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${s.index + 1} ${s.label}`;
+      b.dataset.stop = s.id;
+      b.addEventListener('click', () => set.goTo(s.id));
+      nav.appendChild(b);
+    }
+    show(set.current);
+    state.textContent = 'Live set. Arrow keys or number keys move the camera.';
+    window.__embed.state = 'live';
+    window.__embed.report = report;
+    window.__embed.liveAt = performance.now();
+  }
+
+  // ?probe=speed skips the graphics card check and leaves only the speed test (for checking it).
+  const speedOnly = q.get('probe') === 'speed';
+  const card = graphicsCard();
+  const start = () => (globalThis.requestIdleCallback ? requestIdleCallback(() => goLive(), { timeout: 1500 }) : setTimeout(goLive, 200));
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (saveData && !q.has('force')) state.textContent = 'Still image (data saver is on)';
+  else if (!card.ok && !speedOnly) { state.textContent = 'Still image (this browser has no graphics card to draw with)'; window.__embed.state = 'fallback:' + card.reason; }
+  else if (still.complete && still.naturalWidth) start();
+  else { still.addEventListener('load', start, { once: true }); still.addEventListener('error', start, { once: true }); }
+</script>
