@@ -19,6 +19,8 @@
 // --rail checks the rail camera: keys, the looped route, the reduced-motion cut, and
 // a sheet of frames caught in the middle of every move. --stills also writes each
 // stop's picture as a WebP into the media folder, to serve as the still behind the canvas.
+// --embed --throttle 20 instead loads the embed page once over a line held to 20 Mbit/s
+// (40 ms delay) and reports the time from opening the page to the live set.
 // --embed opens the embed page at three window shapes: what the first view weighs, a
 // picture of the still, a picture of the live set, and how far the two differ.
 import { chromium } from 'playwright';
@@ -108,7 +110,29 @@ try {
     }
   } else if (flag('embed')) {
     const { default: sharp } = await import('sharp');
-    for (const [name, size] of sets) {
+    for (const [name, size] of arg('throttle') ? sets : []) {
+      const mbit = Number(arg('throttle'));
+      await browser.close();
+      browser = await launch();
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+      const page = await context.newPage();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: (mbit * 1e6) / 8, uploadThroughput: (mbit * 1e6) / 16 });
+      await page.goto(`${url}/lab/set/embed/?set=${name}&size=${size}`);
+      await page.waitForFunction(() => window.__embed.state !== 'still', null, { timeout: 180000 });
+      const r = await page.evaluate(() => ({
+        state: window.__embed.state,
+        still_shown_ms: Math.round((performance.getEntriesByType('resource').find((e) => /still-1\.webp$/.test(e.name)) || {}).responseEnd || 0),
+        page_open_to_live_ms: Math.round(window.__embed.liveAt || 0),
+        viewer_first_frame_ms: window.__embed.report && window.__embed.report.firstFrameMs,
+        model_fetch_ms: window.__embed.report && window.__embed.report.fetchMs,
+      }));
+      results[`embed ${name}:${size} at ${mbit} Mbit/s`] = r;
+      console.log(`embed ${name}:${size} at ${mbit} Mbit/s`, JSON.stringify(r));
+      await context.close();
+    }
+    for (const [name, size] of arg('throttle') ? [] : sets) {
       for (const [w, h] of [[1440, 900], [1920, 800], [390, 844]]) {
         const key = `embed ${name}:${size} ${w}x${h}${flag('software') ? ' software' : ''}${arg('probe') ? ' probe=' + arg('probe') : ''}`;
         await browser.close();
@@ -300,8 +324,8 @@ try {
     }
   } else {
     for (const [name, size] of sets) {
-      const key = `${name}:${size}${flag('software') ? ' software' : ''}${flag('sync') ? ' sync' : ''}${arg('scale') ? ' x' + arg('scale') : ''}`;
-      const { context, page, errors, outside } = await open(`set=${name}&size=${size}&view=${stops[0]}&bare${arg('route') === 'sidecar' ? '&stops=sidecar' : ''}${flag('sync') ? '&sync' : ''}`);
+      const key = `${name}:${size}${flag('software') ? ' software' : ''}${flag('sync') ? ' sync' : ''}${arg('scale') ? ' x' + arg('scale') : ''}${arg('ratio') ? ' ratio' + arg('ratio') : ''}${arg('aniso') ? ' aniso' + arg('aniso') : ''}`;
+      const { context, page, errors, outside } = await open(`set=${name}&size=${size}&view=${stops[0]}&bare${arg('route') === 'sidecar' ? '&stops=sidecar' : ''}${flag('sync') ? '&sync' : ''}${arg('aniso') ? '&aniso=' + arg('aniso') : ''}${arg('ratio') ? '&ratio=' + arg('ratio') : ''}`);
       try {
         // The still must be what shows until the first frame is drawn.
         const stillFirst = await page.evaluate(() => getComputedStyle(document.querySelector('#stage canvas') || document.body).opacity);
@@ -314,7 +338,7 @@ try {
           if (i >= names.length) continue;
           await page.evaluate((n) => window.__lab.handle.goTo(n, { immediate: true }), i);
           await settle(page);
-          const file = `${name}-${size}-${i + 1}-${names[i].id}${tag}.png`.replace(/[^A-Za-z0-9._-]/g, '_');
+          const file = `${name}-${size}${arg('aniso') ? 'aniso' + arg('aniso') : ''}-${i + 1}-${names[i].id}${tag}.png`.replace(/[^A-Za-z0-9._-]/g, '_');
           await page.screenshot({ path: join(resolve(out), file) });
           shots.push(file);
           if (flag('stills')) {

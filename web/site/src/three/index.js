@@ -44,6 +44,7 @@ export { toThree, fromThree } from './loadSet.js';
  * @param {number} [options.coverAspect]   width over height of the still image. Given, a wider element crops top and
  *                                         bottom as CSS "object-fit: cover" does, so the first frame lands on the still
  * @param {number} [options.maxPixelRatio]
+ * @param {number} [options.anisotropy]      see loadSet; default 1
  */
 export function mount(element, options) {
   const listeners = new Map();
@@ -178,7 +179,7 @@ export function mount(element, options) {
     }
     fit();
     set = await loadSet({
-      setUrl: options.setUrl, sidecarUrl: options.sidecarUrl, renderer, camera,
+      setUrl: options.setUrl, sidecarUrl: options.sidecarUrl, renderer, camera, anisotropy: options.anisotropy,
       onProgress: (loaded, total) => emit('progress', { loaded, total }),
     });
     if (disposed) { set.dispose(); return null; }

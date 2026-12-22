@@ -12,6 +12,8 @@
 //   sync     wait for the graphics card after every frame, so "draw time" is the frame's whole cost
 //   reduce   behave as if the visitor asked for reduced motion
 //   bare     hide the read-out (for screenshots)
+//   aniso    texture sharpness at a slant, 1 to 16 (1 is the first viewer's look)
+//   ratio    the most device pixels per CSS pixel to draw (default 2)
 //
 // Models come from PUBLIC_MEDIA_BASE, or from /media on the same address.
 import '@fontsource-variable/jetbrains-mono';
@@ -103,7 +105,8 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   const stage = $('stage');
 
   function fill(report) {
-    $('r-set').textContent = `${setName}, ${size === 'orig' ? 'unpacked' : size + ' px textures'}`;
+    const label = size.replace(/^(1024|2048|orig)/, '');
+    $('r-set').textContent = `${setName}, ${size.startsWith('orig') ? 'unpacked' : parseInt(size, 10) + ' px textures'}${label ? ' (' + label + ')' : ''}`;
     const packed = report.info.packed;
     $('r-download').textContent = mb(report.downloadBytes) + (packed?.brotli_bytes ? ` (${mb(packed.brotli_bytes)} with brotli)` : '');
     $('r-triangles').textContent = report.triangles.toLocaleString('en-GB');
@@ -183,6 +186,8 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       loop: hand ? hand.loop : false,
       start: view,
       continuous: true, // the read-out needs a frame every frame
+      anisotropy: Math.max(1, Math.min(16, Number(q.get('aniso')) || 1)),
+      maxPixelRatio: Number(q.get('ratio')) || 2,
       fallback: false, // the lab measures slow machines too; it never gives way to the still
       syncDraw: q.has('sync'), // draw time then includes the graphics card's work
       keyTarget: mode === 'walk' ? new EventTarget() : window, // walking uses the arrow keys itself

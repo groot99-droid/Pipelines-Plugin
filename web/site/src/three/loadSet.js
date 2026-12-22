@@ -65,8 +65,9 @@ async function fetchBytes(url, onProgress) {
  * @param {THREE.WebGLRenderer} [o.renderer]  given, the materials are compiled before this resolves
  * @param {THREE.Camera} [o.camera]
  * @param {(loaded: number, total: number) => void} [o.onProgress]
+ * @param {number} [o.anisotropy]  sharper textures on surfaces seen at a slant (floors); 1 is the first viewer's look
  */
-export async function loadSet({ setUrl, sidecarUrl, renderer, camera, onProgress }) {
+export async function loadSet({ setUrl, sidecarUrl, renderer, camera, onProgress, anisotropy = 1 }) {
   const t0 = performance.now();
   const [info, bytes] = await Promise.all([
     fetch(sidecarUrl).then((r) => { if (!r.ok) throw new Error(`${r.status} for ${sidecarUrl}`); return r.json(); }),
@@ -146,6 +147,11 @@ export async function loadSet({ setUrl, sidecarUrl, renderer, camera, onProgress
     for (const o of solids) o.material.color.copy(o.userData.base).multiplyScalar(g);
   }
   if ((info.gain || 1) !== 1) setGain(info.gain);
+
+  if (anisotropy > 1 && renderer) {
+    const level = Math.min(anisotropy, renderer.capabilities.getMaxAnisotropy());
+    for (const t of textures) t.anisotropy = level;
+  }
 
   // Texture memory on the graphics card: decoded RGBA, plus a third for the mip chain.
   let textureBytes = 0;
