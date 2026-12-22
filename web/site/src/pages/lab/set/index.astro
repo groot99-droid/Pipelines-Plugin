@@ -9,6 +9,9 @@
 //   mode     rail (default), walk (free walking, as in the first viewer), map (plan view with a metre grid)
 //   stops    sidecar: ignore the hand-placed route and use the sidecar's camera positions
 //   collide  world (default) or local (the first viewer's way), for the walk mode
+//   sync     wait for the graphics card after every frame, so "draw time" is the frame's whole cost
+//   reduce   behave as if the visitor asked for reduced motion
+//   bare     hide the read-out (for screenshots)
 //
 // Models come from PUBLIC_MEDIA_BASE, or from /media on the same address.
 import '@fontsource-variable/jetbrains-mono';
@@ -160,6 +163,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       loop: hand ? hand.loop : false,
       start: view,
       continuous: true, // the read-out needs a frame every frame
+      syncDraw: q.has('sync'), // draw time then includes the graphics card's work
       keyTarget: mode === 'walk' ? new EventTarget() : window, // walking uses the arrow keys itself
       fov: mode === 'walk' ? 70 : 60,
       reducedMotion: q.has('reduce') ? true : undefined,
@@ -213,7 +217,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
     setInterval(() => {
       const f = handle.frames.read();
       const d = handle.frames.readDraw();
-      if (f.frames) $('r-frames').textContent = `average ${f.averageMs} ms, worst ${f.worstMs} ms, ${f.fps} a second (${f.frames} frames; draw call time ${d.averageMs} ms)`;
+      if (f.frames) $('r-frames').textContent = `average ${f.averageMs} ms, worst ${f.worstMs} ms, ${f.fps} a second (${f.frames} frames; ${q.has('sync') ? 'whole draw' : 'draw call'} time ${d.averageMs} ms, worst ${d.worstMs} ms)`;
       const p = fromThree(handle.camera.position);
       const e = new THREE.Euler().setFromQuaternion(handle.camera.quaternion, 'YXZ');
       $('r-camera').textContent = `[${p.join(', ')}] yaw ${(-e.y).toFixed(3)} pitch ${e.x.toFixed(3)}`;

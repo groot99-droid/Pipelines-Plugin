@@ -2,7 +2,8 @@
 // taken from the built lab page in a test browser.
 //
 //   node shoot-set.mjs --out <folder> [--sets galleries:2048,galleries:1024,galleries:orig]
-//                      [--stops 0,1,2,3] [--map] [--collision] [--compare] [--software] [--uncapped] [--no-measure]
+//                      [--stops 0,1,2,3] [--map] [--collision] [--compare] [--rail] [--embed] [--stills]
+//                      [--software] [--sync] [--scale 2] [--no-measure] [--no-shots]
 //
 // Build the site first (npm run build in web/site). The media folder comes from
 // --media or HUB_MEDIA_LOCAL. Screenshots are 1440 by 900 and are named
@@ -11,8 +12,15 @@
 // The browser is asked for the real graphics card (ANGLE on Direct3D 11). The
 // renderer it actually got is printed and saved, because a frame time means
 // nothing without it. --software forces the software renderer for comparison.
-// --uncapped lifts the display's 60-a-second limit, to show how much room is left.
+// --sync makes the page wait for the graphics card after every frame, so the "draw"
+// time is the whole cost of a frame and shows how much room is left under 16.7 ms.
+// --scale 2 draws at twice the pixel density (2880 by 1800), as a high-density laptop screen would.
 // --compare takes no pictures: it sets each packed picture beside the unpacked one.
+// --rail checks the rail camera: keys, the looped route, the reduced-motion cut, and
+// a sheet of frames caught in the middle of every move. --stills also writes each
+// stop's picture as a WebP into the media folder, to serve as the still behind the canvas.
+// --embed opens the embed page at three window shapes: what the first view weighs, a
+// picture of the still, a picture of the live set, and how far the two differ.
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -40,7 +48,6 @@ const launch = () => chromium.launch({
   headless: true,
   args: [
     ...(flag('software') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']),
-    ...(flag('uncapped') ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []),
   ],
 });
 let browser = await launch();
@@ -54,7 +61,7 @@ async function open(query) {
   // time is a cold load (from this machine's disk: no network time is in it).
   await browser.close();
   browser = await launch();
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(arg('scale', 1)) });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message)));
@@ -98,6 +105,129 @@ try {
       }
       results[`compare ${name}: orig vs ${size}`] = rows;
       console.log(`compare ${name}: orig vs ${size}`, JSON.stringify(rows));
+    }
+  } else if (flag('embed')) {
+    const { default: sharp } = await import('sharp');
+    for (const [name, size] of sets) {
+      for (const [w, h] of [[1440, 900], [1920, 800], [390, 844]]) {
+        const key = `embed ${name}:${size} ${w}x${h}`;
+        await browser.close();
+        browser = await launch();
+        const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(String(e.message)));
+        const requests = [];
+        page.on('response', async (r) => { const len = Number(r.headers()['content-length']) || 0; requests.push({ path: r.url().replace(url, ''), bytes: len, at: Date.now() }); });
+        // Hold the viewer script back until the still has been photographed.
+        let release;
+        const held = new Promise((r) => { release = r; });
+        await page.route('**/_astro/three.*.js', async (route) => { await held; await route.continue(); });
+        const t0 = Date.now();
+        await page.goto(`${url}/lab/set/embed/?set=${name}&size=${size}`);
+        await page.waitForFunction(() => { const i = document.getElementById('still'); return i.complete && i.naturalWidth > 0; });
+        await page.evaluate(() => document.getElementById('still').decode());
+        await settle(page);
+        const stillMs = Date.now() - t0;
+        const firstView = requests.filter((r) => !/three\.|\.glb$|-\w+\.json$/.test(r.path));
+        const stillPng = await page.screenshot({ type: 'png' });
+        writeFileSync(join(resolve(out), `embed-${name}-${w}x${h}-1-still.png`), stillPng);
+        const tLive = Date.now();
+        release();
+        await page.waitForFunction(() => window.__embed.state === 'live' || window.__embed.state === 'error', null, { timeout: 120000 });
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('#stage canvas')).opacity === '1', null, { timeout: 10000 }).catch(() => {});
+        const livePng = await page.screenshot({ type: 'png' });
+        writeFileSync(join(resolve(out), `embed-${name}-${w}x${h}-2-live.png`), livePng);
+        // Compare the upper half only: the slate and the stop buttons change below.
+        const half = { left: 0, top: 0, width: w, height: Math.round(h * 0.55) };
+        const [a, b] = await Promise.all([stillPng, livePng].map((png) => sharp(png).removeAlpha().extract(half).raw().toBuffer()));
+        let sum = 0;
+        for (let k = 0; k < a.length; k++) sum += Math.abs(a[k] - b[k]);
+        const state = await page.evaluate(() => ({ state: window.__embed.state, report: window.__embed.report && { firstFrameMs: window.__embed.report.firstFrameMs, renderer: window.__embed.report.renderer } }));
+        results[key] = {
+          still_shown_ms: stillMs,
+          first_view_bytes: firstView.reduce((n, r) => n + r.bytes, 0),
+          first_view_files: firstView.map((r) => `${r.path} ${r.bytes}`),
+          later_bytes: requests.filter((r) => !firstView.includes(r)).reduce((n, r) => n + r.bytes, 0),
+          live_after_release_ms: Date.now() - tLive,
+          still_vs_live_mean_abs_diff: +(sum / a.length).toFixed(2),
+          ...state, errors,
+        };
+        console.log(key, JSON.stringify({ ...results[key], first_view_files: undefined }));
+        await context.close();
+      }
+    }
+  } else if (flag('rail')) {
+    const { default: sharp } = await import('sharp');
+    for (const [name, size] of sets) {
+      const key = `rail ${name}:${size}`;
+      const { context, page, errors } = await open(`set=${name}&size=${size}&bare`);
+      await page.evaluate(() => window.__lab.ready);
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('#stage canvas')).opacity === '1');
+      const stopsList = await page.evaluate(() => window.__lab.handle.stops);
+      await page.evaluate(() => { window.__events = []; const h = window.__lab.handle; h.on('stop', (s) => window.__events.push(['stop', s.id, Math.round(performance.now())])); h.on('move', (s) => window.__events.push(['move', s.id, Math.round(performance.now())])); });
+      const arrive = (id) => page.waitForFunction((want) => !window.__lab.handle.moving && window.__lab.handle.current.id === want, id, { timeout: 15000 });
+      const where = () => page.evaluate(() => ({ id: window.__lab.handle.current.id, moving: window.__lab.handle.moving, at: window.__lab.fromThree(window.__lab.handle.camera.position) }));
+      const checks = {};
+      // Every leg of the route, forwards, with three frames caught on the way.
+      const thumbs = [];
+      const legs = [];
+      for (let i = 0; i < stopsList.length; i++) {
+        const next = stopsList[(i + 1) % stopsList.length];
+        const t0 = Date.now();
+        await page.keyboard.press('ArrowRight');
+        const during = await where();
+        const row = [];
+        let seconds = 0;
+        for (let k = 0; k < 3; k++) {
+          await page.waitForTimeout(650);
+          if ((await where()).moving) row.push(await page.screenshot({ type: 'png' }));
+        }
+        await arrive(next.id).catch(() => {});
+        seconds = (Date.now() - t0) / 1000;
+        const end = await where();
+        legs.push({ to: next.id, started_moving: during.moving, arrived: end.id === next.id && !end.moving, seconds: +seconds.toFixed(1), frames_caught: row.length });
+        thumbs.push(row);
+      }
+      checks.arrow_right_walks_the_whole_loop = legs.every((l) => l.arrived);
+      checks.last_stop_wraps_to_first = legs[legs.length - 1].arrived && legs[legs.length - 1].to === stopsList[0].id;
+      // A number key jumps; the left arrow goes back.
+      if (stopsList.length >= 3) {
+        await page.keyboard.press('3'); await arrive(stopsList[2].id).catch(() => {});
+        checks.number_key_3 = (await where()).id === stopsList[2].id;
+        await page.keyboard.press('ArrowLeft'); await arrive(stopsList[1].id).catch(() => {});
+        checks.arrow_left = (await where()).id === stopsList[1].id;
+        // A second key in the middle of a move: the camera must still end at a stop.
+        await page.keyboard.press('ArrowRight'); await page.waitForTimeout(500); await page.keyboard.press('ArrowLeft');
+        await arrive(stopsList[1].id).catch(() => {});
+        checks.turn_back_mid_move = (await where()).id === stopsList[1].id;
+      }
+      const events = await page.evaluate(() => window.__events);
+      checks.stop_events = events.filter((e) => e[0] === 'stop').length;
+      checks.move_events = events.filter((e) => e[0] === 'move').length;
+      // The sheet of mid-move frames.
+      const tw = 480, th = 300, cols = 3;
+      const cells = [];
+      thumbs.forEach((row, r) => row.forEach((png, c) => cells.push({ png, left: c * tw, top: r * th })));
+      if (cells.length) {
+        const small = await Promise.all(cells.map(async (c) => ({ input: await sharp(c.png).resize(tw, th).toBuffer(), left: c.left, top: c.top })));
+        await sharp({ create: { width: tw * cols, height: th * thumbs.length, channels: 3, background: '#000' } }).composite(small).jpeg({ quality: 85 }).toFile(join(resolve(out), `rail-${name}-${size}-moves.jpg`));
+      }
+      await context.close();
+      // Reduced motion: a move is a cut.
+      const r = await open(`set=${name}&size=${size}&bare&reduce`);
+      await r.page.evaluate(() => window.__lab.ready);
+      const before = await r.page.evaluate(() => window.__lab.fromThree(window.__lab.handle.camera.position));
+      await r.page.keyboard.press('ArrowRight');
+      await settle(r.page);
+      const after = await r.page.evaluate(() => ({ id: window.__lab.handle.current.id, moving: window.__lab.handle.moving, at: window.__lab.fromThree(window.__lab.handle.camera.position), fade: getComputedStyle(document.querySelector('#stage canvas')).transitionDuration }));
+      checks.reduced_motion_cuts = !after.moving && after.id === stopsList[1 % stopsList.length].id && JSON.stringify(after.at) !== JSON.stringify(before);
+      checks.reduced_motion_fade = after.fade;
+      await r.context.close();
+      results[key] = { stops: stopsList.map((s) => s.id), legs, checks, errors: [...errors, ...r.errors] };
+      console.log(key, JSON.stringify(checks));
+      for (const l of legs) console.log('  ', JSON.stringify(l));
+      if (errors.length || r.errors.length) console.log('  errors:', errors, r.errors);
     }
   } else if (flag('map')) {
     for (const [name, size] of sets) {
@@ -169,8 +299,8 @@ try {
     }
   } else {
     for (const [name, size] of sets) {
-      const key = `${name}:${size}${flag('software') ? ' software' : ''}${flag('uncapped') ? ' uncapped' : ''}`;
-      const { context, page, errors, outside } = await open(`set=${name}&size=${size}&view=${stops[0]}&bare${arg('route') === 'sidecar' ? '&stops=sidecar' : ''}`);
+      const key = `${name}:${size}${flag('software') ? ' software' : ''}${flag('sync') ? ' sync' : ''}${arg('scale') ? ' x' + arg('scale') : ''}`;
+      const { context, page, errors, outside } = await open(`set=${name}&size=${size}&view=${stops[0]}&bare${arg('route') === 'sidecar' ? '&stops=sidecar' : ''}${flag('sync') ? '&sync' : ''}`);
       try {
         // The still must be what shows until the first frame is drawn.
         const stillFirst = await page.evaluate(() => getComputedStyle(document.querySelector('#stage canvas') || document.body).opacity);
@@ -179,13 +309,17 @@ try {
         await page.waitForFunction(() => getComputedStyle(document.querySelector('#stage canvas')).opacity === '1', null, { timeout: 10000 });
         const names = await page.evaluate(() => window.__lab.handle.stops);
         const shots = [];
-        for (const i of stops) {
+        for (const i of flag('no-shots') ? [] : stops) {
           if (i >= names.length) continue;
           await page.evaluate((n) => window.__lab.handle.goTo(n, { immediate: true }), i);
           await settle(page);
           const file = `${name}-${size}-${i + 1}-${names[i].id}${tag}.png`.replace(/[^A-Za-z0-9._-]/g, '_');
           await page.screenshot({ path: join(resolve(out), file) });
           shots.push(file);
+          if (flag('stills')) {
+            const { default: sharp } = await import('sharp');
+            await sharp(join(resolve(out), file)).webp({ quality: 80 }).toFile(join(resolve(media), 'sets', name, `${name}-still-${i + 1}.webp`));
+          }
         }
         let still = null, moving = null;
         if (!flag('no-measure')) {
@@ -207,8 +341,8 @@ try {
         console.log(`${key}: ${numbers.renderer}`);
         console.log(`  download ${(numbers.downloadBytes / 1048576).toFixed(2)} MB, ${numbers.triangles} triangles, ${numbers.textures} textures (largest ${numbers.largestTexture}), texture memory ${(numbers.textureBytes / 1048576).toFixed(0)} MB`);
         console.log(`  first frame ${numbers.firstFrameMs} ms (fetch ${numbers.fetchMs}, unpack ${numbers.parseMs}, compile ${numbers.compileMs})`);
-        if (still) console.log(`  still:  average ${still.averageMs} ms, worst ${still.worstMs} ms, ${still.frames} frames in ${still.spanMs} ms; draw ${still.draw.averageMs} ms`);
-        if (moving) console.log(`  moving: average ${moving.averageMs} ms, worst ${moving.worstMs} ms, ${moving.frames} frames in ${moving.spanMs} ms; draw ${moving.draw.averageMs} ms`);
+        if (still) console.log(`  still:  average ${still.averageMs} ms, worst ${still.worstMs} ms, ${still.frames} frames in ${still.spanMs} ms; draw ${still.draw.averageMs} ms, worst ${still.draw.worstMs} ms`);
+        if (moving) console.log(`  moving: average ${moving.averageMs} ms, worst ${moving.worstMs} ms, ${moving.frames} frames in ${moving.spanMs} ms; draw ${moving.draw.averageMs} ms, worst ${moving.draw.worstMs} ms`);
         if (errors.length) console.log('  errors:', errors);
         if (outside.length) console.log('  REQUESTS TO OTHER HOSTS:', outside);
       } catch (e) {

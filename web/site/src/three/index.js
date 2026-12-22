@@ -31,9 +31,13 @@ export { toThree, fromThree } from './loadSet.js';
  * @param {string | number} [options.start]    the first stop, by id or order
  * @param {boolean} [options.reducedMotion]    default: the visitor's own setting
  * @param {boolean} [options.continuous]       draw every frame, even when nothing moves (for measuring)
+ * @param {boolean} [options.syncDraw]         wait for the graphics card after each frame, so the draw time is the
+ *                                         whole cost of the frame (for measuring; it slows the page)
  * @param {boolean} [options.label]            false: do not add the stop label element
  * @param {EventTarget} [options.keyTarget]    what listens for keys; default: the element
  * @param {number} [options.fov]
+ * @param {number} [options.coverAspect]   width over height of the still image. Given, a wider element crops top and
+ *                                         bottom as CSS "object-fit: cover" does, so the first frame lands on the still
  * @param {number} [options.maxPixelRatio]
  */
 export function mount(element, options) {
@@ -72,6 +76,7 @@ export function mount(element, options) {
   let frame = 0;
   let last = 0;
   let hooks = []; // extra per-frame work (the lab page's free walk)
+  const onePixel = new Uint8Array(4);
   const meter = createMeter(5000);
   const drawMeter = createMeter(5000);
   const camera = new THREE.PerspectiveCamera(options.fov || 60, 16 / 9, 0.05, 3000);
@@ -84,6 +89,7 @@ export function mount(element, options) {
     renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, options.maxPixelRatio || 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    camera.zoom = options.coverAspect ? Math.max(1, w / h / options.coverAspect) : 1;
     camera.updateProjectionMatrix();
     dirty = true;
   }
@@ -103,6 +109,7 @@ export function mount(element, options) {
     dirty = false;
     const t = performance.now();
     renderer.render(set.scene, camera);
+    if (options.syncDraw) { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, onePixel); }
     drawMeter.push(now, performance.now() - t);
     if (live) meter.push(now, gap);
   }
