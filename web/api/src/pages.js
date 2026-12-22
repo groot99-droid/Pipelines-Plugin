@@ -70,7 +70,7 @@ const SIGNIN_NOTES = {
 };
 
 export function signinPage({me, signupsOpen, emailOn, discordOn, note}) {
-  const n = SIGNIN_NOTES[note];
+  const n = Object.hasOwn(SIGNIN_NOTES, note ?? "") ? SIGNIN_NOTES[note] : null;
   const notice = n ? `<p class="note ${n[0]}" role="status">${esc(n[1])}</p>\n` : "";
   if (me) {
     return page("Signed in", `<h1>You are signed in</h1>
@@ -120,7 +120,7 @@ const ADMIN_NOTES = {
 const when = iso => (iso ? esc(iso.slice(0, 16).replace("T", " ")) : "");
 
 export function adminPage({me, accounts, log, note}) {
-  const n = ADMIN_NOTES[note];
+  const n = Object.hasOwn(ADMIN_NOTES, note ?? "") ? ADMIN_NOTES[note] : null;
   const rows = accounts.map(a => {
     const to = a.role === "admin" ? "user" : "admin";
     const ban = a.bannedAt === null;

@@ -145,7 +145,7 @@ export function createServer({store, mailer = null, clock = Date.now, config, lo
     if (!mailer) return json(res, 503, {error: "not_configured"});
     const {form, data} = await readBody(req);
     if (!authAllowed(clientAddress(req))) return form ? redirect(res, "/signin?e=slow") : json(res, 429, {error: "slow_down"});
-    const email = String(data.email ?? "").trim().toLowerCase();
+    const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
     if (email.length > 254 || !EMAIL.test(email)) return form ? redirect(res, "/signin?e=bad") : json(res, 400, {error: "bad_email"});
     // the browser that asks holds a random value; its hash is kept with the link, so the link opens only here
     let nonce = cookieIn(req.headers.cookie, browserCookie);
