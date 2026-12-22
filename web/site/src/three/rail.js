@@ -40,15 +40,18 @@ function orientation(node, position) {
 /**
  * @param {THREE.PerspectiveCamera} camera
  * @param {Array<object>} route
- * @param {{ reducedMotion?: boolean, speed?: number, onStop?: Function, onMove?: Function }} [options]
+ * @param {{ reducedMotion?: boolean, loop?: boolean, speed?: number, onStop?: Function, onMove?: Function }} [options]
+ *   loop: the route closes on itself, so the last stop is next to the first
  */
 export function createRail(camera, route, options = {}) {
   const speed = options.speed || 2.4; // metres a second at the middle of a move
   let reduced = !!options.reducedMotion;
+  const loop = !!options.loop;
   const nodes = route.map((n) => {
     const position = toThree(n.position);
     return { ...n, at: position, facing: n.id ? orientation(n, position) : null };
   });
+  const baseFov = camera.fov;
   const stops = nodes.map((n, index) => ({ n, index })).filter((e) => e.n.id).map((e, order) => ({ ...e, order }));
   if (!stops.length) throw new Error('A rail needs at least one stop.');
 
@@ -62,7 +65,8 @@ export function createRail(camera, route, options = {}) {
   function place(stop) {
     camera.position.copy(stop.n.at);
     camera.quaternion.copy(stop.n.facing);
-    if (stop.n.fov && camera.fov !== stop.n.fov) { camera.fov = stop.n.fov; camera.updateProjectionMatrix(); }
+    const fov = stop.n.fov || baseFov;
+    if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
   function arrived(stop) {
     current = stop;
@@ -83,10 +87,14 @@ export function createRail(camera, route, options = {}) {
     }
     if (!move && target === current) { place(target); options.onStop?.(describe(target)); return true; }
     // The path: from where the camera is now, through every node between, to the target.
+    // On a looped route the shorter way round is taken.
+    const N = nodes.length;
     const from = move ? move.nearest() : current.index;
-    const step = target.index >= from ? 1 : -1;
-    const points = [camera.position.clone()];
-    for (let i = from + (move ? 0 : step); step > 0 ? i <= target.index : i >= target.index; i += step) points.push(nodes[i].at);
+    let step = target.index >= from ? 1 : -1;
+    if (loop) { const ahead = (target.index - from + N) % N; step = ahead <= N - ahead ? 1 : -1; }
+    const path = move ? [from] : [];
+    for (let k = from; k !== target.index;) { k = (k + step + N) % N; path.push(k); }
+    const points = [camera.position.clone(), ...path.map((k) => nodes[k].at)];
     if (points.length < 2) points.push(target.n.at);
     const clean = points.filter((p, i) => i === 0 || p.distanceToSquared(points[i - 1]) > 1e-6);
     if (clean.length < 2) { place(target); arrived(target); return true; }
@@ -100,9 +108,9 @@ export function createRail(camera, route, options = {}) {
       t: 0, duration, target, curve, startQ, startFov, travel,
       nearest() { // the route node closest to the camera, among those on this path
         let best = target.index, d = Infinity;
-        for (let i = Math.min(from, target.index); i <= Math.max(from, target.index); i++) {
-          const dd = nodes[i].at.distanceToSquared(camera.position);
-          if (dd < d) { d = dd; best = i; }
+        for (const k of path) {
+          const dd = nodes[k].at.distanceToSquared(camera.position);
+          if (dd < d) { d = dd; best = k; }
         }
         return best;
       },
@@ -127,8 +135,8 @@ export function createRail(camera, route, options = {}) {
         camera.quaternion.copy(move.startQ).slerp(qTangent, smooth(0, 0.3, move.t)).slerp(end, smooth(0.55, 1, move.t));
       } else camera.quaternion.copy(move.startQ).slerp(end, k);
     } else camera.quaternion.copy(move.startQ).slerp(end, k);
-    const fov = move.target.n.fov;
-    if (fov && fov !== move.startFov) { camera.fov = move.startFov + (fov - move.startFov) * k; camera.updateProjectionMatrix(); }
+    const fov = move.target.n.fov || baseFov;
+    if (fov !== move.startFov) { camera.fov = move.startFov + (fov - move.startFov) * k; camera.updateProjectionMatrix(); }
     if (move.t >= 1) { const t = move.target; place(t); arrived(t); }
     return true;
   }

@@ -27,6 +27,7 @@ export { toThree, fromThree } from './loadSet.js';
  * @param {string} options.setUrl
  * @param {string} options.sidecarUrl
  * @param {Array<object>} [options.stops]      a route (see rail.js); default: the sidecar's camera positions
+ * @param {boolean} [options.loop]           the route closes on itself: travel takes the shorter way round
  * @param {string | number} [options.start]    the first stop, by id or order
  * @param {boolean} [options.reducedMotion]    default: the visitor's own setting
  * @param {boolean} [options.continuous]       draw every frame, even when nothing moves (for measuring)
@@ -142,6 +143,7 @@ export function mount(element, options) {
     const route = options.stops && options.stops.length ? options.stops : stopsFromSidecar(set.info);
     rail = createRail(camera, route, {
       reducedMotion: reduced(),
+      loop: !!options.loop,
       onStop: (s) => { if (labelEl) labelEl.textContent = s.label; element.dataset.setStop = s.id; emit('stop', s); },
       onMove: (s) => emit('move', s),
     });

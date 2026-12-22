@@ -1,9 +1,15 @@
 // Packs one walkable set (a GLB and its sidecar JSON) for the web.
 //
-//   node pack-set.mjs --in <set.glb> --name <name> --size 2048[,1024] [--out <media folder>] [--keep-original]
+//   node pack-set.mjs --in <set.glb> --name <name> --size 2048[,1024] [--out <media folder>]
+//                     [--keep-original] [--position-bits 16] [--label q16]
 //
 // Recipe: mesh compression (meshopt, which also quantises), WebP textures capped at
 // the given size, no simplification. Nothing is removed from the model.
+//
+// --position-bits sets how finely vertex positions are stored (the packer's own
+// default is 14). At 14 bits a set 12 m across moves each vertex by up to 0.4 mm,
+// enough to push a poster into the wall behind it; 16 keeps thin layers apart.
+// --label is added to the output name, so two recipes can sit side by side.
 //
 // Output, under <media folder>/sets/<name>/ :
 //   <name>-<size>.glb    the packed model
@@ -14,7 +20,7 @@
 // HUB_MEDIA_LOCAL variable; the script refuses to run without one.
 import { spawnSync } from 'node:child_process';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,10 +36,16 @@ const source = arg('in');
 const name = arg('name');
 const sizes = (arg('size', '2048') || '').split(',').map((s) => Number(s.trim())).filter(Boolean);
 const mediaRoot = arg('out', process.env.HUB_MEDIA_LOCAL || '');
+const positionBits = Number(arg('position-bits', '14'));
+const label = arg('label', '');
 
 if (!source || !name || !sizes.length || !mediaRoot) {
   console.error('usage: node pack-set.mjs --in <set.glb> --name <name> --size 2048[,1024] [--out <media folder>] [--keep-original]');
   console.error('The media folder comes from --out or HUB_MEDIA_LOCAL.');
+  process.exit(2);
+}
+if (!(positionBits >= 8 && positionBits <= 16) || !/^[a-z0-9]{0,8}$/.test(label)) {
+  console.error('--position-bits is 8 to 16; --label is up to 8 lower-case letters or digits.');
   process.exit(2);
 }
 if (!/^[a-z0-9_]+$/.test(name)) {
@@ -80,24 +92,33 @@ if (flag('keep-original')) {
 }
 
 let failed = false;
+const gltf = (args) => spawnSync(process.execPath, [cli, ...args], { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
 for (const size of sizes) {
-  const out = join(outDir, `${name}-${size}.glb`);
+  const tag = `${size}${label}`;
+  const out = join(outDir, `${name}-${tag}.glb`);
   const t0 = Date.now();
-  const run = spawnSync(process.execPath, [cli, 'optimize', source, out,
-    '--compress', 'meshopt', '--texture-compress', 'webp', '--texture-size', String(size), '--simplify', 'false'],
-  { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
+  const common = ['--texture-compress', 'webp', '--texture-size', String(size), '--simplify', 'false'];
+  let run;
+  if (positionBits === 14) {
+    run = gltf(['optimize', source, out, '--compress', 'meshopt', ...common]);
+  } else { // the same steps, with the mesh compression done apart so its precision can be set
+    const stage = join(outDir, `${name}-${tag}.stage.glb`);
+    run = gltf(['optimize', source, stage, '--compress', 'false', ...common]);
+    if (run.status === 0) run = gltf(['meshopt', stage, out, '--level', 'medium', '--quantize-position', String(positionBits)]);
+    rmSync(stage, { force: true });
+  }
   if (run.status !== 0 || !existsSync(out)) {
-    console.error(`  ${size}: packing failed`);
+    console.error(`  ${tag}: packing failed`);
     console.error((run.stderr || run.stdout || '').split('\n').slice(-8).join('\n'));
     failed = true;
     continue;
   }
   const bytes = statSync(out).size;
   const br = brotli(out);
-  writeFileSync(join(outDir, `${name}-${size}.json`), JSON.stringify(sidecar({
-    glb: `${name}-${size}.glb`,
-    packed: { texture_size: size, bytes, brotli_bytes: br, source_bytes: sourceBytes, recipe: 'meshopt, webp, no simplify' },
+  writeFileSync(join(outDir, `${name}-${tag}.json`), JSON.stringify(sidecar({
+    glb: `${name}-${tag}.glb`,
+    packed: { texture_size: size, position_bits: positionBits, bytes, brotli_bytes: br, source_bytes: sourceBytes, recipe: 'meshopt, webp, no simplify' },
   }), null, 1));
-  console.log(`  ${String(size).padStart(4)}  ${mb(sourceBytes)} -> ${mb(bytes)} (${Math.round(100 * bytes / sourceBytes)}%), brotli ${mb(br)}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  console.log(`  ${tag.padStart(4)}  ${mb(sourceBytes)} -> ${mb(bytes)} (${Math.round(100 * bytes / sourceBytes)}%), brotli ${mb(br)}, position ${positionBits} bits, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 process.exit(failed ? 1 : 0);

@@ -4,7 +4,7 @@
 //   /lab/set/?set=galleries&size=2048&view=0
 //
 //   set      a packed set's name (galleries, ten_bells, millers_court)
-//   size     1024, 2048, or orig (the unpacked file, for comparison)
+//   size     1024, 2048, or orig (the unpacked file, for comparison); a pack label may follow, as in 2048q16
 //   view     which stop to start at, counted from 0
 //   mode     rail (default), walk (free walking, as in the first viewer), map (plan view with a metre grid)
 //   stops    sidecar: ignore the hand-placed route and use the sidecar's camera positions
@@ -85,7 +85,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   const q = new URLSearchParams(location.search);
   const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
   const setName = /^[a-z0-9_]{1,40}$/.test(q.get('set') || '') ? q.get('set') : 'galleries';
-  const size = pick(q.get('size'), ['1024', '2048', 'orig'], '2048');
+  const size = /^(1024|2048|orig)[a-z0-9]{0,8}$/.test(q.get('size') || '') ? q.get('size') : '2048'; // a packed file's label
   const mode = pick(q.get('mode'), ['rail', 'walk', 'map'], 'rail');
   const collide = pick(q.get('collide'), ['world', 'local'], 'world');
   const view = Math.max(0, Math.min(99, Number(q.get('view')) || 0));
@@ -156,7 +156,8 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
     const hand = q.get('stops') === 'sidecar' ? null : routes[setName];
     const handle = mount(stage, {
       setUrl, sidecarUrl,
-      stops: hand || undefined,
+      stops: hand ? hand.stops : undefined,
+      loop: hand ? hand.loop : false,
       start: view,
       continuous: true, // the read-out needs a frame every frame
       keyTarget: mode === 'walk' ? new EventTarget() : window, // walking uses the arrow keys itself

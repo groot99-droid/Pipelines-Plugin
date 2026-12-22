@@ -2,7 +2,7 @@
 // taken from the built lab page in a test browser.
 //
 //   node shoot-set.mjs --out <folder> [--sets galleries:2048,galleries:1024,galleries:orig]
-//                      [--stops 0,1,2,3] [--map] [--collision] [--software] [--no-measure]
+//                      [--stops 0,1,2,3] [--map] [--collision] [--compare] [--software] [--uncapped] [--no-measure]
 //
 // Build the site first (npm run build in web/site). The media folder comes from
 // --media or HUB_MEDIA_LOCAL. Screenshots are 1440 by 900 and are named
@@ -11,6 +11,8 @@
 // The browser is asked for the real graphics card (ANGLE on Direct3D 11). The
 // renderer it actually got is printed and saved, because a frame time means
 // nothing without it. --software forces the software renderer for comparison.
+// --uncapped lifts the display's 60-a-second limit, to show how much room is left.
+// --compare takes no pictures: it sets each packed picture beside the unpacked one.
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -34,17 +36,24 @@ const stops = arg('stops', '0,1,2,3').split(',').map(Number);
 const tag = arg('tag', ''); // added to file names, for a second pass
 
 const { server, url } = await startServer({ site, media, port: Number(arg('port', 0)) });
-const browser = await chromium.launch({
+const launch = () => chromium.launch({
   headless: true,
-  args: flag('software') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+  args: [
+    ...(flag('software') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']),
+    ...(flag('uncapped') ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []),
+  ],
 });
+let browser = await launch();
 
 const resultsFile = join(resolve(out), 'results.json');
 const results = existsSync(resultsFile) ? JSON.parse(readFileSync(resultsFile, 'utf8')) : {};
 const save = () => writeFileSync(resultsFile, JSON.stringify(results, null, 1));
 
 async function open(query) {
-  // A new context each time: nothing cached, so the first-frame time is a cold load.
+  // A new browser and a new context each time: nothing cached, so the first-frame
+  // time is a cold load (from this machine's disk: no network time is in it).
+  await browser.close();
+  browser = await launch();
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors = [];
@@ -59,7 +68,38 @@ async function open(query) {
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 
 try {
-  if (flag('map')) {
+  if (flag('compare')) {
+    // Packed beside unpacked, stop by stop: a full side-by-side, a 3x detail of the
+    // middle of the frame, and how far the pixels differ (0 to 255, and PSNR in dB).
+    const { default: sharp } = await import('sharp');
+    const dir = resolve(out);
+    for (const [name, size] of sets) {
+      if (size === 'orig') continue;
+      const packedShots = results[`${name}:${size}`]?.shots || [];
+      const origShots = results[`${name}:orig`]?.shots || [];
+      const rows = [];
+      for (let i = 0; i < packedShots.length; i++) {
+        const a = join(dir, origShots[i] || ''), b = join(dir, packedShots[i]);
+        if (!origShots[i] || !existsSync(a) || !existsSync(b)) continue;
+        const [ra, rb] = await Promise.all([a, b].map((f) => sharp(f).removeAlpha().raw().toBuffer({ resolveWithObject: true })));
+        let sum = 0, sq = 0, big = 0;
+        for (let k = 0; k < ra.data.length; k++) { const d = Math.abs(ra.data[k] - rb.data[k]); sum += d; sq += d * d; if (d > 24) big++; }
+        const n = ra.data.length;
+        const stop = packedShots[i].replace(/\.png$/, '').split('-').slice(2).join('-');
+        const row = { stop, mean_abs_diff: +(sum / n).toFixed(2), psnr_db: +(10 * Math.log10((255 * 255) / (sq / n))).toFixed(1), share_over_24: +(big / n).toFixed(4) };
+        rows.push(row);
+        const { width: w, height: h } = ra.info;
+        await sharp({ create: { width: w * 2 + 8, height: h, channels: 3, background: '#f2c14e' } })
+          .composite([{ input: a, left: 0, top: 0 }, { input: b, left: w + 8, top: 0 }]).jpeg({ quality: 88 }).toFile(join(dir, `compare-${name}-orig-vs-${size}-${stop}.jpg`));
+        const cw = 400, ch = 300, crop = { left: Math.round((w - cw) / 2), top: Math.round((h - ch) / 2), width: cw, height: ch };
+        const [da, db] = await Promise.all([a, b].map((f) => sharp(f).extract(crop).resize(cw * 3, ch * 3, { kernel: 'nearest' }).png().toBuffer()));
+        await sharp({ create: { width: cw * 6 + 8, height: ch * 3, channels: 3, background: '#f2c14e' } })
+          .composite([{ input: da, left: 0, top: 0 }, { input: db, left: cw * 3 + 8, top: 0 }]).jpeg({ quality: 90 }).toFile(join(dir, `detail-${name}-orig-vs-${size}-${stop}.jpg`));
+      }
+      results[`compare ${name}: orig vs ${size}`] = rows;
+      console.log(`compare ${name}: orig vs ${size}`, JSON.stringify(rows));
+    }
+  } else if (flag('map')) {
     for (const [name, size] of sets) {
       const { context, page, errors } = await open(`set=${name}&size=${size}&mode=map&cut=${arg('cut', '2.2')}`);
       await page.waitForFunction(() => window.__lab && window.__lab.nodes, null, { timeout: 120000 });
@@ -129,7 +169,7 @@ try {
     }
   } else {
     for (const [name, size] of sets) {
-      const key = `${name}:${size}${flag('software') ? ' software' : ''}`;
+      const key = `${name}:${size}${flag('software') ? ' software' : ''}${flag('uncapped') ? ' uncapped' : ''}`;
       const { context, page, errors, outside } = await open(`set=${name}&size=${size}&view=${stops[0]}&bare${arg('route') === 'sidecar' ? '&stops=sidecar' : ''}`);
       try {
         // The still must be what shows until the first frame is drawn.
