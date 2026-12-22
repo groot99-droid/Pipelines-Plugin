@@ -1,0 +1,21 @@
+---
+// The stage. It holds the still; the 3D loader later draws over this element.
+// The element id is fixed: "set-stage".
+import type { HomeSet } from './sets';
+import { srcset } from './sets';
+interface Props { set: HomeSet; sizes: string; }
+const { set, sizes } = Astro.props;
+const main = set.images[1];
+---
+<div id="set-stage" class="set-stage" data-set={set.key}>
+  <img
+    src={main.src}
+    srcset={srcset(set)}
+    sizes={sizes}
+    width={main.width}
+    height={main.height}
+    alt={set.alt}
+    fetchpriority="high"
+    decoding="async"
+  />
+</div>

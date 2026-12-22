@@ -1,0 +1,67 @@
+/* Type that behaves like a camera. CSS only, tied to scroll.
+   Every effect starts from the finished, readable state: a browser without
+   scroll timelines, or a visitor who asked for less motion, sees plain type. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Rack focus: a line comes into focus as it enters the frame.
+       It is sharp well before it reaches the middle of the screen. */
+    .fx-rack {
+      animation: fx-rack linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    @keyframes fx-rack {
+      from { filter: blur(0.07em); font-weight: 300; opacity: 0.5; }
+      60% { filter: blur(0.015em); opacity: 1; }
+      to { filter: blur(0); font-weight: 800; opacity: 1; }
+    }
+
+    /* Rack out: the headline loses focus as the page leaves it, so the eye
+       goes to what comes in. Tied to the first screen of scrolling. */
+    .fx-rack-out {
+      animation: fx-rack-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 12vh 85vh;
+    }
+    @keyframes fx-rack-out {
+      to { filter: blur(0.06em); opacity: 0.35; }
+    }
+
+    /* Pan: a line slides sideways and opens up on the width axis, like a
+       lens moving across a title. --pan sets direction and distance. */
+    .fx-pan {
+      animation: fx-pan linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+      will-change: transform;
+    }
+    @keyframes fx-pan {
+      to { transform: translateX(var(--pan, -6vw)); }
+    }
+
+    /* Squeeze: the width axis runs from wide to narrow as a line crosses the
+       frame, the way an anamorphic lens unsqueezes. The box keeps its height. */
+    .fx-squeeze {
+      animation: fx-squeeze linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+      white-space: nowrap;
+    }
+    @keyframes fx-squeeze {
+      from { font-stretch: 100%; font-weight: 200; }
+      to { font-stretch: 56%; font-weight: 800; }
+    }
+
+    /* Cut: no easing. One state, then the other, on a single frame. */
+    .fx-cut {
+      animation: fx-cut steps(1, jump-end) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    @keyframes fx-cut {
+      from { font-weight: 800; color: var(--fg-2); }
+      to { font-weight: 300; color: var(--fg); }
+    }
+  }
+}

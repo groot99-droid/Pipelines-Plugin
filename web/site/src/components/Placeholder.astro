@@ -1,0 +1,25 @@
+---
+// A section page before its content lands: the frame, one honest line, and the other doors.
+import Base from '../layouts/Base.astro';
+import Stamp from './Stamp.astro';
+import Door from './Door.astro';
+import { SECTIONS } from './site';
+interface Props { title: string; lines?: string[]; scene: string; line: string; sig?: string; current?: string }
+const { title, lines, scene, line, sig = 'sig-none', current = '' } = Astro.props;
+const others = SECTIONS.filter((s) => s.key !== current);
+---
+<Base title={title} description={line} section={title} scene={scene} sig={sig} current={current}>
+  <div class:list={['pagehead', sig]}>
+    <h1 class="display fx-squeeze">{lines ? lines.map((l) => <span style="display:block">{l}</span>) : title}</h1>
+    <div class="pagehead__meta">
+      <Stamp status="in production" />
+      <p class="lede">{line}</p>
+    </div>
+  </div>
+  <section class="block" aria-labelledby="doors-h">
+    <h2 id="doors-h" class="lbl" style="padding-bottom: var(--s-3)">Other doors</h2>
+    <div class="doorway" style={`grid-template-columns: repeat(${others.length}, minmax(0, 1fr))`}>
+      {others.map((s) => <Door no={s.no} title={s.nav} href={s.href} action={s.action} sig={s.sig} />)}
+    </div>
+  </section>
+</Base>

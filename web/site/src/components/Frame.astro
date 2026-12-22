@@ -1,0 +1,19 @@
+---
+// One still with its frame number. With no picture it is a title slate.
+interface Props {
+  img?: ImageMetadata;
+  alt?: string;
+  no?: string;
+  slate?: string;
+  eager?: boolean;
+}
+const { img, alt = '', no, slate = 'Slate only. No picture yet.', eager = false } = Astro.props;
+---
+{img ? (
+  <div class="frame">
+    <img src={img.src} width={img.width} height={img.height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    {no && <span class="frame__no" aria-hidden="true">{no}</span>}
+  </div>
+) : (
+  <div class="frame frame--slate"><span>{slate}</span></div>
+)}
