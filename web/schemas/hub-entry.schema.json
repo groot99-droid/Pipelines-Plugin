@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hub-entry.schema.json",
+  "title": "Hub entry",
+  "description": "One work as the hub shows it. This is the shape of a repository's own hub.json and of an inline entry in the registry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "title", "summary", "status", "links"],
+  "properties": {
+    "schema": { "const": 1 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "status": { "enum": ["live", "prototype", "in production"] },
+    "cover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt"],
+      "properties": {
+        "src": { "type": "string", "pattern": "^(https://|covers/)" },
+        "alt": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "credit": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "href", "kind"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "href": { "type": "string", "pattern": "^https://" },
+          "kind": { "enum": ["play", "site", "download", "source", "docs"] }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "summary": { "type": "string", "maxLength": 240 },
+          "href": { "type": "string", "pattern": "^https://" },
+          "image": { "type": "string", "pattern": "^(https://|covers/)" },
+          "status": { "enum": ["live", "prototype", "in production"] }
+        }
+      }
+    },
+    "licence": { "type": "string", "maxLength": 120 }
+  }
+}

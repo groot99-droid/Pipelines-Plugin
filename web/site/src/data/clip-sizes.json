@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "format": "mp4, H.264, no sound",
+ "clips": {
+  "video/hall.mp4": {"media":"sets-clips/hall.mp4","w":1920,"h":1080,"seconds":8,"bytes":3871435},
+  "video/castle.mp4": {"media":"sets-clips/castle.mp4","w":1920,"h":1080,"seconds":6,"bytes":2611968},
+  "video/lab.mp4": {"media":"sets-clips/lab.mp4","w":1920,"h":1080,"seconds":6,"bytes":3118718},
+  "video/crypt.mp4": {"media":"sets-clips/crypt.mp4","w":1920,"h":1080,"seconds":6,"bytes":2177601},
+  "video/street.mp4": {"media":"sets-clips/street.mp4","w":1920,"h":1080,"seconds":6,"bytes":3049896},
+  "video/court.mp4": {"media":"sets-clips/court.mp4","w":1920,"h":1080,"seconds":7,"bytes":2662715},
+  "video/pub.mp4": {"media":"sets-clips/pub.mp4","w":1920,"h":1080,"seconds":6,"bytes":3692963},
+  "video/millers.mp4": {"media":"sets-clips/millers.mp4","w":1920,"h":1080,"seconds":6,"bytes":1815333},
+  "video/station.mp4": {"media":"sets-clips/station.mp4","w":1920,"h":1080,"seconds":6,"bytes":2190606},
+  "video/sector4.mp4": {"media":"sets-clips/sector4.mp4","w":1920,"h":1080,"seconds":6,"bytes":1588378}
+ }
+}
