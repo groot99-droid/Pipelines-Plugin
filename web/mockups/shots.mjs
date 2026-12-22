@@ -58,7 +58,7 @@ const pages = [
 const views = [['1440', { width: 1440, height: 900 }], ['390', { width: 390, height: 844 }]];
 
 const browser = await chromium.launch();
-const report = { weights: {}, focus: {} };
+const report = { weights: {}, focus: {}, outside: [], noScript: {} };
 
 async function settle(page) {
   // Walk the page so lazy pictures load, then go back to the top.
@@ -76,6 +76,7 @@ for (const [name, path] of pages) {
     let page = await ctx.newPage();
     let bytes = 0;
     const asked = [];
+    page.on('request', (r) => { if (!r.url().startsWith(base) && !r.url().startsWith('data:')) report.outside.push(`${name}: ${r.url()}`); });
     page.on('response', async (r) => {
       try { const b = (await r.body()).length; bytes += b; asked.push(`${Math.round(b / 1024)} KB ${new URL(r.url()).pathname}`); } catch {}
     });
@@ -101,6 +102,40 @@ for (const [name, path] of pages) {
     await page.screenshot({ path: join(OUT, `${name}-${vn}-b-full-page.png`), fullPage: true });
     await ctx.close();
   }
+}
+
+// Scripts off: the home page must still read, and every section must be one link away.
+{
+  const ctx = await browser.newContext({ viewport: views[0][1], javaScriptEnabled: false, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  report.noScript = {
+    h1: (await page.locator('h1').innerText()).replace(/\s+/g, ' '),
+    sectionLinks: await page.locator('main a[href^="/"]').evaluateAll((a) => a.map((e) => e.getAttribute('href'))),
+    stageImage: await page.locator('#set-stage img').evaluate((i) => `${i.naturalWidth}x${i.naturalHeight}`),
+  };
+  if (!only) await page.screenshot({ path: join(OUT, '07-fallback-home-1440-scripts-off-full-page.png'), fullPage: true });
+  await ctx.close();
+}
+
+// The loop: scroll to it and see whether it plays (with a film at the address) or keeps its poster (without).
+{
+  const ctx = await browser.newContext({ viewport: views[0][1] });
+  const page = await ctx.newPage();
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  const before = await page.locator('video.loop').evaluate((v) => v.hasAttribute('src'));
+  await page.locator('video.loop').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  report.loop = await page.locator('video.loop').evaluate((v, had) => ({
+    srcBeforeScroll: had,
+    srcAfterScroll: v.getAttribute('src') || '',
+    playing: !v.paused && v.currentTime > 0,
+    seconds: Number(v.currentTime.toFixed(2)),
+    duration: Number((v.duration || 0).toFixed(2)),
+    muted: v.muted,
+    pauseButtonShown: !document.querySelector('.loop__btn').hidden,
+  }), before);
+  await ctx.close();
 }
 
 // Keyboard pass: tab through the page and write down where focus lands.
@@ -137,6 +172,10 @@ await browser.close();
 server.close();
 writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
 for (const [k, v] of Object.entries(report.weights)) console.log(`first view ${String(v.firstViewKB).padStart(5)} KB  ${k}`);
+console.log(`\nrequests to other hosts: ${report.outside.length}`);
+report.outside.forEach((u) => console.log('  ' + u));
+console.log(`\nscripts off, home page: h1 "${report.noScript.h1}", stage image ${report.noScript.stageImage}, links in main: ${report.noScript.sectionLinks.join(' ')}`);
+console.log(`\nloop: ${JSON.stringify(report.loop)}`);
 for (const [k, v] of Object.entries(report.focus)) {
   console.log(`\nfocus order: ${k} (${v.length} stops)`);
   v.forEach((d, i) => console.log(`  ${String(i + 1).padStart(2)}. ${d.tag} "${d.text}" ${d.href}${d.visible ? '' : '  [not in view]'}${d.ring ? '' : '  [no focus ring]'}`));

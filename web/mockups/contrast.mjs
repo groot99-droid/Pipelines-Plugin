@@ -39,6 +39,18 @@ for (const p of projects) {
   pairs.push([`sig-${p}-ink`, 'paper-2', 4.5, `${p} text colour on a shaded cell`]);
   pairs.push([`sig-${p}`, 'set', 4.5, `${p} tape colour as text on the stage`]);
 }
+// Text that sits on a picture has a dark box behind it that lets a little of the
+// picture through. The worst case is a white picture: mix the box with white.
+const mix = (hex, share) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * share + 255 * (1 - share)).toString(16).padStart(2, '0')).join('');
+tok['slate-over-white'] = mix(tok['set'], 0.86);
+tok['subtitle-over-white'] = mix(tok['set'], 0.9);
+pairs.push(['bone', 'slate-over-white', 4.5, 'slate text over the brightest possible picture']);
+pairs.push(['bone-2', 'slate-over-white', 4.5, 'slate labels over the brightest possible picture']);
+pairs.push(['bone', 'subtitle-over-white', 4.5, 'subtitle over the brightest possible picture']);
+for (const p of projects) pairs.push([`sig-${p}`, 'set-2', 4.5, `${p} link colour on a raised dark row`]);
+pairs.push(['set', 'bone', 4.5, 'dark text on a light button on the stage']);
+pairs.push(['set', 'sig-lot', 4.5, 'dark text on the yellow hover of that button']);
+
 let bad = 0;
 for (const [fg, bg, min, use] of pairs) {
   if (!tok[fg] || !tok[bg]) { console.log(`MISSING ${fg} or ${bg}`); bad++; continue; }

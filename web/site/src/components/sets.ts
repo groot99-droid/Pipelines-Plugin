@@ -7,6 +7,7 @@ import tb1920 from '../assets/home/ten-bells-1920.webp';
 import ga640 from '../assets/home/galleries-640.webp';
 import ga1280 from '../assets/home/galleries-1280.webp';
 import ga1920 from '../assets/home/galleries-1920.webp';
+import type { Status } from './site';
 
 export interface Mark {
   x: number;
@@ -18,6 +19,8 @@ export interface HomeSet {
   name: string;
   slug: string;
   note: string;
+  /** Where the set itself stands: accepted sets are ready. */
+  status: Status;
   alt: string;
   images: ImageMetadata[];
   /** One mark per section, in section order. */
@@ -30,6 +33,7 @@ export const SETS: Record<string, HomeSet> = {
     name: 'The Ten Bells',
     slug: 'INT. THE TEN BELLS. NIGHT',
     note: 'One of ten finished sets',
+    status: 'ready',
     alt: 'The Ten Bells, a Victorian pub set. A long wooden bar under a sign that reads Fine Ales and Stout, shelves of bottles behind it, green tiles on the wall.',
     images: [tb640, tb1280, tb1920],
     marks: [
@@ -45,6 +49,7 @@ export const SETS: Record<string, HomeSet> = {
     name: 'The Galleries',
     slug: 'INT. THE GALLERIES. NIGHT',
     note: 'From Look Over There',
+    status: 'in production',
     alt: 'The Galleries, a museum hall set. Red walls hung with framed pictures of other scenes, an arched door on the left, a columned door at the far end, figures in armour on plinths.',
     images: [ga640, ga1280, ga1920],
     marks: [

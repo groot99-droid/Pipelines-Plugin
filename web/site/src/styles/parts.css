@@ -185,6 +185,9 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
 .monitor__osd i:nth-of-type(4) { right: 9%; bottom: 12%; border-right-width: 1px; border-bottom-width: 1px; }
 .monitor__cap { display: flex; flex-wrap: wrap; gap: 2px 1.5rem; justify-content: space-between; padding: 8px 10px 9px; font-size: var(--t-micro); letter-spacing: 0.09em; text-transform: uppercase; color: var(--bone-2); }
 .monitor__cap strong { color: var(--bone); font-weight: 600; }
+.monitor__cap { align-items: center; }
+.monitor__state { display: flex; align-items: center; gap: 1rem; }
+.monitor__state .stamp { font-size: 0.625rem; transform: rotate(-2deg); }
 
 /* ---------- Sheet foot ---------- */
 .foot { border-top: var(--rule-w) solid var(--line); margin-top: var(--s-8); font-size: var(--t-small); }
