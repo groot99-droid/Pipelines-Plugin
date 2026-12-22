@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hub-registry.schema.json",
+  "title": "Hub registry",
+  "description": "web/hub.json: which repositories appear on the hub, and in which section. An inline entry is used as it is; a remote one is read from the repository's own hub.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "owner", "entries"],
+  "properties": {
+    "schema": { "const": 1 },
+    "owner": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "repo", "section", "order", "source"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+          "section": { "enum": ["tools", "scenes", "world-building", "strategy", "esc-zine99", "games", "other-work"] },
+          "order": { "type": "integer", "minimum": 0 },
+          "source": { "enum": ["remote", "inline"] },
+          "path": { "type": "string", "default": "hub.json" },
+          "enabled": { "type": "boolean", "default": true },
+          "entry": { "$ref": "hub-entry.schema.json" }
+        },
+        "if": { "properties": { "source": { "const": "inline" } } },
+        "then": { "required": ["entry"] }
+      }
+    }
+  }
+}

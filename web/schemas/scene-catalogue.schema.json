@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scene-catalogue.schema.json",
+  "title": "Scene catalogue",
+  "description": "Every scene the site knows, with its frozen call-sheet number. Made by build-catalogue.mjs. Numbers already given never change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "scenes"],
+  "properties": {
+    "version": { "const": 1 },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "key", "slug", "project", "family", "scene", "tier", "title", "titled", "number", "n"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^(esc|lot|wdi|itn)/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)?$" },
+          "key": { "description": "Unique on the whole site: project code, two dashes, slug.", "type": "string", "pattern": "^(esc|lot|wdi|itn)--[a-z0-9_.-]+$" },
+          "slug": { "description": "Unique inside its project. Lower case; a slash in the scene name becomes two dashes.", "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+          "project": { "enum": ["esc", "lot", "wdi", "itn"] },
+          "family": { "type": "string", "minLength": 1 },
+          "scene": { "type": "string", "minLength": 1 },
+          "tier": { "enum": [0, 1, 2, 3] },
+          "title": { "type": "string", "minLength": 1 },
+          "titled": { "description": "Where the title came from: the inventory, or the scene name tidied.", "enum": ["inventory", "name"] },
+          "setting": { "enum": ["interior", "exterior", "cave"] },
+          "number": { "description": "Call-sheet number, for example WDI 016.", "type": "string", "pattern": "^(ESC|LOT|WDI|ITN) [0-9]{3}$" },
+          "n": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}
