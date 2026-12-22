@@ -261,6 +261,38 @@ class RentTests(Base):
         self.assertNotIn(rented["instance_id"], self.fake.instances)
         self.assertIsNotNone(self.context.ledger.rental(rented["instance_id"])["ended"])
 
+    def test_start_needs_confirm_and_makes_a_new_ledger_entry(self):
+        _, rented = self.rent()
+        iid = rented["instance_id"]
+        self.ok("stop", {"instance_id": iid, "confirm": True})
+        self.assertTrue(self.ok("start", {"instance_id": iid, "hours": 1})["dry_run"])
+        self.assertEqual(self.fake.instances[iid]["actual_status"], "stopped")
+        self.ok("start", {"instance_id": iid, "hours": 1, "confirm": True})
+        self.assertEqual(self.fake.instances[iid]["actual_status"], "running")
+        self.assertIsNone(self.context.ledger.rental(iid)["ended"])
+
+    def test_start_without_free_gpus_is_refused_and_not_left_queued(self):
+        _, rented = self.rent()
+        iid = rented["instance_id"]
+        self.ok("stop", {"instance_id": iid, "confirm": True})
+        self.fake.no_gpus = True
+        self.refused("start", {"instance_id": iid, "hours": 1, "confirm": True}, "start_failed")
+        self.assertEqual(self.fake.instances[iid]["actual_status"], "stopped")
+        self.assertIsNotNone(self.context.ledger.rental(iid)["ended"])
+
+    def test_boot_log_hides_keys(self):
+        import io
+        from unittest import mock
+        _, rented = self.rent()
+        self.context = self.context._replace(sleep=lambda seconds: None)
+        log = io.BytesIO(b"CONTAINER_API_KEY=abc123secret\nJUPYTER_TOKEN: tok456\nsshd started")
+        with mock.patch.object(vast_api.VastAPI, "request_logs", return_value={"result_url": "https://logs.example/x"}), \
+                mock.patch("urllib.request.urlopen", return_value=log):
+            text = self.ok("boot_log", {"instance_id": rented["instance_id"]})["log_tail"]
+        self.assertNotIn("abc123secret", text)
+        self.assertNotIn("tok456", text)
+        self.assertIn("sshd started", text)
+
     def test_instances_settles_stopped_and_gone(self):
         _, first = self.rent()
         _, second = self.rent()

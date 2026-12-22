@@ -36,7 +36,11 @@ def gpus():
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total,utilization.gpu", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=10).stdout
-        return [tuple(float(v) for v in line.split(",")) for line in out.strip().splitlines()]
+        cards = [tuple(float(v) for v in line.split(",")) for line in out.strip().splitlines()]
+        reserved = set()                                          # a file RESERVE beside this script: card indices kept for other work
+        if (HERE / "RESERVE").exists():                           # (e.g. "2 3"); the queue treats them as full and never starts a job there
+            reserved = {int(t) for t in (HERE / "RESERVE").read_text().split() if t.isdigit()}
+        return [(c[1], c[1], c[2]) if i in reserved else c for i, c in enumerate(cards)]
     except Exception:
         return []
 
@@ -104,13 +108,17 @@ while not (HERE / "STOP").exists():
                 paused.add(n)
                 log(f"PAUSE {n}: RAM {ram:.1f} GB available")
                 break
-    elif ram > RAM_RESUME and paused:
+    paused.intersection_update(running)                                 # never keep a name that is no longer running
+    if ram >= RAM_PAUSE and ram > RAM_RESUME and paused:
         n = sorted(paused, key=lambda n: running[n]["t0"])[0]
-        os.killpg(running[n]["proc"].pid, signal.SIGCONT)
+        try:
+            os.killpg(running[n]["proc"].pid, signal.SIGCONT)
+        except ProcessLookupError:
+            pass
         paused.discard(n)
         log(f"RESUME {n}: RAM {ram:.1f} GB available")
     for i, (used, total, _) in enumerate(g):                            # a card that is full with several jobs on it
-        on = [n for n in young if running[n]["gpu"] == i]
+        on = [n for n in young if n in running and running[n]["gpu"] == i]
         if total - used < 400 and len(on) >= 2:
             stop(on[0], f"GPU {i} has {total - used:.0f} MB free")
 

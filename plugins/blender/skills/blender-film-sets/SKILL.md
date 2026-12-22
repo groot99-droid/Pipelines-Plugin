@@ -102,4 +102,7 @@ A part of a hall built this way is 1 to 2.6 million triangles and builds in 5 to
 - On the user's own PC never use `--factory-startup` against their real profile (it has wiped installed
   wheels). Isolate with the `BLENDER_USER_RESOURCES` environment variable pointing at an empty folder.
 - Never stop Blender by a process-name pattern: it also ends the MCP bridge. Stop your own process by PID.
-- For a rented GPU box, see the vast plugin's `vast-gpu` skill and its `references/long-jobs.md`.
+- For a rented GPU box, see the vast plugin's `vast-gpu` skill and its `references/long-jobs.md` and
+  `references/incidents.md`.
+- For a pass over more than about ten sets, read `references/many-scenes.md` first: the order of work, the common
+  faults and measured times.

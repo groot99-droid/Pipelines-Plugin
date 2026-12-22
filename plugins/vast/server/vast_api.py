@@ -199,5 +199,11 @@ class VastAPI:
     def stop(self, instance_id):
         return self.call("PUT", f"/instances/{int(instance_id)}/", {"state": "stopped"})
 
+    def request_logs(self, instance_id, tail=200):
+        return self.call("PUT", f"/instances/request_logs/{int(instance_id)}/", {"tail": str(int(tail))})
+
+    def start(self, instance_id):
+        return self.call("PUT", f"/instances/{int(instance_id)}/", {"state": "running"})
+
     def destroy(self, instance_id):
         return self.call("DELETE", f"/instances/{int(instance_id)}/")

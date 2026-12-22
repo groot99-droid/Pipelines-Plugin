@@ -45,7 +45,7 @@ from vast_api import VastAPI, VastError, has_key  # noqa: E402
 
 SERVER_NAME = "vast"
 SERVER_TITLE = "Vast.ai GPU"
-SERVER_VERSION = "0.1.3"
+SERVER_VERSION = "0.1.4"
 PROTOCOL_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
 DEFAULT_PROTOCOL_VERSION = "2025-11-25"
 
@@ -580,7 +580,9 @@ def close_tunnels_for(context, instance_id):
 def t_stop(arguments, context):
     instance_id = int(arguments["instance_id"])
     dry = need_confirm(arguments, "stopping this instance",
-                       {"instance_id": instance_id, "note": "a stopped instance keeps its disk, which still bills; destroy ends all billing"})
+                       {"instance_id": instance_id, "note": "a stopped instance keeps its disk, which still bills, but gives up its GPUs: if "
+                                "someone else rents them it may not start again, and its files are out of reach. Save "
+                                "everything first; destroy ends all billing"})
     if dry:
         return dry
     context.api().stop(instance_id)
@@ -593,7 +595,8 @@ def t_stop(arguments, context):
 def t_destroy(arguments, context):
     instance_id = int(arguments["instance_id"])
     dry = need_confirm(arguments, "destroying this instance and everything on its disk",
-                       {"instance_id": instance_id, "note": "download what you need first"})
+                       {"instance_id": instance_id, "note": "this cannot be undone. Check with scripts/saved_check.py that every file is saved; an "
+                                "empty file list is not proof"})
     if dry:
         return dry
     context.api().destroy(instance_id)
@@ -619,6 +622,99 @@ sleep 1
 pgrep -x sleep | while read q; do [ "$(tr '\0' ' ' < /proc/$q/cmdline | awk '{{print $2}}')" = "$NEW" ] && echo NEW_OK; done | grep -q NEW_OK || {{ echo NEW_MISSING; exit 5; }}
 for q in $found; do kill -9 $(awk '{{print $4}}' /proc/$q/stat) 2>/dev/null; kill -9 $q 2>/dev/null; done
 echo EXTENDED"""
+
+
+def t_start(arguments, context):
+    """Start a stopped instance again as a new ledger entry with its own deadline."""
+    instance_id = int(arguments["instance_id"])
+    hours = num(arguments["hours"])
+    state = context.ledger.load()
+    old = context.ledger.rental(instance_id, state)
+    if old is None:
+        refuse("not_in_ledger", f"instance {instance_id} was not rented through this ledger", "rent a new one")
+    if old.get("ended") is None:
+        refuse("not_ended", f"instance {instance_id} is still a live rental here", "call instances first")
+    api = context.api()
+    instance = api.instance(instance_id)
+    status = (instance or {}).get("actual_status")
+    if instance is None or status not in ("exited", "stopped"):
+        refuse("not_stopped", f"instance {instance_id} is {status or 'not listed'}", "call instances")
+    # a stopped instance lists only its disk price, so the ledger keeps the higher of the two
+    dph = max(num(instance.get("dph_total")), num(old["dph"]))
+    affordable = context.ledger.affordable_hours(dph, state)
+    if context.ledger.band_for(dph) is None or hours > affordable + 1e-6:
+        refuse("budget_spent", f"{hours} hours at ${dph}/hr is more than the budget covers ({affordable} h)",
+               "ask for fewer hours")
+    dry = need_confirm(arguments, "starting this stopped instance (it spends money)",
+                       {"instance_id": instance_id, "hours": hours, "dph": dph,
+                        "worst_case_gpu_cost_usd": round(hours * dph, 2), "budget_before": context.ledger.budget(state)})
+    if dry:
+        return dry
+    reply = api.start(instance_id)
+    if isinstance(reply, dict) and reply.get("success") is False:
+        api.stop(instance_id)                              # Vast queues the start: cancel it, or it begins billing unseen later
+        refuse("start_failed", "Vast did not start the instance: " + str(reply.get("msg") or "")[:200],
+               "its GPUs may be rented to someone else")
+    now = context.clock()
+    first = [r for r in state["rentals"] if r["instance_id"] == instance_id][-1]
+    # Vast runs the onstart script again, so the original watchdog comes back with its original length
+    original = int(num(first.get("onstart_seconds")) or
+                   (num(first["cap_hours"]) - sum(num(e["hours"]) for e in first.get("extensions", []))) * 3600)
+    entry = {k: old.get(k) for k in ("instance_id", "quote_id", "offer_id", "band", "environment")}
+    entry.update(dph=dph, started=now, deadline=now + hours * 3600, cap_hours=round(hours, 3), ended=None,
+                 watchdog_seconds=original, restarted=True)
+    state = context.ledger.load()
+    state["rentals"].insert(0, entry)                      # ledger.rental() returns the first match: the live one
+    context.ledger.save(state)
+    context.ledger.event("restarted", instance_id=instance_id, dph=dph, cap_hours=round(hours, 3))
+    return {"started": instance_id, "cap_hours": round(hours, 3), "deadline_epoch": round(now + hours * 3600),
+            "onstart_watchdog_seconds": original,
+            "next": "wait_ready, then set_watchdog; if it never becomes ready, stop it"}
+
+
+def t_boot_log(arguments, context):
+    """The container's own log, for an instance that is running but refuses ssh."""
+    import urllib.request
+    reply = context.api().request_logs(arguments["instance_id"], arguments.get("tail", 200))
+    url = (reply or {}).get("result_url") if isinstance(reply, dict) else None
+    if not url or not url.startswith("https://"):
+        refuse("no_log", "Vast gave no log: " + str((reply or {}).get("msg") if isinstance(reply, dict) else "")[:150])
+    text = ""
+    for _ in range(10):                                    # the log file appears a few seconds after the request
+        context.sleep(3)
+        try:
+            with urllib.request.urlopen(url, timeout=20) as answer:
+                text = answer.read(200000).decode("utf-8", "replace")
+            break
+        except OSError:
+            continue
+    text = re.sub(r"(?i)((?:api|access|jupyter)[_-]?(?:key|token)\W{1,4})\S+", r"\1[hidden]", text)
+    return {"instance_id": int(arguments["instance_id"]), "log_tail": text[-6000:]}
+
+
+def t_set_watchdog(arguments, context):
+    """After a start: move the on-box watchdog, which came back with its original length, to the ledger's deadline."""
+    instance_id = int(arguments["instance_id"])
+    rental = context.ledger.rental(instance_id)
+    if rental is None or rental.get("ended") is not None:
+        refuse("not_in_ledger", f"instance {instance_id} is not a live rental in this ledger", "call instances")
+    instance = running_instance(context, instance_id)
+    seconds = int(rental["deadline"] - context.clock())
+    if seconds < 60:
+        refuse("over_deadline", "the rental is at its deadline", "stop it")
+    command = EXTEND_SCRIPT.format(expected=int(rental["watchdog_seconds"]), new=seconds, tolerance=5,
+                                   watchdog=shlex.quote(WATCHDOG.format(seconds=seconds)))
+    code, out, err = context.remote.run(instance, command, timeout=60)
+    if code != 0 or "EXTENDED" not in out:
+        refuse("watchdog_not_set", f"the on-box watchdog was not moved ({out.strip()[-60:] or code})",
+               "stop the instance yourself at the deadline")
+    state = context.ledger.load()
+    for row in state["rentals"]:
+        if row["instance_id"] == instance_id and row.get("ended") is None:
+            row["watchdog_seconds"] = seconds
+    context.ledger.save(state)
+    context.ledger.event("watchdog_set", instance_id=instance_id, seconds=seconds)
+    return {"watchdog_set": instance_id, "seconds": seconds}
 
 
 def t_extend(arguments, context):
@@ -786,6 +882,17 @@ TOOLS = {tool.name: tool for tool in (
          "money. Without confirm=true it is a dry run that shows the added cost and the new deadline.",
          obj({"instance_id": INSTANCE, "hours": {"type": "number", "minimum": 0.1, "maximum": 100}, "confirm": CONFIRM},
              ("instance_id", "hours")), t_extend, read_only=False, spends=True),
+    Tool("start", "Start a stopped instance",
+         "Start an instance that was stopped, with its disk as it was, for at most `hours`. Reserves the cost against "
+         "the budget as a new ledger entry. Spends money. Without confirm=true it is a dry run that shows the cost.",
+         obj({"instance_id": INSTANCE, "hours": {"type": "number", "minimum": 0.1, "maximum": 100}, "confirm": CONFIRM},
+             ("instance_id", "hours")), t_start, read_only=False, spends=True),
+    Tool("boot_log", "Read the container log",
+         "The container's own log from Vast, for an instance that is running but refuses ssh. Free.",
+         obj({"instance_id": INSTANCE, "tail": {"type": "integer", "minimum": 1, "maximum": 2000}}, ("instance_id",)), t_boot_log),
+    Tool("set_watchdog", "Set the on-box watchdog",
+         "After start: make the on-box watchdog stop the instance at the ledger's deadline.",
+         obj({"instance_id": INSTANCE}, ("instance_id",)), t_set_watchdog, read_only=False),
     Tool("reap", "Reap overdue instances",
          "Destroy every rental past its deadline. Without confirm=true, lists them.",
          obj({"confirm": CONFIRM}), t_reap, read_only=False, spends=True),

@@ -30,8 +30,9 @@ What it does:
   puts it back in the queue. Pausing cannot free memory, so this is the only safe move.
 - A finished job leaves `logs/<name>.ok` and is never run again. A failed job is retried twice.
 
-It only ever pauses or stops processes it started. It has not yet been run on a live rental (see
-`UNVERIFIED.md`): on first use, read `guard.log` after the first two jobs start.
+It only ever pauses or stops processes it started. A file `RESERVE` beside it, holding card indexes such as
+`2 3`, keeps those cards free for other work. It ran a fleet of eight boxes in December 2026; run a small loop
+that restarts it if it exits.
 
 ## Make every job resumable
 
@@ -48,7 +49,7 @@ to start again:
 
 | What happened | Rule |
 |---|---|
-| A rental ran 7.5 hours past its deadline: the on-box watchdog fired, its one stop request failed, nobody looked. | Never say a rental will stop itself. When the last download is done, call `stop` or `destroy` yourself and check `instances`. |
+| A rental ran 7.5 hours past its deadline: the on-box watchdog fired, its one stop request failed, nobody looked. | Never say a rental will stop itself. When everything is saved, `destroy` it yourself (with the user's yes) and check `instances`. Do not `stop` it with work on it: see `incidents.md`. |
 | Six 8192-pixel texture bakes were started together on 62 GB of RAM; two were killed by the kernel and their work was lost. | Start jobs through the queue with honest `ram_gb` and `vram_gb` figures. Four of those bakes fit; six did not. |
 | GPUs sat idle while the next script was being written and uploaded. | Keep the next jobs written and appended to `jobs.tsv` before the current ones finish. Do the thinking before the rental starts. |
 | A 600 MB built scene took 15 minutes to upload from a home line at 0.7 MB/s. | Upload scripts and source assets once and build the scene on the box. The box's own download speed is fast; the laptop's upload is the slow link. |

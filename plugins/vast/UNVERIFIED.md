@@ -33,8 +33,8 @@ carries what was seen. `[ ]` is still open.
   - **It failed once.** On 2026-12-11 an RTX 4090 rental, extended several times with `extend`, was
     still `running` 7.5 h past its deadline. No watchdog `sleep` was left on the box, so it had fired; the
     stop request did not take effect, and its output went to the null device. The cause is not known.
-  - [ ] `scripts/boxq.py` (0.1.3) has been syntax-checked only. Not yet run on a box: its admission
-    figures, the pause and resume, and the requeue have not been seen to work.
+  - [x] `scripts/boxq.py` ran the queues of eight boxes on 2026-12-17 and 18. It crashed once with a KeyError
+    on a paused job that had ended; fixed in 0.1.4.
   - [ ] The 0.1.2 watchdog (a stop every minute until the box is gone, logged to
     `/var/log/vast-watchdog.log`) has run only against a fake `curl`. Not yet seen to stop a live rental,
     and not yet tried after an `extend`.
@@ -61,7 +61,9 @@ carries what was seen. `[ ]` is still open.
   out and worked on a retry, and a 900 MB `download` took about 10 minutes.
 - The account was charged more than hours x the live hourly price ($0.54 against about $0.42 for the
   two rentals). The plugin does not meter bandwidth or the disk of a stopped instance.
-- No tool extends a rental or restarts a stopped instance; a second hour was a second rental.
+- `start` (0.1.4) restarts a stopped instance when its GPUs are free. When they are not, Vast queues the
+  start; the tool cancels that, so it cannot begin billing unseen.
+- `scripts/saved_check.py` (0.1.4) is tested on sample lists only, not yet used to end a real rental.
 - An MCP client may keep the server's old process after the code changes; restart the client.
 
 ## Environments

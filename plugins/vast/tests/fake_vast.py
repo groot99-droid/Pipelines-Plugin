@@ -108,7 +108,10 @@ class FakeVast:
             if instance is None:
                 return 404, {"msg": "no such instance"}
             if method == "PUT":
-                instance["actual_status"] = "stopped" if (body or {}).get("state") == "stopped" else instance["actual_status"]
+                state = (body or {}).get("state")
+                if state == "running" and getattr(self, "no_gpus", False):
+                    return 200, {"success": False, "msg": "Required resources are currently unavailable, state change queued."}
+                instance["actual_status"] = state if state in ("stopped", "running") else instance["actual_status"]
                 return 200, {"success": True}
             if method == "DELETE":
                 del self.instances[int(parts[1])]

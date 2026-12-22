@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.4 (2026-12-22)
+
+After a fleet run in which a box was destroyed with nothing saved and four stopped boxes would not start again.
+
+- `skills/vast-gpu/references/incidents.md`: every failure of the December rentals, its cause and the rule for it, with
+  the steps for ending a rental.
+- `scripts/saved_check.py`: compares a box's files with the saved copies. An empty or unreadable list is NOT READY.
+- New tools: `start` (a stopped instance), `boot_log` (a box that refuses ssh) and `set_watchdog` (after a start).
+- `boot_log` hides keys and tokens in the log. The pattern first written for this never matched.
+- The `stop` and `destroy` dry runs say what can be lost.
+- `boxq.py`: a `RESERVE` file keeps cards free, and a paused job that has ended no longer crashes the queue.
+
 ## 0.1.3 (2026-12-12)
 
 - `scripts/boxq.py`: a job queue and resource guard to run on the box. It logs GPU memory and load, RAM and

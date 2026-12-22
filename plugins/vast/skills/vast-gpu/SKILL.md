@@ -8,11 +8,12 @@ description: Rent a Vast.ai GPU through this plugin's vast MCP server and run he
 Paths start from `${CLAUDE_PLUGIN_ROOT}`. The server is `${CLAUDE_PLUGIN_ROOT}/server/server.py`,
 registered in this plugin's `.mcp.json` as `vast`. Its tools are `account`, `list_recipes`,
 `search_offers`, `quote`, `rent`, `instances`, `wait_ready`, `upload`, `download`, `run_recipe`,
-`run_shell`, `job_status`, `tunnel`, `extend`, `stop`, `destroy` and `reap`.
+`run_shell`, `job_status`, `tunnel`, `extend`, `stop`, `start`, `boot_log`, `set_watchdog`, `destroy` and
+`reap`.
 
 **Renting spends the user's money.** The server enforces its own rules, and you follow these on top:
 
-- Never pass `confirm: true` to `rent`, `run_shell`, `extend`, `stop`, `destroy` or `reap` until the user has said
+- Never pass `confirm: true` to `rent`, `run_shell`, `extend`, `stop`, `start`, `destroy` or `reap` until the user has said
   yes to that exact call in this conversation. Show them what it will do first. The call without
   `confirm` is a dry run that shows you what to show them.
 - Every result carries a `spend` block with the live rentals, the dollars spent so far, and the budget's
@@ -21,8 +22,14 @@ registered in this plugin's `.mcp.json` as `vast`. Its tools are `account`, `lis
   the next one at once or ask the user whether to `destroy`.
 - After a context compact, a resume or a "task stopped" notice, check `instances` and `job_status`
   before anything else: whatever was driving the box may have died while it kept billing.
-- When the work is done, download what is needed and then `destroy` (with the user's go-ahead). A stopped
-  instance still bills its disk.
+- Save each result off the box as it finishes. Never `stop` a box that holds unsaved work: it gives up its
+  GPUs and may not start again, and its disk still bills.
+- `destroy` only when `${CLAUDE_PLUGIN_ROOT}/scripts/saved_check.py` says READY, you have opened some of the
+  saved files, and the user has said yes. No script may destroy a box on its own.
+- Before a rental longer than an hour, and before ending one, read
+  `${CLAUDE_PLUGIN_ROOT}/skills/vast-gpu/references/incidents.md`: what has gone wrong, and the rule for each.
+- The user's real money is `credit_usd` plus `balance_usd` from `account`, not the plugin's budget. Quote the
+  smaller.
 - For more than one job, or any long job, read `${CLAUDE_PLUGIN_ROOT}/skills/vast-gpu/references/long-jobs.md`
   first and start `${CLAUDE_PLUGIN_ROOT}/scripts/boxq.py` on the box in the first minute: it watches GPU, RAM
   and CPU, admits a job only when there is headroom, and requeues one under memory pressure, so an overload
@@ -71,7 +78,7 @@ added cost and the new deadline; get the user's yes to that before `confirm: tru
      ask `job_status` before starting it again.
    - `run_shell` is only for what no recipe covers.
    - `download` brings results back into `VAST_WORK_DIR`. Check the returned sha256 and size.
-8. **`destroy`** with the user's go-ahead. Then call `instances` to confirm nothing is left running.
+8. **`destroy`** with the user's go-ahead, after the "Ending a rental" steps in `references/incidents.md`. Then call `instances` to confirm nothing is left running.
 
 ## Getting the newest software onto the box
 
@@ -123,9 +130,13 @@ size, how many servers fit, tunnel drops, false failures and the deadline.
   `VAST_SSH_KEY`). Only the `.pub` is ever sent.
 - **`price_changed` or `offer_gone`**: search and quote again.
 - **`instances` shows `over_deadline: true`, or a result's `spend` has `warnings`**: the on-box watchdog did
-  not stop it and it is still billing. Tell the user now and offer `stop` or `reap` (dry run first). Never
+  not stop it and it is still billing. Tell the user now. Save what is on it first, then offer `destroy` (dry
+  run first). Never
   tell the user a rental will stop itself: when the work is done, end it and confirm with `instances`.
 - **An instance shows `in_ledger: false`**: it was rented outside this server and is not budgeted here.
   Tell the user; do not destroy it unasked.
-- **Nothing has been run against a live account yet.** `${CLAUDE_PLUGIN_ROOT}/UNVERIFIED.md` lists what to
-  check on the first run. If an endpoint answers in a shape the server does not expect, report it plainly.
+- **A stopped instance will not start** ("Required resources are currently unavailable"): its GPUs are rented to
+  someone else. Only waiting and trying again helps, and its disk bills meanwhile. After a start, call
+  `set_watchdog` and start the job queue again.
+- **It runs but refuses ssh:** `boot_log` shows the container's own log.
+- `${CLAUDE_PLUGIN_ROOT}/UNVERIFIED.md` lists what has and has not been seen to work on a live account. If an endpoint answers in a shape the server does not expect, report it plainly.
