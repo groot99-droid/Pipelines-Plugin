@@ -126,6 +126,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
 
 <script>
   import { graphicsCard } from '../../three/probe.js';
+  import { quiet } from '../brand/morph/signals.js';
 
   const stage = document.getElementById('stage');
   const plate = document.getElementById('set-stage');
@@ -163,6 +164,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     const narrow = matchMedia(stage.dataset.narrow!);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let set: any = null;
+    let letLogoGo = () => {}; // lets the logo in the header move again
     let at = opening;
 
     /** Why this visitor keeps the still, or '' to go live. */
@@ -200,6 +202,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
 
     async function goLive() {
       home.t.liveStart = Math.round(performance.now());
+      // The viewer says this too, but only once it has been fetched.
+      letLogoGo = quiet('set');
       const nav = navigator as any;
       // The 2048 px textures on wide screens, the 1024 px ones otherwise.
       const size = innerWidth >= 1280 && !(nav.deviceMemory && nav.deviceMemory <= 4) ? '2048q16c' : '1024q16c';
@@ -265,6 +269,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     function toStill(reason: string) {
       home.state = 'still';
       home.reason = reason;
+      letLogoGo();
       stage.dataset.live = 'no';
       delete stage.dataset.at;
       window.removeEventListener('keydown', onKey);

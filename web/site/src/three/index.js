@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { createRenderer, loadSet, rendererName } from './loadSet.js';
 import { createRail, stopsFromSidecar } from './rail.js';
 import { createMeter } from './meter.js';
+import { quiet } from '../components/brand/morph/signals.js';
 
 export { stopsFromSidecar } from './rail.js';
 export { toThree, fromThree } from './loadSet.js';
@@ -69,6 +70,7 @@ export function mount(element, options) {
   Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block', opacity: '0', transition: reduced() ? 'none' : 'opacity 700ms ease' });
   element.appendChild(canvas);
   element.dataset.setState = 'loading';
+  const rest = quiet('set'); // the logo in the header holds still from here until the set stops drawing
 
   let labelEl = null;
   if (options.label !== false) {
@@ -172,6 +174,7 @@ export function mount(element, options) {
     cancelAnimationFrame(frame);
     canvas.style.opacity = '0';
     element.dataset.setState = 'still';
+    rest();
     emit('fallback', { reason, detail });
   }
 
@@ -179,6 +182,7 @@ export function mount(element, options) {
     if (disposed) return;
     canvas.style.opacity = '0';
     element.dataset.setState = 'error';
+    rest();
     emit('error', err);
   }
 
@@ -253,6 +257,7 @@ export function mount(element, options) {
     frames: { read: () => meter.read(), reset: () => { meter.reset(); drawMeter.reset(); }, readDraw: () => drawMeter.read() },
     dispose() {
       disposed = true;
+      rest();
       cancelAnimationFrame(frame);
       resizer.disconnect();
       watcher.disconnect();

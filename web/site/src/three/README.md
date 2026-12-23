@@ -39,6 +39,9 @@ if (graphicsCard().ok) {
 The element must already show the still. `mount()` adds a canvas over it at opacity 0, loads the set, draws one
 frame, then fades the canvas in. `element.dataset.setState` is `loading`, `live`, `still` or `error`.
 
+From `mount()` until the set gives way, fails or is disposed of, the page carries `<html data-quiet="set">`. The logo in
+the header reads it: it holds still and gives its WebGL context back (`components/brand/morph/README.md`).
+
 Keys, while `keyTarget` (default: the element, which gets `tabindex="0"`) has focus: right and down arrows go to
 the next stop, left and up to the previous, Home and End to the first and last, 1 to 9 to a stop by number.
 With "reduce motion" set, a move is a cut and the fade is instant.

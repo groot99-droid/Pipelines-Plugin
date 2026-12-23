@@ -1,0 +1,38 @@
+---
+// The first cell of the slate: the small logo, a link to the home page, and the button that stops it.
+// It changes once every five seconds, starts only when the page has loaded and has nothing else to do, holds still
+// while a 3D set runs, and remembers for the visit that it was paused.
+import MorphLogo from './MorphLogo.astro';
+import MorphPause from './MorphPause.astro';
+import { SITE } from '../site';
+
+interface Props {
+  /** The slate lies over a picture: the logo gets its plate of paper on any page. */
+  over?: boolean;
+  /** Only for a second one on the same page. */
+  id?: string;
+}
+const { over = false, id = 'slate-logo' } = Astro.props;
+---
+<div class="slate__cell slate__cell--home">
+  <a class="slate__home" href="/" aria-label={`Prod. ${SITE.title}, home`}>
+    <span class="lbl" aria-hidden="true">Prod.</span>
+    {/* The word stands in for the picture where there is none. */}
+    <MorphLogo
+      id={id}
+      class="slate__logo"
+      name={false}
+      controls="none"
+      every={5000}
+      start="idle"
+      yields
+      remember
+      plate={over ? true : 'set'}
+      loading="eager"
+      width={132}
+      sizes="(max-width: 620px) 92px, 132px"
+      alt={SITE.title}
+    />
+  </a>
+  <MorphPause for={id} class="slate__pause" />
+</div>

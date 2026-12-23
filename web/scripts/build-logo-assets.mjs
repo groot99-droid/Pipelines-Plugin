@@ -1,14 +1,15 @@
-// The pictures of the morphing logo, from the seven cut-outs and the name line. All have a see-through background.
+// The pictures of the morphing logo, from the cut-outs and the name line. All have a see-through background.
 //
 //   node web/scripts/build-logo-assets.mjs --src <folder with the cut-outs>
 //
-// In: PNG files with alpha, all the same size and laid over one another exactly: the seven in LOGOS below, and
-// name-line.png with the studio's name alone.
+// In: PNG files with alpha, all the same size and laid over one another exactly: the six in LOGOS below, and
+// name-line.png with the studio's name alone. Any other file in the folder is left alone.
 // Out, in web/site/src/assets/brand/logos/:
-//   logo-<n>-<name>-1200.webp and -600.webp   the marks, all cut with one window, so they stay in register;
-//   name-line-1200.webp and -600.webp         the name, in a tight window of its own;
-//   layout.json                               the size of the mark pictures, and where the name goes under them,
-//                                             in parts of the mark window's width.
+//   logo-<n>-<name>-<size>.webp   the marks, all cut with one window, so they stay in register;
+//   name-line-<size>.webp         the name, in a tight window of its own (not at 300: nobody could read it);
+//   layout.json                   the widths there are, the size of the mark pictures, and where the name goes
+//                                 under them, in parts of the mark window's width.
+// The sizes are widths in pixels: 1200 and 600 for a large logo, 300 for one shown at up to 150 CSS pixels.
 // No file may be over 200 KB: the quality goes down until it fits.
 import { writeFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -21,10 +22,9 @@ const LOGOS = {
   'logo-3-cartoon': 'logo-3-cartoon',
   'logo-4-paper-collage': 'logo-4-collage',
   'logo-5-geometric': 'logo-5-geometric',
-  'logo-6-ink-sketch': 'logo-6-ink',
   'logo-7-sunflower-oil': 'logo-7-sunflower',
 };
-const SIZES = [1200, 600];
+const SIZES = [1200, 600, 300];
 const LIMIT = 200_000;
 const OUT = join(WEB, 'site', 'src', 'assets', 'brand', 'logos');
 
@@ -49,13 +49,13 @@ async function solid(name) {
   return b;
 }
 
-// The smallest window round a box, with at least this margin, that scales to whole even pixels at 1200 wide.
-// (Even, so that the 600 file is exactly half.) Whatever is over is shared out on both sides.
+// The smallest window round a box, with at least this margin, that scales to whole pixels at every size.
+// (At 1200 wide the height is a multiple of four, so that the 600 and 300 files are exactly a half and a quarter.) Whatever is over is shared out on both sides.
 function around(box, margin) {
   const w0 = box.right - box.left + 2 * margin;
   const h0 = box.bottom - box.top + 2 * margin;
   let best = null;
-  for (let high = 2; high <= 2400; high += 2) {
+  for (let high = 4; high <= 2400; high += 4) {
     for (let width = w0; width < w0 + 80; width++) {
       const height = (width * high) / 1200;
       if (height < h0 || !Number.isInteger(height)) continue;
@@ -69,9 +69,9 @@ function around(box, margin) {
   return { left, top, ...best };
 }
 
-async function write(name, file, window) {
+async function write(name, file, window, sizes = SIZES) {
   const { left, top, width, height, high } = window;
-  for (const size of SIZES) {
+  for (const size of sizes) {
     let quality = 86;
     let out;
     do {
@@ -101,10 +101,11 @@ const line = around(await solid('name-line'), 4);
 console.log('mark window', mark, 'name window', line);
 
 for (const [name, file] of Object.entries(LOGOS)) await write(name, file, mark);
-await write('name-line', 'name-line', line);
+await write('name-line', 'name-line', line, [1200, 600]);
 
 const part = (n) => Number((n / mark.width).toFixed(5));
 writeJson(join(OUT, 'layout.json'), {
+  sizes: [...SIZES].sort((a, b) => a - b),
   mark: { width: 1200, height: mark.high },
   // left and width: along the mark window. top: from its lower edge down to the name picture (negative: they overlap).
   name: { width: 1200, height: line.high, left: part(line.left - mark.left), top: part(line.top - mark.top - mark.height), across: part(line.width) },

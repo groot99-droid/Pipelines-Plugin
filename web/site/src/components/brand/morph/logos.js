@@ -1,12 +1,19 @@
-// The seven logo pictures: LOGOS[0] is number 1. Each has its key (the file name without the size)
-// and the address of its 600 and its 1200 pixel file. Drivers do not need this file.
+// The six logo pictures, by number: LOGOS[1] to LOGOS[5], and LOGOS[7]. The number is the one in the file name.
+// (Number 6 was taken out, and the others kept theirs.) Each has its key (the file name without the size) and the
+// address of its file in every size: LOGOS[1][300]. Drivers do not need this file.
+import layout from '../../../assets/brand/logos/layout.json';
+
+/** The widths the pictures come in, the smallest first. */
+export const SIZES = layout.sizes;
+/** The smallest file that is sharp at so many device pixels, or else the largest there is. */
+export const fit = (pixels) => SIZES.find((size) => size >= pixels) ?? SIZES.at(-1);
+
 const files = import.meta.glob('../../../assets/brand/logos/logo-*.webp', { eager: true, query: '?url', import: 'default' });
-const byKey = {};
-for (const path of Object.keys(files).sort()) {
-  const [, key, size] = path.match(/(logo-\d-[a-z]+)-(\d+)\.webp$/);
-  (byKey[key] ??= { key })[size] = files[path];
+export const LOGOS = {};
+for (const path of Object.keys(files)) {
+  const [, key, number, size] = path.match(/(logo-(\d)-[a-z]+)-(\d+)\.webp$/);
+  (LOGOS[number] ??= { key })[size] = files[path];
 }
-export const LOGOS = Object.values(byKey);
 
 // The studio's name, a picture of its own that never changes. layout.json says where it goes under the mark.
 const name = import.meta.glob('../../../assets/brand/logos/name-line-*.webp', { eager: true, query: '?url', import: 'default' });
