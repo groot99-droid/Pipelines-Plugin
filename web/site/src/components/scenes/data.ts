@@ -63,7 +63,7 @@ const FAMILY_NAMES: Record<string, string> = {
   'lot/rdwe_gods': 'Right Door Wrong Exit: the gods',
   'wdi/port_au_levain': 'Port au Levain',
 };
-const SMALL = new Set(['of', 'the', 'in', 'au', 'and', 'to']);
+const SMALL = new Set(['of', 'the', 'au', 'and', 'to']);
 export function familyName(project: string, family: string): string {
   const known = FAMILY_NAMES[`${project}/${family}`];
   if (known) return known;
