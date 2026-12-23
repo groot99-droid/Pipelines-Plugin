@@ -37,20 +37,36 @@ function flat(m) {
   return m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0 ? m.emissive.clone() : null;
 }
 
+/** A transfer that sends nothing for this long is given up, so a caller is never left waiting. */
+const STALL_MS = 15000;
+
 async function fetchBytes(url, onProgress) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status} for ${url}`);
+  const ctl = new AbortController();
+  let timer;
+  const arm = () => { clearTimeout(timer); timer = setTimeout(() => ctl.abort(), STALL_MS); };
+  const stalled = () => new Error(`The transfer of ${url} stopped.`);
+  arm();
+  let res;
+  try { res = await fetch(url, { signal: ctl.signal }); } catch (err) { clearTimeout(timer); throw ctl.signal.aborted ? stalled() : err; }
+  if (!res.ok) { clearTimeout(timer); throw new Error(`${res.status} for ${url}`); }
   const total = Number(res.headers.get('content-length')) || 0;
-  if (!res.body || !onProgress) return new Uint8Array(await res.arrayBuffer());
-  const reader = res.body.getReader();
   const parts = [];
   let loaded = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value);
-    loaded += value.length;
-    onProgress(loaded, total);
+  try {
+    if (!res.body) return new Uint8Array(await res.arrayBuffer());
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      arm();
+      parts.push(value);
+      loaded += value.length;
+      onProgress?.(loaded, total);
+    }
+  } catch (err) {
+    throw ctl.signal.aborted ? stalled() : err;
+  } finally {
+    clearTimeout(timer);
   }
   const all = new Uint8Array(loaded);
   let at = 0;
@@ -70,7 +86,7 @@ async function fetchBytes(url, onProgress) {
 export async function loadSet({ setUrl, sidecarUrl, renderer, camera, onProgress, anisotropy = 1 }) {
   const t0 = performance.now();
   const [info, bytes] = await Promise.all([
-    fetch(sidecarUrl).then((r) => { if (!r.ok) throw new Error(`${r.status} for ${sidecarUrl}`); return r.json(); }),
+    fetchBytes(sidecarUrl).then((b) => JSON.parse(new TextDecoder().decode(b))),
     fetchBytes(setUrl, onProgress),
   ]);
   const tFetched = performance.now();

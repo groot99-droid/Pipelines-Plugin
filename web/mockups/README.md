@@ -9,7 +9,8 @@ The mock-ups themselves are pages of the site:
 | `/lab/mockup-1/` | "Call sheet". Paper leads, the set is a framed monitor, sections are rows with scene numbers. |
 | `/lab/mockup-2/` | "On set". The set fills the first screen, the headline is set as subtitles, sections are marks in the room and a numbered shot list. |
 | `/lab/mockup-1/galleries/`, `/lab/mockup-2/galleries/` | The same two with the other candidate set. `ten-bells` works the same way. |
-| `/` | The fallback home page: mock-up 1 with the Ten Bells and a silent loop further down. |
+| `/` | The home page: "On set", with the Ten Bells as a live set over a still of the same view. |
+| `/lab/fallback/` | The fallback home page: mock-up 1 with the Ten Bells and a silent loop further down. |
 
 The home set is one variable: `HOME_SET` in `web/site/src/components/sets.ts`. A set is three widths of one
 still, a slug line, a status and five marks.

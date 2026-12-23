@@ -90,6 +90,8 @@ export interface LiveSet extends HomeSet {
   folder: string;
   /** The bar seen square on, for screens too narrow to hold the wide shot. */
   narrow: ImageMetadata[];
+  /** Each packed file's size unpacked, by its suffix: what a loading percentage is counted against. */
+  bytes: Record<string, number>;
   opening: string;
   stops: LiveStop[];
 }
@@ -126,10 +128,12 @@ const tbOpening = tbStops[0];
 /** The home page's set, live. Section order is the order of SECTIONS in site.ts. */
 export const HOME_LIVE: LiveSet = {
   ...SETS['ten-bells'],
-  alt: 'The Ten Bells, a Victorian pub set, seen from the street door. A fire burns in the hearth on the left. On the right a long wooden bar runs under a board that reads Fine Ales and Stout, with shelves of bottles behind it.',
+  // True of both pictures: the wide shot from the door and the square-on bar that narrow screens get.
+  alt: 'The Ten Bells, a Victorian pub set. A long wooden bar under a board that reads Fine Ales and Stout, with shelves of bottles behind it.',
   images: [tbSet640, tbSet1280, tbSet1920],
   narrow: [tb640, tb1280],
   folder: 'ten_bells',
+  bytes: { '2048q16': 8014736, '1024q16': 5961084 },
   opening: tbOpening.id,
   stops: tbStops.map((s) => ({ id: s.id, label: s.label, thing: THINGS[s.id] || '' })),
   marks: ['scenes', 'esc', 'games', 'tools', 'work'].map((key) => {

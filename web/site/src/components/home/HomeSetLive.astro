@@ -41,6 +41,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
   data-media={`${mediaBase}/sets/${set.folder}`}
   data-file={set.folder}
   data-opening={set.opening}
+  data-bytes={JSON.stringify(set.bytes)}
   data-narrow={NARROW}
 >
   <div class="os-plate">
@@ -233,17 +234,20 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       });
       home.set = set;
       let pct = -1;
-      set.on('progress', ({ loaded, total }: { loaded: number; total: number }) => {
-        const p = total ? Math.min(100, Math.round((100 * loaded) / total)) : 0; // a compressed transfer counts past its length
+      // The host sends the file compressed, so the length it states is not the size counted here.
+      // The unpacked size is written into the page when it is built.
+      const bytes = Number((JSON.parse(stage.dataset.bytes || '{}') as Record<string, number>)[size]) || 0;
+      set.on('progress', ({ loaded }: { loaded: number }) => {
+        const p = bytes ? Math.min(100, Math.round((100 * loaded) / bytes)) : 0;
         if (p === pct) return;
         pct = p;
-        stateEl.textContent = total ? `Loading the live set, ${p}%` : 'Loading the live set';
+        stateEl.textContent = bytes ? `Loading the live set, ${p}%` : 'Loading the live set';
       });
       set.on('error', () => toStill('the set did not load'));
       set.on('fallback', ({ reason }: { reason: string }) => toStill(reason === 'software' ? 'no graphics card' : 'too slow here'));
       set.on('stop', onStop);
       set.on('move', onMove);
-      const report = await set.ready;
+      const report = await set.ready.catch(() => null); // a failure is reported through on('error')
       if (!report || home.state === 'still') return;
       home.t.firstFrame = Math.round(performance.now());
       home.report = { ...report, info: undefined };
@@ -271,6 +275,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       // Let the canvas fade out, then give its memory back.
       const done = set;
       set = null;
+      home.set = null;
       if (done) setTimeout(() => done.dispose(), 1000);
       for (const it of items) {
         it.skip.hidden = true;
@@ -338,6 +343,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     });
     narrow.addEventListener('change', () => {
       if (narrow.matches && set && home.state !== 'still') toStill('narrow screen');
+      // Wide again (a window dragged back, a tablet turned): the live set is offered as on a first visit.
+      else if (!narrow.matches && home.state === 'still' && home.reason === 'narrow screen') { home.reason = ''; shown(); }
     });
 
     function onKey(e: KeyboardEvent) {
@@ -349,7 +356,9 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       const order: string[] = set.stops.map((s: { id: string }) => s.id);
       const now = order.indexOf(set.current.id);
       let go = '';
-      if (/^[1-5]$/.test(e.key)) go = items[Number(e.key) - 1].stop;
+      // By the character, or by the key's place: on a French keyboard the number row types other characters.
+      const digit = /^[1-5]$/.test(e.key) ? e.key : /^Digit[1-5]$/.test(e.code) && !e.shiftKey ? e.code.slice(5) : '';
+      if (digit) go = items[Number(digit) - 1].stop;
       else if (e.key === 'Escape') go = opening;
       else if (e.key === 'ArrowRight' || (e.key === 'ArrowDown' && inStage)) go = order[(now + 1) % order.length];
       else if (e.key === 'ArrowLeft' || (e.key === 'ArrowUp' && inStage)) go = order[(now - 1 + order.length) % order.length];
@@ -390,7 +399,10 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
         if (home.state !== 'live') return false;
         const e = cam.matrixWorld.elements;
         cam.updateMatrixWorld();
-        const key = `${e[12].toFixed(4)} ${e[13].toFixed(4)} ${e[14].toFixed(4)} ${e[0].toFixed(5)} ${e[5].toFixed(5)} ${e[10].toFixed(5)} ${cam.fov.toFixed(3)} ${cam.zoom}`;
+        // At the door every mark shows, as on the still: one whose thing is past the side of a
+        // narrower screen is held at the edge by the stylesheet, not hidden.
+        const atDoor = at === opening && !set.moving;
+        const key = `${e[12].toFixed(4)} ${e[13].toFixed(4)} ${e[14].toFixed(4)} ${e[0].toFixed(5)} ${e[5].toFixed(5)} ${e[10].toFixed(5)} ${cam.fov.toFixed(3)} ${cam.zoom} ${atDoor}`;
         if (key === last) return false;
         last = key;
         inverse.copy(cam.matrixWorld).invert();
@@ -402,7 +414,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
           const py = (1 - v.y) * 50;
           const sx = W / 2 + ((px - 50) / 100) * PW;
           const sy = H / 2 + ((py - 50) / 100) * PH;
-          const on = ahead && sx > 28 && sx < W - 28 && sy > top && sy < bottom;
+          const on = ahead && sy > top && sy < bottom && (atDoor || (sx > 28 && sx < W - 28));
           it.li.classList.toggle('is-off', !on);
           if (!on) return;
           it.li.style.setProperty('--x', px.toFixed(2));

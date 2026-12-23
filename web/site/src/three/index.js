@@ -90,6 +90,8 @@ export function mount(element, options) {
   let probe = options.fallback === false ? null : []; // frame gaps of the first second
   const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
   const PROBE_FRAMES = 40;
+  const PROBE_MS = 1500;
+  let probeStart = 0;
   const TOO_SLOW_MS = 50;
   const onePixel = new Uint8Array(4);
   const meter = createMeter(5000);
@@ -109,6 +111,9 @@ export function mount(element, options) {
     dirty = true;
   }
   const resizer = new ResizeObserver(fit);
+  // Out of sight, nothing is drawn: a set scrolled away costs no battery.
+  let seen = true;
+  const watcher = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { last = performance.now(); dirty = true; } });
 
   function tick(now) {
     if (disposed) return;
@@ -116,18 +121,22 @@ export function mount(element, options) {
     const dt = Math.min((now - last) / 1000, 0.1);
     const gap = now - last;
     last = now;
-    if (!set) return;
+    if (!set || !seen) return;
     let changed = rail.update(dt);
     for (const h of hooks) changed = h(dt, now) || changed;
     if (options.flicker !== false) changed = set.animate(now / 1000, camera) || changed;
     else set.animate(0, camera); // flame cards still turn to face the camera; nothing flickers
     if (probe && !document.hidden) {
+      if (!probe.length) probeStart = now;
       probe.push(gap);
-      if (probe.length >= PROBE_FRAMES) {
-        const sorted = probe.slice(5).sort((a, b) => a - b);
+      // Forty frames, or a second and a half of them on a machine too slow to draw forty in that time.
+      const enough = probe.length >= PROBE_FRAMES;
+      const late = probe.length >= 8 && now - probeStart > PROBE_MS;
+      if (enough || late) {
+        const sorted = probe.slice(enough ? 5 : 3).sort((a, b) => a - b);
         const median = sorted[Math.floor(sorted.length / 2)];
-        probe = null;
-        if (median > TOO_SLOW_MS) { giveUp('slow', `Frames took about ${Math.round(median)} ms each.`); return; }
+        if (median > TOO_SLOW_MS) { probe = null; giveUp('slow', `Frames took about ${Math.round(median)} ms each.`); return; }
+        if (enough) probe = null;
       }
     }
     if (!(changed || dirty || probe || options.continuous)) return;
@@ -202,6 +211,7 @@ export function mount(element, options) {
     });
     rail.goTo(options.start ?? 0, { immediate: true });
     resizer.observe(element);
+    watcher.observe(element);
     keyTarget.addEventListener('keydown', onKey);
     motionQuery?.addEventListener?.('change', onMotion);
 
@@ -245,6 +255,7 @@ export function mount(element, options) {
       disposed = true;
       cancelAnimationFrame(frame);
       resizer.disconnect();
+      watcher.disconnect();
       keyTarget.removeEventListener('keydown', onKey);
       motionQuery?.removeEventListener?.('change', onMotion);
       canvas.removeEventListener('webglcontextlost', onLost);
