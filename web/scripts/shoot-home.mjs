@@ -44,7 +44,7 @@ if (!media) { console.error('Give the media folder with --media or HUB_MEDIA_LOC
 const site = arg('site', join(HERE, '..', 'site', 'dist'));
 mkdirSync(out, { recursive: true });
 const SET = arg('set', 'ten_bells');
-const SIZE = arg('size', '2048q16');
+const SIZE = arg('size', '2048q16c');
 
 const GPU = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'];
 const SOFT = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

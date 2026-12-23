@@ -133,7 +133,7 @@ export const HOME_LIVE: LiveSet = {
   images: [tbSet640, tbSet1280, tbSet1920],
   narrow: [tb640, tb1280],
   folder: 'ten_bells',
-  bytes: { '2048q16': 8014736, '1024q16': 5961084 },
+  bytes: { '2048q16c': 8026164, '1024q16c': 5972512 },
   opening: tbOpening.id,
   stops: tbStops.map((s) => ({ id: s.id, label: s.label, thing: THINGS[s.id] || '' })),
   marks: ['scenes', 'esc', 'games', 'tools', 'work'].map((key) => {
