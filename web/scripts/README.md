@@ -39,6 +39,8 @@ Each one says more in the comment at its top.
 | `check-hub.mjs` | Checks `web/hub.json` |
 | `check-output.mjs` | Checks a folder before it is published: denied words, local paths, dead links, page weight |
 | `check-links.mjs` | Asks every outside address in the built site whether it answers |
+| `check-model-thumbs.mjs` | Asks the media address for every model thumbnail the data names |
+| `measure-first-view.mjs` | Weighs a page's first view in a real browser, media included |
 | `check-push.mjs` | Checks everything a push would add |
 | `tests/ui-design-page-check.mjs` | Checks the catalogue search in a real browser. Run by hand |
 

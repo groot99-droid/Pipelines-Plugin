@@ -18,7 +18,11 @@ const productionLine =
     ? 'None is in production.'
     : `${TOTAL.production} ${TOTAL.production === 1 ? 'is' : 'are'} in production: ${TOTAL.cover} ${TOTAL.cover === 1 ? 'shows' : 'show'} one still of the scene as it stands, ${TOTAL.slate} ${TOTAL.slate === 1 ? 'is' : 'are'} a title slate with no picture yet.`;
 const lede = `${many(TOTAL.total, 'scene', 'scenes')} in ${many(PROJECTS.length, 'project', 'projects')}, each built in code. ${readyLine} ${productionLine}`;
-const setsLine = `The ${many(FILM_SETS.length, 'film set', 'film sets')} below ${FILM_SETS.length === 1 ? 'is' : 'are'} finished.`;
+const setsDone = FILM_SETS.filter((s) => s.status === 'Finished').length;
+const setsLine =
+  setsDone === FILM_SETS.length
+    ? `The ${many(FILM_SETS.length, 'film set', 'film sets')} below ${FILM_SETS.length === 1 ? 'is' : 'are'} finished.`
+    : `Of the ${many(FILM_SETS.length, 'film set', 'film sets')} below, ${setsDone} ${setsDone === 1 ? 'is' : 'are'} finished.`;
 const modelsLine = `${MODEL_KINDS.map((k) => many(k.models.length, k.one.toLowerCase(), k.name.toLowerCase())).join(' and ')} made for the film sets.`;
 const SET_SIZES = '(max-width: 620px) 50vw, (max-width: 900px) 33vw, 20vw';
 const taken = takenDate();
@@ -55,7 +59,7 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
   <figure class="contact sc-dark sc-sets sig-scenes" id="sets">
     <figcaption class="contact__head">
       <span class="lbl">Roll 01 / <strong>Film sets</strong></span>
-      <span class="lbl">{FILM_SETS.length} finished. A frame opens its set.</span>
+      <span class="lbl">{setsDone === FILM_SETS.length ? `${setsDone} finished` : `${setsDone} of ${FILM_SETS.length} finished`}. A frame opens its set.</span>
     </figcaption>
     <ol class="contact__strip">
       {FILM_SETS.map((s, i) => {

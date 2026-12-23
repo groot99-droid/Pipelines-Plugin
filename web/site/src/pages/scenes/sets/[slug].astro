@@ -19,6 +19,7 @@ export function getStaticPaths() {
 interface Props { set: FilmSet; prev: FilmSet | null; next: FilmSet | null }
 const { set, prev, next } = Astro.props;
 const groups = groupsFor(set);
+const done = set.status === 'Finished';
 const lead = set.hero ? pick(set.hero, 1600) : null;
 const firstSentence = set.description.split(/(?<=\.)\s/)[0] ?? set.name;
 const rows = set.facts.map((f) => [f.label, f.value]);
@@ -26,7 +27,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
 ---
 <Base
   title={set.name}
-  description={`${set.name}, a finished film set. ${firstSentence}`}
+  description={`${set.name}, ${done ? 'a finished film set' : 'a film set in production'}. ${firstSentence}`}
   section="Scenes"
   scene={`Set ${set.no}`}
   sig="sig-scenes"
@@ -53,7 +54,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
     <p class="lbl">{set.story}</p>
     <h1 class="display sc-title">{set.name}</h1>
     <div class="pagehead__meta sc-meta">
-      <Stamp status="ready" />
+      <Stamp status={done ? 'ready' : 'in production'} />
       <p class="lede">{set.description}</p>
     </div>
     {set.note && <p class="sc-note">{set.note}</p>}
@@ -114,7 +115,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
   />
 
   <section class="sc-mods" aria-labelledby="models-h">
-    <h2 id="models-h" class="lbl sc-h">Models</h2>
+    <h2 id="models-h" class="lbl sc-h">Characters and props from this story</h2>
     {groups.map((g) => (
       <div class="sc-mods__row">
         <p><strong>{g.name}</strong><span class="lbl">{many(g.models.length, g.kind, `${g.kind}s`)}</span></p>

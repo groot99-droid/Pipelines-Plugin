@@ -11,6 +11,7 @@ const lede = `${many(MODELS.length, 'model', 'models')} made for the film sets: 
 const cast = MODELS.filter((m) => m.kind === 'character');
 const allMove = cast.length > 0 && cast.every((m) => m.moves.length > 0);
 const licensed = MODELS.filter((m) => m.licence);
+const named = licensed.find((m) => m.licence?.entry);
 // The first screen shows the top row of the first sheet; the rest waits until the visitor is near it.
 const FIRST = 4;
 let roll = 0;
@@ -56,7 +57,7 @@ let roll = 0;
             </summary>
             {g.sets.length > 0 && (
               <p class="sc-roll__sets">
-                <span class="lbl">Made for</span>{' '}
+                <span class="lbl">Same story</span>{' '}
                 {g.sets.map((s, i) => <>{i > 0 && ', '}<a href={s.href}>{s.name}</a></>)}
               </p>
             )}
@@ -79,15 +80,15 @@ let roll = 0;
     </section>
     <section class="sc-two__b" aria-labelledby="terms-h">
       <h2 id="terms-h" class="lbl sc-h">Licence</h2>
-      {licensed.map((m) => m.licence && (
+      {licensed.length > 0 && licensed[0].licence && (
         <p class="sc-licence">
-          <span class="lbl">{m.name}</span>
+          <span class="lbl">{licensed.map((m) => m.name).join(', ')}</span>
           <span>
-            This model is based on SCP Foundation material, the entry <a href={m.licence.entryHref} rel="noopener">{m.licence.entry}</a> on the SCP Wiki.
-            The model and its picture are offered under <a href={m.licence.licenceHref} rel="license noopener">CC BY-SA 3.0</a>.
+            {licensed.length === 1 ? 'This model is' : 'These models are'} based on SCP Foundation material from the <a href="https://scp-wiki.wikidot.com/" rel="noopener">SCP Wiki</a>{named && <>, {named.name} on the entry <a href={named.licence!.entryHref} rel="noopener">{named.licence!.entry}</a></>}.
+            {licensed.length === 1 ? 'The model and its picture are' : 'The models and their pictures are'} offered under <a href={licensed[0].licence.licenceHref} rel="license noopener">CC BY-SA 3.0</a>.
           </span>
         </p>
-      ))}
+      )}
       <p class="note" style={licensed.length ? 'padding-top: var(--s-4)' : undefined}>
 The site's general terms and every credit are on the <a href="/credits/#models">credits page</a>.
       </p>
@@ -130,6 +131,8 @@ The site's general terms and every credit are on the <a href="/credits/#models">
       at.scrollIntoView();
     };
     window.addEventListener('hashchange', reach);
+    // The same link a second time changes no hash, so it is caught on the click too.
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => setTimeout(reach)));
     if (input.value) run();
   }
 </script>

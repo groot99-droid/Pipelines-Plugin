@@ -9,6 +9,14 @@ import { TOOLS } from '../components/tools/tools';
 
 const line = 'No cookies, no analytics, no advertising and no sign-in. What your browser asks for, and who sees it.';
 const live = TOOLS.filter((t) => t.form === 'browser').flatMap((t) => t.live ?? []);
+// Where the prototypes run, and so where a browser keeps what they save.
+const mediaBase = import.meta.env.PUBLIC_MEDIA_BASE || '';
+// The contact line at the foot of this page is still a gap. A build that search engines may read must not carry it.
+const CONTACT_GAP = true;
+if (CONTACT_GAP && import.meta.env.PUBLIC_INDEXABLE === 'true') {
+  throw new Error('privacy.astro: the contact line is not filled in. Fill it and set CONTACT_GAP to false before a public build.');
+}
+const mediaHost = /^https?:\/\//.test(mediaBase) ? new URL(mediaBase).host : 'the media address';
 ---
 <Base title="Privacy" description={line} section="Privacy" scene="07" sig="sig-none" current="">
   <div class="pagehead sig-none">
@@ -47,12 +55,12 @@ const live = TOOLS.filter((t) => t.form === 'browser').flatMap((t) => t.live ?? 
       {live.map((l) => <li><a class="t-link" href={l.href}>{l.label}</a></li>)}
     </ul>
     <p class="t-text" style="margin-top: var(--s-3)">These work inside your browser. What you type, and any picture you choose for the print preflight, stays on your device. The searches download their lists from this site and look through them on your side.</p>
-    <p class="t-text">The catalogue search keeps your words after the # in the page's address, which browsers do not send. There is one exception to know about: words after a ? in an address are sent to the host with it. That happens if you open a link with a search written that way, or if you press Enter in the brush search while scripts are off.</p>
+    <p class="t-text">The catalogue search keeps your words after the # in the page's address, which browsers do not send. There is one exception to know about: words after a ? in an address are sent to the host with it. That happens only if you open a link with a search written that way. With scripts off, the search and preflight forms are not shown.</p>
   </section>
 
   <section class="t-block" aria-labelledby="play-h">
     <h2 id="play-h" class="t-h">The ESC-zine99 prototypes <span class="lbl">04</span></h2>
-    <p class="t-text">A prototype saves your progress in your own browser (local storage), so you can carry on later. It is not sent anywhere. To remove it, clear the stored site data in your browser's settings.</p>
+    <p class="t-text">A prototype saves your progress in your own browser (local storage), so you can carry on later. It is not sent anywhere. It is kept under the address the prototypes run from, {mediaHost}, not under this site's address. To remove it, clear the stored data for that address in your browser's settings. That also clears anything the games at that address have saved.</p>
   </section>
 
   <section class="t-block" aria-labelledby="acc-h">

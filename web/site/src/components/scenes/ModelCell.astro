@@ -28,13 +28,13 @@ const alt = `${m.name}, a ${m.kind} model.`;
   <div class="contact__edge"><b>{m.no}</b>{' '}<h4>{m.name}</h4></div>
   <p class="sc-model__what">{what}</p>
   <dl class="sc-model__facts">
-    {m.triangles && <div><dt>Triangles</dt><dd>{round(m.triangles)}</dd></div>}
+    {m.triangles && <div><dt>Triangles, about</dt><dd>{round(m.triangles)}</dd></div>}
     {m.joints && <div><dt>Joints</dt><dd>{m.joints}</dd></div>}
     {m.moves.length > 0 && <div><dt>Moves</dt><dd>{m.moves.join(', ')}</dd></div>}
     {m.licence && (
       <div>
         <dt>Source</dt>
-        <dd><a href={m.licence.entryHref} rel="noopener">{m.licence.entry}, SCP Foundation</a></dd>
+        <dd><a href={m.licence.entryHref} rel="noopener">{m.licence.entry ? `${m.licence.entry}, SCP Foundation` : 'SCP Foundation'}</a></dd>
       </div>
       <div>
         <dt>Licence</dt>

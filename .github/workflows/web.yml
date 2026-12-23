@@ -30,16 +30,17 @@ jobs:
           node web/scripts/sync-site-data.mjs --check
           node web/scripts/build-ui-design-data.mjs --check
           node web/scripts/build-brush-data.mjs --check
-      - name: Script tests
-        run: node --test "web/scripts/tests/*.test.mjs"
       - name: Build
         env:
           PUBLIC_MEDIA_BASE: https://groot99-droid.github.io/hub-media
         run: npm run build --prefix web/site
+      # After the build: some of these tests read the built pages and skip without them.
+      - name: Script tests
+        run: node --test "web/scripts/tests/*.test.mjs"
       - name: Checks
         env:
           HUB_DENY: ${{ secrets.HUB_DENY }}
-        run: node web/scripts/check-output.mjs web/site/dist --budget index.html 1572864
+        run: node web/scripts/check-output.mjs web/site/dist --budget index.html 1572864 --budget scenes/index.html 1572864
 
   api:
     name: api tests (Postgres)

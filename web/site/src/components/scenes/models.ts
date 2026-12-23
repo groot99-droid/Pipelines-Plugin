@@ -38,13 +38,18 @@ export function setsOf(group: string, sets: FilmSet[] = FILM_SETS): FilmSet[] {
   return sets.filter((s) => [s.name, s.name.split(',')[0], ...s.story.split('·')].some((t) => squash(t) === want));
 }
 
-// A set's credits name the SCP Foundation entry it builds on. A model of that name carries the same licence.
-function licenceOf(name: string): ShareAlike | null {
+// A set's credits name the SCP Foundation entry it builds on. A model of that name carries the same licence,
+// and so does every other character of a story set inside the Foundation itself: they wear its marks.
+function licenceOf(m: RawModel): ShareAlike | null {
   for (const s of FILM_SETS) {
     const sa = shareAlike(s);
-    if (sa?.entry && squash(sa.entry) === squash(name)) return sa;
+    if (sa?.entry && squash(sa.entry) === squash(m.name)) return sa;
   }
-  return null;
+  if (m.kind !== 'character') return null;
+  const sets = setsOf(m.group);
+  if (sets.length === 0 || !sets.every((s) => /SCP Foundation/i.test(s.story))) return null;
+  const sa = shareAlike(sets[0]);
+  return sa ? { ...sa, entry: '', entryHref: 'https://scp-wiki.wikidot.com/' } : null;
 }
 
 export const MODELS: Model[] = (modelsFile.models as unknown as RawModel[]).map((m) => ({
@@ -53,7 +58,7 @@ export const MODELS: Model[] = (modelsFile.models as unknown as RawModel[]).map(
   no: '',
   thumb: usable(m.thumb_web) ? m.thumb_web : null,
   moves: (m.clips ?? []).map((c) => c.label),
-  licence: licenceOf(m.name),
+  licence: licenceOf(m),
   href: `/scenes/models/#${m.slug}`,
 }));
 

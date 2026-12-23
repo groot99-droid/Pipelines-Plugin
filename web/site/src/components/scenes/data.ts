@@ -228,6 +228,8 @@ export interface FilmSet {
   clips: Clip[];
   credits: string[];
   share_alike: boolean;
+  /** 'Finished', or 'New' while the set is still being made. */
+  status?: string;
   no: string;
   hero: Picture | null;
   href: string;

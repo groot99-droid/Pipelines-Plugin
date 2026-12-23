@@ -36,7 +36,7 @@ export const SETS: Record<string, HomeSet> = {
     key: 'ten-bells',
     name: 'The Ten Bells',
     slug: 'INT. THE TEN BELLS. NIGHT',
-    note: 'One of ten finished sets',
+    note: 'One of ten film sets',
     status: 'ready',
     alt: 'The Ten Bells, a Victorian pub set. A long wooden bar under a sign that reads Fine Ales and Stout, shelves of bottles behind it, green tiles on the wall.',
     images: [tb640, tb1280, tb1920],

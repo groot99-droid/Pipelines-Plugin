@@ -20,6 +20,8 @@ export const COUNTS = {
   scenes: scenesFile.scenes.length,
   projects: new Set(scenesFile.scenes.map((s) => s.project)).size,
   sets: setsFile.sets.length,
+  /** Sets the data calls finished; the rest are still being made. */
+  setsFinished: setsFile.sets.filter((s) => s.status === 'Finished').length,
   models: modelsFile.models.length,
   /** ESC-zine99: games in design, and the prototypes cut from them. */
   games: esc.games.length,
@@ -40,12 +42,15 @@ const list = (t: string[]) => (t.length < 2 ? t.join('') : `${t.slice(0, -1).joi
 const c = COUNTS;
 const inProjects = `${c.scenes} scenes in ${inWords(c.projects)} ${plural(c.projects, 'project', 'projects')}`;
 // The film sets are not among the scenes: they are counted apart.
-const filmSets = `${c.sets} finished ${plural(c.sets, 'film set', 'film sets')}`;
+const filmSets =
+  c.setsFinished === c.sets
+    ? `${c.sets} finished ${plural(c.sets, 'film set', 'film sets')}`
+    : `${c.sets} ${plural(c.sets, 'film set', 'film sets')}, ${inWords(c.setsFinished)} finished`;
 
 export const SITE = {
   title: 'ROSW',
   line: 'Film sets, games and the tools that made them.',
-  about: `All the work in one place. ${inProjects}, each built in code, and ${filmSets}. ${c.games} games with ${c.prototypes} playable prototypes. The ${c.tools} tools that made them, ${c.liveTools} of which ${plural(c.liveTools, 'runs', 'run')} in your browser.`,
+  about: `All the work in one place. ${inProjects}, each built in code, and ${filmSets}. ${c.games} games in design, and ${c.prototypes} playable prototypes. The ${c.tools} tools that made them, ${c.liveTools} of which ${plural(c.liveTools, 'runs', 'run')} in your browser.`,
   licence: 'All rights reserved, except where a page says otherwise.',
 };
 
@@ -167,7 +172,7 @@ export const CARDS: Card[] = [
     line: `${c.games} games in design. ${c.prototypes} playable prototypes.`,
     slug: "INT. MILLER'S COURT. NIGHT",
     still: 'sets-stills/millers-court/hero',
-    alt: "ESC-zine99. A slate beside the Miller's Court set: a small room with a bed, a fire and a candle on the table.",
+    alt: "ESC-zine99. A slate beside the Miller's Court set: a small room with a bed, a lit fire and a table.",
   },
   {
     key: 'games',
