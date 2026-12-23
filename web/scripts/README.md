@@ -12,6 +12,40 @@ Nothing they write holds a path from a machine. Input folders come from options 
 
 Both are read only, except that resized files are written under the media folder.
 
+## Every script
+
+Each one says more in the comment at its top.
+
+| Script | What it does |
+|---|---|
+| `build-catalogue.mjs` | Makes the list of every scene, with frozen numbers |
+| `make-standin-delivery.mjs` | Makes a stand-in delivery file until a real one arrives |
+| `take-delivery.mjs` | Checks a delivery file and makes it the snapshot the site uses |
+| `build-film-sets.mjs` | Makes the data for the film sets and the model library |
+| `build-scenes.mjs` | Joins catalogue, delivery, overnight check and sizes into what pages read |
+| `resize-stills.mjs` | Makes the WebP stills and thumbnails |
+| `encode-clips.mjs` | Makes web-sized copies of the film-set clips (needs ffmpeg) |
+| `make-contact-sheets.mjs` | Puts the covers on sheets for a person to look at |
+| `build-esc.mjs` | Makes the public copy of the ESC-zine99 prototypes, their key art and their data |
+| `build-covers.mjs` | Fetches and crops a cover for each linked work |
+| `build-ui-design-data.mjs` | Makes the data for the catalogue search |
+| `build-brush-data.mjs` | Makes the index for the brush search, and its stroke pictures |
+| `build-share-cards.mjs` | Takes the pictures a shared link shows, and makes the phone icon |
+| `pack-set.mjs` | Packs one 3D set for the web |
+| `sync-site-data.mjs` | Copies `web/hub.json` and the ui-design licence texts into the site's data |
+| `serve-media.mjs` | Serves a built site and the media folder on this machine |
+| `shoot-home.mjs` | Pictures and frame times of the home page |
+| `shoot-set.mjs` | Pictures and measurements of a packed set |
+| `check-hub.mjs` | Checks `web/hub.json` |
+| `check-output.mjs` | Checks a folder before it is published: denied words, local paths, dead links, page weight |
+| `check-links.mjs` | Asks every outside address in the built site whether it answers |
+| `check-push.mjs` | Checks everything a push would add |
+| `tests/ui-design-page-check.mjs` | Checks the catalogue search in a real browser. Run by hand |
+
+The media folder can always be given with an option (`--media`, or `--out` for `pack-set.mjs`). Its setting is
+`HUB_MEDIA_DIR` for the data scripts and `build-share-cards.mjs`, and `HUB_MEDIA_LOCAL` for `build-esc.mjs`,
+`pack-set.mjs`, `serve-media.mjs`, `shoot-home.mjs` and `shoot-set.mjs`.
+
 ## Order
 
 ```
@@ -34,11 +68,25 @@ Before a commit, run the output check over what changed, for example:
 node web/scripts/check-output.mjs web/site/src/data --no-links
 ```
 
-Tests, which need only the committed data and never write into it:
+Tests, which never write into the data:
 
 ```
-node --test web/scripts/tests/
+node --test "web/scripts/tests/*.test.mjs"
 ```
+
+`site-output.test.mjs` reads the built site: the counts on the home page, the share cards, the head tags, robots.txt and
+the sitemap. Build first, or it is skipped.
+
+## Share cards
+
+```
+npm run build --prefix web/site
+node web/scripts/build-share-cards.mjs --media <media folder>
+npm run build --prefix web/site
+```
+
+The cards are drawn as pages under `/lab/cards/` and saved to `web/site/public/cards/`. Their words and pictures are set
+in `web/site/src/components/site.ts`. Look at all of them at `/lab/cards/`.
 
 ## Taking a new delivery file
 

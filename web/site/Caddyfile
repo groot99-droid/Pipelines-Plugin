@@ -1,0 +1,55 @@
+# How the host serves the built site. Railpack uses this file instead of its own when it is here.
+# It is Railpack's own file for a static Node site with two changes, both marked "Ours":
+#   https://github.com/railwayapp/railpack/blob/main/core/providers/node/Caddyfile.template
+# Deleting this file puts the host's own settings back; Staticfile beside it then still gives the
+# 404 status, but with an empty page.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	log {
+		format json
+	}
+
+	servers {
+		trusted_proxies static private_ranges 100.0.0.0/8
+	}
+}
+
+:{$PORT:80} {
+	log {
+		format json
+	}
+
+	respond /health 200
+
+	header {
+		X-Content-Type-Options "nosniff"
+		# Ours: the same rule as public/_headers, which this server does not read.
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Where Railpack puts the output of "npm run build".
+	root * /app/dist
+
+	file_server {
+		hide .git
+		hide .env*
+	}
+
+	encode {
+		gzip
+		zstd
+	}
+
+	# No fall back to /index.html: an address with no file is an error, handled below.
+	try_files {path} {path}.html {path}/index.html
+
+	# Ours: an error answers with its own page (404.html) and keeps its status.
+	handle_errors {
+		rewrite * /{err.status_code}.html
+		file_server
+	}
+}

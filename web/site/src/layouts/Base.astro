@@ -6,7 +6,7 @@ import '../styles/global.css';
 import displayFont from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
 import Slate from '../components/Slate.astro';
 import SheetFoot from '../components/SheetFoot.astro';
-import { SITE } from '../components/site';
+import { SITE, CARD_SIZE, cardFor, cardPath } from '../components/site';
 
 interface Props {
   title: string;
@@ -38,6 +38,11 @@ const {
 // Search engines are kept out unless a build says otherwise (production, at publish).
 const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !noindex;
 const fullTitle = title === SITE.title ? title : `${title} / ${SITE.title}`;
+// The page's own address and its share picture, both absolute: SITE_URL sets Astro.site.
+const missing = /^\/404(\.html|\/)?$/.test(Astro.url.pathname);
+const address = missing ? null : new URL(Astro.url.pathname, Astro.site).href;
+const card = cardFor(current);
+const picture = new URL(cardPath(card.key), Astro.site).href;
 ---
 <!doctype html>
 <html lang="en-GB" data-theme={theme}>
@@ -48,7 +53,22 @@ const fullTitle = title === SITE.title ? title : `${title} / ${SITE.title}`;
     {description && <meta name="description" content={description} />}
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content={theme === 'set' ? '#0c0b09' : '#efeadd'} />
+    {/* The not-found page answers at every wrong address, so it claims none. */}
+    {address && <link rel="canonical" href={address} />}
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description || SITE.line} />
+    <meta property="og:type" content="website" />
+    {address && <meta property="og:url" content={address} />}
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(CARD_SIZE.width)} />
+    <meta property="og:image:height" content={String(CARD_SIZE.height)} />
+    <meta property="og:image:alt" content={card.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
   </head>
