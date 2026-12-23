@@ -8,6 +8,10 @@ import { repoLink } from '../../../components/tools/tools';
 import '../../../styles/tools.css';
 
 const MEDIA = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
+// The first page carries its pictures in the HTML when the media address is a full one.
+// With the local fallback the script draws them, so the built site holds no link into a
+// media folder that is not part of it.
+const picturesInHtml = /^https?:\/\//.test(MEDIA);
 const c = index.counts;
 const line = `${c.brushes} Procreate brushes in ${c.sets} sets and ${c.packs} packs. Search by name, set or facet. No brush file can be downloaded here.`;
 const first = index.brushes.slice(0, PER_PAGE);
@@ -87,9 +91,9 @@ const packsSorted = [...index.packs].sort((a, b) => ['procreate', 'own', 'seller
         const pack = index.packs[set.pack];
         return (
           <li class="b-card">
-            {b.p
+            {b.p && picturesInHtml
               ? <div class="frame"><img src={`${MEDIA}/${index.preview.folder}/${b.i}.webp`} width={index.preview.width} height={index.preview.height} alt={`Stroke of ${b.n}`} loading="lazy" decoding="async" /></div>
-              : <div class="frame frame--slate"><span>{pack.kind === 'seller' ? 'No picture. Shown by name only.' : 'No stroke picture in the brush file.'}</span></div>}
+              : <div class="frame frame--slate"><span>{b.p ? 'The stroke picture loads with scripts.' : pack.kind === 'seller' ? 'No picture. Shown by name only.' : 'No stroke picture in the brush file.'}</span></div>}
             <div class="b-card__edge"><b>{no(i + 1)}</b><span>{KIND_LABEL[pack.kind]}</span></div>
             <h3 class="b-card__name">{b.n}</h3>
             <p class="b-card__meta"><strong>{set.title}</strong> / {pack.name}<br />{creditLine(pack)}</p>

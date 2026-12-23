@@ -177,7 +177,7 @@ if (flag('previews') && toMake.length) {
 
 const text = JSON.stringify(index) + '\n';
 if (flag('check')) {
-  const now = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
+  const now = existsSync(OUT) ? readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') : '';
   if (now !== text) fail(['the committed brush index is out of date: run node web/scripts/build-brush-data.mjs']);
   console.log('brush index is up to date');
 } else {
