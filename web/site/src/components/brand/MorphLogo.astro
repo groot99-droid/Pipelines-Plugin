@@ -1,0 +1,100 @@
+---
+// The studio's logo, changing slowly through its seven designs. With scripts off it is one still picture.
+// The clock is morph/controller.js; the way one picture turns into the next is a driver in morph/drivers/.
+// How to write a driver: morph/README.md.
+import { LOGOS } from './morph/logos.js';
+
+interface Props {
+  /** The logos to show, by number (1 to 7), in this order. The first one is in the page itself. */
+  order?: number[];
+  /** Milliseconds each logo stays. */
+  hold?: number;
+  /** Milliseconds each change takes. */
+  duration?: number;
+  /** File name of a driver in morph/drivers/, without ".js". */
+  driver?: string;
+  /** Fetch the first picture at once. For a logo at the top of a page. */
+  priority?: boolean;
+  /** The width it is shown at, as in the sizes attribute of a picture. */
+  sizes?: string;
+  class?: string;
+}
+const {
+  order = [1, 2, 3, 4, 5, 6, 7],
+  hold = 2600,
+  duration = 1400,
+  driver = 'fade',
+  priority = false,
+  sizes = '(min-width: 960px) 900px, 100vw',
+  class: className,
+} = Astro.props;
+if (!order.length || order.some((n) => !LOGOS[n - 1])) throw new Error(`MorphLogo: order must hold numbers from 1 to ${LOGOS.length}`);
+const first = LOGOS[order[0] - 1];
+---
+<figure
+  class:list={['mlogo', className]}
+  data-morph-logo
+  data-order={order.join(',')}
+  data-hold={hold}
+  data-duration={duration}
+  data-driver={driver}
+>
+  <div class="mlogo__box" data-box>
+    <img
+      src={first[1200]}
+      srcset={`${first[600]} 600w, ${first[1200]} 1200w`}
+      sizes={priority ? sizes : `auto, ${sizes}`}
+      width="1200"
+      height="800"
+      alt="ROS and a rose: the logo of Resonant Origins Studio Works"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+    />
+  </div>
+  <div class="mlogo__keys">
+    <button type="button" class="mlogo__key mlogo__key--pause" data-pause>
+      <svg viewBox="0 0 10 10" aria-hidden="true"><path class="mlogo__bars" d="M1 0h3v10H1zM6 0h3v10H6z" /><path class="mlogo__tri" d="M1 0l8 5-8 5z" /></svg>
+      <span data-word>Pause</span><span class="vh">&nbsp;the changing logo</span>
+    </button>
+    <button type="button" class="mlogo__key" data-next>
+      <span>Next</span><span class="vh">&nbsp;logo</span>
+      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l6 5-6 5zM7 0h2v10H7z" /></svg>
+    </button>
+  </div>
+</figure>
+
+<script>
+  import { mount } from './morph/controller.js';
+  document.querySelectorAll('[data-morph-logo]').forEach(mount);
+</script>
+
+<style>
+  .mlogo { width: 100%; }
+  .mlogo__box { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
+  .mlogo__box img { width: 100%; height: 100%; }
+  /* A driver's own element: whatever it holds fills the box. */
+  .mlogo__box :global(.mlogo__stage) { position: absolute; inset: 0; }
+  .mlogo__box :global(.mlogo__stage > *) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Once a driver draws, the picture in the page stays for screen readers only. */
+  .mlogo.is-live .mlogo__box > img { opacity: 0; }
+
+  /* The buttons sit under the picture, never on it. Their row keeps its height while they are away. */
+  .mlogo__keys { display: flex; justify-content: flex-end; padding-top: var(--s-2); visibility: hidden; }
+  .mlogo.is-live .mlogo__keys { visibility: visible; }
+  .mlogo__key {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 0.6em; min-height: 26px; padding: 0 0.7em;
+    font: inherit; font-size: var(--t-micro); line-height: 1; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--fg); background: var(--bg); border: var(--hair-w) solid var(--line); border-radius: 0; cursor: pointer;
+  }
+  .mlogo__key + .mlogo__key { margin-left: -1px; }
+  .mlogo__key:hover { background: var(--fg); color: var(--bg); }
+  .mlogo__key:focus-visible { z-index: 1; }
+  .mlogo__key svg { width: 8px; height: 8px; fill: currentColor; }
+  .mlogo__tri, .mlogo[data-paused='true'] .mlogo__bars { display: none; }
+  .mlogo[data-paused='true'] .mlogo__tri { display: inline; }
+  @media (pointer: coarse) { .mlogo__key { min-height: 44px; padding-inline: 1em; } }
+  /* Nothing moves by itself, so there is nothing to pause. */
+  @media (prefers-reduced-motion: reduce) { .mlogo__key--pause { display: none; } }
+  @media print { .mlogo__keys { display: none; } }
+</style>
