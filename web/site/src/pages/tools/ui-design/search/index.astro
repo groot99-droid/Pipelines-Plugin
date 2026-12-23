@@ -1,0 +1,204 @@
+---
+// The ui-design catalogue search. The search itself runs in the visitor's browser
+// (src/tools/ui-design); this page is the form, the notes and the frame.
+import Base from '../../../../layouts/Base.astro';
+import Stamp from '../../../../components/Stamp.astro';
+import '../../../../styles/tool-search.css';
+import manifest from '../../../../data/tools/ui-design/manifest.json';
+import { DOMAINS, DOMAIN_KEYS, STACKS, STACK_LABELS } from '../../../../tools/ui-design/config.js';
+
+// Where the tool itself is described. Point this at the tool's own page once it exists.
+const TOOL_PAGE = '/tools/';
+
+const num = (n: number) => n.toLocaleString('en-GB');
+const kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024));
+const t = manifest.totals;
+const domains = DOMAIN_KEYS.map((key) => ({ key, label: DOMAINS[key].label, rows: manifest.domains[key].rows }));
+const stacks = STACKS.map((key) => ({ key, label: STACK_LABELS[key], rows: manifest.stacks[key].rows }));
+// Size of each list as it travels (compressed), for the "loading" line.
+const sizes: Record<string, number> = {};
+for (const [k, e] of Object.entries(manifest.domains)) sizes[k] = kb(e.gzipBytes);
+for (const [k, e] of Object.entries(manifest.stacks)) sizes[`stack-${k}`] = kb(e.gzipBytes);
+const lic = manifest.fontLicences as Record<string, number>;
+
+const examples = [
+  { domain: 'style', q: 'frosted glass transparent blurred layered UI' },
+  { domain: 'color', q: 'beauty spa wellness soft pink lavender palette' },
+  { domain: 'google-fonts', q: 'hyperlegible accessible sans typeface for easier reading' },
+  { domain: 'typography', q: 'elegant luxury serif heading with clean readable body font' },
+  { domain: 'ux', q: 'visible focus and complete keyboard navigation for web users' },
+  { domain: 'chart', q: 'trend over time growth timeline line chart' },
+  { domain: 'stack', stack: 'astro', q: 'ship no browser JavaScript unless interaction requires it' },
+];
+const exampleHref = (e: { domain: string; q: string; stack?: string }) => {
+  const p = new URLSearchParams({ q: e.q, domain: e.domain });
+  if (e.stack) p.set('stack', e.stack);
+  return `#${p.toString()}`;
+};
+const exampleList = (e: { domain: string; stack?: string }) =>
+  e.stack ? `${STACK_LABELS[e.stack as keyof typeof STACK_LABELS]} guidelines` : DOMAINS[e.domain as keyof typeof DOMAINS].label;
+
+const description = `Search ${num(t.domainRows)} rows of interface styles, colours, fonts, icons and rules, and ${num(t.stackRows)} guidelines for ${t.stacks} stacks. It runs in your browser.`;
+---
+<Base title="Catalogue search" description={description} section="Tools" scene="04" sig="sig-tools" current="tools">
+  <noscript slot="head"><style>.ts-app { display: none; }</style></noscript>
+
+  <div class="pagehead sig-tools ts-head">
+    <p class="lbl"><a href="/tools/">Tools</a> / ui-design</p>
+    <h1 class="display"><span class="fx-squeeze" style="display:block">Catalogue search</span></h1>
+    <div class="pagehead__meta">
+      <Stamp status="prototype" />
+      <p class="lede">
+        {num(t.domainRows)} rows of interface styles, colours, fonts, icons, charts and rules, and {num(t.stackRows)} guidelines for {t.stacks} stacks.
+        The search runs in your browser. Nothing you type is sent anywhere.
+      </p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="block ts-noscript">
+      <p class="lede">This search needs scripts. It runs inside your browser, so with scripts off there is nothing to run it.</p>
+      <p class="note">The catalogue and the command-line tool it comes from are described on <a href={TOOL_PAGE}>the tools page</a>.</p>
+    </div>
+  </noscript>
+
+  <div class="ts-app sig-tools">
+    <form id="ts-form" class="ts-form" role="search" aria-label="Catalogue search" action="" method="get">
+      <div class="ts-bar"><span>Search</span><span>ui-design catalogue</span></div>
+
+      <div class="ts-qrow">
+        <label class="ts-qlabel lbl" for="ts-q">Query</label>
+        {/* No name on this field: even if the script failed, a submit could not put the query in a request. */}
+        <input id="ts-q" class="ts-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="frosted glass, keyboard focus, serif heading" />
+        <button class="ts-go" type="submit">Search</button>
+      </div>
+
+      <fieldset class="ts-pick">
+        <legend class="lbl">Search in</legend>
+        <ul class="ts-lists">
+          {domains.map((d, i) => (
+            <li>
+              <input class="vh" type="radio" name="domain" id={`ts-d-${d.key}`} value={d.key} checked={i === 0} />
+              <label for={`ts-d-${d.key}`}>
+                <span class="ts-lists__name">{d.label}</span>
+                <span class="ts-lists__meta"><code>{d.key}</code> {num(d.rows)}</span>
+              </label>
+            </li>
+          ))}
+          <li class="ts-lists__stack">
+            <input class="vh" type="radio" name="domain" id="ts-d-stack" value="stack" />
+            <label for="ts-d-stack">
+              <span class="ts-lists__name">Stack guidelines</span>
+              <span class="ts-lists__meta"><code>stack</code> {num(t.stackRows)}</span>
+            </label>
+            <span class="ts-stackpick">
+              <label class="lbl" for="ts-stack">Stack</label>
+              <select id="ts-stack">
+                {stacks.map((s) => <option value={s.key}>{s.label} ({s.rows})</option>)}
+              </select>
+            </span>
+          </li>
+        </ul>
+      </fieldset>
+
+      <fieldset class="ts-rows">
+        <legend class="lbl">Rows to show</legend>
+        {[3, 10, 20].map((n) => (
+          <span>
+            <input class="vh" type="radio" name="n" id={`ts-n-${n}`} value={n} checked={n === 10} />
+            <label for={`ts-n-${n}`}>{n}</label>
+          </span>
+        ))}
+        <span class="ts-rows__note">The command-line tool shows 3 unless asked for more.</span>
+      </fieldset>
+    </form>
+
+    <p id="ts-old" class="ts-old" hidden>
+      The search could not start in this browser. It needs a current Chrome, Edge or Firefox, or Safari 16.4 or later.
+      The catalogue itself is described on <a href={TOOL_PAGE}>the tools page</a>.
+    </p>
+    <p id="ts-status" class="ts-status" role="status" aria-live="polite"></p>
+
+    <section id="ts-out" class="ts-out" aria-label="Results"></section>
+
+    <section id="ts-empty" class="ts-empty" aria-labelledby="ts-empty-h">
+      <table class="sheet ts-examples">
+        <caption id="ts-empty-h">No query yet / try one of these</caption>
+        <thead><tr><th scope="col">List</th><th scope="col">Query</th></tr></thead>
+        <tbody>
+          {examples.map((e) => (
+            <tr>
+              <th scope="row">{exampleList(e)}</th>
+              <td><a href={exampleHref(e)} data-ts-link="true">{e.q}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="block ts-notes" aria-labelledby="ts-read-h">
+    <table class="sheet ts-read">
+      <caption id="ts-read-h">How to read a result</caption>
+      <tbody>
+        <tr>
+          <th scope="row">No.</th>
+          <td>The place in the ranking, best first. Under it is the row's place in the catalogue file.</td>
+        </tr>
+        <tr>
+          <th scope="row">Score</th>
+          <td>A BM25 score. A row scores higher when it holds more of your words, and when those words are rare in the list. Scores compare rows within one search. They are not a percentage.</td>
+        </tr>
+        <tr>
+          <th scope="row">By name</th>
+          <td>A style or a landing pattern asked for by its own name comes back alone, with no score. So does a stack guideline that holds an identifier you typed, such as a function name.</td>
+        </tr>
+        <tr>
+          <th scope="row">No confident match</th>
+          <td>Some lists have a floor. If the best row scores at or under it, or too few of your words appear in the list at all, the tool gives no result rather than a weak one. It then offers near words from the list, where it has any, which helps with a misspelling.</td>
+        </tr>
+        <tr>
+          <th scope="row">Searched as</th>
+          <td>In a few lists a word that only names the topic gets a stand-in added, for example ux adds accessibility. The line shows the query as it was searched. Spelling variants are folded as well, without a note: colour to color, a11y to accessibility.</td>
+        </tr>
+        <tr>
+          <th scope="row">Same as the tool</th>
+          <td>This page gives the same rows in the same order as the command-line tool. A test runs both on the tool's own 68 search cases and on several thousand more queries, and compares rows and scores.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="ts-small">
+      <p>
+        <span class="lbl">Privacy</span>
+        The search runs in your browser. Nothing you type is sent anywhere: the page fetches the catalogue lists from this site and nothing else.
+        The query is kept in the page address after the # sign, so that a result can be linked. Browsers do not send that part of an address to a site.
+      </p>
+      <p>
+        <span class="lbl">What loads</span>
+        A list is fetched the first time you search in it: {sizes['google-fonts']} KB for the fonts, between {Math.min(...Object.values(sizes))} and {Math.max(...Object.entries(sizes).filter(([k]) => k !== 'google-fonts').map(([, v]) => v))} KB for each of the others.
+      </p>
+      <p>
+        <span class="lbl">Licences</span>
+        The catalogue is MIT, with data derived from an MIT upstream.
+        The fonts listed are OFL ({num(lic.OFL)}), Apache-2.0 ({num(lic['Apache-2.0'])}) or UFL ({num(lic.UFL)}); they are named here as text and no font file is loaded.
+        The icons are Phosphor (MIT), names only. Full notices are on the <a href="/credits/">credits page</a>.
+      </p>
+    </div>
+  </section>
+
+  <script type="application/json" id="ts-sizes" set:html={JSON.stringify(sizes)} />
+  <script>
+    import '../../../../tools/ui-design/page.js';
+  </script>
+  {/* If the search script did not start (an old browser, a blocked file), say so instead of leaving a dead form. */}
+  <script is:inline>
+    addEventListener('load', function () {
+      setTimeout(function () {
+        var form = document.getElementById('ts-form');
+        if (form && form.getAttribute('data-ready') !== 'true') document.getElementById('ts-old').hidden = false;
+      }, 0);
+    });
+  </script>
+</Base>
