@@ -1,7 +1,7 @@
 // Builds the public copy of the ESC-zine99 prototypes and the data the section page reads.
 //
 //   node build-esc.mjs --src <clone of the prototype repo> --media <media folder>
-//                      [--rebuild] [--all] [--skip-verify] [--shots <folder>]
+//                      [--rebuild] [--all] [--skip-verify] [--shots <folder>] [--drop-flagged]
 //
 // The two folders can also come from HUB_ESC_SRC and HUB_MEDIA_LOCAL. Neither has a default,
 // so no path from one machine is ever written into this repo.
@@ -16,6 +16,9 @@
 //   6. runs check-output.mjs over the copy.
 //
 // --all visits every mode in step 5, not just three. --shots saves screenshots.
+// --drop-flagged also leaves out of the copy every picture its keyart.json marks needs_review
+// (the prototypes then fall back to a still or to no picture). Off by default: the copy
+// shows what the repository's own build shows.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -113,7 +116,19 @@ for (const slug of HELD) delete threads[slug];
 for (const t of Object.values(threads)) if (HELD.includes(t.from)) delete t.from;
 writeFileSync(join(OUT, 'assets', 'threads.json'), JSON.stringify(threads));
 
-const outCatalog = { games: ordered.map((g) => (g.slug.startsWith(SERIES.prefix) ? { ...g, episode: { n: epNo(g), of: EXPECT.episodes } } : g)) };
+// Pictures marked needs_review in a game's keyart.json: counted always, left out on request.
+let flagged = 0;
+const trimmed = ordered.map((g) => {
+  const man = join(src, 'games', g.slug, 'keyart', 'keyart.json');
+  const ids = existsSync(man) ? JSON.parse(read(man)).images.filter((a) => a.needs_review && g.keyart[a.id]).map((a) => a.id) : [];
+  flagged += ids.length;
+  if (!flag('drop-flagged') || !ids.length) return g;
+  const gone = new Set(ids.map((id) => g.keyart[id]));
+  for (const file of gone) rmSync(join(OUT, file), { force: true });
+  return { ...g, keyart: Object.fromEntries(Object.entries(g.keyart).filter(([id]) => !ids.includes(id))), endings: g.endings.map((e) => (gone.has(e.image) ? { ...e, image: '' } : e)) };
+});
+console.log(`..   ${flagged} picture(s) in the copy are marked needs_review at the source: ${flag('drop-flagged') ? 'left out' : 'kept (use --drop-flagged to leave them out)'}`);
+const outCatalog = { games: trimmed.map((g) => (g.slug.startsWith(SERIES.prefix) ? { ...g, episode: { n: epNo(g), of: EXPECT.episodes } } : g)) };
 mkdirSync(join(OUT, 'data'), { recursive: true });
 writeFileSync(join(OUT, 'data', 'catalog.js'), '// Generated for the public copy. Do not edit.\nexport default ' + JSON.stringify(outCatalog, null, 1) + ';\n');
 
@@ -141,7 +156,7 @@ async function get(url, as = 'text') {
   writeFileSync(key, body);
   return body;
 }
-const SUBSETS = new Set(['latin', 'latin-ext']);
+const SUBSETS = new Set(['latin', 'latin-ext', 'greek']); // one game writes a few Greek letters
 const faces = new Map();    // one entry per distinct @font-face
 const fileOf = new Map();   // remote address -> local file name
 const families = new Map(); // family -> { files }
@@ -201,7 +216,7 @@ for (const [family, files] of [...families].sort((a, b) => a[0].localeCompare(b[
   if (!rec) fail(`no licence record found for a font family (${dir})`);
   fontRecords.push(rec);
 }
-writeFileSync(join(OUT, 'fonts', 'fonts.json'), JSON.stringify({ note: 'Open-licence fonts, served from this folder. Latin and Latin Extended only.', families: fontRecords }, null, 1) + '\n');
+writeFileSync(join(OUT, 'fonts', 'fonts.json'), JSON.stringify({ note: 'Open-licence fonts, served from this folder. Latin, Latin Extended and Greek only.', families: fontRecords }, null, 1) + '\n');
 console.log(`ok   fonts: ${fontRecords.length} families, ${fileOf.size} files, kept locally (${[...new Set(fontRecords.map((f) => f.licence))].join(', ')})`);
 
 // -- the shell script: no font request, honest counts, episodes marked --

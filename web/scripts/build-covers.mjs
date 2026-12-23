@@ -117,7 +117,7 @@ for (const c of COVERS) {
     source_size: `${meta.width}x${meta.height}`,
     alt: c.alt,
     ...(c.note ? { note: c.note } : {}),
-    credit: c.credit || 'The owner\'s own picture, from the work\'s published page.',
+    credit: c.credit || 'The owner\'s own picture, from the work\'s own public page or repository.',
     ...(c.credit ? { credit_line: c.credit, licence: c.licence, credit_source: c.credit_source } : {}),
     files,
   });

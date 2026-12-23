@@ -8,12 +8,13 @@ import Stamp from '../../components/Stamp.astro';
 import Door from '../../components/Door.astro';
 import EscFrame from '../../components/esc/EscFrame.astro';
 import GameRow from '../../components/esc/GameRow.astro';
-import { ESC } from '../../components/esc/esc';
+import { ESC, mediaUrl } from '../../components/esc/esc';
 import { SECTIONS } from '../../components/site';
 
 const c = ESC.counts;
 const held = ESC.games.filter((g) => g.held).length;
 const others = SECTIONS.filter((s) => s.key !== 'esc');
+const slates = ESC.games.flatMap((g) => g.episodes ?? []).filter((e) => !e.art);
 const stripSizes = '(max-width: 620px) 47vw, (max-width: 900px) 24vw, 16vw';
 const line = `${c.games} games in design. No game is finished. What you can play are prototypes: ${c.prototypes} of them.`;
 ---
@@ -32,6 +33,7 @@ const line = `${c.games} games in design. No game is finished. What you can play
         What you can play here are prototypes: {c.prototypes} of them, cut from {c.playable} of the {c.games} designs.
         Each one is a short piece of a game, made to test one idea. Expect rough edges.
       </p>
+      <a class="esc-go" href={mediaUrl(ESC.play)}>Open the menu of all prototypes <span aria-hidden="true">&rarr;</span></a>
       <ul class="esc-key" aria-label="Key to the tags">
         <li><span class="esc-tag esc-tag--2d">2D</span><span>A space you cross.</span></li>
         <li><span class="esc-tag esc-tag--1d">1D</span><span>A puzzle you work out.</span></li>
@@ -92,7 +94,12 @@ const line = `${c.games} games in design. No game is finished. What you can play
     </div>
     <div class="esc-notes">
       <p class="note">Some prototypes quote the stories they come from, and each game menu can list how the game ends. That list is closed until you open it.</p>
-      <p class="note">One episode of Dr. Tox shows a slate here because its key art is still under review. Its prototypes are playable.</p>
+      {slates.length > 0 && (
+        <p class="note">
+          {slates.map((e) => e.title).join(' and ')} {slates.length === 1 ? 'shows' : 'show'} a slate here because the key art is still under review.
+          The prototypes are playable.
+        </p>
+      )}
     </div>
   </section>
 
