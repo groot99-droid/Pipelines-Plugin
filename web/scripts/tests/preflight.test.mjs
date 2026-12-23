@@ -130,3 +130,60 @@ test('the port gives the same findings as the Python original', (t) => {
     assert.deepEqual(check(spec), expected[i], `layout ${i}: ${JSON.stringify(spec)}`);
   });
 });
+
+// ---- The form's side: values in, result sheet out -------------------------------------
+
+const { buildSpec, report, verdict, toNumber } = await import('../../site/src/tools/preflight/report.js');
+
+test('an empty form gives an empty description and nine rows of not checked', () => {
+  const spec = buildSpec({ target: 'print', images: [] });
+  assert.deepEqual(spec, { target: 'print' });
+  const result = report(spec);
+  assert.equal(result.rows.length, 9);
+  assert.ok(result.rows.every((r) => r.level === 'info' && /^Not checked/.test(r.finding)));
+  assert.equal(result.ran, 0);
+  assert.equal(verdict(result).head, 'Nothing checked');
+});
+
+test('a value left empty is never shown as a pass', () => {
+  const result = report(buildSpec({ target: 'print', bleed: '3', safe: '', text: '', stroke: '', pdf: '', fonts: '', colour: '', ink: '' }));
+  const byCheck = Object.fromEntries(result.rows.map((r) => [r.check, r.level]));
+  assert.equal(byCheck.Bleed, 'clear');
+  for (const name of ['Safe margin', 'Colour mode', 'Total ink', 'Smallest text', 'Thinnest stroke', 'Fonts', 'Images', 'PDF standard']) {
+    assert.equal(byCheck[name], 'info', name);
+  }
+  assert.deepEqual(result.notChecked.length, 8);
+});
+
+test('typed numbers take a comma or a point, and text that is not a number is empty', () => {
+  assert.equal(toNumber('2,5'), 2.5);
+  assert.equal(toNumber(' 3 '), 3);
+  assert.equal(toNumber('abc'), null);
+  assert.equal(toNumber(''), null);
+  assert.equal(Object.hasOwn(buildSpec({ bleed: 'abc' }), 'bleed_mm'), false);
+});
+
+test('errors come first, then warnings, then what was not checked', () => {
+  const result = report(buildSpec({
+    target: 'print', bleed: '0', safe: '1', colour: 'RGB', ink: '340', text: '4', stroke: '0.1', fonts: 'some', fontNames: 'X', pdf: 'other',
+    images: [{ name: 'low.jpg', pxW: '600', pxH: '400', mmW: '210', mmH: '140' }, { name: 'ok.jpg', pxW: '3508', pxH: '2480', mmW: '297', mmH: '210' }, { name: 'nosize.png', pxW: '10', pxH: '10', mmW: '', mmH: '' }],
+  }));
+  const levels = result.rows.map((r) => r.level);
+  const rank = { error: 0, warn: 1, info: 2, clear: 3 };
+  assert.deepEqual(levels, [...levels].sort((a, b) => rank[a] - rank[b]));
+  assert.equal(result.errors, 4);
+  assert.equal(result.warnings, 6);
+  assert.ok(result.rows.some((r) => r.level === 'clear' && r.finding.startsWith('ok.jpg is 300 ppi')));
+  assert.ok(result.rows.some((r) => r.level === 'error' && r.finding.startsWith('low.jpg is 73 ppi')));
+  assert.ok(result.rows.every((r) => r.level === 'clear' || r.fix));
+});
+
+test('no verdict calls a layout ready for print', () => {
+  const clean = report(buildSpec({ target: 'print', bleed: '3', safe: '5', colour: 'CMYK', ink: '280', text: '8', stroke: '0.5', fonts: 'all', pdf: 'pdfx',
+    images: [{ name: 'h.jpg', pxW: '2480', pxH: '3508', mmW: '210', mmH: '297' }] }));
+  assert.equal(clean.errors + clean.warnings, 0);
+  const v = verdict(clean);
+  assert.equal(v.head, 'No errors in the checks that ran');
+  assert.match(v.text, /Ask the printer for a proof/);
+  for (const text of [v.head, v.text, ...clean.rows.map((r) => r.finding + r.fix)]) assert.doesNotMatch(text, /print-?ready|ready (to|for) print|passed|pass\b/i);
+});

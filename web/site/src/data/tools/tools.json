@@ -350,7 +350,7 @@
       "form": "install",
       "formNote": "Never hosted. It uses your own logins, which stay on your machine.",
       "status": "ready",
-      "version": "Kept as a copy of the upstream project",
+      "version": "1.5.0",
       "licence": "MIT. It is Agent Reach by its upstream author, brought in with its history. Its notice says where it came from and what was changed.",
       "folder": "agent-reach",
       "guide": "docs/reach.html",
