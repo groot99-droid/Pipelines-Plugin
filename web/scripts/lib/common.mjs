@@ -21,6 +21,10 @@ export const CODE_OF = Object.fromEntries(PROJECT_CODES.map((c) => [PROJECTS[c].
 // Where the scene stills live on the public host. The stand-in builds addresses from this;
 // a real delivery file carries its own.
 export const STILLS_HOST = 'https://raw.githubusercontent.com/groot99-droid/blender-scenes';
+// Every place a real delivery's stills may come from: the first repository filled up on 23 December,
+// so later stills sit in a second one. A still is downloaded from these and from nowhere else.
+export const STILLS_HOSTS = [STILLS_HOST, 'https://raw.githubusercontent.com/groot99-droid/blender-scenes-2'];
+export const onStillsHost = (url) => typeof url === 'string' && STILLS_HOSTS.some((h) => url.startsWith(h + '/'));
 
 // The same test the output check uses: a drive letter that is not a URL scheme, or a user folder.
 export const LOCAL_PATH = /(?<![A-Za-z])[A-Za-z]:[\\/](?![\\/])(?=[A-Za-z_])|[\\/]Users[\\/][^\\/"'\s]+[\\/]|AppData[\\/]/;

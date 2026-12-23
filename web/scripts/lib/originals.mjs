@@ -1,0 +1,66 @@
+// Downloaded originals of scene stills: <media>/_originals/<key>.jpg, and beside them a list of the
+// address each one came from. A scene that is rendered again keeps its key but gets a new address, so
+// a file is used again only while its address is the one asked for.
+import { existsSync, statSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { onStillsHost, readJson, writeJson } from './common.mjs';
+
+/**
+ * @param {object} o
+ * @param {string} o.media      the media folder
+ * @param {Map<string, number>} [o.bytesOf]  byte counts the delivery states, by address
+ * @param {typeof fetch} [o.fetchImpl]       for tests
+ */
+export function originals({ media, bytesOf = new Map(), fetchImpl = fetch }) {
+  const root = join(media, '_originals');
+  const LIST = join(root, '_addresses.json');
+  let from = {};
+  if (existsSync(LIST)) { try { from = readJson(LIST).from || {}; } catch { from = {}; } }
+  let dirty = false;
+  const stat = { fetched: 0, again: 0, refused: 0, sizeOff: [] };
+  const fileOf = (key) => join(root, ...`${key}.jpg`.split('/'));
+
+  // Is the file on disk the one at this address?
+  function current(key, url) {
+    const file = fileOf(key);
+    if (!existsSync(file) || statSync(file).size === 0) return false;
+    if (from[key]) return from[key] === url;
+    // Downloaded before addresses were written down: trusted only if its size is the one the delivery states.
+    const want = bytesOf.get(url);
+    if (want && statSync(file).size === want) { from[key] = url; dirty = true; return true; }
+    return false;
+  }
+
+  /** The original for a job { key, url }, downloaded if it is not here or its address has changed. Null if it cannot be had. */
+  async function get(job) {
+    if (!job.url) return null;
+    if (!onStillsHost(job.url)) { stat.refused++; return null; }
+    const file = fileOf(job.key);
+    if (current(job.key, job.url)) return file;
+    const had = existsSync(file);
+    let res;
+    try { res = await fetchImpl(job.url, { redirect: 'error' }); } catch { return null; }
+    if (!res.ok) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (!buf.length) return null;
+    const want = bytesOf.get(job.url);
+    if (want && buf.length !== want) stat.sizeOff.push(job.key);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file + '.tmp', buf);
+    renameSync(file + '.tmp', file);
+    from[job.key] = job.url;
+    dirty = true;
+    stat.fetched++;
+    if (had) stat.again++;
+    return file;
+  }
+
+  function save() {
+    if (!dirty) return;
+    mkdirSync(root, { recursive: true });
+    writeJson(LIST, { version: 1, note: 'the address each downloaded original came from', from });
+    dirty = false;
+  }
+
+  return { get, save, stat, fileOf };
+}

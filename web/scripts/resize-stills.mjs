@@ -10,7 +10,8 @@
 //   models   the thumbnail of every model in models.json (640 px sources: 480 and 640 px are made).
 // Where from: <room3d>/refine_out/<path> for scenes, <room3d>/site/<src> for film sets. No other folder is read.
 // With --fetch, a scene still that is not on this machine is downloaded from its address (the public stills
-// host only) into <media>/_originals first.
+// repositories only) into <media>/_originals first. A scene rendered again keeps its name but has a new
+// address: its original is then downloaded again and its WebP files are made again.
 // Where to: <media>/stills/<project>/<slug>/<camera>-<width>.webp, <media>/sets-stills/<set>/<name>-<width>.webp
 // and <media>/model-thumbs/<model>-<width>.webp.
 //
@@ -18,13 +19,14 @@
 // <media>/stills-manifest.json remembers the size and time of every source it has done, so finished
 // work is skipped. At the end it writes web/site/src/data/still-sizes.json (width, height and bytes of
 // every resized file, no paths) and rebuilds scenes.json and film-sets.json so pages can set image sizes.
-import { statSync, mkdirSync, renameSync, existsSync, writeFileSync } from 'node:fs';
+import { statSync, mkdirSync, renameSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, sep } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import sharp from 'sharp';
-import { STILLS_HOST, args, room3dDir, mediaDir, readJson, writeJson, writeMap, fail, exists } from './lib/common.mjs';
+import { args, room3dDir, mediaDir, readJson, writeJson, writeMap, fail, exists } from './lib/common.mjs';
+import { originals } from './lib/originals.mjs';
 import { FILES, joinScenes, loadInputs, writeScenes } from './lib/scenes.mjs';
 
 const WIDTHS = [480, 960, 1600];
@@ -50,7 +52,8 @@ const bytesOf = new Map();
 for (const doc of [inputs.snapshot, inputs.standin]) {
   for (const sc of doc?.scenes || []) for (const st of sc.stills) if (st.url && st.bytes) bytesOf.set(st.url, st.bytes);
 }
-const HOSTED = /\/night2\/(\d+)\/out\/(esc|lot|wdi|itn)\/(.+)\/stills_final\/([^/]+)$/;
+const HOSTED = /\/night2\/(\d+)\/out\/(esc|lot|wdi|itn)\/(.+)\/(stills_final|stills_r1)\/([^/]+)$/;
+let older = 0;
 const sceneSource = (st) => {
   let rel = st.path;
   if (!rel && st.url) {
@@ -59,7 +62,7 @@ const sceneSource = (st) => {
     let m = null;
     try { m = HOSTED.exec(decodeURIComponent(new URL(st.url).pathname)); } catch { m = null; }
     if (m) {
-      const guess = `night2/${m[1]}/${m[2]}/${m[3]}/stills_final/${m[4]}`;
+      const guess = `night2/${m[1]}/${m[2]}/${m[3]}/${m[4]}/${m[5]}`;
       const p = resolve(room, 'refine_out', guess);
       const want = bytesOf.get(st.url);
       if (within(p, SCENE_ROOT) && want && existsSync(p) && statSync(p).size === want) rel = guess;
@@ -68,6 +71,10 @@ const sceneSource = (st) => {
   if (!rel) return null;
   const p = resolve(room, 'refine_out', rel);
   if (!within(p, SCENE_ROOT)) throw new Error(`a still path leaves the stills folder: ${st.media}`);
+  // A file on this machine from an earlier render is not the still the delivery lists: when the delivery
+  // states a byte count and this file has another, it is left alone and the address is used instead.
+  const want = st.url && bytesOf.get(st.url);
+  if (want && existsSync(p) && statSync(p).size !== want) { older++; return null; }
   return p;
 };
 const scenes = joinScenes(inputs);
@@ -108,7 +115,7 @@ const MANIFEST = join(media, 'stills-manifest.json');
 let manifest = {};
 if (exists(MANIFEST)) { try { manifest = readJson(MANIFEST).stills || {}; } catch { manifest = {}; } }
 let dirty = 0;
-const saveManifest = () => { writeJson(MANIFEST, { version: 1, widths: WIDTHS, quality: QUALITY, stills: manifest }); dirty = 0; };
+const saveManifest = () => { writeJson(MANIFEST, { version: 1, widths: WIDTHS, quality: QUALITY, stills: manifest }); origin.save(); dirty = 0; };
 
 const outFile = (key, w) => join(media, ...`${key}-${w}.webp`.split('/'));
 const done = (key, st) => {
@@ -117,32 +124,27 @@ const done = (key, st) => {
   return m.sizes.every(([w, , bytes]) => existsSync(outFile(key, w)) && statSync(outFile(key, w)).size === bytes);
 };
 
-async function fetchOriginal(job) {
-  if (!job.url || !job.url.startsWith(STILLS_HOST + '/')) return null;
-  const file = join(media, '_originals', ...`${job.key}.jpg`.split('/'));
-  if (existsSync(file) && statSync(file).size > 0) return file;
-  const res = await fetch(job.url, { redirect: 'error' });
-  if (!res.ok) return null;
-  const buf = Buffer.from(await res.arrayBuffer());
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file + '.tmp', buf);
-  renameSync(file + '.tmp', file);
-  return file;
-}
+const origin = originals({ media, bytesOf });
 
-const stat = { made: 0, skipped: 0, kept: 0, missing: [], failed: [], files: 0, bytes: 0, fetched: 0 };
+const stat = { made: 0, skipped: 0, kept: 0, stale: [], missing: [], failed: [], files: 0, bytes: 0 };
 async function one(job) {
   let source = job.source && existsSync(job.source) ? job.source : null;
-  if (!source && a.fetch) { source = await fetchOriginal(job); if (source) stat.fetched++; }
+  if (!source && a.fetch) source = await origin.get(job);
   if (!source) {
     // Resized on an earlier run and still on disk: keep it, even if the original is not here now.
+    // If it was made from another address it is an older picture of the scene, and the end of the run says so.
     const m = manifest[job.key];
-    if (m && m.sizes.every(([w, , bytes]) => existsSync(outFile(job.key, w)) && statSync(outFile(job.key, w)).size === bytes)) stat.kept++;
-    else stat.missing.push(job.key);
+    if (m && m.sizes.every(([w, , bytes]) => existsSync(outFile(job.key, w)) && statSync(outFile(job.key, w)).size === bytes)) {
+      if (job.url && m.url && m.url !== job.url) stat.stale.push(job.key); else stat.kept++;
+    } else stat.missing.push(job.key);
     return;
   }
   const st = statSync(source);
-  if (done(job.key, st)) { stat.skipped++; return; }
+  if (done(job.key, st)) {
+    if (job.url && manifest[job.key].url !== job.url) { manifest[job.key].url = job.url; dirty++; }
+    stat.skipped++;
+    return;
+  }
   try {
     const meta = await sharp(source).metadata();
     const sizes = [];
@@ -156,6 +158,7 @@ async function one(job) {
       stat.files++; stat.bytes += info.size;
     }
     manifest[job.key] = { srcSize: st.size, srcMtime: Math.round(st.mtimeMs), w: meta.width, h: meta.height, sizes };
+    if (job.url) manifest[job.key].url = job.url;
     stat.made++;
     if (++dirty >= 40) saveManifest();
   } catch (e) {
@@ -173,7 +176,7 @@ await Promise.all(Array.from({ length: lanes }, async () => {
   while (!stopping && next < todo.length) {
     const job = todo[next++];
     await one(job);
-    const n = stat.made + stat.skipped + stat.kept + stat.missing.length + stat.failed.length;
+    const n = stat.made + stat.skipped + stat.kept + stat.stale.length + stat.missing.length + stat.failed.length;
     if (n % 100 === 0) console.log(`  ${n} of ${todo.length} ...`);
   }
 }));
@@ -189,9 +192,13 @@ writeMap(FILES.sizes, { version: 1, format: 'webp', pattern: '<key>-<width>.webp
 
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 const totalBytes = Object.values(table).reduce((n, m) => n + m.sizes.reduce((x, s) => x + s[2], 0), 0);
-console.log(`resized ${stat.made} stills into ${stat.files} files, ${(stat.bytes / 1048576).toFixed(1)} MB, in ${secs} s; ${stat.skipped} already done${stat.kept ? `; ${stat.kept} kept from an earlier run (original not on this machine)` : ''}${stat.fetched ? `; ${stat.fetched} downloaded first` : ''}`);
+console.log(`resized ${stat.made} stills into ${stat.files} files, ${(stat.bytes / 1048576).toFixed(1)} MB, in ${secs} s; ${stat.skipped} already done${stat.kept ? `; ${stat.kept} kept from an earlier run (original not on this machine)` : ''}${origin.stat.fetched ? `; ${origin.stat.fetched} downloaded first${origin.stat.again ? ` (${origin.stat.again} of them again: their address had changed)` : ''}` : ''}`);
+if (older) console.log(`${older} still(s) on this machine are from an earlier render (not the byte count the delivery states): their address was used instead`);
 console.log(`on disk for the data as it stands: ${Object.keys(table).length} stills, ${(totalBytes / 1048576).toFixed(1)} MB in all`);
 if (stat.missing.length) console.log(`NOT FOUND on this machine (${stat.missing.length}): ${stat.missing.slice(0, 8).join(', ')}${stat.missing.length > 8 ? ', ...' : ''}${a.fetch ? '' : '  (try --fetch)'}`);
+if (stat.stale.length) console.log(`OLDER PICTURE KEPT (${stat.stale.length}): the delivery lists a new address that could not be had: ${stat.stale.slice(0, 8).join(', ')}${stat.stale.length > 8 ? ', ...' : ''}${a.fetch ? '' : '  (try --fetch)'}`);
+if (origin.stat.refused) console.log(`${origin.stat.refused} address(es) are not in the public stills repositories and were not downloaded`);
+if (origin.stat.sizeOff.length) console.log(`note: ${origin.stat.sizeOff.length} download(s) are not the size the delivery states: ${origin.stat.sizeOff.slice(0, 8).join(', ')}${origin.stat.sizeOff.length > 8 ? ', ...' : ''}`);
 if (stat.failed.length) { console.log(`FAILED (${stat.failed.length}):`); for (const f of stat.failed.slice(0, 10)) console.log('  ' + f); }
 if (stopping) console.log('stopped early: run the same command again to carry on');
 console.log('written: web/site/src/data/still-sizes.json');

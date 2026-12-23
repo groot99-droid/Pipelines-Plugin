@@ -112,7 +112,12 @@ lists an id twice, marks a scene ready with no look time, or holds a path from a
 It accepts both forms of the file: a still as an object or as a plain address, and `looked` for
 `looked_at`. Extra fields are ignored. Only the fields the site uses are kept.
 
-After a real delivery, `resize-stills.mjs` makes every still of each ready scene. Run
+After a real delivery, `resize-stills.mjs` makes every still of each ready scene. With `--fetch` it
+downloads a still from its address in either public stills repository (`STILLS_HOSTS` in
+`lib/common.mjs`) and from nowhere else. It writes down the address each download came from, so a
+scene that was rendered again, which keeps its name but has a new address, is downloaded and resized
+again; nothing needs deleting by hand. If the new address cannot be had, the run ends with
+`OLDER PICTURE KEPT` and the names. Run
 `build-scenes.mjs --require-media` before a publish: a still with no resized file drops out, and a
 scene whose cover drops out becomes a title slate.
 
