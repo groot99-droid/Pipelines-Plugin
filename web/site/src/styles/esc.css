@@ -23,7 +23,7 @@
 .esc-jump:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
 .esc-jump:hover .contact__edge span, .esc-jump:focus-visible .contact__edge span { color: var(--bone); text-decoration: underline; text-underline-offset: 0.25em; }
 .esc-index .contact__edge { flex-wrap: nowrap; }
-.esc-index .contact__edge span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.esc-index .contact__edge span { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- The call sheet ---------- */
 .esc-bar {
