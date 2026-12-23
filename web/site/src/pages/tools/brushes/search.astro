@@ -28,6 +28,8 @@ const kinds = [
 const packsSorted = [...index.packs].sort((a, b) => ['procreate', 'own', 'seller'].indexOf(a.kind) - ['procreate', 'own', 'seller'].indexOf(b.kind) || b.brushes - a.brushes);
 ---
 <Base title="Brush library" description={line} section="Tools" scene="04/09" sig="sig-tools" current="tools">
+  {/* With scripts off the search and its chips do nothing, so they are not shown. */}
+  <noscript slot="head"><style>#b-form, #b-form + .note { display: none; }</style></noscript>
   <div class="pagehead sig-tools">
     <p class="lbl" style="padding-bottom: var(--s-3)"><a href="/tools/">Tools</a> / <a href="/tools/brushes/">Brushes</a> / Runs in your browser</p>
     <h1 class="display t-title"><span style="display:block">Brush library</span></h1>
