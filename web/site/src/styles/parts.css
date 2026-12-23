@@ -64,6 +64,13 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
   font-variant-numeric: tabular-nums;
 }
 
+/* Firefox lines the cells of a row up on their first line but leaves that shift out of
+   the row's height, so a label of two lines ends on the rule. Give the shift back. */
+@supports (-moz-appearance: none) {
+  .sheet tbody tr:has(.sheet__num) > :not(.sheet__num) { padding-bottom: 14px; }
+  .sheet tbody tr:has(.t-code) > th { padding-bottom: 17px; }
+}
+
 /* ---------- Section rows: the body of the call sheet ---------- */
 .rows { border-top: var(--rule-w) solid var(--line); border-bottom: var(--rule-w) solid var(--line); }
 .rows__head, .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
