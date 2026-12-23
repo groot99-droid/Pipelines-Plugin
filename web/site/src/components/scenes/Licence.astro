@@ -1,0 +1,22 @@
+---
+// The licence line for a set that builds on SCP Foundation material.
+import type { FilmSet } from './data';
+import { shareAlike } from './data';
+interface Props { set: FilmSet }
+const { set } = Astro.props;
+const sa = shareAlike(set);
+---
+{sa && (
+  <p class="sc-licence">
+    <span class="lbl">Licence for this set</span>
+    <span>This set builds on SCP Foundation material. It is offered under{' '}
+    <a href={sa.licenceHref} rel="license noopener">CC BY-SA 3.0</a>, not under the site’s general terms.{' '}</span>
+    {sa.entry ? (
+      <span>Source entry: <a href={sa.entryHref} rel="noopener">{sa.entry}</a>{sa.author && `, by ${sa.author}`}, on the SCP Wiki.{' '}</span>
+    ) : (
+      <span>Source: the <a href={sa.entryHref} rel="noopener">SCP Wiki</a>.{' '}</span>
+    )}
+    <span>The stills and the clip on this page carry the same licence. Read the{' '}
+    <a href={sa.licenceHref} rel="license noopener">licence text</a>.</span>
+  </p>
+)}

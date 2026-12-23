@@ -1,0 +1,140 @@
+---
+// One finished film set: lead still, story, facts, the clip, every still, credits.
+import '../../../styles/scenes.css';
+import Base from '../../../layouts/Base.astro';
+import Stamp from '../../../components/Stamp.astro';
+import CallSheet from '../../../components/CallSheet.astro';
+import StillSheet from '../../../components/scenes/StillSheet.astro';
+import Licence from '../../../components/scenes/Licence.astro';
+import { FILM_SETS, STILLS_NOTE, megabytes, mediaUrl, pick, srcset, usable } from '../../../components/scenes/data';
+import type { FilmSet } from '../../../components/scenes/data';
+
+export function getStaticPaths() {
+  return FILM_SETS.map((set, i) => ({
+    params: { slug: set.slug },
+    props: { set, prev: FILM_SETS[i - 1] ?? null, next: FILM_SETS[i + 1] ?? null },
+  }));
+}
+interface Props { set: FilmSet; prev: FilmSet | null; next: FilmSet | null }
+const { set, prev, next } = Astro.props;
+const lead = set.hero ? pick(set.hero, 1600) : null;
+const firstSentence = set.description.split(/(?<=\.)\s/)[0] ?? set.name;
+const rows = set.facts.map((f) => [f.label, f.value]);
+const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster));
+---
+<Base
+  title={set.name}
+  description={`${set.name}, a finished film set. ${firstSentence}`}
+  section="Scenes"
+  scene={`Set ${set.no}`}
+  sig="sig-scenes"
+  current="scenes"
+>
+  {lead && set.hero && (
+    <figure class="sc-lead sc-dark">
+      <img
+        src={lead.src}
+        srcset={srcset(set.hero)}
+        sizes="100vw"
+        width={lead.w}
+        height={lead.h}
+        alt={`${set.name}. ${firstSentence}`}
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption class="sc-lead__no">Set {set.no} / {set.hero.label ?? 'Hero'}</figcaption>
+    </figure>
+  )}
+
+  <div class="pagehead sig-scenes">
+    <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><a href="/scenes/#sets">Film sets</a><span aria-hidden="true">/</span><span>Set {set.no} of {FILM_SETS.length}</span></p>
+    <p class="lbl">{set.story}</p>
+    <h1 class="display sc-title">{set.name}</h1>
+    <div class="pagehead__meta">
+      <Stamp status="ready" />
+      <p class="lede">{set.description}</p>
+    </div>
+    {set.note && <p class="sc-note">{set.note}</p>}
+  </div>
+
+  <div class="sc-two">
+    <section class="sc-two__a" aria-labelledby="facts-h">
+      <h2 id="facts-h" class="lbl sc-h">Call sheet</h2>
+      <CallSheet caption={`Set ${set.no} / ${set.name}`} rows={[...rows, ['Stills on this page', set.images.length]]} />
+    </section>
+    <section class="sc-two__b" aria-labelledby="clip-h">
+      <h2 id="clip-h" class="lbl sc-h">{clips.length > 1 ? 'Clips' : 'Clip'}</h2>
+      {clips.length === 0 && <p class="note">No clip yet.</p>}
+      {clips.map((c) => {
+        const poster = usable(c.poster) ? pick(c.poster, 960) : null;
+        return c.web && c.web.media ? (
+          <figure class="sc-clip">
+            <video
+              controls
+              muted
+              playsinline
+              preload="none"
+              poster={poster?.src}
+              width={c.web.width}
+              height={c.web.height}
+              aria-label={`Clip: ${c.title}`}
+            >
+              <source src={mediaUrl(c.web.media)} type="video/mp4" />
+              <a href={mediaUrl(c.web.media)}>Open the clip: {c.title}</a>
+            </video>
+            <figcaption>
+              <strong>{c.title}</strong>
+              <span>{c.web.seconds} s / {megabytes(c.web.bytes)} / no sound</span>
+            </figcaption>
+          </figure>
+        ) : (
+          poster && (
+            <figure class="sc-clip">
+              <img src={poster.src} width={poster.w} height={poster.h} alt={`${set.name}: the first frame of the clip.`} loading="lazy" decoding="async" />
+              <figcaption>
+                <strong>{c.title}</strong>
+                <span>In production. This clip is still rendering.</span>
+              </figcaption>
+            </figure>
+          )
+        );
+      })}
+    </section>
+  </div>
+
+  <StillSheet
+    roll={set.no}
+    title={set.name}
+    note={`${set.images.length} stills. A frame opens the large file.`}
+    subject={set.name}
+    stills={set.images}
+    foot={STILLS_NOTE}
+  />
+
+  <div class="sc-two">
+    <section class="sc-two__a" aria-labelledby="credits-h">
+      <h2 id="credits-h" class="lbl sc-h">Credits</h2>
+      <ul class="sc-credits">
+        {set.credits.map((c) => <li>{c}</li>)}
+      </ul>
+    </section>
+    <section class="sc-two__b" aria-labelledby="licence-h">
+      <h2 id="licence-h" class="lbl sc-h">Licence</h2>
+      {set.share_alike ? <Licence set={set} /> : <p class="note">All rights reserved. See the <a href="/credits/">credits page</a>.</p>}
+    </section>
+  </div>
+
+  <nav class="sc-pn" aria-label="Other film sets">
+    {prev ? (
+      <a href={prev.href} rel="prev"><span class="lbl">Previous / Set {prev.no}</span><strong>{prev.name}</strong></a>
+    ) : (
+      <span><span class="lbl">Previous</span><span class="lbl">First set</span></span>
+    )}
+    <a href="/scenes/#sets"><span class="lbl">All</span><strong>Film sets</strong></a>
+    {next ? (
+      <a href={next.href} rel="next"><span class="lbl">Next / Set {next.no}</span><strong>{next.name}</strong></a>
+    ) : (
+      <span><span class="lbl">Next</span><span class="lbl">Last set</span></span>
+    )}
+  </nav>
+</Base>
