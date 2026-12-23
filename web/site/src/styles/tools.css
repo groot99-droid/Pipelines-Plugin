@@ -176,6 +176,7 @@
 .b-card__meta { font-size: var(--t-micro); line-height: 1.45; color: var(--bone-2); padding-top: 4px; }
 .b-card__meta strong { color: var(--bone); font-weight: 600; }
 .b-pager { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; justify-content: space-between; padding-top: var(--s-4); }
+.b-pager[hidden] { display: none; }
 .b-sheet .t-btn { background: var(--set); color: var(--bone); border-color: var(--bone); }
 .b-sheet .t-btn:hover:not(:disabled) { background: var(--bone); color: var(--set); }
 .b-sheet .t-btn:disabled { opacity: 0.45; cursor: default; }
