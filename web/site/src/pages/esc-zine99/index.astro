@@ -1,0 +1,105 @@
+---
+// ESC-zine99: eleven games in design and the prototypes you can play today.
+// Everything on this page comes from data/esc.json, written by web/scripts/build-esc.mjs.
+import '../../styles/esc.css';
+import Base from '../../layouts/Base.astro';
+import CallSheet from '../../components/CallSheet.astro';
+import Stamp from '../../components/Stamp.astro';
+import Door from '../../components/Door.astro';
+import EscFrame from '../../components/esc/EscFrame.astro';
+import GameRow from '../../components/esc/GameRow.astro';
+import { ESC } from '../../components/esc/esc';
+import { SECTIONS } from '../../components/site';
+
+const c = ESC.counts;
+const held = ESC.games.filter((g) => g.held).length;
+const others = SECTIONS.filter((s) => s.key !== 'esc');
+const stripSizes = '(max-width: 620px) 47vw, (max-width: 900px) 24vw, 16vw';
+const line = `${c.games} games in design. No game is finished. What you can play are prototypes: ${c.prototypes} of them.`;
+---
+<Base title="ESC-zine99" description={line} section="ESC-zine99" scene="02" sig="sig-esc" current="esc">
+  <div class="pagehead sig-esc">
+    <h1 class="display"><span class="fx-squeeze" style="display:block">ESC-zine99</span></h1>
+    <div class="pagehead__meta">
+      <Stamp status="prototype" />
+      <p class="lede">A zine of games. {c.games} are in design and no game is finished.</p>
+    </div>
+  </div>
+
+  <div class="esc-top">
+    <div class="esc-top__say">
+      <p class="lede">
+        What you can play here are prototypes: {c.prototypes} of them, cut from {c.playable} of the {c.games} designs.
+        Each one is a short piece of a game, made to test one idea. Expect rough edges.
+      </p>
+      <ul class="esc-key" aria-label="Key to the tags">
+        <li><span class="esc-tag esc-tag--2d">2D</span><span>A space you cross.</span></li>
+        <li><span class="esc-tag esc-tag--1d">1D</span><span>A puzzle you work out.</span></li>
+      </ul>
+      <p class="note">
+        A prototype opens in this tab and runs in the page. It needs JavaScript. Progress is kept in your browser only.
+        The 3D scenes of these games are not playable here.
+      </p>
+    </div>
+    <div class="esc-top__facts">
+      <CallSheet
+        caption="ESC-zine99 / general"
+        head={['What', 'Count', 'Note']}
+        big
+        rows={[
+          ['Games in design', c.games, 'None finished'],
+          ['Playable prototypes', c.prototypes, `From ${c.playable} games`],
+          ['2D modes', c.two_d, 'Spaces you cross'],
+          ['1D games', c.one_d, 'Puzzles you work out'],
+          ['Held', held, 'Title and premise only'],
+        ]}
+      />
+    </div>
+  </div>
+
+  <figure class="contact esc-index sig-esc">
+    <figcaption class="contact__head">
+      <span class="lbl">Roll 02 / <strong>ESC-zine99 key art</strong></span>
+      <span class="lbl">{c.games} frames / pick one to jump to its row</span>
+    </figcaption>
+    <ol class="contact__strip">
+      {ESC.games.map((g, i) => (
+        <li class="contact__frame">
+          <a class="esc-jump" href={`#${g.slug}`}>
+            <EscFrame art={g.art} sizes={stripSizes} eager={i < 6} slate={g.held ? 'Held' : 'Slate only'} />
+            <div class="contact__edge"><b>{g.no}</b><span>{g.title}</span></div>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </figure>
+
+  <section aria-labelledby="games-h">
+    <div class="esc-bar">
+      <h2 id="games-h" class="lbl">Call sheet / {c.games} games</h2>
+      <span class="lbl">{c.prototypes} play links</span>
+    </div>
+    <div class="esc-rows sig-esc">
+      <div class="esc-rows__head" aria-hidden="true">
+        <span class="lbl" style="grid-column: span 1">No.</span>
+        <span class="lbl" style="grid-column: span 4">Key art</span>
+        <span class="lbl" style="grid-column: span 3">Game / premise / status</span>
+        <span class="lbl" style="grid-column: span 4">Prototypes</span>
+      </div>
+      <ol>
+        {ESC.games.map((g) => <GameRow game={g} />)}
+      </ol>
+    </div>
+    <div class="esc-notes">
+      <p class="note">Some prototypes quote the stories they come from, and each game menu can list how the game ends. That list is closed until you open it.</p>
+      <p class="note">One episode of Dr. Tox shows a slate here because its key art is still under review. Its prototypes are playable.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="doors-h">
+    <h2 id="doors-h" class="lbl" style="padding-bottom: var(--s-3)">Other doors</h2>
+    <div class:list={['doorway', { 'doorway--4': others.length === 4 }]}>
+      {others.map((s) => <Door no={s.no} title={s.nav} href={s.href} action={s.action} sig={s.sig} />)}
+    </div>
+  </section>
+</Base>

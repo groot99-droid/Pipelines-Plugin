@@ -1,0 +1,72 @@
+---
+// One linked work on the call sheet: number, cover, name and one sentence, status and links.
+import StatusStamp from './StatusStamp.astro';
+import { KIND_WORD, type Work } from './works';
+interface Props { work: Work; no: string; sig?: string; eager?: boolean; cardLines?: [string, string] }
+const { work: w, no, sig = 'sig-none', eager = false, cardLines = ['No picture', ''] } = Astro.props;
+const sizes = '(max-width: 620px) 94vw, (max-width: 900px) 48vw, 32vw';
+---
+<li class:list={['works-row', sig]} id={w.id}>
+  <div class="works-row__no" aria-hidden="true">{no}</div>
+  <div class="works-row__cover">
+    {w.cover ? (
+      <>
+        <div class="frame works-cover">
+          <img
+            src={w.cover.large.src}
+            srcset={`${w.cover.small.src} ${w.cover.small.width}w, ${w.cover.large.src} ${w.cover.large.width}w`}
+            sizes={sizes}
+            width={w.cover.large.width}
+            height={w.cover.large.height}
+            alt={w.cover.alt}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+          <span class="frame__no" aria-hidden="true">{no}</span>
+        </div>
+        {w.cover.note && <p class="works-credit">{w.cover.note}</p>}
+        {w.cover.creditLine && (
+          <p class="works-credit">
+            Picture: {w.cover.creditSource ? <a href={w.cover.creditSource}>{w.cover.creditLine}</a> : w.cover.creditLine}
+          </p>
+        )}
+      </>
+    ) : (
+      <div class="frame works-cover works-card">
+        <span>{cardLines[0]}</span>
+        <strong>{w.title}</strong>
+        <span>{cardLines[1]}</span>
+      </div>
+    )}
+  </div>
+  <div class="works-row__text">
+    <h3 class="works-row__name display">{w.title}</h3>
+    <p>{w.summary}</p>
+    {w.items.length > 0 && (
+      <ul class="works-links works-links--parts" aria-label={`Parts of ${w.title}`} style="align-self: stretch">
+        {w.items.map((it) => (
+          <li>
+            {it.href
+              ? <a href={it.href}><span class="works-kind">Part</span><span class="works-links__label">{it.title}</span><span aria-hidden="true">&rarr;</span></a>
+              : <span>{it.title}</span>}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+  <div class="works-row__end">
+    <StatusStamp status={w.status} />
+    <ul class="works-links" aria-label={`Links for ${w.title}`}>
+      {w.links.map((l) => (
+        <li>
+          <a href={l.href}>
+            <span class={`works-kind works-kind--${l.kind}`}>{KIND_WORD[l.kind]}</span>
+            <span class="works-links__label">{l.label}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <slot />
+  </div>
+</li>
