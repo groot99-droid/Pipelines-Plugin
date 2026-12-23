@@ -202,7 +202,7 @@
   .t-stages li:nth-child(4) { border-left: 0; }
   .t-stages li:nth-child(n + 4) { border-top: var(--hair-w) solid var(--line); }
   .t-fields > fieldset, .t-fields > .t-field { grid-column: span 6; }
-  .t-fields > .t-wide { grid-column: span 12; }
+  .t-fields > .t-wide, .t-fields > :nth-last-child(2) { grid-column: span 12; } /* the last field before it has no pair */
   .t-fields > :nth-child(odd) { border-left: 0; }
   .t-fields > .t-wide { border-left: 0; }
   .b-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
