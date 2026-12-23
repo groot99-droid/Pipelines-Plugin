@@ -19,6 +19,7 @@ export function mount(root) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const images = [];         // loaded pictures, by place in the cycle
+  const loading = {};        // pictures on their way, so that two askers get the same object
   let cur = null;            // the picture on show
   let move = null;           // the transition under way: { from, to, ms }
   let frozen = null;         // a held test frame: { from, to, t }
@@ -40,18 +41,23 @@ export function mount(root) {
   const awake = () => visible && !document.hidden;
 
   /* ---------- Pictures ---------- */
-  async function get(i) {
+  function get(i) {
     const logo = list[i];
     let size = box.clientWidth * devicePixelRatio > 600 ? 1200 : 600;
-    if (images[i]?.width >= size) return images[i];
+    if (images[i]?.width >= size) return Promise.resolve(images[i]);
     // The page has already fetched one file of the first logo. Use that one if it is large enough.
     if (i === 0 && size === 600 && base.currentSrc === new URL(logo[1200], location).href) size = 1200;
+    const id = `${i} ${size}`;
+    return (loading[id] ??= load(i, logo.key, logo[size]).finally(() => { delete loading[id]; }));
+  }
+
+  async function load(i, key, src) {
     const el = new Image();
     el.alt = '';
     el.decoding = 'sync';
-    el.src = logo[size];
+    el.src = src;
     await el.decode();
-    return (images[i] = { key: logo.key, index: i, el, width: el.naturalWidth, height: el.naturalHeight });
+    return (images[i] = { key, index: i, el, width: el.naturalWidth, height: el.naturalHeight });
   }
 
   async function prepare(from, to) {
@@ -181,7 +187,9 @@ export function mount(root) {
     const mine = job;
     const held = new Promise((done) => { timer = setTimeout(done, hold); });
     const to = await upcoming();
-    if (mine !== job || !to) return;
+    if (mine !== job) return;
+    // Nothing would load (the line is down, say): look again after a while, not at once.
+    if (!to) { clearTimeout(timer); timer = setTimeout(run, Math.max(15000, hold)); return; }
     await held;
     if (mine === job) begin(to);
   }
