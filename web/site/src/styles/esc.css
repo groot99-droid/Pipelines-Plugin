@@ -18,10 +18,11 @@
 .esc-tag--2d { background: var(--fg); color: var(--bg); }
 
 /* ---------- Index strip: every game as one frame on the contact sheet ---------- */
+.contact.esc-index { border-top: 0; } /* the part above ends in a rule */
 .esc-index .contact__strip { --frames: 6; }
 .esc-jump { display: block; color: inherit; text-decoration: none; }
-.esc-jump:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
-.esc-jump:hover .contact__edge span, .esc-jump:focus-visible .contact__edge span { color: var(--bone); text-decoration: underline; text-underline-offset: 0.25em; }
+.esc-jump:focus-visible { outline-offset: 2px; }
+.esc-jump:hover .contact__edge span, .esc-jump:focus-visible .contact__edge span { color: var(--fg); text-decoration: underline; text-underline-offset: 0.25em; }
 .esc-index .contact__edge { flex-wrap: nowrap; }
 .esc-index .contact__edge span { min-width: 0; overflow-wrap: anywhere; }
 

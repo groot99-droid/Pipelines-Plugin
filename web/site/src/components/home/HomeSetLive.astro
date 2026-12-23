@@ -398,12 +398,11 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       const inverse = new Mat();
       // The route's axes are Z up; the model's are Y up.
       const anchors = items.map((it) => { const a = stops.find((s) => s.id === it.stop)!.anchor!; return new Vec(a[0], a[2], -a[1]); });
-      const slate = document.querySelector<HTMLElement>('.slate');
       const low = stage.querySelector<HTMLElement>('.os-low')!;
-      let W = 0, H = 0, PW = 0, PH = 0, top = 0, bottom = 0;
+      const top = 18; // room for half a mark
+      let W = 0, H = 0, PW = 0, PH = 0, bottom = 0;
       const measure = () => {
         W = stage.clientWidth; H = stage.clientHeight; PW = plate.clientWidth; PH = plate.clientHeight;
-        top = (slate ? slate.offsetHeight : 0) + 18;
         bottom = H - low.offsetHeight - 6;
         last = '';
       };

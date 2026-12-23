@@ -18,6 +18,7 @@
 // Models come from PUBLIC_MEDIA_BASE, or from /media on the same address.
 import '@fontsource-variable/jetbrains-mono';
 import '../../../styles/tokens.css';
+import { PAPER } from '../../../components/site';
 import LoadingMark from '../../../components/brand/loading/LoadingMark.astro';
 const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
 ---
@@ -27,6 +28,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content={PAPER} />
     <title>Set lab</title>
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
   </head>
@@ -60,27 +62,27 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
 </html>
 
 <style is:global>
-  html, body { margin: 0; height: 100%; background: #0b0c0d; color: #e8e6df; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 12px; }
+  html, body { margin: 0; height: 100%; background: var(--slip); color: var(--ink); font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 12px; }
   main { position: fixed; inset: 0; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #stage { position: absolute; inset: 0; outline: none; }
-  #stage:focus-visible { box-shadow: inset 0 0 0 2px #f2c14e; }
-  #still { position: absolute; inset: 0; display: grid; place-items: center; background: #15171a; }
+  #stage:focus-visible { box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--ink); }
+  #still { position: absolute; inset: 0; display: grid; place-items: center; background: var(--well); }
   #still > * { grid-area: 1 / 1; }
-  #still-text { letter-spacing: 0.12em; text-transform: uppercase; color: #a9a59a; }
+  #still-text { letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
   #grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #readout { position: absolute; left: 12px; top: 12px; background: rgba(11, 12, 13, 0.82); border: 1px solid #3a3d41; padding: 8px 10px; max-width: 30em; }
+  #readout { position: absolute; left: 12px; top: 12px; background: var(--slip); border: 1px solid var(--ink); padding: 8px 10px; max-width: 30em; }
   #readout dl { margin: 0; display: grid; gap: 3px; }
   #readout dl div { display: grid; grid-template-columns: 11em 1fr; gap: 8px; }
-  #readout dt { color: #a9a59a; }
+  #readout dt { color: var(--ink-2); }
   #readout dd { margin: 0; overflow-wrap: anywhere; }
   #stops { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px); }
-  #stops button { font: inherit; color: #e8e6df; background: rgba(11, 12, 13, 0.82); border: 1px solid #3a3d41; padding: 6px 10px; cursor: pointer; }
-  #stops button[aria-current='true'] { border-color: #f2c14e; color: #f2c14e; }
-  #stops button:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
-  #note { position: absolute; right: 12px; bottom: 12px; margin: 0; background: rgba(11, 12, 13, 0.82); padding: 6px 10px; max-width: 40em; }
+  #stops button { font: inherit; color: var(--ink); background: var(--slip); border: 1px solid var(--ink); padding: 6px 10px; cursor: pointer; }
+  #stops button[aria-current='true'] { background: var(--sig-lot); }
+  #stops button:focus-visible { outline: var(--ring-paper); outline-offset: 2px; box-shadow: var(--ring-ink); }
+  #note { position: absolute; right: 12px; bottom: 12px; margin: 0; background: var(--slip); padding: 6px 10px; max-width: 40em; }
   #note:empty { display: none; }
-  .set-stop-label { position: absolute; right: 12px; top: 12px; margin: 0; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 0 6px #000; }
+  .set-stop-label { position: absolute; right: 12px; top: 12px; margin: 0; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--slip); padding: 4px 10px 3px; }
   body.bare #readout, body.bare #stops, body.bare #note, body.bare .set-stop-label { display: none; }
 </style>
 

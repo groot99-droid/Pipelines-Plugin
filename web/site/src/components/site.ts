@@ -7,6 +7,9 @@ import esc from '../data/esc.json';
 import toolsFile from '../data/tools/tools.json';
 import hub from '../data/hub.json';
 
+/** The colour of the paper, for the browser's own bar. The same as --paper in styles/tokens.css. */
+export const PAPER = '#efeadd';
+
 /** Titles of the linked works in some registry sections, in the order the pages list them. */
 const titlesIn = (sections: string[]): string[] =>
   hub.entries
@@ -158,7 +161,7 @@ export const CARDS: Card[] = [
     line: SITE.line,
     slug: 'INT. THE TEN BELLS. NIGHT',
     still: 'sets-stills/ten-bells/hero',
-    alt: `${SITE.title}. ${SITE.line} Behind the words, the Ten Bells pub set: a long bar with shelves of bottles.`,
+    alt: `${SITE.title}. ${SITE.line} A slate beside the Ten Bells pub set: a long bar with shelves of bottles.`,
   },
   {
     key: 'scenes',

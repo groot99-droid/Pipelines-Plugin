@@ -34,7 +34,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
   current="scenes"
 >
   {lead && set.hero && (
-    <figure class="sc-lead sc-dark">
+    <figure class="sc-lead sc-panel">
       <img
         src={lead.src}
         srcset={srcset(set.hero)}

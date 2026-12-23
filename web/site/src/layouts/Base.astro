@@ -8,7 +8,7 @@ import CoverHead from '../components/brand/loading/CoverHead.astro';
 import Cover from '../components/brand/loading/Cover.astro';
 import Slate from '../components/Slate.astro';
 import SheetFoot from '../components/SheetFoot.astro';
-import { SITE, CARD_SIZE, cardFor, cardPath } from '../components/site';
+import { SITE, PAPER, CARD_SIZE, cardFor, cardPath } from '../components/site';
 
 interface Props {
   title: string;
@@ -20,10 +20,6 @@ interface Props {
   sig?: string;
   /** Key of the current section, to mark it in the door navigation. */
   current?: string;
-  /** "paper" for sheets, "set" for pages that sit in the picture. */
-  theme?: 'paper' | 'set';
-  /** Lay the slate over the first picture instead of above it. */
-  over?: boolean;
   noindex?: boolean;
 }
 const {
@@ -33,8 +29,6 @@ const {
   scene = '00',
   sig = 'sig-none',
   current = '',
-  theme = 'paper',
-  over = false,
   noindex = false,
 } = Astro.props;
 // Search engines are kept out unless a build says otherwise (production, at publish).
@@ -47,7 +41,7 @@ const card = cardFor(current);
 const picture = new URL(cardPath(card.key), Astro.site).href;
 ---
 <!doctype html>
-<html lang="en-GB" data-theme={theme}>
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -55,7 +49,7 @@ const picture = new URL(cardPath(card.key), Astro.site).href;
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content={theme === 'set' ? '#0c0b09' : '#efeadd'} />
+    <meta name="theme-color" content={PAPER} />
     {/* The not-found page answers at every wrong address, so it claims none. */}
     {address && <link rel="canonical" href={address} />}
     <meta property="og:site_name" content={SITE.title} />
@@ -78,7 +72,7 @@ const picture = new URL(cardPath(card.key), Astro.site).href;
   <body>
     <Cover />
     <a class="skip" href="#main">Skip to content</a>
-    <Slate section={section} scene={scene} sig={sig} over={over} current={current} />
+    <Slate section={section} scene={scene} sig={sig} current={current} />
     <main id="main" tabindex="-1"><slot /></main>
     <SheetFoot />
   </body>

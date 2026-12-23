@@ -6,15 +6,14 @@ interface Props {
   section: string;
   scene: string;
   sig?: string;
-  over?: boolean;
   current?: string;
 }
-const { section, scene, sig = 'sig-none', over = false, current = '' } = Astro.props;
+const { section, scene, sig = 'sig-none', current = '' } = Astro.props;
 ---
-<header class:list={['slate', sig, { 'slate--over': over }]}>
+<header class:list={['slate', sig]}>
   <div class="slate__sticks" aria-hidden="true"></div>
   <div class="slate__board">
-    <HeaderLogo over={over} />
+    <HeaderLogo />
     <div class="slate__cell">
       <span class="lbl">Section</span>
       <span class="slate__val">{section}</span>
@@ -40,5 +39,5 @@ const { section, scene, sig = 'sig-none', over = false, current = '' } = Astro.p
       ))}
     </ol>
   </nav>
-  {!over && <div class="slate__tape" aria-hidden="true"></div>}
+  <div class="slate__tape" aria-hidden="true"></div>
 </header>

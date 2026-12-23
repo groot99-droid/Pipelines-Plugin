@@ -1,7 +1,7 @@
 ---
 // The mark that says "wait": the melting logo on a short beat, with no buttons (it is gone soon).
 //   kind="cover"   large, with the studio's name, straight on the paper of the cover
-//   kind="set"     modest, without the name, on a plate of paper over a still, with the progress words under it.
+//   kind="set"     modest, without the name, on a strip of paper over a still, with the progress words under it.
 //                  set-wait.js shows it, changes the words, stops it and takes it away.
 // With reduced motion it stays the first logo. With scripts off, too.
 import MorphLogo from '../MorphLogo.astro';
@@ -42,7 +42,7 @@ const width = cover ? COVER_WIDTH : 'clamp(190px, 20vw, 300px)';
   .lmark figure, .lmark p { margin: 0; }
   .lmark[hidden] { display: none; }
   .lmark--set {
-    box-sizing: content-box; padding: var(--s-3) var(--s-4); background: var(--paper); color: var(--ink);
+    box-sizing: content-box; padding: var(--s-3) var(--s-4); background: var(--slip); color: var(--ink);
     clip-path: var(--tape-cut); pointer-events: none; transition: opacity 0.3s linear;
   }
   .lmark--set[data-leaving] { opacity: 0; }
