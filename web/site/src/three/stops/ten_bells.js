@@ -22,6 +22,7 @@ export const ten_bells = {
   loop: false,
   seconds: [2, 4],
   ease: 'gentle',
+  level: true,
   stops: [
     // Just inside the street door, looking across the whole room: hearth on the left, bar on the right.
     { id: 'open', label: 'At the door', position: AT_THE_DOOR, lookAt: look(AT_THE_DOOR, 31, -2), fov: 68 },

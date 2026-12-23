@@ -51,10 +51,11 @@ function orientation(node, position) {
  * @param {THREE.PerspectiveCamera} camera
  * @param {Array<object>} route
  * @param {{ reducedMotion?: boolean, loop?: boolean, speed?: number, links?: Array<[string, string]>,
- *   seconds?: [number, number], ease?: 'cubic' | 'gentle', onStop?: Function, onMove?: Function }} [options]
+ *   seconds?: [number, number], ease?: 'cubic' | 'gentle', level?: boolean, onStop?: Function, onMove?: Function }} [options]
  *   loop: the route closes on itself, so the last stop is next to the first
  *   links: the route is a map (see above); a move takes the shortest way along the links
  *   seconds: the shortest and the longest a move may take; default 1.4 and 7
+ *   level (with links): the camera turns by heading and tilt only, so the horizon never rolls
  */
 export function createRail(camera, route, options = {}) {
   const speed = options.speed || 2.4; // metres a second at the middle of a move
@@ -112,6 +113,13 @@ export function createRail(camera, route, options = {}) {
   const baseFov = camera.fov;
   const stops = nodes.map((n, index) => ({ n, index })).filter((e) => e.n.id).map((e, order) => ({ ...e, order }));
   if (!stops.length) throw new Error('A rail needs at least one stop.');
+
+  // "level": see goByMap. Angles are those of a camera turned about the upright axis, then tilted.
+  const level = !!options.level;
+  const euler = new THREE.Euler();
+  const angles = (q) => { euler.setFromQuaternion(q, 'YXZ'); return { yaw: euler.y, pitch: euler.x }; };
+  const heading = (t) => Math.atan2(-t.x, -t.z);
+  const turn = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
   let current = stops[0]; // the stop we are at, or last left
   let move = null;
@@ -199,6 +207,14 @@ export function createRail(camera, route, options = {}) {
     const made = curveThrough(camera.position, path);
     if (!made) { place(target); arrived(target); return true; }
     move = { t: 0, duration: made.duration, target, curve: made.curve, marks: made.marks, startQ: camera.quaternion.clone(), startFov: camera.fov, travel: made.travel };
+    if (level) {
+      // Turn by heading and tilt, never by roll. Look along the way only when that asks for
+      // no great swing at either end; otherwise turn straight from the first view to the last.
+      const from = angles(move.startQ), to = angles(target.n.facing);
+      const first = heading(made.curve.getTangentAt(0.02, tangent));
+      const last = heading(made.curve.getTangentAt(0.98, tangent));
+      move.level = { from, to, along: made.travel && Math.abs(turn(from.yaw, first)) < 1.75 && Math.abs(turn(last, to.yaw)) < 1.75 };
+    }
     options.onMove?.({ ...describe(target), seconds: made.duration });
     return true;
   }
@@ -235,7 +251,21 @@ export function createRail(camera, route, options = {}) {
     const k = ease(move.t);
     move.curve.getPointAt(k, camera.position);
     const end = move.target.n.facing;
-    if (move.travel) {
+    if (move.level) {
+      const { from, to, along } = move.level;
+      let yaw, pitch;
+      if (along) {
+        const a = smooth(0, 0.3, move.t), b = smooth(0.55, 1, move.t);
+        const ahead = heading(move.curve.getTangentAt(Math.min(0.999, Math.max(0.001, k)), tangent));
+        const mid = from.yaw + turn(from.yaw, ahead) * a;
+        yaw = mid + turn(mid, to.yaw) * b;
+        pitch = from.pitch * (1 - a) * (1 - b) + to.pitch * b;
+      } else {
+        yaw = from.yaw + turn(from.yaw, to.yaw) * k;
+        pitch = from.pitch + (to.pitch - from.pitch) * k;
+      }
+      camera.quaternion.setFromEuler(euler.set(pitch, yaw, 0, 'YXZ'));
+    } else if (move.travel) {
       move.curve.getTangentAt(Math.min(0.999, Math.max(0.001, k)), tangent);
       tangent.y = 0;
       if (tangent.lengthSq() > 1e-6) {

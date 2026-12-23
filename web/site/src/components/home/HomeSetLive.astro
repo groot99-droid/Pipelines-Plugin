@@ -10,7 +10,8 @@
 // straight to the page. Keys: 1 to 5, left and right arrows, Escape, Enter.
 //
 //   ?meter=1   a read-out of frame times, the file loaded and the renderer
-//   ?live=1    go live even with "reduce motion" or data saver set (moves are then cuts)
+//   ?live=1    go live even with "reduce motion" or data saver set, as the "Show the live set"
+//              button does for those visitors (with "reduce motion", moves are cuts and the fire holds still)
 import '../../styles/home.css';
 import { SITE, SECTIONS } from '../site';
 import type { LiveSet } from '../sets';
@@ -86,6 +87,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       <span>{set.slug}</span>
       <span id="set-state" data-still={`Still. ${set.note}.`}>Still. {set.note}.</span>
       <button type="button" class="os-back" id="set-back" hidden>Back to the door <span aria-hidden="true">(Esc)</span></button>
+      <button type="button" class="os-back" id="set-go" hidden>Show the live set</button>
     </p>
     <div class="os-subs">
       <h1 class="os-sub os-head"><span>Film sets, games<br />and the tools that made them.</span></h1>
@@ -134,6 +136,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     const capEl = document.getElementById('set-cap')!;
     const liveEl = document.getElementById('set-live')!;
     const backEl = document.getElementById('set-back') as HTMLButtonElement;
+    const goEl = document.getElementById('set-go') as HTMLButtonElement;
     const opening = stage.dataset.opening!;
     const items = [...stage.querySelectorAll<HTMLElement>('.os-marks li')].map((li) => ({
       li,
@@ -153,7 +156,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     // For the owner's read-out and for the test scripts.
     const home: any = ((window as any).__home = { state: 'still', reason: '', file: '', renderer: '', t: {} });
     const wantMeter = q.get('meter') === '1';
-    const force = q.get('live') === '1';
+    let force = q.get('live') === '1';
     const narrow = matchMedia(stage.dataset.narrow!);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let set: any = null;
@@ -165,6 +168,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       if (!force && reduce.matches) return 'reduce motion is set';
       const nav = navigator as any;
       if (!force && nav.connection && nav.connection.saveData) return 'data saver is on';
+      if (!force && nav.connection && /(^|-)[23]g$/.test(nav.connection.effectiveType || '')) return 'slow connection';
       if (!force && nav.deviceMemory && nav.deviceMemory <= 2) return 'little memory';
       const card = graphicsCard();
       home.renderer = card.renderer;
@@ -176,7 +180,13 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       const entry = performance.getEntriesByName(img.currentSrc)[0] as PerformanceResourceTiming | undefined;
       home.t.still = Math.round(entry ? entry.responseEnd : performance.now());
       const why = verdict();
-      if (why) { home.reason = why; stage.dataset.live = 'no'; return; }
+      if (why) {
+        home.reason = why;
+        stage.dataset.live = 'no';
+        // Kept still by the visitor's own settings, not by the machine: the live set is theirs to ask for.
+        goEl.hidden = !/reduce motion|data saver|slow connection/.test(why);
+        return;
+      }
       // The still is on screen. Only now fetch anything of the live set.
       if ('requestIdleCallback' in window) requestIdleCallback(() => goLive(), { timeout: 1500 });
       else setTimeout(goLive, 200);
@@ -209,17 +219,19 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
         links: r.links,
         seconds: r.seconds,
         ease: r.ease,
+        level: r.level,
         start: opening,
         coverAspect: 16 / 9, // the plate is 16:9 already; this holds the framing if that ever changes
         maxPixelRatio: 1.5,
         label: false, // this page has its own live region
         keyTarget: new EventTarget(), // and its own keys
         continuous: wantMeter,
+        flicker: !reduce.matches, // with "reduce motion" the fire holds still
       });
       home.set = set;
       let pct = -1;
       set.on('progress', ({ loaded, total }: { loaded: number; total: number }) => {
-        const p = total ? Math.round((100 * loaded) / total) : 0;
+        const p = total ? Math.min(100, Math.round((100 * loaded) / total)) : 0; // a compressed transfer counts past its length
         if (p === pct) return;
         pct = p;
         stateEl.textContent = total ? `Loading the live set, ${p}%` : 'Loading the live set';
@@ -309,6 +321,14 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       });
     }
     backEl.addEventListener('click', () => { if (set && home.state === 'live') set.goTo(opening); });
+    goEl.addEventListener('click', () => {
+      force = true;
+      goEl.hidden = true;
+      const why = verdict();
+      if (why) { home.reason = why; return; }
+      home.reason = '';
+      goLive();
+    });
     narrow.addEventListener('change', () => {
       if (!narrow.matches || !set || home.state === 'still') return;
       set.dispose();

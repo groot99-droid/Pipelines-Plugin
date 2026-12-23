@@ -1,11 +1,25 @@
 // Evidence for the home page and its set. Every mode has a timeout on each
-// navigation and a hard limit on the whole run: when the limit passes, the
-// process exits with code 3 whatever state the browser is in.
+// navigation and a hard limit on the whole run (--limit seconds, default 240):
+// when it passes, the process exits with code 3 whatever state the browser is in.
 //
-//   node shoot-home.mjs --explore <views.json> --out <folder>   look at the set from any point (lab page)
+//   node shoot-home.mjs --home --limit 440 --out <folder>   the home page with the graphics card, 1440 by 900:
+//                                          the still, still against first live frame, every stop, two frames
+//                                          from the middle of every move, frame times, focus order, keys
+//        [--only shots|times|keys]         one part of it
+//   node shoot-home.mjs --fallbacks --out <folder>          reduce motion, scripts off, a phone, a software
+//                                          renderer, data saver: each must keep the still
+//   node shoot-home.mjs --cross --site <build> --out <folder>   a build made with PUBLIC_MEDIA_BASE set, served
+//                                          with no media of its own: which hosts are asked, does the canvas draw
+//   node shoot-home.mjs --explore <views.json> --out <folder>   look at the set from any point (lab page);
+//        [--sweep]                         check every move of the route against the set and draw them on a plan
+//        [--plan]                          the obstacle plan alone, for placing stops
+//   node shoot-home.mjs --stills --out <folder>             re-shoot the home page's still from the opening stop
+//   node shoot-home.mjs --smoke --out <folder>              open the page once and print its state
 //
 // Build the site first (npm run build in web/site). The media folder comes from
-// --media or HUB_MEDIA_LOCAL.
+// --media or HUB_MEDIA_LOCAL. views.json is a list of { name, position, lookAt,
+// fov, probe } in the sidecar's axes; "[]" is enough for --sweep and --plan.
+// The browser is asked for the real graphics card (ANGLE on Direct3D 11).
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -21,7 +35,8 @@ const NAV_MS = 30000;
 const killer = setTimeout(() => { console.error(`HARD LIMIT: ${LIMIT_MS / 1000} s passed, giving up.`); process.exit(3); }, LIMIT_MS);
 
 const out = resolve(arg('out', '.'));
-const media = arg('media', process.env.HUB_MEDIA_LOCAL || join(HERE, '..', '..', '..', '..', 'hub-media-local'));
+const media = arg('media', process.env.HUB_MEDIA_LOCAL || '');
+if (!media) { console.error('Give the media folder with --media or HUB_MEDIA_LOCAL.'); process.exit(2); }
 const site = arg('site', join(HERE, '..', 'site', 'dist'));
 mkdirSync(out, { recursive: true });
 const SET = arg('set', 'ten_bells');
@@ -241,6 +256,91 @@ try {
     writeFileSync(join(out, `home-report${only ? '-' + only : ''}.json`), JSON.stringify(report, null, 1));
     console.log(JSON.stringify(report, null, 1));
   }
+  if (flag('fallbacks')) {
+    // Each of these must keep the still: no canvas shown, no viewer script, no model asked for.
+    const cases = [
+      { name: '1-reduced-motion', context: { reducedMotion: 'reduce' } },
+      { name: '2-scripts-off', context: { javaScriptEnabled: false } },
+      { name: '3-phone-390x844', context: { hasTouch: true, deviceScaleFactor: 3 }, width: 390, height: 844 },
+      { name: '4-software-renderer', software: true },
+      { name: '5-data-saver', init: () => Object.defineProperty(Navigator.prototype, 'connection', { get: () => ({ saveData: true }) }) },
+    ];
+    const rows = {};
+    for (const c of cases) {
+      browser = await launch(!!c.software);
+      const { page, errors } = await newPage(browser, { width: c.width || 1440, height: c.height || 900, ...(c.context || {}) });
+      if (c.init) await page.addInitScript(c.init);
+      const asked = [];
+      page.on('request', (r) => asked.push(r.url().replace(url, '')));
+      await page.goto(`${url}/`);
+      await page.waitForTimeout(3000);
+      const dom = await page.evaluate(() => ({
+        canvas: document.querySelectorAll('#set-stage canvas').length,
+        still_drawn: (() => { const i = document.querySelector('#set-stage img'); return i.complete && i.naturalWidth > 0 ? i.currentSrc.split('/').pop() : 'no'; })(),
+        state_line: document.getElementById('set-state').textContent,
+        section_links: [...document.querySelectorAll('.os-marks .os-mark, .os-shots .os-shot__go, .doors a')].map((a) => a.getAttribute('href')).length,
+        marks_shown: [...document.querySelectorAll('.os-marks .os-mark')].filter((a) => a.getClientRects().length && getComputedStyle(a).visibility === 'visible').length,
+      }));
+      const home = c.context && c.context.javaScriptEnabled === false ? null : await page.evaluate(() => ({ state: window.__home.state, reason: window.__home.reason }));
+      rows[c.name] = { ...dom, script_says: home, viewer_script_asked_for: asked.some((u) => /_astro\/three\./.test(u)), model_asked_for: asked.some((u) => /\.glb/.test(u)), errors };
+      await page.screenshot({ path: join(out, `07-fallback-${c.name}.png`) });
+      console.log(c.name, JSON.stringify(rows[c.name]));
+      await browser.close();
+    }
+    // Reduce motion, with the live set asked for by its button: a move is a cut.
+    browser = await launch();
+    {
+      const { page } = await newPage(browser, { width: 1440, height: 900, reducedMotion: 'reduce' });
+      await page.goto(`${url}/`);
+      await page.waitForFunction(() => window.__home && window.__home.reason, null, { timeout: 15000 });
+      await page.getByRole('button', { name: 'Show the live set' }).click();
+      await page.waitForFunction(() => window.__home && window.__home.state === 'live', null, { timeout: 60000 });
+      await page.waitForTimeout(300);
+      await page.keyboard.press('3');
+      await settle(page);
+      rows['reduce motion, then Show the live set'] = await page.evaluate(() => ({ at: document.getElementById('stage').dataset.at, moving: window.__home.set.moving, canvas_fade: getComputedStyle(document.querySelector('#set-stage canvas')).transitionDuration, announced: document.getElementById('set-live').textContent }));
+      console.log('reduce motion, then Show the live set, one frame after pressing 3:', JSON.stringify(rows['reduce motion, then Show the live set']));
+      await page.screenshot({ path: join(out, '08-reduced-motion-live-by-hand-cut-to-games.png') });
+    }
+    writeFileSync(join(out, 'fallbacks-report.json'), JSON.stringify(rows, null, 1));
+  }
+  if (flag('cross')) {
+    // The built site on one address, the set on another. --site names a build made with
+    // PUBLIC_MEDIA_BASE set; this server serves no media at all, so every model must come from there.
+    const rows = {};
+    const pages = [['home', '/', () => window.__home && (window.__home.state === 'live' || (window.__home.state === 'still' && window.__home.reason))], ['lab-set', `/lab/set/?set=${SET}&size=${SIZE}`, () => window.__lab && (window.__lab.report || document.getElementById('note').textContent)], ['lab-set-embed', `/lab/set/embed/?set=${SET}&size=${SIZE}`, () => window.__embed && window.__embed.state !== 'still']];
+    for (const software of flag('software') ? [true] : [false]) {
+      for (const [name, path, done] of pages) {
+        browser = await launch(software);
+        const { page, errors } = await newPage(browser, { width: 1440, height: 900 });
+        const outside = [];
+        page.on('response', (r) => { const u = r.url(); if (!u.startsWith(url) && /^https?:/.test(u)) outside.push({ url: u, status: r.status(), length: r.headers()['content-length'] || '', encoding: r.headers()['content-encoding'] || '', allow_origin: r.headers()['access-control-allow-origin'] || '' }); });
+        const local404 = [];
+        page.on('response', (r) => { if (r.url().startsWith(url) && r.status() >= 400) local404.push(`${r.status()} ${r.url().replace(url, '')}`); });
+        await page.goto(`${url}${path}`);
+        await page.waitForFunction(done, null, { timeout: 120000 }).catch(() => {});
+        await page.waitForTimeout(1500);
+        const canvas = await page.evaluate(() => {
+          const c = document.querySelector('#set-stage canvas, #stage canvas');
+          if (!c) return { present: false };
+          // Copy the canvas on the next drawn frame and count the colours in it: a drawn set has thousands.
+          return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => {
+            const copy = document.createElement('canvas'); copy.width = 160; copy.height = 90;
+            const g = copy.getContext('2d'); g.drawImage(c, 0, 0, 160, 90);
+            const d = g.getImageData(0, 0, 160, 90).data; const seen = new Set();
+            for (let i = 0; i < d.length; i += 4) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+            resolve({ present: true, opacity: getComputedStyle(c).opacity, size: `${c.width} x ${c.height}`, colours_in_a_160x90_copy: seen.size });
+          })));
+        });
+        const state = await page.evaluate(() => (window.__home ? { state: window.__home.state, reason: window.__home.reason, renderer: window.__home.renderer, file: window.__home.file } : window.__embed ? { state: window.__embed.state } : { loaded: !!(window.__lab && window.__lab.report), note: document.getElementById('note') && document.getElementById('note').textContent }));
+        rows[`${name}${software ? ' (software renderer)' : ''}`] = { state, canvas, requests_to_other_hosts: outside, failed_local_requests: local404, errors };
+        await page.screenshot({ path: join(out, `09-cross-origin-${name}${software ? '-software' : ''}.png`) });
+        console.log(name, software ? '(software renderer)' : '', JSON.stringify(rows[`${name}${software ? ' (software renderer)' : ''}`], null, 1));
+        await browser.close();
+      }
+    }
+    writeFileSync(join(out, `cross-origin-report${flag('software') ? '-software' : ''}${arg('tag', '')}.json`), JSON.stringify(rows, null, 1));
+  }
   if (flag('stills')) {
     // The still behind the live set: the opening stop as the viewer itself draws it, 16:9,
     // at the three widths the page uses. Each file must stay under 200 KB.
@@ -290,10 +390,35 @@ try {
       }
     }
     if (flag('sweep')) {
-      const sweep = await page.evaluate(() => { const lab = window.__lab; for (const s of lab.handle.stops) lab.handle.goTo(s.id, { immediate: true }); return lab.sweep(); });
-      writeFileSync(join(out, 'sweep.json'), JSON.stringify(sweep, null, 1));
+      const sweep = await page.evaluate(() => window.__lab.sweep());
       for (const m of sweep.moves) console.log(`${m.ok ? 'ok  ' : 'FAIL'} ${m.from} > ${m.to} via ${m.via.join(', ')}: ${m.metres} m in ${m.seconds} s, nearest surface ${m.nearest_m} m at ${JSON.stringify(m.nearest_at)}, tallest thing underfoot ${m.under_m} m at ${JSON.stringify(m.under_at)}`);
-      console.log(`${sweep.moves.filter((m) => m.ok).length} of ${sweep.moves.length} moves clear (eye ${sweep.radius} m, body ${sweep.body} m, knee ${sweep.knee} m)`);
+      console.log(`${sweep.moves.filter((m) => m.ok).length} of ${sweep.moves.length} moves clear (nothing within ${sweep.radius} m of the eye; nothing taller than ${sweep.knee} m underfoot, ${sweep.body} m either side)`);
+      // The test must be able to fail: two straight lines that do go through things.
+      const line = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.02); return Array.from({ length: n + 1 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n, 1.6]); };
+      sweep.controls = await page.evaluate((lines) => lines.map(([what, pts]) => ({ what, ...window.__lab.checkPoints(pts) })), [
+        ['a straight line from the hearth stop to the pumps stop, over the middle table', line([-2.9, 3.0], [1.65, -0.9])],
+        ['a straight line through the north post', line([-2.6, 2.17], [-0.5, 2.17])],
+        ['a straight line from the pumps stop into the bar', line([1.65, -0.9], [3.6, -0.9])],
+      ]);
+      for (const c of sweep.controls) console.log(`control, must fail: ${c.what}: nearest surface ${c.nearest_m} m, tallest thing underfoot ${c.under_m} m -> ${c.nearest_m >= sweep.radius && c.under_m <= sweep.knee ? 'PASSED (the test is broken)' : 'fails, as it should'}`);
+      writeFileSync(join(out, 'route-sweep.json'), JSON.stringify(sweep, null, 1));
+      // The moves drawn on the obstacle plan.
+      const min = [-6, -5.5], max = [6, 5.5], step = 0.1, k = 10;
+      const rows = await page.evaluate((o) => window.__lab.plan(o), { min, max, step });
+      const { default: sharp } = await import('sharp');
+      const w = rows[0].length, h = rows.length;
+      const px = Buffer.alloc(w * h * 3);
+      rows.forEach((row, j) => row.forEach((top, i) => { const v = top >= 2.5 ? 235 : top > 0.25 ? 70 + Math.min(110, Math.round(top * 100)) : 14; px[(j * w + i) * 3] = v; px[(j * w + i) * 3 + 1] = v; px[(j * w + i) * 3 + 2] = top > 0.25 && top < 2.5 ? 60 : v; }));
+      const X = (x) => ((x - min[0]) / step) * k + k / 2, Y = (y) => ((max[1] - y) / step) * k + k / 2;
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * k}" height="${h * k}" font-family="monospace">`;
+      for (const m of sweep.moves) svg += `<polyline fill="none" stroke="${m.ok ? '#3ddc84' : '#ff4d4d'}" stroke-width="2" stroke-opacity="0.8" points="${m.path.map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' ')}"/>`;
+      const stops = await page.evaluate(() => { const lab = window.__lab; return lab.handle.stops.map((s) => { lab.handle.goTo(s.id, { immediate: true }); return { ...s, at: lab.fromThree(lab.handle.camera.position) }; }); });
+      for (const s of stops) svg += `<circle cx="${X(s.at[0])}" cy="${Y(s.at[1])}" r="9" fill="#fff"/><text x="${X(s.at[0]) - 4}" y="${Y(s.at[1]) + 5}" font-size="13" font-weight="bold">${s.index}</text><text x="${X(s.at[0]) + 13}" y="${Y(s.at[1]) + 5}" font-size="14" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${s.label}</text>`;
+      svg += `<text x="10" y="${h * k - 12}" font-size="14" fill="#f2c14e">Plan, north up, 1 m grid. White: walls and posts. Grey: furniture. Green: every checked move.</text>`;
+      for (let x = Math.ceil(min[0]); x <= max[0]; x++) svg += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${h * k}" stroke="#f2c14e" stroke-opacity="0.25"/>`;
+      for (let y = Math.ceil(min[1]); y <= max[1]; y++) svg += `<line y1="${Y(y)}" x1="0" y2="${Y(y)}" x2="${w * k}" stroke="#f2c14e" stroke-opacity="0.25"/>`;
+      svg += '</svg>';
+      await sharp(px, { raw: { width: w, height: h, channels: 3 } }).resize(w * k, h * k, { kernel: 'nearest' }).composite([{ input: Buffer.from(svg) }]).png().toFile(join(out, '10-route-on-the-floor-plan.png'));
     }
     if (flag('plan')) {
       // A floor plan of obstacles, 10 cm cells: black is clear floor, grey is furniture, white is a wall or post.
