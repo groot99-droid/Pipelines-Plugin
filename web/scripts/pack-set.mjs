@@ -2,9 +2,13 @@
 //
 //   node pack-set.mjs --in <set.glb> --name <name> --size 2048[,1024] [--out <media folder>]
 //                     [--keep-original] [--position-bits 16] [--label q16]
+//                     [--clean sets/<name>.clean.json]
 //
 // Recipe: mesh compression (meshopt, which also quantises), WebP textures capped at
-// the given size, no simplification. Nothing is removed from the model.
+// the given size, no simplification. Nothing is removed from the model, except by --clean.
+//
+// --clean mends named places of the bake first (black shards, dark prints): see lib/clean-set.mjs.
+// The source file itself is never changed; the sidecar's "packed" block says which places were mended.
 //
 // --position-bits sets how finely vertex positions are stored (the packer's own
 // default is 14). At 14 bits a set 12 m across moves each vertex by up to 0.4 mm,
@@ -38,6 +42,7 @@ const sizes = (arg('size', '2048') || '').split(',').map((s) => Number(s.trim())
 const mediaRoot = arg('out', process.env.HUB_MEDIA_LOCAL || '');
 const positionBits = Number(arg('position-bits', '14'));
 const label = arg('label', '');
+const cleanFile = arg('clean');
 
 if (!source || !name || !sizes.length || !mediaRoot) {
   console.error('usage: node pack-set.mjs --in <set.glb> --name <name> --size 2048[,1024] [--out <media folder>] [--keep-original]');
@@ -50,6 +55,10 @@ if (!(positionBits >= 8 && positionBits <= 16) || !/^[a-z0-9]{0,8}$/.test(label)
 }
 if (!/^[a-z0-9_]+$/.test(name)) {
   console.error('The name may hold lower-case letters, digits and underscores only.');
+  process.exit(2);
+}
+if (flag('clean') && !(cleanFile && existsSync(cleanFile))) {
+  console.error('--clean needs a clean file that exists.');
   process.exit(2);
 }
 if (!existsSync(source)) {
@@ -91,6 +100,23 @@ if (flag('keep-original')) {
   console.log(`  orig  copied as ${name}-orig.glb`);
 }
 
+// The mended copy is packed in place of the source, then deleted.
+let input = source;
+let cleaned = {};
+if (cleanFile) {
+  const { cleanSet } = await import('./lib/clean-set.mjs');
+  const { NodeIO } = await import('@gltf-transform/core');
+  const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
+  const spec = JSON.parse(readFileSync(cleanFile, 'utf8'));
+  if (spec.set !== name) { console.error(`The clean file is for "${spec.set}", not "${name}".`); process.exit(2); }
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const doc = await io.read(source);
+  for (const step of await cleanSet(doc, spec)) console.log('  clean ', JSON.stringify(step));
+  input = join(outDir, `${name}-${sizes[0]}${label}.clean-stage.glb`);
+  await io.write(input, doc);
+  cleaned = { cleaned: spec.regions.map((r) => r.name) };
+}
+
 let failed = false;
 const gltf = (args) => spawnSync(process.execPath, [cli, ...args], { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
 for (const size of sizes) {
@@ -100,10 +126,10 @@ for (const size of sizes) {
   const common = ['--texture-compress', 'webp', '--texture-size', String(size), '--simplify', 'false'];
   let run;
   if (positionBits === 14) {
-    run = gltf(['optimize', source, out, '--compress', 'meshopt', ...common]);
+    run = gltf(['optimize', input, out, '--compress', 'meshopt', ...common]);
   } else { // the same steps, with the mesh compression done apart so its precision can be set
     const stage = join(outDir, `${name}-${tag}.stage.glb`);
-    run = gltf(['optimize', source, stage, '--compress', 'false', ...common]);
+    run = gltf(['optimize', input, stage, '--compress', 'false', ...common]);
     if (run.status === 0) run = gltf(['meshopt', stage, out, '--level', 'medium', '--quantize-position', String(positionBits)]);
     rmSync(stage, { force: true });
   }
@@ -117,8 +143,9 @@ for (const size of sizes) {
   const br = brotli(out);
   writeFileSync(join(outDir, `${name}-${tag}.json`), JSON.stringify(sidecar({
     glb: `${name}-${tag}.glb`,
-    packed: { texture_size: size, position_bits: positionBits, bytes, brotli_bytes: br, source_bytes: sourceBytes, recipe: 'meshopt, webp, no simplify' },
+    packed: { texture_size: size, position_bits: positionBits, bytes, brotli_bytes: br, source_bytes: sourceBytes, recipe: 'meshopt, webp, no simplify', ...cleaned },
   }), null, 1));
   console.log(`  ${tag.padStart(4)}  ${mb(sourceBytes)} -> ${mb(bytes)} (${Math.round(100 * bytes / sourceBytes)}%), brotli ${mb(br)}, position ${positionBits} bits, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
+if (input !== source) rmSync(input, { force: true });
 process.exit(failed ? 1 : 0);

@@ -1,0 +1,61 @@
+{
+  "set": "ten_bells",
+  "about": "Repairs made to the web copy of this set when it is packed (pack-set.mjs --clean). What each step does is written at the top of lib/clean-set.mjs. Boxes are in the set's own axes, Z up, in metres.",
+  "regions": [
+    {
+      "name": "card table, the cards",
+      "why": "The printed face of every card was reduced to one loose black triangle, tilted through the card. The four cards in the middle lost their bodies as well, and the pack lost its sides, so its top card hung 11 mm over the marble. The four cards are set again as copies of the top card of the east hand, in their old places, backs up: their faces are not in the file. The pack's top card is lengthened down to the table.",
+      "box": { "min": [-4.36, 2.1, 0.739], "max": [-3.83, 2.63, 0.7535] },
+      "do": [
+        { "op": "rebuild", "from": { "loose": [-3.91745, 2.5604, 0.7415], "body": [-3.9208, 2.5663, 0.7417] }, "only": { "min": [-4.19, 2.31, 0.739], "max": [-4.05, 2.44, 0.7435] } },
+        { "op": "drop", "triangles": 1 },
+        { "op": "stretch", "piece": [-4.2083, 2.4783, 0.75155], "down_to": 0.7402, "sides_like": [-3.8692, -0.6231, 0.7445] }
+      ]
+    },
+    {
+      "name": "card table, the bottle's mouth",
+      "why": "Two loose black triangles (probably what is left of a stopper) stand out of the bottle like spikes.",
+      "box": { "min": [-4.3, 2.2, 0.96], "max": [-4.1, 2.42, 1.08] },
+      "do": [{ "op": "drop", "triangles": 1, "darker_than": 16 }]
+    },
+    {
+      "name": "newspaper table",
+      "why": "Loose black triangles across the plate, wider than its rim: a black star seen from the first stop.",
+      "box": { "min": [-1.4, -4.1, 0.738], "max": [-0.6, -3.3, 0.79] },
+      "do": [{ "op": "drop", "triangles": 1, "darker_than": 16 }]
+    },
+    {
+      "name": "domino table",
+      "why": "Loose black triangles tilted through the dominoes. Two of them still touch their domino by one corner and are named.",
+      "box": { "min": [-4.4, -1.1, 0.738], "max": [-3.5, -0.1, 0.79] },
+      "do": [
+        { "op": "drop", "triangles": 1, "darker_than": 16 },
+        { "op": "drop", "named": [[-3.8704, -0.7217, 0.7442], [-3.8683, -0.6715, 0.7443]] }
+      ]
+    },
+    {
+      "name": "table by the street door",
+      "why": "Loose black triangles lying on the marble.",
+      "box": { "min": [-4.45, -3.75, 0.738], "max": [-3.6, -2.9, 0.79] },
+      "do": [{ "op": "drop", "triangles": 1, "darker_than": 16 }]
+    },
+    {
+      "name": "north table",
+      "why": "Loose black triangles lying on the wood.",
+      "box": { "min": [-1.05, 3.15, 0.738], "max": [-0.2, 4.05, 0.79] },
+      "do": [{ "op": "drop", "triangles": 1, "darker_than": 16 }]
+    },
+    {
+      "name": "bar top",
+      "why": "Two loose black triangles, one beside the newspaper and one near the bowl.",
+      "box": { "min": [2.7, -2.6, 1.1], "max": [3.3, -1.3, 1.16] },
+      "do": [{ "op": "drop", "triangles": 1, "darker_than": 16 }]
+    },
+    {
+      "name": "floor round the east table",
+      "why": "About 150 black prints, each up to 15 cm long, painted into the boards where small things lay when the light was baked. Those things are not in the model and not in the rendered stills, so the prints read as black slivers, plainly seen from the first stop.",
+      "box": { "min": [-1.05, -1.12, -0.02], "max": [1.1, 1.1, 0.0005] },
+      "do": [{ "op": "heal", "mesh": "L_solid_01", "darker_than": 0.5, "spot_cm2": 2, "margin_m": 0.012, "pixels_per_m": 136 }]
+    }
+  ]
+}

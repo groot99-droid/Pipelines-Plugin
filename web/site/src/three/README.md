@@ -109,4 +109,14 @@ The pages read the set from `PUBLIC_MEDIA_BASE` at build time and fall back to `
 address. A build made without it, put on a host that serves no `/media`, asks that host for the model, gets a
 404 and keeps the still: no request reaches the media host and no canvas is shown.
 
+The Ten Bells is mended as it is packed. Its bake left black shards on the tables and black prints on the floor;
+`scripts/sets/ten_bells.clean.json` names each place and what is done there:
+
+```
+node pack-set.mjs --in <ten_bells.glb> --name ten_bells --size 2048,1024 --position-bits 16 --label q16c --clean sets/ten_bells.clean.json
+```
+
+A step that finds nothing, or that would change anything outside the named boxes, stops the run. A new source file needs its
+places measured again. After packing, put the new byte counts in `components/sets.ts` and re-shoot the still (`shoot-home.mjs --stills`).
+
 Pack with `--position-bits 16`. At the packer's default of 14 a poster 1 mm off a wall sinks into it.

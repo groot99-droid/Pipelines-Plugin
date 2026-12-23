@@ -121,6 +121,11 @@
 .os-pin .os-mark { position: static; transform: none; }
 .os-marks .is-left .os-pin { flex-direction: row-reverse; transform: translate(calc(-100% + 9px), -50%); }
 .os-marks .is-left .os-pin .os-mark { transform: none; }
+/* The focus ring goes round the whole pin. Round the mark alone, the arrow beside it would cover one side of the ring. */
+@supports selector(:has(a)) {
+  .os-pin .os-mark:focus-visible { outline: none; }
+  .os-pin:has(> .os-mark:focus-visible) { outline: 3px solid var(--bone); outline-offset: 2px; }
+}
 .os-mark__skip { display: flex; align-items: center; justify-content: center; align-self: center; min-width: 30px; height: 27px; margin: 0 2px; background: var(--set); color: var(--bone); font-size: var(--t-small); text-decoration: none; }
 .os-mark__skip[hidden] { display: none; }
 .os-mark__skip:hover, .os-mark__skip:focus-visible { background: var(--bone); color: var(--set); }

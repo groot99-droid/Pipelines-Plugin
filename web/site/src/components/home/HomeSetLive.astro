@@ -202,7 +202,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       home.t.liveStart = Math.round(performance.now());
       const nav = navigator as any;
       // The 2048 px textures on wide screens, the 1024 px ones otherwise.
-      const size = innerWidth >= 1280 && !(nav.deviceMemory && nav.deviceMemory <= 4) ? '2048q16' : '1024q16';
+      const size = innerWidth >= 1280 && !(nav.deviceMemory && nav.deviceMemory <= 4) ? '2048q16c' : '1024q16c';
       const file = `${stage.dataset.file}-${size}`;
       const base = stage.dataset.media;
       home.file = `${file}.glb`;
