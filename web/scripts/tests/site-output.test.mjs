@@ -1,0 +1,145 @@
+// Tests over the built site: true counts on the home page, share cards, robots.txt, the sitemap
+// and the head tags. They read web/site/dist, so build first (npm run build in web/site).
+// With no build they are skipped, and say so.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { DATA, WEB, readJson } from '../lib/common.mjs';
+
+const DIST = process.env.HUB_DIST || join(WEB, 'site', 'dist');
+const built = existsSync(join(DIST, 'index.html'));
+const skip = built ? false : 'no built site: run "npm run build" in web/site first';
+const read = (p) => readFileSync(join(DIST, p), 'utf8');
+const textOf = (html) => html
+  .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+// Counted here from the lists themselves, not through site.ts and not from any "counts" field.
+const esc = readJson(join(DATA, 'esc.json'));
+const scenes = readJson(join(DATA, 'scenes.json')).scenes;
+const tools = readJson(join(DATA, 'tools', 'tools.json')).tools;
+const hub = readJson(join(DATA, 'hub.json')).entries.filter((e) => e.enabled !== false);
+const modes = esc.games.flatMap((g) => (g.episodes ? g.episodes.flatMap((e) => e.modes) : g.modes ?? []));
+const N = {
+  scenes: scenes.length,
+  projects: new Set(scenes.map((s) => s.project)).size,
+  sets: readJson(join(DATA, 'film-sets.json')).sets.length,
+  models: readJson(join(DATA, 'models.json')).models.length,
+  games: esc.games.length,
+  prototypes: modes.length,
+  tools: tools.length,
+  live: tools.filter((t) => t.form === 'browser').length,
+  titles: hub.filter((e) => e.section === 'games').length,
+};
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const value = (t) => (/^\d+$/.test(t) ? Number(t) : WORDS.indexOf(t.toLowerCase()));
+const NUM = `([1-9]\\d*|${WORDS.slice(1).join('|')})`;
+
+// A figure that starts with 0 is a section number ("01 Scenes"), not a count.
+// Every place where a number stands before one of these words must agree with the data.
+const CLAIMS = [
+  ['scenes', N.scenes, `${NUM} scenes\\b`],
+  ['projects', N.projects, `${NUM} projects\\b`],
+  ['film sets', N.sets, `${NUM} (?:finished )?(?:film )?sets\\b`],
+  ['models', N.models, `${NUM} models\\b`],
+  ['games in design', N.games, `${NUM} games\\b`],
+  ['playable prototypes', N.prototypes, `${NUM} (?:playable )?prototypes\\b`],
+  ['tools', N.tools, `${NUM} tools\\b`],
+  ['tools in the browser', N.live, `${NUM}(?: of which)? runs? in (?:the|your) browser`],
+];
+
+test('home page: every count agrees with the data', { skip }, () => {
+  const html = read('index.html');
+  const description = html.match(/<meta name="description" content="([^"]*)"/)[1];
+  for (const [where, text] of [['page', textOf(html)], ['description', description]]) {
+    for (const [what, want, pattern] of CLAIMS) {
+      const found = [...text.matchAll(new RegExp(`\\b${pattern}`, 'gi'))].map((m) => m[1]);
+      if (what !== 'models' || where === 'page') assert.ok(found.length, `${where}: says how many ${what}`);
+      for (const f of found) assert.equal(value(f), want, `${where}: "${f}" for ${what}, the data says ${want}`);
+    }
+  }
+});
+
+test('home page: no number is left that nobody checks', { skip }, () => {
+  const known = new Set(Object.values(N));
+  const text = textOf(read('index.html'));
+  // Numbers in the shot list's sentences: figures that are not a section number, a year or the slate's date.
+  const about = [...text.matchAll(/(?<![\w./-])(\d{1,4})(?= [a-z])/g)].map((m) => Number(m[1]));
+  for (const n of about) assert.ok(known.has(n), `the home page says ${n}, which is no count in the data`);
+});
+
+test('share cards: each is a 1200 by 630 JPEG under 200 KB, and its line is up to date', { skip }, () => {
+  const made = JSON.parse(read('cards/cards.json'));
+  const pages = readdirSync(join(DIST, 'lab', 'cards'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  assert.deepEqual(Object.keys(made).sort(), pages.sort());
+  for (const key of pages) {
+    const buf = readFileSync(join(DIST, 'cards', `${key}.jpg`));
+    assert.ok(buf.length < 200 * 1024, `${key}: ${buf.length} bytes`);
+    assert.deepEqual(jpegSize(buf), [1200, 630], key);
+    const line = read(`lab/cards/${key}/index.html`).match(/<p\b[^>]*>([^<]*)<\/p>/)[1].replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+    assert.equal(made[key], line, `${key}: the picture is out of date. Run web/scripts/build-share-cards.mjs`);
+  }
+});
+
+function jpegSize(buf) {
+  for (let i = 2; i < buf.length;) {
+    const marker = buf[i + 1];
+    if (marker >= 0xc0 && marker <= 0xc2) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+const pages = [];
+if (built) (function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (name.endsWith('.html')) pages.push(relative(DIST, p).split(sep).join('/'));
+  }
+})(DIST);
+
+test('head tags: every page outside /lab/ has the full set, and its picture exists', { skip }, () => {
+  for (const p of pages.filter((x) => !x.startsWith('lab/'))) {
+    const html = read(p);
+    for (const t of ['og:title', 'og:description', 'og:type', 'og:image', 'og:image:width', 'og:image:height', 'og:image:alt']) {
+      assert.match(html, new RegExp(`<meta property="${t}" content="[^"]+"`), `${p}: ${t}`);
+    }
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/, p);
+    assert.match(html, /<meta name="theme-color" content="#[0-9a-f]{6}"/, p);
+    const img = new URL(html.match(/property="og:image" content="([^"]+)"/)[1]);
+    assert.ok(existsSync(join(DIST, img.pathname)), `${p}: ${img.pathname}`);
+    if (p === '404.html') { assert.doesNotMatch(html, /rel="canonical"/); continue; }
+    const at = '/' + p.replace(/index\.html$/, '');
+    assert.equal(new URL(html.match(/rel="canonical" href="([^"]+)"/)[1]).pathname, at, p);
+    assert.equal(new URL(html.match(/property="og:url" content="([^"]+)"/)[1]).pathname, at, p);
+  }
+  for (const [p, key] of [['index', 'default'], ['scenes/index', 'scenes'], ['esc-zine99/index', 'esc'], ['games/index', 'games'], ['tools/index', 'tools'], ['work/index', 'work'], ['credits/index', 'default'], ['privacy/index', 'default']]) {
+    assert.ok(read(`${p}.html`).includes(`/cards/${key}.jpg"`), `${p} carries the ${key} card`);
+  }
+});
+
+test('robots.txt follows the same switch as the noindex tag', { skip }, () => {
+  const robots = read('robots.txt');
+  const closed = /<meta name="robots" content="noindex, nofollow"/.test(read('index.html'));
+  if (closed) {
+    assert.match(robots, /^Disallow: \/$/m);
+    assert.doesNotMatch(robots, /Allow: \/|Sitemap/);
+    for (const p of pages) assert.match(read(p), /<meta name="robots" content="noindex, nofollow"/, p);
+  } else {
+    assert.match(robots, /^Allow: \/$/m);
+    assert.match(robots, /^Disallow: \/lab\/$/m);
+    assert.match(robots, /^Sitemap: https:\/\/[^/]+\/sitemap-index\.xml$/m);
+    assert.doesNotMatch(robots, /^Disallow: \/$/m);
+    for (const p of pages.filter((x) => x.startsWith('lab/') || x === '404.html')) assert.match(read(p), /content="noindex, nofollow"/, p);
+  }
+});
+
+test('sitemap: every page a visitor should find, and no other', { skip }, () => {
+  const listed = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  const want = pages
+    .filter((p) => !p.startsWith('lab/') && p !== '404.html' && !/http-equiv="refresh"/.test(read(p)))
+    .map((p) => '/' + p.replace(/index\.html$/, ''));
+  assert.deepEqual([...listed].sort(), want.sort());
+});

@@ -1,22 +1,52 @@
-// The words and numbers every page shares. Counts are the launch figures;
-// change them here and nowhere else.
+// The words and numbers every page shares. Every count is worked out here from
+// the data files, so a new delivery or a new game changes the pages by itself.
+import scenesFile from '../data/scenes.json';
+import setsFile from '../data/film-sets.json';
+import modelsFile from '../data/models.json';
+import esc from '../data/esc.json';
+import toolsFile from '../data/tools/tools.json';
+import hub from '../data/hub.json';
+
+/** Titles of the linked works in some registry sections, in the order the pages list them. */
+const titlesIn = (sections: string[]): string[] =>
+  hub.entries
+    .filter((e) => sections.includes(e.section) && (e as { enabled?: boolean }).enabled !== false)
+    .sort((a, b) => sections.indexOf(a.section) - sections.indexOf(b.section) || a.order - b.order)
+    .map((e) => e.entry.title);
+const GAME_TITLES = titlesIn(['games']);
+const WORK_TITLES = titlesIn(['strategy', 'world-building', 'other-work']);
+
+export const COUNTS = {
+  scenes: scenesFile.scenes.length,
+  projects: new Set(scenesFile.scenes.map((s) => s.project)).size,
+  sets: setsFile.sets.length,
+  models: modelsFile.models.length,
+  /** ESC-zine99: games in design, and the prototypes cut from them. */
+  games: esc.games.length,
+  prototypes: esc.counts.prototypes,
+  tools: toolsFile.tools.length,
+  liveTools: toolsFile.tools.filter((t) => t.form === 'browser').length,
+  /** Linked works: the games with a page of their own, and the rest. */
+  titles: GAME_TITLES.length,
+  works: WORK_TITLES.length,
+};
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+/** A small number as a word; from thirteen on, figures. */
+export const inWords = (n: number): string => WORDS[n] ?? String(n);
+const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const plural = (n: number, one: string, more: string) => (n === 1 ? one : more);
+const list = (t: string[]) => (t.length < 2 ? t.join('') : `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}`);
+const c = COUNTS;
+const inProjects = `${c.scenes} scenes in ${inWords(c.projects)} ${plural(c.projects, 'project', 'projects')}`;
+// The film sets are not among the scenes: they are counted apart.
+const filmSets = `${c.sets} finished ${plural(c.sets, 'film set', 'film sets')}`;
+
 export const SITE = {
   title: 'ROSW',
   line: 'Film sets, games and the tools that made them.',
-  about:
-    'All the work in one place. 407 scenes in four projects, each built in code, 10 of them finished film sets. 11 games with 84 playable prototypes. The 14 tools that made them, 3 of which run in your browser.',
+  about: `All the work in one place. ${inProjects}, each built in code, and ${filmSets}. ${c.games} games with ${c.prototypes} playable prototypes. The ${c.tools} tools that made them, ${c.liveTools} of which ${plural(c.liveTools, 'runs', 'run')} in your browser.`,
   licence: 'All rights reserved, except where a page says otherwise.',
-};
-
-export const COUNTS = {
-  scenes: 407,
-  projects: 4,
-  sets: 10,
-  models: 74,
-  games: 11,
-  prototypes: 84,
-  tools: 14,
-  liveTools: 3,
 };
 
 export type Status = 'ready' | 'in production' | 'prototype';
@@ -46,7 +76,7 @@ export const SECTIONS: Section[] = [
     href: '/scenes/',
     sig: 'sig-scenes',
     slug: 'INT. and EXT. / day and night',
-    what: '407 scenes in four projects. 10 are finished film sets. 74 models.',
+    what: `${inProjects}. ${capital(filmSets)}. ${c.models} models.`,
     action: 'See the scenes',
     status: 'in production',
   },
@@ -59,7 +89,7 @@ export const SECTIONS: Section[] = [
     href: '/esc-zine99/',
     sig: 'sig-esc',
     slug: 'A zine of games',
-    what: '11 games in design. 84 playable prototypes.',
+    what: `${c.games} games in design. ${c.prototypes} playable prototypes.`,
     action: 'Play a prototype',
     status: 'prototype',
   },
@@ -71,8 +101,8 @@ export const SECTIONS: Section[] = [
     nav: 'Games',
     href: '/games/',
     sig: 'sig-games',
-    slug: 'Four titles',
-    what: 'Look Over There, Who-Did-It, Right Door Wrong Exit and The Intern.',
+    slug: `${capital(inWords(c.titles))} ${plural(c.titles, 'title', 'titles')}`,
+    what: `${list(GAME_TITLES)}.`,
     action: 'Open the games',
     status: 'in production',
   },
@@ -85,7 +115,7 @@ export const SECTIONS: Section[] = [
     href: '/tools/',
     sig: 'sig-tools',
     slug: 'Workshop',
-    what: '14 tools. 3 run in the browser, with no account and no cost.',
+    what: `${c.tools} tools. ${c.liveTools} ${plural(c.liveTools, 'runs', 'run')} in the browser, with no account and no cost.`,
     action: 'Use the tools',
     status: 'in production',
   },
@@ -98,11 +128,71 @@ export const SECTIONS: Section[] = [
     href: '/work/',
     sig: 'sig-work',
     slug: 'Second unit',
-    what: 'Strategy Planner, World building, Juniper Collective and gamechat.',
+    what: `${list(WORK_TITLES)}.`,
     action: 'Read the work',
     status: 'in production',
   },
 ];
+
+/** The picture a page shows when it is shared: one per section, and one for everything else.
+    Drawn at /lab/cards/, saved to public/cards/ by web/scripts/build-share-cards.mjs. */
+export interface Card {
+  key: 'default' | Section['key'];
+  /** The one line on the card. */
+  line: string;
+  /** The film set in the picture: only sets that are the author's own from end to end. */
+  slug: string;
+  still: string;
+  alt: string;
+}
+export const CARD_SIZE = { width: 1200, height: 630 };
+export const cardPath = (key: Card['key']) => `/cards/${key}.jpg`;
+export const CARDS: Card[] = [
+  {
+    key: 'default',
+    line: SITE.line,
+    slug: 'INT. THE TEN BELLS. NIGHT',
+    still: 'sets-stills/ten-bells/hero',
+    alt: `${SITE.title}. ${SITE.line} Behind the words, the Ten Bells pub set: a long bar with shelves of bottles.`,
+  },
+  {
+    key: 'scenes',
+    line: `${inProjects}, and ${filmSets}.`,
+    slug: 'EXT. WHITECHAPEL 1888. NIGHT',
+    still: 'sets-stills/whitechapel-1888/night__WC2_Dorset',
+    alt: 'Scenes. A slate beside the Whitechapel street set at night: wet cobbles, gas lamps and a cart.',
+  },
+  {
+    key: 'esc',
+    line: `${c.games} games in design. ${c.prototypes} playable prototypes.`,
+    slug: "INT. MILLER'S COURT. NIGHT",
+    still: 'sets-stills/millers-court/hero',
+    alt: "ESC-zine99. A slate beside the Miller's Court set: a small room with a bed, a fire and a candle on the table.",
+  },
+  {
+    key: 'games',
+    line: `${capital(inWords(c.titles))} ${plural(c.titles, 'game', 'games')} you can open in a browser.`,
+    slug: 'INT. THE TEN BELLS. NIGHT',
+    still: 'sets-stills/ten-bells/PUB2_TableClose',
+    alt: 'Games. A slate beside a table in the Ten Bells set, with dominoes and pewter mugs on it.',
+  },
+  {
+    key: 'tools',
+    line: `${c.tools} tools. ${c.liveTools} ${plural(c.liveTools, 'runs', 'run')} in your browser, with no account.`,
+    slug: 'INT. THE TEN BELLS. NIGHT',
+    still: 'sets-stills/ten-bells/PUB2_PumpClose',
+    alt: 'Tools. A slate beside the beer pumps on the bar of the Ten Bells set.',
+  },
+  {
+    key: 'work',
+    line: `${list(WORK_TITLES)}.`,
+    slug: 'INT. LEMAN STREET. NIGHT',
+    still: 'sets-stills/leman-street/hero',
+    alt: 'World building and other work. A slate beside the Leman Street police station set: a long counter under green lamps.',
+  },
+];
+/** The card of a section, or the default card. */
+export const cardFor = (key = ''): Card => CARDS.find((x) => x.key === key) ?? CARDS[0];
 
 export const PAGES = [
   { no: '06', title: 'Credits', href: '/credits/' },
