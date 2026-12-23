@@ -89,7 +89,8 @@ const first = LOGOS[order[0] - 1];
   }
   .mlogo__key + .mlogo__key { margin-left: -1px; }
   .mlogo__key:hover { background: var(--fg); color: var(--bg); }
-  .mlogo__key:focus-visible { z-index: 1; }
+  /* The buttons touch, so the focus ring keeps close and does not run into the next word. */
+  .mlogo__key:focus-visible { z-index: 1; outline-offset: 0; }
   .mlogo__key svg { width: 8px; height: 8px; fill: currentColor; }
   .mlogo__tri, .mlogo[data-paused='true'] .mlogo__bars { display: none; }
   .mlogo[data-paused='true'] .mlogo__tri { display: inline; }
