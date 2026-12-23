@@ -20,9 +20,11 @@ const TOP = `#version 300 es
 precision highp float;in vec2 u;out vec4 o;
 uniform sampler2D a,b,c,d,e,g;uniform vec2 s,S;uniform float px;
 `;
-// How much of a colour is lettering, 0 to 1. s: where cream does not count.
+// How much of a colour is lettering, 0 to 1. s: where cream does not count. Cream is warm, or else nearly white:
+// the grey shine on a black letter is neither.
 const HEAD = `${TOP}float ink(vec4 v){vec3 k=v.rgb/max(v.a,.01);
-return u.x>s.x&&u.x<s.y?1.-smoothstep(.42,.62,min(k.r,min(k.g,k.b*1.25))):1.;}
+float m=min(k.r,min(k.g,k.b*1.25));
+return u.x>s.x&&u.x<s.y?1.-smoothstep(.42,.62,m)*max(smoothstep(.02,.07,k.r-k.b),smoothstep(.7,.8,m)):1.;}
 void main(){`;
 
 const INK = `vec4 v=vec4(0);
@@ -69,7 +71,8 @@ float cover=clamp(.5-f/clamp(length(vec2(dFdx(f),dFdy(f))),px*.35,px*1.5),0.,1.)
 // The new colours soak in from the outline to the heart, so that large shapes are never two pictures at once.
 float n=.42+.2*(1.-exp(min(0.,X.y+Y.y)/50.)),w=mix(.02,.98,smoothstep(n-.17,n+.17,t));
 // A part that only one picture has keeps that picture's colours while it grows or shrinks.
-vec2 own=1.003-smoothstep(0.,7.,vec2(X.x,Y.x));w=w*own.y/(w*own.y+(1.-w)*own.x);
+// In a large shape the border between the two is wide, so that no outline shows inside it.
+vec2 own=1.003-smoothstep(vec2(0),7.+.8*max(vec2(0),-vec2(Y.x,X.x)-8.),vec2(X.x,Y.x));w=w*own.y/(w*own.y+(1.-w)*own.x);
 // What is behind the lettering (a soft shadow, a scrap of paper): each picture's own, read from just outside it.
 // The new one is laid over the old before that goes, so paper on paper never thins.
 o=back(b,g,d,Y.x)*smoothstep(.12,.65,t);
@@ -90,13 +93,17 @@ return g/max(.6,length(g));}
 vec4 back(sampler2D i,sampler2D l,sampler2D f,float x){
 vec2 p=u+slope(f,u)*max(0.,2.5-x)/S;vec4 v=textureLod(i,u,3.5)-textureLod(l,u,3.5);
 return mix(v*min(4.,1./max(v.a,.01)),textureLod(i,p,0.),smoothstep(.5,2.,texture(f,p).x));}
+// A smaller copy of a picture, read four times so that its pixels do not show as squares.
+vec4 soft(sampler2D i,vec2 p,float l){vec2 e=vec2(.5,-.5)*exp2(l)*px/S;
+return(textureLod(i,p+e.xx,l)+textureLod(i,p+e.xy,l)+textureLod(i,p+e.yx,l)+textureLod(i,p+e.yy,l))*.25;}
 // The colour a picture gives at a point of the new shape: pulled along its field, never from outside its own ink.
-// Well inside its ink nothing is pulled. The further it is pulled, the softer; where the picture has nothing, the colours round about.
+// Well inside its ink nothing is pulled. The further it is pulled, the softer, by the same share of the logo at
+// any size; where the picture has nothing, the colours round about.
 vec4 fill(sampler2D i,sampler2D f,float x,float to,float h){
 float k=(min(to,-1.5)-x)*smoothstep(-14.,-3.,x);vec2 p=u+slope(f,u)*k/S;
-float l=log2(1.+abs(k)*.5)+h*2.;
+float l=max(0.,log2((1.+abs(k)*.5)/px)+h-.6);
 vec4 v=vec4(0);
-for(int n=0;n<4;n++){v+=(1.-v.a)*textureLod(i,p,l);l+=1.6;}
+for(int n=0;n<4&&v.a<.99;n++){v+=(1.-v.a)*soft(i,p,l);l+=1.6;}
 return v/max(v.a,.004);}
 void main(){`;
 
