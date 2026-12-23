@@ -1,0 +1,71 @@
+---
+// Games: the four you can open today, from the registry (web/hub.json).
+import '../../styles/works.css';
+import Base from '../../layouts/Base.astro';
+import CallSheet from '../../components/CallSheet.astro';
+import Door from '../../components/Door.astro';
+import WorkRow from '../../components/works/WorkRow.astro';
+import { worksIn, statusLine } from '../../components/works/works';
+import { SECTIONS, COUNTS } from '../../components/site';
+
+const works = worksIn(['games']);
+const SIG: Record<string, string> = { 'look-over-there': 'sig-lot', 'who-did-it': 'sig-wdi', 'the-intern': 'sig-intern' };
+const count = (s: string) => works.filter((w) => w.status === s).length;
+const others = SECTIONS.filter((s) => s.key !== 'games');
+const line = `${works.length} games you can open in a browser: ${works.map((w) => w.title).join(', ')}.`;
+---
+<Base title="Games" description={line} section="Games" scene="03" sig="sig-games" current="games">
+  <div class="pagehead sig-games">
+    <h1 class="display"><span class="fx-squeeze" style="display:block">Games</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">{works.length} games you can open in a browser today. {statusLine(works)}.</p>
+    </div>
+  </div>
+
+  <div class="works-top">
+    <div class="works-top__say">
+      <p class="lede">Each game lives on its own page. A link here leaves this site and opens the game.</p>
+      <p class="note">
+        The {COUNTS.games} games still in design, and their {COUNTS.prototypes} playable prototypes, are under{' '}
+        <a href="/esc-zine99/">ESC-zine99</a>.
+      </p>
+    </div>
+    <div class="works-top__facts">
+      <CallSheet
+        caption="Games / general"
+        head={['What', 'Count', 'Note']}
+        big
+        rows={[
+          ['Games', works.length, 'Played in the browser'],
+          ['Live', count('live'), 'Open to play'],
+          ['Prototype', count('prototype'), 'Playable, not finished'],
+        ]}
+      />
+    </div>
+  </div>
+
+  <section aria-labelledby="list-h">
+    <div class="works-bar">
+      <h2 id="list-h" class="lbl">Call sheet / {works.length} games</h2>
+      <span class="lbl">Links open the game's own page</span>
+    </div>
+    <div class="works-rows">
+      <div class="works-rows__head" aria-hidden="true">
+        <span class="lbl" style="grid-column: span 1">No.</span>
+        <span class="lbl" style="grid-column: span 4">Cover</span>
+        <span class="lbl" style="grid-column: span 4">Game</span>
+        <span class="lbl" style="grid-column: span 3">Status / links</span>
+      </div>
+      <ol>
+        {works.map((w, i) => <WorkRow work={w} no={String(i + 1).padStart(2, '0')} sig={SIG[w.id] ?? 'sig-none'} eager={i === 0} />)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="doors-h">
+    <h2 id="doors-h" class="lbl" style="padding-bottom: var(--s-3)">Other doors</h2>
+    <div class:list={['doorway', { 'doorway--4': others.length === 4 }]}>
+      {others.map((s) => <Door no={s.no} title={s.nav} href={s.href} action={s.action} sig={s.sig} />)}
+    </div>
+  </section>
+</Base>

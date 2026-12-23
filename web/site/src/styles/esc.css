@@ -1,0 +1,123 @@
+/* ESC-zine99 section: an index strip of key art, then a call sheet with one row per game.
+   Built on the shared tokens and parts; nothing here changes them. All corners are square. */
+
+/* ---------- Top: what this is, in words and in a table ---------- */
+.esc-top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-bottom: var(--rule-w) solid var(--line); }
+.esc-top__say { grid-column: span 7; padding: var(--s-5) var(--s-5) var(--s-5) var(--margin); display: flex; flex-direction: column; gap: var(--s-4); }
+.esc-top__say .lede { max-width: 54ch; }
+.esc-top__facts { grid-column: span 5; padding: var(--s-5) var(--margin) var(--s-5) var(--s-4); border-left: var(--hair-w) solid var(--line); }
+.esc-key { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-size: var(--t-small); }
+.esc-key li { display: flex; gap: 0.7em; align-items: baseline; }
+
+/* ---------- 2D and 1D tags: told apart by form, not colour ---------- */
+.esc-tag {
+  display: inline-block; min-width: 2.6em; padding: 2px 4px 1px; text-align: center;
+  border: var(--hair-w) solid var(--fg);
+  font-size: var(--t-micro); font-weight: 600; line-height: 1.3; letter-spacing: 0.06em;
+}
+.esc-tag--2d { background: var(--fg); color: var(--bg); }
+
+/* ---------- Index strip: every game as one frame on the contact sheet ---------- */
+.esc-index .contact__strip { --frames: 6; }
+.esc-jump { display: block; color: inherit; text-decoration: none; }
+.esc-jump:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+.esc-jump:hover .contact__edge span, .esc-jump:focus-visible .contact__edge span { color: var(--bone); text-decoration: underline; text-underline-offset: 0.25em; }
+.esc-index .contact__edge { flex-wrap: nowrap; }
+.esc-index .contact__edge span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- The call sheet ---------- */
+.esc-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 2rem;
+  padding: var(--s-5) var(--margin) var(--s-2);
+}
+.esc-rows { border-top: var(--rule-w) solid var(--line); border-bottom: var(--rule-w) solid var(--line); }
+.esc-rows__head, .esc-row, .esc-ep { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.esc-rows__head { background: var(--bg-2); border-bottom: var(--hair-w) solid var(--line); }
+.esc-rows__head > span { padding: 6px 10px; border-left: var(--hair-w) solid var(--line); }
+.esc-rows__head > span:first-child { border-left: 0; padding-left: var(--margin); }
+.esc-row { position: relative; border-bottom: var(--hair-w) solid var(--line); scroll-margin-top: var(--s-4); }
+.esc-row:last-child { border-bottom: 0; }
+.esc-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--tape); }
+.esc-row > *, .esc-ep > * { padding: 14px 10px; border-left: var(--hair-w) solid var(--line); min-width: 0; }
+.esc-row > :first-child, .esc-ep > :first-child { border-left: 0; padding-left: var(--margin); }
+.esc-row__no {
+  grid-column: span 1;
+  font-family: var(--display); font-stretch: 50%; font-weight: 300; font-size: var(--t-row); line-height: 0.86;
+  font-variant-numeric: tabular-nums;
+}
+.esc-row__art { grid-column: span 4; display: flex; flex-direction: column; gap: var(--s-3); }
+.esc-row__text { grid-column: span 3; display: flex; flex-direction: column; gap: var(--s-4); align-items: flex-start; }
+.esc-row__name { font-size: clamp(1.75rem, 3.1vw, 3rem); overflow-wrap: anywhere; }
+.esc-row__modes { grid-column: span 4; padding-right: var(--margin) !important; display: flex; flex-direction: column; gap: var(--s-2); }
+.esc-row:target { background: var(--bg-2); }
+.esc-held-line { font-weight: 600; }
+.esc-go {
+  align-self: flex-start;
+  font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em;
+  text-decoration-color: var(--sig-text);
+}
+.esc-go:hover, .esc-go:focus-visible { text-decoration-thickness: 4px; }
+
+/* A held game: a stamp with a double edge. */
+.stamp.esc-stamp--held { border-style: double; border-width: 6px; }
+
+/* ---------- Mode list: one line per prototype, the whole line is the link ---------- */
+.esc-modes { border: var(--hair-w) solid var(--line); }
+.esc-modes li + li { border-top: var(--hair-w) solid var(--hairline); }
+.esc-modes a {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.8em; align-items: baseline;
+  min-height: 2.5rem; padding: 9px 10px 8px;
+  font-size: var(--t-small); line-height: 1.35; text-decoration: none;
+}
+.esc-modes__go { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.08em; color: var(--sig-text); white-space: nowrap; }
+.esc-modes a:hover { background: var(--bg-2); }
+.esc-row:target .esc-modes a:hover { background: var(--bg); }
+.esc-modes a:hover .esc-modes__name, .esc-modes a:focus-visible .esc-modes__name {
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: var(--sig-text);
+}
+.esc-modes a:focus-visible { outline-offset: -3px; }
+
+/* ---------- Episodes: four rows inside one game ---------- */
+.esc-eps { grid-column: 1 / -1; padding: 0 !important; border-left: 0 !important; border-top: var(--hair-w) solid var(--line); }
+.esc-ep { border-bottom: var(--hair-w) solid var(--hairline); scroll-margin-top: var(--s-4); }
+.esc-ep:last-child { border-bottom: 0; }
+.esc-ep:target { background: var(--bg-2); }
+.esc-ep__no { grid-column: span 1; display: flex; flex-direction: column; gap: 2px; }
+.esc-ep__no b { font-family: var(--display); font-stretch: 56%; font-weight: 800; font-size: 2rem; line-height: 0.9; }
+.esc-ep__art { grid-column: span 2; }
+.esc-ep__text { grid-column: span 5; display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
+.esc-ep__name { margin: 0; font-size: clamp(1.4rem, 2.2vw, 2rem); }
+.esc-ep__modes { grid-column: span 4; padding-right: var(--margin) !important; display: flex; flex-direction: column; gap: var(--s-2); }
+.esc-eplinks { display: flex; flex-direction: column; border: var(--hair-w) solid var(--line); font-size: var(--t-small); }
+.esc-eplinks li + li { border-top: var(--hair-w) solid var(--hairline); }
+.esc-eplinks a { display: flex; justify-content: space-between; gap: 1em; min-height: 2.5rem; padding: 9px 10px 8px; text-decoration: none; }
+.esc-eplinks a:hover { background: var(--bg-2); }
+.esc-eplinks a:focus-visible { outline-offset: -3px; }
+
+.esc-notes { padding: var(--s-5) var(--margin); display: flex; flex-direction: column; gap: var(--s-2); }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .esc-top__say, .esc-top__facts { grid-column: span 12; }
+  .esc-top__facts { border-left: 0; padding-left: var(--margin); padding-top: 0; }
+  .esc-index .contact__strip { --frames: 4; }
+  .esc-rows__head { display: none; }
+  .esc-row__no { grid-column: span 2; }
+  .esc-row__text { grid-column: span 10; }
+  .esc-row__art { grid-column: span 5; order: 3; border-left: 0; padding-left: var(--margin); border-top: var(--hair-w) solid var(--hairline); }
+  .esc-row__modes { grid-column: span 7; order: 4; border-top: var(--hair-w) solid var(--hairline); }
+  .esc-eps { order: 5; }
+  .esc-ep__no { grid-column: span 2; }
+  .esc-ep__text { grid-column: span 10; }
+  .esc-ep__art { grid-column: span 5; order: 3; border-left: 0; padding-left: var(--margin); }
+  .esc-ep__modes { grid-column: span 7; order: 4; }
+}
+@media (max-width: 620px) {
+  .esc-index .contact__strip { --frames: 2; }
+  .esc-row__no { grid-column: span 2; }
+  .esc-row__art, .esc-ep__art { grid-column: span 12; padding-right: var(--margin); }
+  .esc-row__modes, .esc-ep__modes { grid-column: span 12; border-left: 0; padding-left: var(--margin); }
+  .esc-ep__art { padding-top: 0; }
+  .esc-ep__modes { padding-top: 0; }
+}

@@ -1,0 +1,18 @@
+---
+// The prototypes of one game or episode: a tag for the layer, the name, and the play link.
+import { mediaUrl, tally, type EscMode } from './esc';
+interface Props { modes: EscMode[]; of: string }
+const { modes, of } = Astro.props;
+---
+<p class="lbl">{tally(modes)}</p>
+<ol class="esc-modes" aria-label={`Prototypes of ${of}`}>
+  {modes.map((m) => (
+    <li>
+      <a href={mediaUrl(m.play)}>
+        <span class={`esc-tag esc-tag--${m.layer.toLowerCase()}`}>{m.layer}</span>
+        <span class="esc-modes__name">{m.name}</span>
+        <span class="esc-modes__go">Play <span aria-hidden="true">&rarr;</span></span>
+      </a>
+    </li>
+  ))}
+</ol>

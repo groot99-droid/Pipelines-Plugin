@@ -1,0 +1,9 @@
+---
+// Status stamp for a linked work. It uses the site's three stamp forms:
+// live is the solid one, prototype the dashed one, in production the double one.
+import type { WorkStatus } from './works';
+interface Props { status: WorkStatus }
+const { status } = Astro.props;
+const form = status === 'live' ? 'ready' : status === 'prototype' ? 'prototype' : 'production';
+---
+<span class={`stamp stamp--${form}`}>{status}</span>
