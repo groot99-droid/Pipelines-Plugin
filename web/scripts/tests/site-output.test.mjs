@@ -126,6 +126,13 @@ test('privacy page: the contact line is filled in', { skip }, () => {
   assert.match(html, /href="mailto:[^"@]+@rosw\.org"/, 'the privacy page gives no address to write to');
 });
 
+test('site icon: the pages link the rose, and the files are in the build', { skip }, () => {
+  const html = read('index.html');
+  assert.match(html, /<link rel="icon" type="image\/png" sizes="96x96" href="\/favicon\.png"/);
+  assert.doesNotMatch(html, /favicon\.svg/, 'the home page still links the old icon');
+  for (const f of ['favicon.png', 'favicon.ico', 'apple-touch-icon.png']) assert.ok(read(f).length > 0, `${f} is missing from the build`);
+});
+
 test('robots.txt follows the same switch as the noindex tag', { skip }, () => {
   const robots = read('robots.txt');
   const closed = /<meta name="robots" content="noindex, nofollow"/.test(read('index.html'));

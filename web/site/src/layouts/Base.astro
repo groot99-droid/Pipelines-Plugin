@@ -67,7 +67,7 @@ const picture = new URL(cardPath(card.key), Astro.site).href;
     <meta property="og:image:height" content={String(CARD_SIZE.height)} />
     <meta property="og:image:alt" content={card.alt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <slot name="head" />

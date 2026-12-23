@@ -1,4 +1,4 @@
-// Takes the pictures a shared link shows, and the icon a phone puts on its home screen.
+// Takes the pictures a shared link shows.
 //
 //   npm run build            (in web/site, with no PUBLIC_MEDIA_BASE)
 //   node web/scripts/build-share-cards.mjs [--site <built site folder>] [--media <media folder>] [--limit <seconds>]
@@ -7,7 +7,7 @@
 // Each page under /lab/cards/ of the built site is opened in Chromium at 1200 by 630 and saved to
 // web/site/public/cards/<key>.jpg, under 200 KB. cards.json beside them records the line on each
 // card, so a test can tell when a count has changed and the cards must be made again.
-// apple-touch-icon.png (180 px) is made from public/favicon.svg.
+// The site icon files are made by build-site-icon.mjs.
 //
 // Every navigation has a timeout, and the whole run ends at --limit (default 120 seconds) with exit code 3.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -74,10 +74,4 @@ try {
 }
 if (!bad) writeFileSync(join(out, 'cards.json'), JSON.stringify(lines, null, 2) + '\n');
 
-// The icon: the mark in ink on paper, with room round it, and no transparency.
-const svg = readFileSync(join(pub, 'favicon.svg'), 'utf8').replace(/<style>[\s\S]*?<\/style>/, '').replace('<path ', '<path fill="#14120e" ');
-const mark = await sharp(Buffer.from(svg), { density: 144 }).resize(140, 140).png().toBuffer();
-await sharp({ create: { width: 180, height: 180, channels: 3, background: '#efeadd' } })
-  .composite([{ input: mark, left: 20, top: 20 }]).png().toFile(join(pub, 'apple-touch-icon.png'));
-console.log('ok   apple-touch-icon.png  180 by 180');
 process.exit(bad ? 1 : 0);

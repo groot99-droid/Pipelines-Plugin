@@ -30,7 +30,8 @@ Each one says more in the comment at its top.
 | `build-covers.mjs` | Fetches and crops a cover for each linked work |
 | `build-ui-design-data.mjs` | Makes the data for the catalogue search |
 | `build-brush-data.mjs` | Makes the index for the brush search, and its stroke pictures |
-| `build-share-cards.mjs` | Takes the pictures a shared link shows, and makes the phone icon |
+| `build-share-cards.mjs` | Takes the pictures a shared link shows |
+| `build-site-icon.mjs` | Makes the site icon files from the rose of the logo; `--check` compares them |
 | `pack-set.mjs` | Packs one 3D set for the web; `--clean sets/<name>.clean.json` first mends named faults of its bake (`lib/clean-set.mjs`) |
 | `sync-site-data.mjs` | Copies `web/hub.json` and the ui-design licence texts into the site's data |
 | `serve-media.mjs` | Serves a built site and the media folder on this machine |
