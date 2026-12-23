@@ -1,0 +1,28 @@
+---
+// A project has no page of its own: its scenes are on the scenes front.
+// This address sends the visitor there, with or without scripts.
+import '../../../styles/scenes.css';
+import Base from '../../../layouts/Base.astro';
+import { PROJECTS } from '../../../components/scenes/data';
+import type { ProjectGroup } from '../../../components/scenes/data';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({ params: { project: project.code }, props: { project } }));
+}
+interface Props { project: ProjectGroup }
+const { project: p } = Astro.props;
+const to = `/scenes/#${p.code}`;
+---
+<Base title={p.name} description={`The scenes of ${p.name} are on the scenes page.`} section="Scenes" scene="01" sig={p.sig} current="scenes" noindex>
+  <meta slot="head" http-equiv="refresh" content={`0; url=${to}`} />
+  <div class:list={['pagehead', p.sig]}>
+    <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><span>{p.name}</span></p>
+    <h1 class="display sc-title">{p.name}</h1>
+    <div class="pagehead__meta">
+      <p class="lede">
+        {p.count.total} scenes. {p.count.ready} ready, {p.count.production} in production.
+        They are listed on the scenes page: <a href={to}>go to {p.name}</a>.
+      </p>
+    </div>
+  </div>
+</Base>
