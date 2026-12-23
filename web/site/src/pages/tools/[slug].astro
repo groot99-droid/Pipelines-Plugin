@@ -3,7 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import Stamp from '../../components/Stamp.astro';
 import VideoSlot from '../../components/tools/VideoSlot.astro';
-import { TOOLS, FORMS, repoLink } from '../../components/tools/tools';
+import { TOOLS, FORMS, repoLink, guideLink } from '../../components/tools/tools';
 import type { Tool } from '../../components/tools/tools';
 import '../../styles/tools.css';
 
@@ -41,7 +41,7 @@ const { tool, prev, next } = Astro.props;
           <tr><th scope="row">Version</th><td>{tool.version}</td></tr>
           <tr><th scope="row">Licence</th><td>{tool.licence}</td></tr>
           <tr><th scope="row">Code</th><td><a class="t-link" href={repoLink(tool.folder)}>{tool.folder}/</a> in the public repository</td></tr>
-          {tool.guide && <tr><th scope="row">Longer guide</th><td><a class="t-link" href={repoLink(tool.guide)}>{tool.guide}</a> in the repository</td></tr>}
+          {tool.guide && <tr><th scope="row">Longer guide</th><td><a class="t-link" href={guideLink(tool.guide)}>{tool.name} guide</a> on the tool docs pages</td></tr>}
         </tbody>
       </table>
       {tool.notes.length > 0 && (

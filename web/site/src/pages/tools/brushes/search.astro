@@ -232,6 +232,12 @@ const packsSorted = [...index.packs].sort((a, b) => ['procreate', 'own', 'seller
   // The index is one file from this site. Until it arrives the first page in the HTML stays.
   fetch(indexUrl)
     .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-    .then((data) => { index = prepare(data); draw(); })
+    .then((data) => {
+      index = prepare(data);
+      // A link may carry a search: /tools/brushes/search/?q=charcoal
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) { input.value = q.slice(0, 80); state.q = input.value; }
+      draw();
+    })
     .catch(() => { status.textContent = 'The search could not load its index. The first page of brushes is shown.'; });
 </script>

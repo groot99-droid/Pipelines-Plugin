@@ -32,3 +32,8 @@ export function repoLink(path: string): string {
   const kind = /\.[a-z0-9]+$/i.test(path) ? 'blob' : 'tree';
   return `${REPO}/${kind}/main/${path}`;
 }
+
+/** The live page of a tool's longer guide: docs/<name>.html in the repository is served at <docs>/<name>.html. */
+export function guideLink(guide: string): string {
+  return `${data.docs}/${guide.replace(/^docs\//, '')}`;
+}

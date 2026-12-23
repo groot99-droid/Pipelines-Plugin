@@ -1,5 +1,6 @@
 {
   "repo": "https://github.com/groot99-droid/Pipelines-Plugin",
+  "docs": "https://groot99-droid.github.io/Pipelines-Plugin",
   "forms": {
     "browser": "Runs in your browser",
     "install": "Install guide",
