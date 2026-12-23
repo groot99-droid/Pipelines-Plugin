@@ -4,7 +4,7 @@
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/martian-mono/wdth.css';
 import '../../../styles/global.css';
-import { SITE, SECTIONS, CARDS, type Card } from '../../../components/site';
+import { SITE, PAPER, SECTIONS, CARDS, type Card } from '../../../components/site';
 
 export function getStaticPaths() {
   return CARDS.map((card) => ({ params: { card: card.key }, props: { card } }));
@@ -13,26 +13,26 @@ const { card } = Astro.props as { card: Card };
 const s = SECTIONS.find((x) => x.key === card.key);
 const media = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/+$/, '');
 const still = `${media}/${card.still}-1600.webp`;
+// The default card is the home page's: scene 00.
 const name = s?.nav ?? SITE.title;
 ---
 <!doctype html>
-<html lang="en-GB" data-theme={s ? 'paper' : 'set'}>
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content={PAPER} />
     <title>{`Share card: ${name} / ${SITE.title}`}</title>
   </head>
   <body>
-    <main class:list={['card', s ? s.sig : 'sig-none', { 'card--full': !s }]} data-line={card.line}>
+    <main class:list={['card', s ? s.sig : 'sig-none']} data-line={card.line}>
       <div class="card__sticks"></div>
-      {s ? (
-        <div class="card__board">
-          <div><span>Prod.</span><b>{SITE.title}</b></div>
-          <div><span>Section</span><b>{name}</b></div>
-          <div><span>Scene</span><b>{s.no}</b></div>
-        </div>
-      ) : null}
+      <div class="card__board">
+        <div><span>Prod.</span><b>{SITE.title}</b></div>
+        <div><span>Section</span><b>{s?.nav ?? 'Home'}</b></div>
+        <div><span>Scene</span><b>{s?.no ?? '00'}</b></div>
+      </div>
       <div class="card__body">
         <img src={still} width="1600" height="900" alt="" />
         <div class="card__words">
@@ -48,8 +48,7 @@ const name = s?.nav ?? SITE.title;
 
 <style>
   body { min-height: 0; overflow: hidden; }
-  .card { flex: none; width: 1200px; height: 630px; display: grid; grid-template-rows: 26px 92px 1fr 14px; background: var(--bg); overflow: hidden; }
-  .card--full { grid-template-rows: 26px 1fr 14px; }
+  .card { flex: none; width: 1200px; height: 630px; display: grid; grid-template-rows: 26px 92px 1fr 14px; background: var(--slip); overflow: hidden; }
   .card__sticks { background: repeating-linear-gradient(-55deg, var(--fg) 0 34px, var(--bg) 34px 68px); border-bottom: 3px solid var(--line); }
   .card__board { display: grid; grid-template-columns: 5fr 5fr 2fr; border-bottom: 3px solid var(--line); }
   .card__board div { display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 32px; border-left: 2px solid var(--line); }
@@ -62,14 +61,6 @@ const name = s?.nav ?? SITE.title;
   .card__words h1 { font-stretch: 50%; font-size: min(285px, calc(1240px / var(--chars))); line-height: 0.8; white-space: nowrap; }
   .card__words p { font-size: 29px; line-height: 1.35; font-weight: 500; text-wrap: balance; }
   .card__body img { grid-area: 1 / 2; width: 680px; height: 100%; object-fit: cover; border-left: 3px solid var(--line); }
-  .card__slug { position: absolute; right: 0; bottom: 0; padding: 8px 14px 7px; background: var(--set); color: var(--bone); font-size: 17px; line-height: 1.2; letter-spacing: 0.08em; }
+  .card__slug { position: absolute; right: 0; bottom: 0; padding: 8px 14px 7px; background: var(--slip); color: var(--fg); font-size: 17px; line-height: 1.2; letter-spacing: 0.08em; }
   .card__tape { background: var(--tape); }
-  /* The default card is the home page: the picture fills it and the line is a subtitle. */
-  .card--full .card__body { display: block; }
-  .card--full .card__body img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .card--full .card__words { position: absolute; inset: auto 0 0 0; justify-content: flex-end; gap: 22px; padding: 0 40px 60px; }
-  .card--full h1 { font-size: 250px; line-height: 0.8; color: var(--bone); }
-  .card--full p { align-self: flex-start; padding: 10px 16px 9px; background: var(--set); color: var(--bone); font-size: 34px; }
-  .card--full .card__body::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 11 9 / 0.86), rgb(12 11 9 / 0.1) 75%); }
-  .card--full .card__words, .card--full .card__slug { z-index: 1; }
 </style>
