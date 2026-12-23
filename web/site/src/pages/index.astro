@@ -1,11 +1,12 @@
 ---
-// The fallback home page: the version that ships if the live set is not ready.
-// A still first, a silent loop further down, every section one plain link away.
+// The home page: "On set", with the Ten Bells as a live set. A still first; the
+// live set comes after, where a graphics card can draw it. The earlier home page
+// is kept at /lab/fallback/.
 import Base from '../layouts/Base.astro';
-import HomeCallSheet from '../components/home/HomeCallSheet.astro';
-import { SETS, HOME_SET } from '../components/sets';
+import HomeSetLive from '../components/home/HomeSetLive.astro';
+import { HOME_LIVE } from '../components/sets';
 import { SITE } from '../components/site';
 ---
-<Base title={SITE.title} description={`${SITE.line} ${SITE.about}`} section="Home" scene="00">
-  <HomeCallSheet set={SETS[HOME_SET]} loop />
+<Base title={SITE.title} description={`${SITE.line} ${SITE.about}`} section="Home" scene="00" theme="set" over>
+  <HomeSetLive set={HOME_LIVE} />
 </Base>

@@ -1,0 +1,12 @@
+---
+// The fallback home page, kept in case it is needed: mock-up 1's layout with the
+// Ten Bells still and a silent loop further down. It was the home page until the
+// live set took its place. To put it back, give index.astro this page's body.
+import Base from '../../layouts/Base.astro';
+import HomeCallSheet from '../../components/home/HomeCallSheet.astro';
+import { SETS, HOME_SET } from '../../components/sets';
+import { SITE } from '../../components/site';
+---
+<Base title="Fallback home page" description={`${SITE.line} ${SITE.about}`} section="Home" scene="00" noindex>
+  <HomeCallSheet set={SETS[HOME_SET]} loop />
+</Base>
