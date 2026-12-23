@@ -17,6 +17,8 @@
 //
 // Models come from PUBLIC_MEDIA_BASE, or from /media on the same address.
 import '@fontsource-variable/jetbrains-mono';
+import '../../../styles/tokens.css';
+import LoadingMark from '../../../components/brand/loading/LoadingMark.astro';
 const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
 ---
 <!doctype html>
@@ -33,7 +35,8 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       <h1 class="visually-hidden">Set lab</h1>
       <div id="stage" aria-label="The set. Arrow keys or number keys move between stops.">
         <div id="still">
-          <p id="still-text">Loading the set</p>
+          <LoadingMark kind="set" id="wait" words="Loading the set" />
+          <p id="still-text"></p>
         </div>
       </div>
       <canvas id="grid" hidden></canvas>
@@ -63,6 +66,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   #stage { position: absolute; inset: 0; outline: none; }
   #stage:focus-visible { box-shadow: inset 0 0 0 2px #f2c14e; }
   #still { position: absolute; inset: 0; display: grid; place-items: center; background: #15171a; }
+  #still > * { grid-area: 1 / 1; }
   #still-text { letter-spacing: 0.12em; text-transform: uppercase; color: #a9a59a; }
   #grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #readout { position: absolute; left: 12px; top: 12px; background: rgba(11, 12, 13, 0.82); border: 1px solid #3a3d41; padding: 8px 10px; max-width: 30em; }
@@ -87,6 +91,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   import { createWalk } from '../../../three/walk.js';
   import { buildCollider } from '../../../three/collider.js';
   import { routes } from '../../../three/stops/index.js';
+  import { setWait } from '../../../components/brand/loading/set-wait.js';
 
   const q = new URLSearchParams(location.search);
   const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
@@ -104,6 +109,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   const mb = (n) => (n / 1e6).toFixed(2) + ' MB';
   const note = (text) => { $('note').textContent = text; };
   const stage = $('stage');
+  const wait = setWait($('wait')); // what the wait for the set looks like
 
   function fill(report) {
     const label = size.replace(/^(1024|2048|orig)/, '');
@@ -173,12 +179,13 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
         if (n.lookAt) { g.strokeStyle = '#ff5d5d'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (toX(n.lookAt[0]) - x) * 0.3, y + (toY(n.lookAt[1]) - y) * 0.3); g.stroke(); }
       }
     }
+    wait.hide();
     $('still').remove();
     fill({ ...set.stats, renderer: rendererName(renderer), info: set.info });
     const nodes = [];
     set.root.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); nodes.push({ name: o.name, material: o.material.name, min: fromThree(b.min), max: fromThree(b.max) }); } });
     window.__lab = { ready: Promise.resolve({ ...set.stats }), set, nodes, bounds: { min: fromThree(box.min), max: fromThree(box.max) } };
-  })().catch((err) => { $('still-text').textContent = 'The plan could not be drawn.'; note(String(err.message || err)); });
+  })().catch((err) => { wait.hide(); $('still-text').textContent = 'The plan could not be drawn.'; note(String(err.message || err)); });
   else {
     const hand = q.get('stops') === 'sidecar' ? null : routes[setName];
     const handle = mount(stage, {
@@ -199,8 +206,11 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       fov: mode === 'walk' ? 70 : 60,
       reducedMotion: q.has('reduce') ? true : undefined,
     });
-    handle.on('progress', ({ loaded, total }) => { $('still-text').textContent = total ? `Loading the set, ${Math.round((100 * loaded) / total)}%` : `Loading the set, ${mb(loaded)}`; });
-    handle.on('error', (err) => { $('still-text').textContent = 'The set could not be shown. The still stays.'; note(String(err.message || err)); });
+    handle.on('progress', ({ loaded, total }) => {
+      wait.say(total ? `Loading the set, ${Math.round((100 * loaded) / total)}%` : `Loading the set, ${mb(loaded)}`);
+      if (total && loaded >= total) wait.rest(); // all here: the graphics card is for the set now
+    });
+    handle.on('error', (err) => { wait.hide(); $('still-text').textContent = 'The set could not be shown. The still stays.'; note(String(err.message || err)); });
 
     const nav = $('stops');
     let walk = null;
@@ -218,6 +228,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
 
     lab.ready = handle.ready.then((report) => {
       if (!report) return null;
+      wait.hide();
       lab.report = report;
       fill(report);
       if (mode === 'rail') {

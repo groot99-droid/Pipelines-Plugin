@@ -20,6 +20,7 @@ export function mount(root) {
   const count = list.length;
   const hold = Number(dataset.hold);
   const duration = Math.max(1, Number(dataset.duration));
+  const density = Number(dataset.density) || Infinity;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const images = [];         // loaded pictures, by place in the cycle
@@ -50,7 +51,7 @@ export function mount(root) {
   /* ---------- Pictures ---------- */
   function get(i) {
     const logo = list[i];
-    let size = fit(box.clientWidth * devicePixelRatio);
+    let size = fit(box.clientWidth * Math.min(devicePixelRatio, density));
     if (images[i]?.width >= size) return Promise.resolve(images[i]);
     // The page has already fetched one file of the first logo. Use that one if it is large enough.
     if (i === 0) size = SIZES.find((s) => s >= size && base.currentSrc === new URL(logo[s], location).href) ?? size;

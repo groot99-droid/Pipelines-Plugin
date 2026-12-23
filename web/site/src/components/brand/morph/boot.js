@@ -28,7 +28,8 @@ const until = (root) => new Promise((done) => {
   look();
 });
 
-async function boot(root) {
+/** Starts one logo when it may. For a logo put into the page later, too. */
+export async function boot(root) {
   if (root.dataset.start === 'idle') await idle();
   await until(root);
   (await import('./controller.js')).mount(root);

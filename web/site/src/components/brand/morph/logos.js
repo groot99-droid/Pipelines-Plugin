@@ -19,3 +19,14 @@ for (const path of Object.keys(files)) {
 const name = import.meta.glob('../../../assets/brand/logos/name-line-*.webp', { eager: true, query: '?url', import: 'default' });
 export const NAME = {};
 for (const path of Object.keys(name)) NAME[path.match(/-(\d+)\.webp$/)[1]] = name[path];
+
+/** What a picture in a page needs: every file it may use, for up to three device pixels to a CSS pixel when "width" says
+    how wide it ever is. A browser that reads no srcset gets the file for two. */
+export function pictures(of, width) {
+  const have = SIZES.filter((s) => of[s]);
+  const least = (pixels) => have.find((s) => s >= pixels) ?? have.at(-1);
+  return {
+    src: of[least(width ? 2 * width : Infinity)],
+    srcset: have.filter((s) => !width || s <= least(3 * width)).map((s) => `${of[s]} ${s}w`).join(', '),
+  };
+}

@@ -3,7 +3,8 @@
 // the studio's name under it stays as it is. With scripts off it is one still mark and the name.
 // morph/boot.js decides when to start, morph/controller.js is the clock, and the way one picture turns into the next
 // is a driver in morph/drivers/. How to use all this, and how to write a driver: morph/README.md.
-import { LOGOS, NAME, SIZES } from './morph/logos.js';
+import MorphBoot from './MorphBoot.astro';
+import { LOGOS, NAME, pictures } from './morph/logos.js';
 import layout from '../../assets/brand/logos/layout.json';
 
 interface Props {
@@ -36,10 +37,14 @@ interface Props {
   loading?: 'eager' | 'lazy';
   /** The most CSS pixels it is ever wide. For a small logo: larger files are then not even offered. */
   width?: number;
+  /** The most device pixels to a CSS pixel its later pictures are fetched for. Usual: as many as the screen has. */
+  density?: number;
   /** The width it is shown at, as in the sizes attribute of a picture. */
   sizes?: string;
   /** What the picture says. Empty if the words beside it say it already. */
   alt?: string;
+  /** Put the logo's script beside it. "false" for one inside a template: the page then needs a MorphBoot of its own. */
+  script?: boolean;
   /** Needed for a MorphPause. */
   id?: string;
   class?: string;
@@ -59,8 +64,10 @@ const {
   priority = false,
   loading = priority ? 'eager' : 'lazy',
   width,
+  density,
   sizes = width ? `${width}px` : '(min-width: 960px) 900px, 100vw',
   alt = 'ROS and a rose: the logo of Resonant Origins Studio Works',
+  script = true,
   id,
   class: className,
 } = Astro.props;
@@ -70,15 +77,6 @@ if (hold < 0 || (every && hold + duration !== every)) throw new Error('MorphLogo
 const first = LOGOS[order[0]];
 const { mark, name: line } = layout;
 const part = (n: number) => `${+(n * 100).toFixed(3)}%`;
-// Up to three device pixels to a CSS pixel. A browser that reads no srcset gets the file for two.
-const files = (of: Record<string, string>) => {
-  const have = SIZES.filter((s) => of[s]);
-  const least = (pixels: number) => have.find((s) => s >= pixels) ?? have.at(-1)!;
-  return {
-    src: of[least(width ? 2 * width : Infinity)],
-    srcset: have.filter((s) => !width || s <= least(3 * width)).map((s) => `${of[s]} ${s}w`).join(', '),
-  };
-};
 const load = {
   sizes: loading === 'eager' ? sizes : `auto, ${sizes}`,
   loading,
@@ -94,19 +92,20 @@ const load = {
   data-hold={hold}
   data-duration={duration}
   data-driver={driver}
+  data-density={density}
   data-start={start === 'signal' ? 'near' : start}
   data-run={start === 'signal' ? 'no' : undefined}
   data-yields={yields ? '' : undefined}
   data-remember={remember ? '' : undefined}
 >
   <div class="mlogo__box" data-box style={`aspect-ratio:${mark.width}/${mark.height}`}>
-    <img {...files(first)} width={mark.width} height={mark.height} alt={alt} {...load} />
+    <img {...pictures(first, width)} width={mark.width} height={mark.height} alt={alt} {...load} />
   </div>
   {/* The mark's own text already gives the name, so this picture has none. Percentages are of the mark's width. */}
   {name && (
     <img
       class="mlogo__name"
-      {...files(NAME)}
+      {...pictures(NAME, width)}
       width={line.width}
       height={line.height}
       alt=""
@@ -128,9 +127,7 @@ const load = {
   )}
 </figure>
 
-<script>
-  import './morph/boot.js';
-</script>
+{script && <MorphBoot />}
 
 <style>
   .mlogo { width: 100%; }
@@ -148,7 +145,7 @@ const load = {
   .mlogo--plate, :global([data-theme='set']) .mlogo--plate-set {
     --bg: var(--paper); --fg: var(--ink); --fg-2: var(--ink-2); --line: var(--ink);
     padding: var(--plate-pad, var(--s-3) var(--s-4)); background: var(--paper); color: var(--ink);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 21%, 100% 38%, calc(100% - 2px) 57%, 100% 76%, calc(100% - 3px) 100%, 3px 100%, 0 82%, 2px 63%, 0 44%, 3px 20%);
+    clip-path: var(--tape-cut);
   }
 
   /* The buttons sit under the picture, never on it. Their row keeps its height while they are away. */

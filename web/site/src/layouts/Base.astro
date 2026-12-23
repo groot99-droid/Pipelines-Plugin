@@ -1,9 +1,11 @@
 ---
-// The one page frame: fonts, tokens, slate header, sheet foot.
+// The one page frame: fonts, tokens, loading screen, slate header, sheet foot.
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/martian-mono/wdth.css';
 import '../styles/global.css';
 import displayFont from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
+import CoverHead from '../components/brand/loading/CoverHead.astro';
+import Cover from '../components/brand/loading/Cover.astro';
 import Slate from '../components/Slate.astro';
 import SheetFoot from '../components/SheetFoot.astro';
 import { SITE, CARD_SIZE, cardFor, cardPath } from '../components/site';
@@ -49,6 +51,7 @@ const picture = new URL(cardPath(card.key), Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <CoverHead />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
@@ -73,6 +76,7 @@ const picture = new URL(cardPath(card.key), Astro.site).href;
     <slot name="head" />
   </head>
   <body>
+    <Cover />
     <a class="skip" href="#main">Skip to content</a>
     <Slate section={section} scene={scene} sig={sig} over={over} current={current} />
     <main id="main" tabindex="-1"><slot /></main>

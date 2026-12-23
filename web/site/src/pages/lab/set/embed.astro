@@ -9,6 +9,8 @@
 // the still has been shown, so it is not part of the first view.
 import '@fontsource-variable/big-shoulders';
 import '@fontsource-variable/jetbrains-mono';
+import '../../../styles/tokens.css';
+import LoadingMark from '../../../components/brand/loading/LoadingMark.astro';
 const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
 ---
 <!doctype html>
@@ -25,6 +27,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       <div id="stage">
         <img id="still" alt="A still image of the set." width="1440" height="900" decoding="async" />
       </div>
+      <div id="waiting"><LoadingMark kind="set" id="wait" hidden words="Loading the set" /></div>
       <div id="foot">
         <div id="slate">
           <p id="count">Stop 1</p>
@@ -43,6 +46,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   #stage { position: absolute; inset: 0; }
   #stage:focus-visible { outline: 3px solid #f2c14e; outline-offset: -3px; }
   #still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #waiting { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
   #foot { position: absolute; left: 20px; right: 20px; bottom: 18px; display: grid; gap: 12px; pointer-events: none; }
   #slate { text-shadow: 0 1px 10px #000, 0 0 2px #000; }
   #slate p { margin: 0; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -57,6 +61,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
 <script>
   import { routes } from '../../../three/stops/index.js';
   import { graphicsCard } from '../../../three/probe.js';
+  import { setWait } from '../../../components/brand/loading/set-wait.js';
 
   const q = new URLSearchParams(location.search);
   const setName = /^[a-z0-9_]{1,40}$/.test(q.get('set') || '') ? q.get('set') : 'galleries';
@@ -69,6 +74,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   const count = document.getElementById('count');
   const state = document.getElementById('state');
   const nav = document.getElementById('stops');
+  const wait = setWait(document.getElementById('wait')); // what the wait for the set looks like
   const route = routes[setName];
   window.__embed = { state: 'still', startedAt: performance.now() };
 
@@ -76,6 +82,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   still.src = `${folder}/${setName}-still-1.webp`;
 
   async function goLive() {
+    wait.show('Loading the set');
     // Fetched only now: none of this is in the first view.
     const { mount } = await import('../../../three/index.js');
     const set = mount(stage, {
@@ -92,9 +99,13 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       keyTarget: window,
     });
     window.__embed.set = set;
-    set.on('progress', ({ loaded, total }) => { state.textContent = total ? `Loading the set, ${Math.round((100 * loaded) / total)}%` : 'Loading the set'; });
-    set.on('error', () => { state.textContent = 'Still image'; window.__embed.state = 'error'; });
+    set.on('progress', ({ loaded, total }) => {
+      wait.say(total ? `Loading the set, ${Math.round((100 * loaded) / total)}%` : 'Loading the set');
+      if (total && loaded >= total) wait.rest(); // all here: the graphics card is for the set now
+    });
+    set.on('error', () => { wait.hide(); state.textContent = 'Still image'; window.__embed.state = 'error'; });
     set.on('fallback', ({ reason }) => {
+      wait.hide();
       state.textContent = reason === 'software' ? 'Still image (this browser has no graphics card to draw with)' : 'Still image (the live set ran too slowly here)';
       nav.replaceChildren();
       window.__embed.state = 'fallback:' + reason;
@@ -108,6 +119,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
     set.on('move', show);
     const report = await set.ready;
     if (!report) return;
+    wait.hide();
     for (const s of set.stops) {
       const b = document.createElement('button');
       b.type = 'button';

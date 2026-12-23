@@ -37,12 +37,15 @@ test('morphing logo: the lab page is built and kept out of search engines', { sk
 // The header of a page, and the page without it.
 const headerOf = (html) => html.match(/<header class="slate[\s\S]*?<\/header>/)?.[0] ?? '';
 const figures = (html) => [...html.matchAll(/<figure\b[^>]*data-morph-logo[\s\S]*?<\/figure>/g)].map((m) => m[0]);
+// The loading screen has the same logo in it: loading-screen.test.mjs looks at that one.
+const bare = (html) => html.replace(/<template id="loading-cover-source">[\s\S]*?<\/template>/g, '')
+  .replace(/<div\b[^>]*data-loading-mark[\s\S]*?<\/figure>/g, '');
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 const marksIn = (html) => [...html.matchAll(/<img\b[^>]*logo-\d-[^>]*>/g)].map((m) => m[0]);
 
 test('morphing logo: the lab page shows it large, as in the header, and on a plate', { skip }, () => {
   const html = read(PAGE);
-  const all = figures(html.replace(headerOf(html), ''));
+  const all = figures(bare(html).replace(headerOf(html), ''));
   assert.equal(all.length, 4, 'large, two header cells, and one on a plate');
   const [large, paper, set, plate] = all;
   assert.match(large, /name-line/);
@@ -66,7 +69,7 @@ test('morphing logo: the page itself names one logo only', { skip }, () => {
 
 test('morphing logo: the name is a still picture of its own, outside the box the drivers draw in', { skip }, () => {
   const html = read(PAGE);
-  const tags = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes('name-line'));
+  const tags = [...bare(html).matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes('name-line'));
   assert.equal(tags.length, 1, 'only the large logo has the name');
   assert.match(tags[0], /\balt(=""|[\s>])/, 'the mark says the name already');
   assert.ok(tags[0].includes(`width="${line.width}" height="${line.height}"`), tags[0]);
@@ -124,11 +127,11 @@ test('header logo: every page with the slate carries one, small, without the nam
   for (const p of files.filter((f) => f.endsWith('.html'))) {
     const html = read(p);
     const header = headerOf(html);
-    if (!header) { assert.doesNotMatch(html, /data-morph-logo/, `${p} has no slate, so no logo`); continue; }
+    if (!header) { assert.doesNotMatch(bare(html), /data-morph-logo/, `${p} has no slate, so no logo`); continue; }
     slates++;
     const [logo, ...more] = figures(header);
     assert.ok(logo && !more.length, `${p}: one logo in the header`);
-    if (!p.startsWith('lab/')) assert.equal(figures(html).length, 1, `${p}: and none elsewhere`);
+    if (!p.startsWith('lab/')) assert.equal(figures(bare(html)).length, 1, `${p}: and none elsewhere`);
     assert.doesNotMatch(logo, /name-line/, p);
     assert.equal(attr(logo, 'data-every'), '5000', p);
     assert.equal(Number(attr(logo, 'data-hold')) + Number(attr(logo, 'data-duration')), 5000, p);

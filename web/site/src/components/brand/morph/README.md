@@ -27,6 +27,7 @@ All props are optional.
 | `remember` | A pause holds for the visit, on every page (`sessionStorage`, key `rosw-logo-paused`, only there while paused). A logo paused on an earlier page fetches nothing until it is played. |
 | `plate` | `true`: on a strip of paper colour. Every design is made for paper, so anywhere dark or over a picture it needs this; there is no dark version. `'set'`: only where `data-theme="set"`. The strip's padding is `--plate-pad`. |
 | `width` | The most CSS pixels it is ever wide. Up to 150, the page offers the 300 file first and never the 1200 one. |
+| `density` | The most device pixels to a CSS pixel its pictures are fetched for (`2` on the loading screen: a phone with three then loads the 600 files). Write `sizes` to match, for the first picture. |
 | `sizes`, `loading`, `priority`, `alt`, `id`, `class` | As on a picture. `priority` fetches the first picture before others, `loading="eager"` with the page. |
 
 The pictures come 300, 600 and 1200 pixels wide. The controller fetches the smallest that is sharp in the box it draws
@@ -52,17 +53,23 @@ go();                        // the cover has gone: it starts
 The 3D viewer (`three/index.js`) does this with the word `set` from `mount()` until the set gives way, fails or is
 disposed of; the home page already does when it begins to fetch the viewer.
 
-### A loading screen
+### The loading screen
 
-A loader wants a short beat, no buttons, and no `yields` (or it would stop for the very set it waits for):
+`../loading/` holds it, in two places with one mark (`LoadingMark.astro`: this logo on a short beat, with no buttons and no
+`yields`, or it would stop for the very set it waits for). All its times are in `../loading/times.js`.
 
-```astro
-<MorphLogo id="loader" name={false} controls="none" every={1100} duration={700} start="signal" plate width={240} />
-```
+- **Over a page.** `CoverHead.astro` in the head of `Base.astro` decides and later takes it away; `Cover.astro`, first in
+  the body, holds it in a `<template>`. It shows on the first page of a visit until that page has loaded, for at least one
+  change, and is gone after six seconds at most. `?loading=show` in an address shows it, `?loading=off` leaves it out.
+  While it is up, `<html>` has `data-cover`, and the word `cover` in `data-quiet`; `document` hears `cover:gone` after it.
+  `window.__cover.play()` shows it again and returns its logo; pass that to `boot()` from `boot.js`.
+- **Over a set that loads.** `<LoadingMark kind="set" hidden words="Loading the set" />` over the still, worked by
+  `setWait()` from `../loading/set-wait.js`: `show`, `say`, `rest` (the file is here, give the graphics card back), `hide`.
 
-`loader.dataset.run = 'yes'` when loading begins, `'no'` when it is done. For a cover that is there from the first
-paint use `start="near"`, which starts at once in the window. With reduced motion a logo without `controls="row"` fetches nothing
-and stays the first picture.
+A script that opens pages of the site to take pictures or press keys should first call `noCover(context)` from
+`scripts/lib/no-cover.mjs`: to it, every new browser context is a new visit.
+
+A logo made inside a `<template>` takes `script={false}`, and the page needs a `<MorphBoot />` outside it.
 
 ## Writing a driver
 

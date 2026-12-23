@@ -1,9 +1,10 @@
 ---
-// The morphing logo, large, as it is in the header of every page, and on its paper plate.
+// The morphing logo, large, as it is in the header of every page, as the loading screen, and on its paper plate.
 import '../../../styles/tools.css';
 import Base from '../../../layouts/Base.astro';
 import MorphLogo from '../../../components/brand/MorphLogo.astro';
 import HeaderLogo from '../../../components/brand/HeaderLogo.astro';
+import LoadingMark from '../../../components/brand/loading/LoadingMark.astro';
 
 const drivers = Object.keys(import.meta.glob('../../../components/brand/morph/drivers/*.js'))
   .map((path) => path.match(/([^/]+)\.js$/)![1])
@@ -12,7 +13,7 @@ const drivers = Object.keys(import.meta.glob('../../../components/brand/morph/dr
 <Base title="Morphing logo" description="A test page for the studio's changing logo." section="Lab" scene="00" noindex>
   <div class="pagehead"><h1 class="display">Morphing logo</h1></div>
   <section class="t-block">
-    <p class="note">A test page: the studio's logo changing through its six designs: large, as it is in the header of every page, and on a paper plate, with each way of changing to choose from. The pictures have no background.</p>
+    <p class="note">A test page: the studio's logo changing through its six designs: large, as it is in the header of every page, as the loading screen, and on a paper plate, with each way of changing to choose from. The pictures have no background.</p>
     <ul class="ways">
       {drivers.map((name) => <li><a href={`?morph=${name}`} data-way={name}>{name}</a></li>)}
     </ul>
@@ -27,11 +28,27 @@ const drivers = Object.keys(import.meta.glob('../../../components/brand/morph/dr
     </div>
   </section>
   <section class="t-block">
+    <h2 class="t-h">Loading screen</h2>
+    <p class="note">It covers the first page of a visit until that page has loaded, for at least one change. The address of any page takes <code>?loading=show</code> to see it again, and <code>?loading=off</code> to leave it out. The smaller one lies over a 3D set while it loads.</p>
+    <p class="play"><button type="button" id="play-cover" hidden>Play the loading screen</button></p>
+    <div class="dark waits" data-theme="set"><LoadingMark kind="set" words="Loading the live set, 42%" /></div>
+  </section>
+  <section class="t-block">
     <h2 class="t-h">On a paper plate</h2>
     <p class="note">Every design is made for paper, so on a dark ground the logo brings a strip of its own.</p>
     <div class="dark" data-theme="set"><div class="mid"><MorphLogo plate name={false} sizes="(min-width: 480px) 440px, 90vw" /></div></div>
   </section>
 </Base>
+
+<script>
+  import { boot } from '../../../components/brand/morph/boot.js';
+  const button = document.getElementById('play-cover')!;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const logo = (window as any).__cover.play();
+    if (logo) boot(logo).catch(() => {});
+  });
+</script>
 
 {/* This page only: ?morph=<name> picks the driver. It runs before the logo's own script, which is a module. */}
 <script is:inline>
@@ -50,6 +67,9 @@ const drivers = Object.keys(import.meta.glob('../../../components/brand/morph/dr
   .large { max-width: 900px; }
   .heads { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-4); }
   .cell { width: 260px; max-width: 100%; background: var(--bg); color: var(--fg); border: var(--rule-w) solid var(--line); }
+  .play button { font: inherit; padding: 0.6em 1em; margin-top: var(--s-3); color: var(--fg); background: var(--bg); border: var(--rule-w) solid var(--line); border-radius: 0; cursor: pointer; }
+  .play button:hover { background: var(--fg); color: var(--bg); }
+  .waits { display: grid; place-items: center; }
   .mid { max-width: 440px; }
   .dark { padding: var(--s-5); margin-top: var(--s-4); background: var(--bg); color: var(--fg); }
 </style>

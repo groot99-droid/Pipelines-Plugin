@@ -19,6 +19,7 @@ import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
+import { noCover } from '../lib/no-cover.mjs';
 import { makeTable } from '../../site/src/tools/ui-design/table.js';
 import { searchDomain, searchStack } from '../../site/src/tools/ui-design/search.js';
 
@@ -71,6 +72,7 @@ const browser = await chromium.launch({ timeout: 30000 });
 try {
   // ---------- 1. first view, typing, lazy lists ----------
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await noCover(context);
   context.setDefaultTimeout(10000);
   context.setDefaultNavigationTimeout(NAV);
   const page = await context.newPage();
@@ -269,6 +271,7 @@ try {
   if (SHOTS) {
     for (const [w, h] of [[1440, 900], [390, 844]]) {
       const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 500 ? 2 : 1 });
+      await noCover(c);
       c.setDefaultTimeout(10000);
       const p = await c.newPage();
       const states = [

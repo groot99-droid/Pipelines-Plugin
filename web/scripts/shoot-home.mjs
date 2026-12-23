@@ -29,6 +29,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve-media.mjs';
+import { noCover } from './lib/no-cover.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const arg = (name, fallback = null) => { const i = process.argv.indexOf('--' + name); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback; };
@@ -52,6 +53,7 @@ const launch = (software = false) => chromium.launch({ headless: true, args: sof
 
 async function newPage(browser, { width = 1440, height = 900, ...rest } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, ...rest });
+  await noCover(context);
   const page = await context.newPage();
   page.setDefaultTimeout(NAV_MS);
   page.setDefaultNavigationTimeout(NAV_MS);

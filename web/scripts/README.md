@@ -50,6 +50,9 @@ The media folder can always be given with an option (`--media`, or `--out` for `
 `HUB_MEDIA_DIR` for the data scripts and `build-share-cards.mjs`, and `HUB_MEDIA_LOCAL` for `build-esc.mjs`,
 `pack-set.mjs`, `serve-media.mjs`, `shoot-home.mjs` and `shoot-set.mjs`.
 
+The site opens with a loading screen on the first page of a visit. `shoot-home.mjs`, `tests/ui-design-page-check.mjs` and
+the scripts in `web/mockups` leave it out with `lib/no-cover.mjs`. `measure-first-view.mjs` does not: it weighs a first visit.
+
 ## Order
 
 ```
