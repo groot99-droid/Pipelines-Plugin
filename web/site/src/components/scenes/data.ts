@@ -42,13 +42,13 @@ export const mediaUrl = (media: string) => `${MEDIA_BASE}/${media}`;
 
 // ---------- Projects ----------
 
-export interface Project { code: string; name: string; sig: string; line: string }
+export interface Project { code: string; name: string; sig: string }
 
 const KNOWN: Project[] = [
-  { code: 'esc', name: 'esc-ZINE99', sig: 'sig-esc', line: 'The rooms and places of the zine’s games, one family per game.' },
-  { code: 'lot', name: 'Look Over There', sig: 'sig-lot', line: 'A Backrooms building on several levels, and the places beyond its doors.' },
-  { code: 'wdi', name: 'Who-Did-It', sig: 'sig-wdi', line: 'A village, its rooms, its woods and its caves.' },
-  { code: 'itn', name: 'The Intern', sig: 'sig-intern', line: 'Offices and city streets.' },
+  { code: 'esc', name: 'esc-ZINE99', sig: 'sig-esc' },
+  { code: 'lot', name: 'Look Over There', sig: 'sig-lot' },
+  { code: 'wdi', name: 'Who-Did-It', sig: 'sig-wdi' },
+  { code: 'itn', name: 'The Intern', sig: 'sig-intern' },
 ];
 
 // A family is a folder name in the data. These few have a known title; the rest
@@ -190,7 +190,7 @@ export const PROJECTS: ProjectGroup[] = [
   ...KNOWN.filter((p) => codes.includes(p.code)),
   ...codes
     .filter((c) => !KNOWN.some((p) => p.code === c))
-    .map((c) => ({ code: c, name: SCENES.find((s) => s.project === c)?.projectName ?? c, sig: 'sig-none', line: '' })),
+    .map((c) => ({ code: c, name: SCENES.find((s) => s.project === c)?.projectName ?? c, sig: 'sig-none' })),
 ].map(groupProject);
 
 export const TOTAL: Count = count(SCENES);

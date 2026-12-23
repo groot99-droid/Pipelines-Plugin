@@ -123,6 +123,9 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-crumb { display: flex; flex-wrap: wrap; gap: 2px 0.9em; padding-bottom: var(--s-4); font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.09em; color: var(--fg-2); }
 .sc-crumb a { color: var(--fg); }
 .sc-title { font-size: clamp(2.75rem, 7.4vw, 7.5rem); overflow: clip; margin-top: var(--s-2); }
+.sc-meta { align-items: flex-start; }
+.sc-meta .lede { max-width: 68ch; }
+.sc-meta .stamp { margin-top: 0.35rem; }
 .sc-note { margin-top: var(--s-4); color: var(--fg-2); max-width: 62ch; }
 
 .sc-two { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-bottom: var(--rule-w) solid var(--line); }

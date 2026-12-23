@@ -40,9 +40,9 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
     </div>
     <nav class="sc-jump" aria-label="Jump to a part of this page" style={`--n:${PROJECTS.length + 1}`}>
       <ol>
-        <li class="sig-scenes"><a href="#sets"><span>Film sets</span><b>{FILM_SETS.length}</b></a></li>
+        <li class="sig-scenes"><a href="#sets"><span>Film sets</span>{' '}<b>{FILM_SETS.length}</b></a></li>
         {PROJECTS.map((p) => (
-          <li class={p.sig}><a href={`#${p.code}`}><span>{p.name}</span><b>{p.count.total}</b></a></li>
+          <li class={p.sig}><a href={`#${p.code}`}><span>{p.name}</span>{' '}<b>{p.count.total}</b></a></li>
         ))}
       </ol>
     </nav>

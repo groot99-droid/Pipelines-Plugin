@@ -50,7 +50,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
     <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><a href="/scenes/#sets">Film sets</a><span aria-hidden="true">/</span><span>Set {set.no} of {FILM_SETS.length}</span></p>
     <p class="lbl">{set.story}</p>
     <h1 class="display sc-title">{set.name}</h1>
-    <div class="pagehead__meta">
+    <div class="pagehead__meta sc-meta">
       <Stamp status="ready" />
       <p class="lede">{set.description}</p>
     </div>
