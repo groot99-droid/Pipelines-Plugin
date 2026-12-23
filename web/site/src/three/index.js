@@ -30,6 +30,10 @@ export { toThree, fromThree } from './loadSet.js';
  * @param {string} options.sidecarUrl
  * @param {Array<object>} [options.stops]      a route (see rail.js); default: the sidecar's camera positions
  * @param {boolean} [options.loop]           the route closes on itself: travel takes the shorter way round
+ * @param {Array<[string, string]>} [options.links]  the route is a map: a move takes the shortest way along these links
+ * @param {[number, number]} [options.seconds] the shortest and longest a move may take
+ * @param {'cubic' | 'gentle'} [options.ease]
+ * @param {boolean} [options.level]          with links: turn by heading and tilt only, so the horizon never rolls
  * @param {string | number} [options.start]    the first stop, by id or order
  * @param {boolean} [options.reducedMotion]    default: the visitor's own setting
  * @param {boolean} [options.continuous]       draw every frame, even when nothing moves (for measuring)
@@ -39,6 +43,7 @@ export { toThree, fromThree } from './loadSet.js';
  *                                         the browser draws without a graphics card, or the first second runs
  *                                         slower than about 20 frames a second
  * @param {boolean} [options.label]            false: do not add the stop label element
+ * @param {boolean} [options.flicker]          false: flames and lightning hold still
  * @param {EventTarget} [options.keyTarget]    what listens for keys; default: the element
  * @param {number} [options.fov]
  * @param {number} [options.coverAspect]   width over height of the still image. Given, a wider element crops top and
@@ -114,7 +119,8 @@ export function mount(element, options) {
     if (!set) return;
     let changed = rail.update(dt);
     for (const h of hooks) changed = h(dt, now) || changed;
-    changed = set.animate(now / 1000, camera) || changed;
+    if (options.flicker !== false) changed = set.animate(now / 1000, camera) || changed;
+    else set.animate(0, camera); // flame cards still turn to face the camera; nothing flickers
     if (probe && !document.hidden) {
       probe.push(gap);
       if (probe.length >= PROBE_FRAMES) {
@@ -187,6 +193,10 @@ export function mount(element, options) {
     rail = createRail(camera, route, {
       reducedMotion: reduced(),
       loop: !!options.loop,
+      links: options.links,
+      seconds: options.seconds,
+      ease: options.ease,
+      level: options.level,
       onStop: (s) => { if (labelEl) labelEl.textContent = s.label; element.dataset.setStop = s.id; emit('stop', s); },
       onMove: (s) => emit('move', s),
     });
@@ -215,6 +225,8 @@ export function mount(element, options) {
     ready,
     on,
     goTo: (id, o) => (rail ? rail.goTo(id, o) : false),
+    /** The move between two stops, as points: see rail.js. */
+    plan: (from, to, step) => (rail ? rail.plan(from, to, step) : null),
     next: () => rail?.next(),
     previous: () => rail?.previous(),
     /** Draw again on the next frame (after moving the camera by hand). */

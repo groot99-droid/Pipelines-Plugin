@@ -113,6 +113,40 @@
   .os-shot__crop { grid-column: span 4; }
 }
 
+/* ---------- On set, live: the home page ---------- */
+.os-live .set-stage picture, .os-live .set-stage img { display: block; width: 100%; height: 100%; }
+.os-live .set-stage img { object-fit: cover; }
+/* A pin holds a mark and, when the set is live, the small arrow that goes straight to the page. */
+.os-pin { position: absolute; left: 0; top: 0; display: flex; align-items: center; transform: translate(-9px, -50%); }
+.os-pin .os-mark { position: static; transform: none; }
+.os-marks .is-left .os-pin { flex-direction: row-reverse; transform: translate(calc(-100% + 9px), -50%); }
+.os-marks .is-left .os-pin .os-mark { transform: none; }
+.os-mark__skip { display: flex; align-items: center; justify-content: center; align-self: center; min-width: 30px; height: 27px; margin: 0 2px; background: var(--set); color: var(--bone); font-size: var(--t-small); text-decoration: none; }
+.os-mark__skip[hidden] { display: none; }
+.os-mark__skip:hover, .os-mark__skip:focus-visible { background: var(--bone); color: var(--set); }
+.os-mark__skip:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+/* The camera is at this mark's thing: the mark is the way in. */
+.os-marks .is-here .os-mark__tag { background: var(--tape); color: var(--ink); }
+.os-marks .is-here .os-mark__tag b { color: var(--ink); }
+.os-marks .is-here .os-mark__tag::before { background: var(--set); }
+.os-marks .is-here .os-mark__tag::after { content: '\2192'; }
+.os-marks .is-here .os-mark:hover .os-mark__tag, .os-marks .is-here .os-mark:focus-visible .os-mark__tag { background: var(--bone); }
+/* Its thing is out of the picture. */
+.os-marks .is-off { visibility: hidden; }
+.os-subs { grid-column: 4 / span 6; text-align: center; }
+.os-subs .os-sub { grid-column: auto; }
+.os-cap { font-size: clamp(1.05rem, 1.9vw, 1.8rem); }
+.os-cap[hidden] { display: none; }
+/* While a caption shows, the headline stays for readers that do not see the picture. */
+.os-stage[data-at]:not([data-at='open']) .os-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.os-back { font: inherit; font-size: var(--t-micro); letter-spacing: 0.1em; text-transform: uppercase; background: var(--bone); color: var(--set); border: 0; padding: 4px 8px 3px; cursor: pointer; }
+.os-back[hidden] { display: none; }
+.os-back:hover { background: var(--sig-lot); }
+.os-back:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
+.os-meter { position: fixed; right: 8px; top: 8px; z-index: 20; max-width: 34rem; padding: 8px 10px; background: var(--set); color: var(--bone); border: 1px solid var(--hair-set); font-size: var(--t-micro); line-height: 1.5; pointer-events: none; }
+.os-meter p { margin: 0; overflow-wrap: anywhere; }
+.os-meter b { font-weight: 600; color: var(--bone-2); }
+
 /* ---------- Lab strip: only on mock-up pages ---------- */
 .lab { display: flex; flex-wrap: wrap; gap: 6px 1.5rem; align-items: baseline; padding: 10px var(--margin); margin-top: var(--s-7); border-top: var(--hair-w) dashed var(--line); font-size: var(--t-small); }
 .lab strong { text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }

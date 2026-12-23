@@ -3,7 +3,7 @@
 //
 //   node shoot-set.mjs --out <folder> [--sets galleries:2048,galleries:1024,galleries:orig]
 //                      [--stops 0,1,2,3] [--map] [--collision] [--compare] [--rail] [--embed] [--stills]
-//                      [--software] [--sync] [--scale 2] [--no-measure] [--no-shots]
+//                      [--software] [--sync] [--scale 2] [--no-measure] [--no-shots] [--limit 900]
 //
 // Build the site first (npm run build in web/site). The media folder comes from
 // --media or HUB_MEDIA_LOCAL. Screenshots are 1440 by 900 and are named
@@ -45,6 +45,11 @@ const sets = (arg('sets', 'galleries:2048,galleries:1024,galleries:orig,ten_bell
 const stops = arg('stops', '0,1,2,3').split(',').map(Number);
 const tag = arg('tag', ''); // added to file names, for a second pass
 
+// A hung browser must not hold the run for ever: after --limit seconds (default 900) the process exits with code 3.
+const LIMIT_S = Number(arg('limit', 900));
+setTimeout(() => { console.error(`HARD LIMIT: ${LIMIT_S} s passed, giving up.`); process.exit(3); }, LIMIT_S * 1000).unref();
+const NAV_MS = 60000;
+
 const { server, url } = await startServer({ site, media, port: Number(arg('port', 0)) });
 const launch = () => chromium.launch({
   headless: true,
@@ -65,6 +70,7 @@ async function open(query) {
   browser = await launch();
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(arg('scale', 1)) });
   const page = await context.newPage();
+  page.setDefaultNavigationTimeout(NAV_MS);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

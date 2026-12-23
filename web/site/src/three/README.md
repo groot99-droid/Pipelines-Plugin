@@ -9,7 +9,7 @@ tone mapping, as the first walk viewer did.
 | `probe.js` | `graphicsCard()`: can this browser draw the set? No three.js inside, safe for the first view |
 | `loadSet.js` | Loads a GLB and its sidecar JSON; material rules by name prefix; gain, sky, fog |
 | `rail.js` | The rail camera: eased moves along a fixed route of stops and waypoints |
-| `stops/` | Hand-placed routes, one file per set |
+| `stops/` | Hand-placed routes, one file per set: a line of stops (galleries) or a map with links (ten_bells) |
 | `walk.js`, `collider.js` | Free walking with collision. Lab page only; the home page never loads them |
 | `meter.js` | Frame times over a sliding window |
 
@@ -57,6 +57,36 @@ through. Positions use the sidecar's axes (Blender, Z up), in metres.
 { position: [-1.9, 11.9, 1.65] }
 ```
 
+A room is not a corridor. A route may be a small map instead of a line: name the waypoints and add `links`,
+a list of pairs that have clear floor between them. A move then takes the shortest way along the links. A
+new choice in the middle of a move never leaves the curve the camera is on: it runs on to the next node,
+slows to a halt there, and a fresh move starts from that node. So every curve the camera can be on starts at
+a node at rest, and all of them can be checked beforehand. `seconds` bounds
+how long a move takes, `ease: 'gentle'` lowers its top speed, and `level: true` turns the camera by heading
+and tilt only, so the horizon never rolls. `stops/ten_bells.js` is one:
+
+```js
+stops: [{ id: 'open', ... }, { id: 'scenes', ..., anchor: [5.2, -1.9, 2.72] }, { name: 'aisle', position: [...] }],
+links: [['open', 'aisle'], ['aisle', 'scenes']],
+seconds: [2, 4],
+```
+
+Pass `links`, `seconds`, `ease` and `level` to `mount()` with the stops. `set.plan(from, to)` gives a move as points
+without making it. A stop's `anchor` is the thing in the room its mark sits on; the home page projects it to
+the screen every frame (`components/home/HomeSetLive.astro`).
+
+Check a route before trusting it. From `web/scripts`:
+
+```
+node shoot-home.mjs --explore views.json --plan --out <folder>    an obstacle plan of the floor, 10 cm cells
+node shoot-home.mjs --explore views.json --sweep --out <folder>   every move between two stops against the set
+```
+
+The sweep walks each move 2 cm at a time, from every stop and every waypoint to every stop, and fails it if
+anything is within 0.3 m of the eye, or anything taller than 0.3 m stands on the floor under the camera or
+0.2 m to either side. It also runs three lines that do go through a table, a post and the bar, which must
+fail. `--monkey 150` then makes moves and cuts them short for 150 s and tests every place the camera went.
+
 To place one, open the lab page: `?mode=map` draws a plan with a metre grid and the current route, and
 Alt and click in the normal view prints the point under the pointer. With `loop: true` the last stop is next to
 the first and travel takes the shorter way round.
@@ -72,6 +102,11 @@ node shoot-set.mjs --out <folder> --compare  packed beside unpacked
 node shoot-set.mjs --out <folder> --rail     keys, loop, reduced motion, frames caught mid-move
 node shoot-set.mjs --out <folder> --embed    first-view weight; still against first live frame
 node serve-media.mjs --site ../site/dist     the built site at / and the media folder at /media
+node shoot-home.mjs --home --out <folder>    the home page: still, stops, moves, keys, frame times (see its header)
 ```
+
+The pages read the set from `PUBLIC_MEDIA_BASE` at build time and fall back to `/media` on the site's own
+address. A build made without it, put on a host that serves no `/media`, asks that host for the model, gets a
+404 and keeps the still: no request reaches the media host and no canvas is shown.
 
 Pack with `--position-bits 16`. At the packer's default of 14 a poster 1 mm off a wall sinks into it.
