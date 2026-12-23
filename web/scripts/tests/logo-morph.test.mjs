@@ -4,7 +4,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { WEB } from '../lib/common.mjs';
+import sharp from 'sharp';
+import { WEB, readJson } from '../lib/common.mjs';
+
+const BRAND = join(WEB, 'site', 'src', 'assets', 'brand', 'logos');
+const DRIVERS = join(WEB, 'site', 'src', 'components', 'brand', 'morph', 'drivers');
+const { mark, name: line } = readJson(join(BRAND, 'layout.json'));
 
 const DIST = process.env.HUB_DIST || join(WEB, 'site', 'dist');
 const built = existsSync(join(DIST, 'index.html'));
@@ -30,11 +35,11 @@ test('morphing logo: the lab page is built and kept out of search engines', { sk
 
 test('morphing logo: the first logo is a real picture with its text', { skip }, () => {
   const tags = [...read(PAGE).matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes('logo-1-glass'));
-  assert.equal(tags.length, 2, 'one large and one small copy');
+  assert.equal(tags.length, 4, 'on paper, on ink, small, and without the name');
   for (const tag of tags) {
     assert.ok(tag.includes(`alt="${ALT}"`), tag);
     assert.match(tag, /srcset="[^"]+ 600w, [^"]+ 1200w"/);
-    assert.match(tag, /width="1200" height="800"/);
+    assert.ok(tag.includes(`width="${mark.width}" height="${mark.height}"`), tag);
   }
 });
 
@@ -44,6 +49,46 @@ test('morphing logo: the page itself names one logo only, in its two sizes', { s
   assert.match(named[0], /^logo-1-glass-1200\./);
   assert.match(named[1], /^logo-1-glass-600\./);
   for (const f of named) assert.ok(files.includes(`_astro/${f}`), `${f} is not in the build`);
+});
+
+test('morphing logo: the name is a still picture of its own, left out when asked', { skip }, () => {
+  const html = read(PAGE);
+  const tags = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes('name-line'));
+  assert.equal(tags.length, 3, 'four logos, one of them without the name');
+  for (const tag of tags) {
+    assert.match(tag, /\balt(=""|[\s>])/, 'the mark says the name already');
+    assert.ok(tag.includes(`width="${line.width}" height="${line.height}"`), tag);
+  }
+  // It stands outside the box the drivers draw in.
+  for (const [, box] of html.matchAll(/data-box[^>]*>(.*?)<\/div>/gs)) assert.ok(!box.includes('name-line'));
+});
+
+test('morphing logo: melt is what it uses unless told otherwise, and flow is gone', { skip }, () => {
+  const html = read(PAGE);
+  assert.deepEqual([...html.matchAll(/data-driver="([^"]*)"/g)].map((m) => m[1]), ['melt', 'melt', 'melt', 'melt']);
+  assert.deepEqual([...html.matchAll(/data-way="([a-z]+)"/g)].map((m) => m[1]), ['melt', 'fade']);
+  assert.deepEqual(readdirSync(DRIVERS).sort(), ['fade.js', 'melt.js']);
+  assert.ok(!existsSync(join(BRAND, 'flow')));
+});
+
+test('morphing logo: every picture is see-through, of one size, and under 200 KB', async () => {
+  const names = readdirSync(BRAND).filter((f) => f.endsWith('.webp'));
+  assert.equal(names.length, 16);
+  for (const f of names) {
+    const file = join(BRAND, f);
+    assert.ok(statSync(file).size < 200_000, f);
+    const { width, height, hasAlpha } = await sharp(file).metadata();
+    const whole = f.startsWith('name-line') ? line : mark;
+    const size = Number(f.match(/-(\d+)\.webp$/)[1]);
+    assert.ok(hasAlpha, f);
+    assert.deepEqual([width, height], [size, (whole.height * size) / whole.width], f);
+    // Nothing touches the edge of the window: no background, and nothing cut off.
+    const { data } = await sharp(file).extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+    let edge = 0;
+    for (let x = 0; x < width; x++) edge = Math.max(edge, data[x], data[(height - 1) * width + x]);
+    for (let y = 0; y < height; y++) edge = Math.max(edge, data[y * width], data[y * width + width - 1]);
+    assert.ok(edge < 8, `${f}: alpha ${edge} at the edge`);
+  }
 });
 
 test('morphing logo: its script knows all seven, in both sizes', { skip }, () => {

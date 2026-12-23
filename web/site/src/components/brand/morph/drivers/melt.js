@@ -1,92 +1,108 @@
-// Melt: the outline of one logo flows into the outline of the next, worked out in WebGL while the page runs.
-// Each picture gets a distance field, once: how far every point is from the nearest edge of the drawing, negative
-// inside the ink. Half way through a change the outline is a blend of the two fields. Both pictures are pulled along
-// their own field until their edges sit on that outline, and then one soaks into the other.
+// Melt: the outline of one logo flows into the outline of the next, worked out in WebGL 2 while the page runs.
+// Each picture gets a distance field, once: how far every point is from the nearest edge of the lettering, negative
+// inside it. During a change the outline is a blend of the two fields, so it is always one clean edge. Inside it,
+// each picture's colours are pulled along its own field until they fill the new shape, and soften while they mix.
+//
+// Colours are premultiplied by alpha everywhere: in the textures, in the sums and on the canvas. See-through stays
+// see-through, and no dark or white rim can appear.
 
-// Fields are always this size, so a small logo moves the same way as a large one. Distances are in these pixels.
+// Fields are always this wide, so a small logo moves the same way as a large one. Distances are in these pixels.
 const W = 600;
-const H = 400;
+// The canvas never holds more pixels than this. The pictures are 1200 wide, so more would show nothing new.
+const MOST = 1.2e6;
+// Two logos have the O on a scrap of cream paper. There the letter is the O and not the scrap, so between these
+// two places (parts of the width) cream does not count as lettering. The scrap fades in and out behind.
+const SCRAP = { 'logo-3-cartoon': [0.25, 0.5], 'logo-4-collage': [0.23, 0.48] };
 
-const VERT = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}';
-const HEAD = `#define TEX texture2D
-#define STEP smoothstep
-#define V vec2
-#define t s.x
-#define OUT gl_FragColor
-#define F float
-#define D sampler2D
-#define EACH(i,n) for(int i=-n;i<=n;i++)
-precision highp float;varying V u;uniform D a,b,c,d;uniform V s;
-const V S=V(${W},${H});
-V pack(F v){v=floor(clamp(v,0.,1.)*65535.+.5);return V(floor(v/256.),mod(v,256.))/255.;}
-F unpack(V v){return dot(v,V(65280,255))/65535.;}
-F gap(vec4 v){return length((V(unpack(v.xy),unpack(v.zw))-u)*S);}
-F field(D f,V p){return unpack(TEX(f,p).xy)*256.-128.;}
-V slope(D f,V p){V e=V(1.5,0);
-V g=V(field(f,p+e/S)-field(f,p-e/S),field(f,p+e.yx/S)-field(f,p-e.yx/S))/3.;
-return g/max(1.,length(g));}
-vec4 paper(D i,D f,V p){return vec4(TEX(i,p).rgb,1)*STEP(.5,3.,field(f,p));}
+const VERT = `#version 300 es
+in vec2 p;out vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}`;
+const TOP = `#version 300 es
+precision highp float;in vec2 u;out vec4 o;
+uniform sampler2D a,b,c,d,e,g;uniform vec2 s,S;uniform float px;
+`;
+// How much of a colour is lettering, 0 to 1. s: where cream does not count.
+const HEAD = `${TOP}float ink(vec4 v){vec3 k=v.rgb/max(v.a,.01);
+return u.x>s.x&&u.x<s.y?1.-smoothstep(.42,.62,min(k.r,min(k.g,k.b*1.25))):1.;}
 void main(){`;
 
-// Ink is what is darker than paper. Blue counts too, so yellow petals stand out from a yellow ground.
-const INK = `F v=0.;EACH(i,1)EACH(j,1){V o=V(i,j);
-v+=dot(TEX(a,u+o/S).rgb,vec3(0,.6,.4))*exp(-dot(o,o));}
-OUT=vec4(1.-STEP(.38,.74,v/3.));`;
+const INK = `vec4 v=vec4(0);
+for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)v+=texture(a,u+vec2(i,j)*.5/S)*exp2(-float(i*i+j*j));
+v/=4.;o=vec4(v.a*ink(v));`;
 
-// Pixels on an edge note where exactly it crosses.
-const SEED = `F m=TEX(a,u).x-.5,l=9.;V q=V(0);EACH(i,1)EACH(j,1)if(i*j==0){
-V o=V(i,j);F n=TEX(a,u+o/S).x-.5;
-if(m*n<=0.&&m!=n){F k=m/(m-n);if(k<l){l=k;q=u+o*k/S;}}}
-OUT=l>1.?vec4(0):vec4(pack(q.x),pack(q.y));`;
+// The lettering alone, without the scrap of paper.
+const LETTERS = 'o=texture(a,u);o*=ink(o);';
+
+// Pixels on an edge note how far away it crosses, as an offset. z says that there is one.
+const SEED = `float m=texture(a,u).x-.5,l=9.;vec2 q=vec2(0);
+for(int i=0;i<4;i++){vec2 k=i<2?vec2(i*2-1,0):vec2(0,i*2-5);
+float n=texture(a,u+k/S).x-.5;if(m*n<=0.&&m!=n){float r=m/(m-n);if(r<l){l=r;q=k*r;}}}
+o=vec4(q,l<2.,0);`;
 
 // Jump flooding: every pixel learns the nearest edge from neighbours at ever shorter steps.
-const JUMP = `F l=1e9;vec4 r=vec4(0);EACH(i,1)EACH(j,1){
-vec4 v=TEX(a,u+V(i,j)*s/S);if(v!=vec4(0)){F k=gap(v);
-if(k<l){l=k;r=v;}}}OUT=r;`;
+const JUMP = `float l=1e9;o=vec4(0);
+for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 k=vec2(i,j)*s,p=u+k/S;vec4 v=texture(a,p);
+if(v.z>0.&&p==clamp(p,0.,1.)){v.xy+=k;float r=dot(v.xy,v.xy);if(r<l){l=r;o=v;}}}`;
 
-const DIST = `vec4 v=TEX(a,u);F k=v==vec4(0)?128.:gap(v);
-OUT=vec4(pack((TEX(b,u).x>.5?-k:k)/256.+.5),min(k/8.,1.),1);`;
+const DIST = `vec4 v=texture(a,u);float k=v.z>0.?length(v.xy):128.;
+o=vec4(vec2(texture(b,u).x>.5?-k:k),0,1);`;
 
-// Take the roughness off the field. The third channel is blurred much wider: it is low where edges crowd together,
-// as in the line of small text.
-const BLUR = `V v=V(0);F m=0.;EACH(i,4){V o=F(i)*s/S;F g=exp(-F(i*i)/4.5);
-v+=g*V(unpack(TEX(a,u+o).xy),1);m+=TEX(a,u+o*V(5,2)).z/9.;}OUT=vec4(pack(v.x/v.y),m,1);`;
+// x: the field with its roughness taken off. y: blurred much wider, without thorns, for the middle of a change.
+const BLUR = `vec4 v=vec4(0);
+for(int i=-10;i<=10;i++){float g=float(i*i);vec2 w=vec2(exp(-g/1.6),exp(-g/28.));
+v+=vec4(texture(a,u+float(i)*s/S).xy*w,w);}
+o=vec4(v.xy/v.zw,0,1);`;
 
-// a, b: the pictures; c, d: their fields. In order:
-// - mid: the outer margin has no lettering in it, so it only fades.
-// - f: the outline now. New strokes grow out of the old ones before the old ones dry up. The bend at half way is
-//   rounded (a soft min(t, 1 - t)), or the change would jump in speed there.
-// - l: how fine the drawing is here. Text is too fine to reshape, so it is written over from left to right.
-// - p, q: where each picture is read, so that its edge falls on the outline.
-// - n: when this place changes. Slow uneven waves through the ink; the paper changes all together.
-// - w: how much of the second picture. Where one has no ink to give, the other gives it.
-// - if (l > 0): the words change one after another, but the paper under them changes with the rest of the sheet.
-const MELT = `F x=field(c,u),y=field(d,u);
-V o=min(u,1.-u);F mid=STEP(.07,.11,min(o.x*1.5,o.y));
-F f=mix(x,y,t)-.8*mid*(.51-length(V(t-.5,.1)))*abs(x-y);
-F l=0.;if(max(TEX(c,u).z,TEX(d,u).z)<1.)EACH(i,1)EACH(j,1){V o=u+V(i,j)*V(14,10)/S;
-l=max(l,1.-STEP(.22,.32,max(TEX(c,o).z,TEX(d,o).z)));}
-F near=mid*exp(-f*f/150.)*(1.-l);
-F ink=mid*(1.-STEP(-1.,2.,f));
-o=u*S/60.;o+=.8*sin(o.yx*1.3+V(1,4));o+=.5*sin(o.yx*2.1+V(3,0));
-F n=.5+.25*ink*(sin(o.x+.4*o.y)+sin(o.y*1.2-.5*o.x+2.));
-F e=1.-.5*ink,w=STEP(n*(1.-e),n*(1.-e)+e,t);
-V p=u,q=u;
-if(near>.002){
-V k=V(f-x,f-y);k*=near*exp(-k*k/900.);
-p+=k.x*slope(c,u)/S;q+=k.y*slope(d,u)/S;
-V i=exp(-abs(V(field(c,p),field(d,q))-f)*near*.4);
-w=w*i.y/max(1e-5,w*i.y+(1.-w)*i.x);}
-vec3 A=TEX(a,p).rgb,B=TEX(b,q).rgb;
-if(l>0.){vec4 P=vec4(.001),Q=P;EACH(i,2)EACH(j,2){V o=u+V(i,j)*V(8,7)/S;
-P+=paper(a,c,o);Q+=paper(b,d,o);}
-vec3 G=P.rgb/P.w+.01,H=Q.rgb/Q.w+.01,M=mix(G,H,STEP(0.,1.,t));
-A=min(A*mix(vec3(1),M/G,l),max(A,M));B=min(B*mix(vec3(1),M/H,l),max(B,M));
-n=clamp(u.x*1.19-.12,0.,.95);w=mix(w,STEP(n,n+.05,t),l);}
-OUT=vec4(mix(A,B,w),1);`;
+// a, b: the pictures; c, d: their fields; e, g: their lettering alone.
+const MELT = `
+float t=s.x,h=4.*t*(1.-t);
+vec2 X=texture(c,u).xy,Y=texture(d,u).xy;
+// Half way the outline follows the wide fields. Far away is all the same: a stroke with nothing near it still
+// grows from its spine in good time, and thin ones hold until the new ones have come.
+float m=smoothstep(0.,.8,h);
+float x=mix(X.x,X.y,m),y=mix(Y.x,Y.y,m);
+vec2 k=12.*tanh(vec2(x,y)/12.);
+x=mix(x,k.x,m);y=mix(y,k.y,m);
+// New strokes come before the old ones go, so the letters stay solid. The root keeps the
+// joins round and swells everything by a hair, which closes slits between two outlines that run side by side.
+float f=mix(x,y,t)-.42*h*h*h*(sqrt((x-y)*(x-y)+16.)-1.);
+float cover=clamp(.5-f/clamp(length(vec2(dFdx(f),dFdy(f))),px*.35,px*1.5),0.,1.);
+// The new colours soak in from the outline to the heart, so that large shapes are never two pictures at once.
+float n=.42+.2*(1.-exp(min(0.,X.y+Y.y)/50.)),w=mix(.02,.98,smoothstep(n-.17,n+.17,t));
+// A part that only one picture has keeps that picture's colours while it grows or shrinks.
+vec2 own=1.003-smoothstep(0.,7.,vec2(X.x,Y.x));w=w*own.y/(w*own.y+(1.-w)*own.x);
+// What is behind the lettering (a soft shadow, a scrap of paper): each picture's own, read from just outside it.
+// The new one is laid over the old before that goes, so paper on paper never thins.
+o=back(b,g,d,Y.x)*smoothstep(.12,.65,t);
+o+=back(a,e,c,X.x)*(1.-smoothstep(.35,.88,t))*(1.-o.a);
+if(cover>0.){vec4 A=fill(e,c,X.x,f,h),B=fill(g,d,Y.x,f,h);
+vec4 v=A*(1.-w)+B*w;v.rgb/=max(v.a,.001);
+o=vec4(v.rgb,1)*cover+o*(1.-cover);}
+// The first and the last moments run into the pictures themselves, with every fine hair.
+o=mix(texture(a,u),o,smoothstep(0.,.1,t));
+o=mix(o,texture(b,u),smoothstep(.9,1.,t));`;
 
-const context = (canvas) => canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, failIfMajorPerformanceCaveat: true });
+const MELT_HEAD = `${TOP}
+vec2 slope(sampler2D f,vec2 p){vec2 e=vec2(1.5,0);
+vec2 g=vec2(texture(f,p+e/S).x-texture(f,p-e/S).x,texture(f,p+e.yx/S).x-texture(f,p-e.yx/S).x)/3.;
+return g/max(.6,length(g));}
+// What lies behind the lettering, from just outside it. On the spine of a stroke there is no way out: there the
+// paper round about (picture less lettering) fills in.
+vec4 back(sampler2D i,sampler2D l,sampler2D f,float x){
+vec2 p=u+slope(f,u)*max(0.,2.5-x)/S;vec4 v=textureLod(i,u,3.5)-textureLod(l,u,3.5);
+return mix(v*min(4.,1./max(v.a,.01)),textureLod(i,p,0.),smoothstep(.5,2.,texture(f,p).x));}
+// The colour a picture gives at a point of the new shape: pulled along its field, never from outside its own ink.
+// Well inside its ink nothing is pulled. The further it is pulled, the softer; where the picture has nothing, the colours round about.
+vec4 fill(sampler2D i,sampler2D f,float x,float to,float h){
+float k=(min(to,-1.5)-x)*smoothstep(-14.,-3.,x);vec2 p=u+slope(f,u)*k/S;
+float l=log2(1.+abs(k)*.5)+h*2.;
+vec4 v=vec4(0);
+for(int n=0;n<4;n++){v+=(1.-v.a)*textureLod(i,p,l);l+=1.6;}
+return v/max(v.a,.004);}
+void main(){`;
 
+const context = (canvas) => canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, failIfMajorPerformanceCaveat: true });
+// Fields need more than 8 bits. Either of these lets them be drawn.
+const floats = (gl) => gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
 const release = (gl) => gl?.getExtension('WEBGL_lose_context')?.loseContext();
 
 let able;
@@ -96,7 +112,7 @@ export default {
   supported() {
     if (able === undefined) {
       const gl = context(document.createElement('canvas'));
-      able = !!gl && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision >= 23;
+      able = !!gl && !!floats(gl);
       release(gl);
     }
     return able;
@@ -105,18 +121,19 @@ export default {
   create(stage, opts) {
     const canvas = document.createElement('canvas');
     const gl = context(canvas);
-    if (!gl) throw new Error('no WebGL');
+    if (!gl) throw new Error('no WebGL 2');
     const sheet = document.createElement('canvas'); // where pictures are scaled before they go to the GPU
     const pen = sheet.getContext('2d');
     let programs;
-    let spare;            // three work textures for making a field
-    let ready = new Map(); // image -> { picture, field }, the most recently used last
+    let spare;            // the frame buffer and three work textures for making a field
+    let H;                // height of a field
+    let ready = new Map(); // image -> { picture, letters, field }, the most recently used last
     let last = null;      // what is on show, to draw again after the context comes back
     let timer = 0;
 
-    function program(body) {
+    function program(head, body) {
       const p = gl.createProgram();
-      for (const [type, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, `${HEAD + body}}`]]) {
+      for (const [type, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, `${head + body}}`]]) {
         const s = gl.createShader(type);
         gl.shaderSource(s, text);
         gl.compileShader(s);
@@ -125,33 +142,41 @@ export default {
       }
       gl.bindAttribLocation(p, 0, 'p');
       gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('shader failed');
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
+        throw new Error(`shader failed: ${gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join(' ').trim()}`);
+      }
       gl.useProgram(p);
-      ['a', 'b', 'c', 'd'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(p, n), i));
-      return [p, gl.getUniformLocation(p, 's')];
+      ['a', 'b', 'c', 'd', 'e', 'g'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(p, n), i));
+      return [p, ...['s', 'S', 'px'].map((n) => gl.getUniformLocation(p, n))];
     }
 
+    // A picture with its smaller copies if there is a source, or else an empty field.
     function texture(filter, source) {
       const x = gl.createTexture();
       const at = gl.TEXTURE_2D;
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(at, x);
-      for (const k of ['MIN_FILTER', 'MAG_FILTER', 'WRAP_S', 'WRAP_T']) {
-        gl.texParameteri(at, gl[`TEXTURE_${k}`], k[0] === 'M' ? filter : gl.CLAMP_TO_EDGE);
-      }
-      if (source) gl.texImage2D(at, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      else gl.texImage2D(at, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(at, gl.TEXTURE_MIN_FILTER, source ? gl.LINEAR_MIPMAP_LINEAR : filter);
+      gl.texParameteri(at, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(at, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(at, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (source) {
+        gl.texImage2D(at, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        gl.generateMipmap(at);
+      } else gl.texImage2D(at, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
       return x;
     }
 
-    // Draw with one program into a field-sized texture, or on the canvas if there is no target.
-    function pass([p, s], target, inputs, x = 0, y = 0) {
+    // Draw with one program into a field, or on the canvas if there is no target.
+    function pass([p, s, S, px], target, inputs, x = 0, y = 0, w = W, h = H) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target ? spare.frame : null);
       if (target) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
-      gl.viewport(0, 0, target ? W : canvas.width, target ? H : canvas.height);
+      gl.viewport(0, 0, target ? w : canvas.width, target ? h : canvas.height);
       gl.useProgram(p);
       inputs.forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); });
       gl.uniform2f(s, x, y);
+      gl.uniform2f(S, W, H);
+      gl.uniform1f(px, W / canvas.width);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
@@ -165,12 +190,33 @@ export default {
       return texture(gl.LINEAR, sheet);
     }
 
+    // The lettering alone: for most logos that is the whole picture.
+    function lettering(image, picture) {
+      const scrap = SCRAP[image.key];
+      if (!scrap) return picture;
+      const letters = texture(gl.LINEAR, sheet); // the right size; its contents are drawn over
+      pass(programs[6], letters, [picture], ...scrap, sheet.width, sheet.height);
+      gl.bindTexture(gl.TEXTURE_2D, letters);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return letters;
+    }
+
+    function drop(it) {
+      if (it.letters !== it.picture) gl.deleteTexture(it.letters);
+      gl.deleteTexture(it.picture);
+      it.picture = it.letters = null;
+    }
+
     function measure(image) {
+      if (!H) {
+        H = Math.round((W * image.height) / image.width);
+        spare = { frame: gl.createFramebuffer(), textures: [1, 2, 3].map(() => texture(gl.NEAREST)) };
+      }
       const [ink, seed, jump, dist, blur] = programs;
       let [x, y, mask] = spare.textures;
       const source = texture(gl.LINEAR, image.el); // unscaled: a browser's scaling is not the same twice
       const field = texture(gl.LINEAR);
-      pass(ink, mask, [source]);
+      pass(ink, mask, [source], ...(SCRAP[image.key] || [2, 2]));
       pass(seed, x, [mask]);
       for (let step = 256; step >= 1; step /= 2) {
         pass(jump, y, [x], step, step);
@@ -185,14 +231,17 @@ export default {
 
     function load(image) {
       const it = ready.get(image) || { field: measure(image) };
-      it.picture ??= scaled(image);
+      if (!it.picture) {
+        it.picture = scaled(image);
+        it.letters = lettering(image, it.picture);
+      }
       ready.delete(image);
       ready.set(image, it);
       // Pictures are large: keep three.
-      for (const [old, { picture, field }] of ready) {
+      for (const [old, gone] of ready) {
         if (ready.size <= 3) break;
-        gl.deleteTexture(picture);
-        gl.deleteTexture(field);
+        drop(gone);
+        gl.deleteTexture(gone.field);
         ready.delete(old);
       }
       return it;
@@ -200,29 +249,29 @@ export default {
 
     function setup() {
       ready = new Map();
-      programs = [INK, SEED, JUMP, DIST, BLUR, MELT].map(program);
+      H = 0;
+      if (!floats(gl) && !gl.isContextLost()) throw new Error('no float textures');
+      programs = [INK, SEED, JUMP, DIST, BLUR].map((body) => program(HEAD, body)).concat([program(MELT_HEAD, MELT), program(HEAD, LETTERS)]);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      spare = { frame: gl.createFramebuffer(), textures: [1, 2, 3].map(() => texture(gl.NEAREST)) };
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     }
 
     // The browser puts the edges of the box on whole pixels. Counting between them keeps the canvas as sharp as an <img>.
     function resize(width, height, dpr) {
-      const k = Math.min(dpr, 2);
       const box = stage.getBoundingClientRect();
-      const count = (from, to) => Math.max(1, Math.round(to * k) - Math.round(from * k));
-      const w = count(box.left, box.right);
-      const h = count(box.top, box.bottom);
+      const count = (from, to) => Math.max(1, Math.round(to * dpr) - Math.round(from * dpr));
+      let w = count(box.left, box.right);
+      let h = count(box.top, box.bottom);
+      const k = Math.sqrt(MOST / (w * h));
+      if (k < 1) { w = Math.floor(w * k); h = Math.floor(h * k); }
       if (w === canvas.width && h === canvas.height) return;
       canvas.width = w;
       canvas.height = h;
-      for (const it of ready.values()) {
-        gl.deleteTexture(it.picture);
-        it.picture = null;
-      }
+      ready.forEach(drop);
     }
 
     function setProgress(from, to, t) {
@@ -234,7 +283,7 @@ export default {
       if (gone) return;
       const a = load(from);
       const b = load(to);
-      pass(programs[5], null, [a.picture, b.picture, a.field, b.field], t);
+      pass(programs[5], null, [a.picture, b.picture, a.field, b.field, a.letters, b.letters], t);
     }
 
     const redraw = () => last && setProgress(...last);

@@ -6,20 +6,28 @@ import MorphLogo from '../../../components/brand/MorphLogo.astro';
 
 const drivers = Object.keys(import.meta.glob('../../../components/brand/morph/drivers/*.js'))
   .map((path) => path.match(/([^/]+)\.js$/)![1])
-  .sort((a, b) => Number(b === 'fade') - Number(a === 'fade') || a.localeCompare(b));
+  .sort((a, b) => Number(b === 'melt') - Number(a === 'melt') || a.localeCompare(b));
 ---
 <Base title="Morphing logo" description="A test page for the studio's changing logo." section="Lab" scene="00" noindex>
   <div class="pagehead"><h1 class="display">Morphing logo</h1></div>
   <section class="t-block">
-    <p class="note">A test page: the studio's logo changing through its seven designs, large and small, with each way of changing to choose from.</p>
+    <p class="note">A test page: the studio's logo changing through its seven designs, on paper, on ink and small, with each way of changing to choose from. The pictures have no background.</p>
     <ul class="ways">
       {drivers.map((name) => <li><a href={`?morph=${name}`} data-way={name}>{name}</a></li>)}
     </ul>
     <div class="large"><MorphLogo priority sizes="(min-width: 960px) 900px, 96vw" /></div>
   </section>
   <section class="t-block">
+    <h2 class="t-h">On ink</h2>
+    <div class="large dark"><MorphLogo sizes="(min-width: 960px) 840px, 90vw" /></div>
+  </section>
+  <section class="t-block">
     <h2 class="t-h">Small</h2>
     <div class="small"><MorphLogo sizes="220px" /></div>
+  </section>
+  <section class="t-block">
+    <h2 class="t-h">Without the name</h2>
+    <div class="mid"><MorphLogo name={false} sizes="(min-width: 480px) 440px, 96vw" /></div>
   </section>
 </Base>
 
@@ -39,4 +47,6 @@ const drivers = Object.keys(import.meta.glob('../../../components/brand/morph/dr
   .ways a[aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
   .large { max-width: 900px; }
   .small { max-width: 220px; }
+  .mid { max-width: 440px; }
+  .dark { padding: var(--s-5); background: var(--ink); --bg: var(--ink); --fg: var(--paper); --line: var(--paper); }
 </style>

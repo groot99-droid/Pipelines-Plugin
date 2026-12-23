@@ -1,8 +1,10 @@
 ---
-// The studio's logo, changing slowly through its seven designs. With scripts off it is one still picture.
+// The studio's logo, changing slowly through its seven designs. Everything is see-through: only the mark changes, and
+// the studio's name under it stays as it is. With scripts off it is one still mark and the name.
 // The clock is morph/controller.js; the way one picture turns into the next is a driver in morph/drivers/.
 // How to write a driver: morph/README.md.
-import { LOGOS } from './morph/logos.js';
+import { LOGOS, NAME } from './morph/logos.js';
+import layout from '../../assets/brand/logos/layout.json';
 
 interface Props {
   /** The logos to show, by number (1 to 7), in this order. The first one is in the page itself. */
@@ -13,6 +15,8 @@ interface Props {
   duration?: number;
   /** File name of a driver in morph/drivers/, without ".js". */
   driver?: string;
+  /** Show the studio's name under the mark. */
+  name?: boolean;
   /** Fetch the first picture at once. For a logo at the top of a page. */
   priority?: boolean;
   /** The width it is shown at, as in the sizes attribute of a picture. */
@@ -23,13 +27,21 @@ const {
   order = [1, 2, 3, 4, 5, 6, 7],
   hold = 2600,
   duration = 1400,
-  driver = 'fade',
+  driver = 'melt',
+  name = true,
   priority = false,
   sizes = '(min-width: 960px) 900px, 100vw',
   class: className,
 } = Astro.props;
 if (!order.length || order.some((n) => !LOGOS[n - 1])) throw new Error(`MorphLogo: order must hold numbers from 1 to ${LOGOS.length}`);
 const first = LOGOS[order[0] - 1];
+const { mark, name: line } = layout;
+const part = (n: number) => `${+(n * 100).toFixed(3)}%`;
+const load = {
+  sizes: priority ? sizes : `auto, ${sizes}`,
+  loading: priority ? 'eager' : 'lazy',
+  fetchpriority: priority ? 'high' : undefined,
+} as const;
 ---
 <figure
   class:list={['mlogo', className]}
@@ -39,18 +51,29 @@ const first = LOGOS[order[0] - 1];
   data-duration={duration}
   data-driver={driver}
 >
-  <div class="mlogo__box" data-box>
+  <div class="mlogo__box" data-box style={`aspect-ratio:${mark.width}/${mark.height}`}>
     <img
       src={first[1200]}
       srcset={`${first[600]} 600w, ${first[1200]} 1200w`}
-      sizes={priority ? sizes : `auto, ${sizes}`}
-      width="1200"
-      height="800"
+      width={mark.width}
+      height={mark.height}
       alt="ROS and a rose: the logo of Resonant Origins Studio Works"
-      loading={priority ? 'eager' : 'lazy'}
-      fetchpriority={priority ? 'high' : undefined}
+      {...load}
     />
   </div>
+  {/* The mark's own text already gives the name, so this picture has none. Percentages are of the mark's width. */}
+  {name && (
+    <img
+      class="mlogo__name"
+      src={NAME[1200]}
+      srcset={`${NAME[600]} 600w, ${NAME[1200]} 1200w`}
+      width={line.width}
+      height={line.height}
+      alt=""
+      style={`width:${part(line.across)};margin:${part(line.top)} 0 0 ${part(line.left)}`}
+      {...load}
+    />
+  )}
   <div class="mlogo__keys">
     <button type="button" class="mlogo__key mlogo__key--pause" data-pause>
       <svg viewBox="0 0 10 10" aria-hidden="true"><path class="mlogo__bars" d="M1 0h3v10H1zM6 0h3v10H6z" /><path class="mlogo__tri" d="M1 0l8 5-8 5z" /></svg>
@@ -70,8 +93,9 @@ const first = LOGOS[order[0] - 1];
 
 <style>
   .mlogo { width: 100%; }
-  .mlogo__box { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
+  .mlogo__box { position: relative; overflow: hidden; }
   .mlogo__box img { width: 100%; height: 100%; }
+  .mlogo__name { display: block; max-width: none; height: auto; }
   /* A driver's own element: whatever it holds fills the box. */
   .mlogo__box :global(.mlogo__stage) { position: absolute; inset: 0; }
   .mlogo__box :global(.mlogo__stage > *) { position: absolute; inset: 0; width: 100%; height: 100%; }

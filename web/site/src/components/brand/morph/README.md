@@ -37,15 +37,18 @@ export default {
 | `key` | The logo: `logo-1-glass`, `logo-2-felt`, `logo-3-cartoon`, `logo-4-collage`, `logo-5-geometric`, `logo-6-ink`, `logo-7-sunflower`. Use this for anything that belongs to one logo. |
 | `index` | Its place in the cycle, from 0. With the usual order that is the logo's number minus 1, but `order` can change it. |
 | `el` | An `HTMLImageElement`, already decoded. Same origin, so a canvas may read it. |
-| `width`, `height` | Size of the file in pixels: 1200 x 800 or 600 x 400. The two pictures of one change can differ in size. |
+| `width`, `height` | Size of the file in pixels: 1200 x 600 or 600 x 300. The two pictures of one change can differ in size. |
 
 The same picture comes back as the same object every time, so a `WeakMap` keyed by `image` is a good place for
 textures. If the logo grows on the page, a larger file arrives later as a new object with the same `key`.
-All pictures are opaque.
+All pictures are see-through round the mark, and some have soft shadows that are only partly there. They lie over one
+another exactly. Where both pictures of a change are empty, the driver must leave the stage empty: the page shows through.
+In WebGL that means premultiplied alpha all the way (upload, sums and canvas), or dark rims appear. Never paint a
+background.
 
 ### `stage`
 
-An empty `<div>` that belongs to this instance alone. It covers the 3:2 box exactly. Every direct child is laid out by
+An empty `<div>` that belongs to this instance alone. It covers the 2:1 box of the mark exactly. The studio's name is outside it. Every direct child is laid out by
 the component's CSS to fill it (`position: absolute; inset: 0; width: 100%; height: 100%`), so a canvas needs only its
 `width` and `height` in device pixels. It is already in the page when `create` runs, and it is hidden from screen
 readers. The box cuts off anything outside it. The page's own picture lies underneath and turns invisible after
@@ -89,7 +92,7 @@ A WebGL canvas keeps its last frame on the page while nothing is drawn. If a scr
 
 ## When a driver cannot run
 
-The controller changes to `fade` and writes the reason in `fallbackReason`, as `<name>: <reason>`, when:
+`melt` is the usual driver. The controller changes to `fade` and writes the reason in `fallbackReason`, as `<name>: <reason>`, when:
 
 - there is no file of that name, or it does not load;
 - `supported()` returns false or throws;
@@ -125,6 +128,6 @@ at once and `setProgress` is only called by `freeze`.
 
 ## The component
 
-`<MorphLogo order={[1,2,3,4,5,6,7]} hold={2600} duration={1400} driver="fade" priority sizes="220px" class="x" />`. All
-are optional. `priority` fetches the first picture at once. `sizes` is the width it is shown at, so the browser can
+`<MorphLogo order={[1,2,3,4,5,6,7]} hold={2600} duration={1400} driver="melt" name={true} priority sizes="220px" class="x" />`.
+All are optional. `name={false}` leaves out the studio's name; it is one still picture under the mark and never changes. `priority` fetches the first picture at once. `sizes` is the width it is shown at, so the browser can
 pick the small file. The buttons sit under the picture, in a row that is part of the figure's height.
