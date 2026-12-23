@@ -18,6 +18,7 @@ import { SITE, SECTIONS } from '../site';
 import type { LiveSet } from '../sets';
 import { srcset } from '../sets';
 import Stamp from '../Stamp.astro';
+import LoadingMark from '../brand/loading/LoadingMark.astro';
 
 interface Props { set: LiveSet }
 const { set } = Astro.props;
@@ -61,6 +62,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       </picture>
     </div>
   </div>
+  {/* Over the still while the set loads, and under the marks. With scripts off, or no live set, it never shows. */}
+  <div class="os-wait"><LoadingMark kind="set" id="set-wait" hidden words="Loading the live set" /></div>
   <nav class="os-marks-nav" aria-label="Sections, in the picture">
     <ol class="os-marks">
       {SECTIONS.map((s, i) => (
@@ -126,6 +129,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
 
 <script>
   import { graphicsCard } from '../../three/probe.js';
+  import { quiet } from '../brand/morph/signals.js';
+  import { setWait } from '../brand/loading/set-wait.js';
 
   const stage = document.getElementById('stage');
   const plate = document.getElementById('set-stage');
@@ -139,6 +144,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     const liveEl = document.getElementById('set-live')!;
     const backEl = document.getElementById('set-back') as HTMLButtonElement;
     const goEl = document.getElementById('set-go') as HTMLButtonElement;
+    const wait = setWait(document.getElementById('set-wait')!); // what the wait for the set looks like
     const opening = stage.dataset.opening!;
     const items = [...stage.querySelectorAll<HTMLElement>('.os-marks li')].map((li) => ({
       li,
@@ -163,6 +169,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     const narrow = matchMedia(stage.dataset.narrow!);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let set: any = null;
+    let letLogoGo = () => {}; // ends this page's own wish that the logo in the header holds still
     let at = opening;
 
     /** Why this visitor keeps the still, or '' to go live. */
@@ -200,6 +207,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
 
     async function goLive() {
       home.t.liveStart = Math.round(performance.now());
+      // The viewer says this too, but only once it has been fetched.
+      letLogoGo = quiet('set');
       const nav = navigator as any;
       // The 2048 px textures on wide screens, the 1024 px ones otherwise.
       const size = innerWidth >= 1280 && !(nav.deviceMemory && nav.deviceMemory <= 4) ? '2048q16c' : '1024q16c';
@@ -207,6 +216,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       const base = stage.dataset.media;
       home.file = `${file}.glb`;
       home.state = 'loading';
+      wait.show('Loading the live set');
       let viewer, route;
       try {
         [viewer, route] = await Promise.all([import('../../three/index.js'), import('../../three/stops/ten_bells.js')]);
@@ -241,7 +251,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
         const p = bytes ? Math.min(100, Math.round((100 * loaded) / bytes)) : 0;
         if (p === pct) return;
         pct = p;
-        stateEl.textContent = bytes ? `Loading the live set, ${p}%` : 'Loading the live set';
+        wait.say(bytes ? `Loading the live set, ${p}%` : 'Loading the live set');
+        if (p === 100) wait.rest(); // all here: the graphics card is for the set now
       });
       set.on('error', () => toStill('the set did not load'));
       set.on('fallback', ({ reason }: { reason: string }) => toStill(reason === 'software' ? 'no graphics card' : 'too slow here'));
@@ -253,6 +264,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       home.report = { ...report, info: undefined };
       home.renderer = report.renderer;
       home.state = 'live';
+      wait.hide();
+      letLogoGo(); // the viewer keeps it still a little longer, until its speed test is over
       stage.dataset.live = 'yes';
       stateEl.textContent = 'Live set. Choose a mark, or press 1 to 5.';
       for (const it of items) it.skip.hidden = false;
@@ -265,6 +278,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     function toStill(reason: string) {
       home.state = 'still';
       home.reason = reason;
+      wait.hide();
+      letLogoGo();
       stage.dataset.live = 'no';
       delete stage.dataset.at;
       window.removeEventListener('keydown', onKey);

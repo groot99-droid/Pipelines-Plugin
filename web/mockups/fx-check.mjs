@@ -8,6 +8,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { join, dirname, extname } from 'node:path';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
+import { noCover } from '../scripts/lib/no-cover.mjs';
 
 const require = createRequire(pathToFileURL(join(process.cwd(), 'x.js')));
 const { chromium } = require('playwright');
@@ -43,6 +44,7 @@ const browser = await chromium.launch();
 let fail = 0;
 for (const reduced of [false, true]) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  await noCover(ctx);
   const page = await ctx.newPage();
   await page.goto(url, { waitUntil: 'networkidle' });
   const seen = new Set();

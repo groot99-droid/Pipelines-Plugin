@@ -50,6 +50,9 @@
   --rule-w: 2px;
   --hair-w: 1px;
 
+  /* A strip of paper tape, cut by hand at both ends: for "clip-path". */
+  --tape-cut: polygon(0 0, 100% 0, calc(100% - 3px) 21%, 100% 38%, calc(100% - 2px) 57%, 100% 76%, calc(100% - 3px) 100%, 3px 100%, 0 82%, 2px 63%, 0 44%, 3px 20%);
+
   /* Spacing steps. */
   --s-1: 0.25rem;
   --s-2: 0.5rem;

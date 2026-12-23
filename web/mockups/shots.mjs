@@ -10,6 +10,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { join, dirname, extname, normalize } from 'node:path';
 import { createServer } from 'node:http';
 import { existsSync, statSync, createReadStream, mkdirSync, writeFileSync } from 'node:fs';
+import { noCover } from '../scripts/lib/no-cover.mjs';
 
 const require = createRequire(pathToFileURL(join(process.cwd(), 'x.js')));
 const { chromium } = require('playwright');
@@ -73,6 +74,7 @@ for (const [name, path] of pages) {
   for (const [vn, viewport] of views) {
     // First screen, motion on, counting what the first view asks for.
     let ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+    await noCover(ctx);
     let page = await ctx.newPage();
     let bytes = 0;
     const asked = [];
@@ -96,6 +98,7 @@ for (const [name, path] of pages) {
 
     // Full page, with motion reduced so every line is in its finished state.
     ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    await noCover(ctx);
     page = await ctx.newPage();
     await page.goto(base + path, { waitUntil: 'networkidle' });
     await settle(page);
@@ -121,6 +124,7 @@ for (const [name, path] of pages) {
 // The loop: scroll to it and see whether it plays (with a film at the address) or keeps its poster (without).
 {
   const ctx = await browser.newContext({ viewport: views[0][1] });
+  await noCover(ctx);
   const page = await ctx.newPage();
   await page.goto(base + '/', { waitUntil: 'networkidle' });
   const before = await page.locator('video.loop').evaluate((v) => v.hasAttribute('src'));
@@ -141,6 +145,7 @@ for (const [name, path] of pages) {
 // Keyboard pass: tab through the page and write down where focus lands.
 for (const [name, path] of pages.filter(([n]) => !n.startsWith('06'))) {
   const ctx = await browser.newContext({ viewport: views[0][1] });
+  await noCover(ctx);
   const page = await ctx.newPage();
   await page.goto(base + path, { waitUntil: 'networkidle' });
   const order = [];
