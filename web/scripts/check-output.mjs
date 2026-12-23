@@ -117,6 +117,8 @@ if (checkLinks) {
     for (const m of html.matchAll(ATTR)) {
       const url = m[1];
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url)) continue;
+      // Media lives on its own host; a build with no media address writes /media/... as a stand-in.
+      if (url.startsWith('/media/')) continue;
       const abs = url.startsWith('/') ? url : join(base, url).split(sep).join('/');
       if (!exists(abs)) problems.push(`${rel(p)}: link leads nowhere: ${url}`);
     }

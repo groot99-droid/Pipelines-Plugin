@@ -1,6 +1,6 @@
 // The linked works, read from the registry (web/hub.json) and the covers made by
 // web/scripts/build-covers.mjs. Pages take what they need by registry section.
-import hub from '../../../../hub.json';
+import hub from '../../data/hub.json';
 import coverData from '../../assets/covers/covers.json';
 
 export type WorkStatus = 'live' | 'prototype' | 'in production';

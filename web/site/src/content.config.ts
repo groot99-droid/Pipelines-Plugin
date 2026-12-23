@@ -128,7 +128,7 @@ const link = z.object({
 const workStatus = z.enum(['live', 'prototype', 'in production']);
 
 const works = defineCollection({
-  loader: file('../hub.json', { parser: (text) => JSON.parse(text).entries }),
+  loader: file('./src/data/hub.json', { parser: (text) => JSON.parse(text).entries }),
   schema: z.object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     repo: z.string(),

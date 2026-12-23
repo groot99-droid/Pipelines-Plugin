@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "owner": "groot99-droid",
+  "entries": [
+    {
+      "id": "look-over-there",
+      "repo": "Look_Over_There",
+      "section": "games",
+      "order": 10,
+      "source": "inline",
+      "entry": {
+        "schema": 1,
+        "title": "Look Over There",
+        "summary": "A walkable Backrooms building on several levels, built in Blender and played in the browser. Walk it alone, or in a room of up to eight.",
+        "status": "prototype",
+        "links": [
+          { "label": "Play in the browser", "href": "https://groot99-droid.github.io/Look_Over_There/", "kind": "play" }
+        ]
+      }
+    },
+    {
+      "id": "who-did-it",
+      "repo": "Who-Did-It",
+      "section": "games",
+      "order": 20,
+      "source": "inline",
+      "entry": {
+        "schema": 1,
+        "title": "Who-Did-It",
+        "summary": "A hidden-role game for four to ten players, played in the browser from a shared link.",
+        "status": "live",
+        "links": [
+          { "label": "Play in the browser", "href": "https://groot99-droid.github.io/Who-Did-It/", "kind": "play" },
+          { "label": "Walk the village", "href": "https://groot99-droid.github.io/Who-Did-It/walk/", "kind": "play" },
+          { "label": "How to play", "href": "https://groot99-droid.github.io/Who-Did-It/help/", "kind": "docs" }
+        ]
+      }
+    },
+    {
+      "id": "right-door-wrong-exit",
+      "repo": "Right-Door-Wrong-Exit",
+      "section": "games",
+      "order": 30,
+      "source": "inline",
+      "entry": {
+        "schema": 1,
+        "title": "Right Door Wrong Exit",
+        "summary": "A click-through walk in the backrooms genre: seven liminal rooms on one page, each one walkable in 3D.",
+        "status": "live",
+        "links": [
+          { "label": "Play in the browser", "href": "https://groot99-droid.github.io/Right-Door-Wrong-Exit/", "kind": "play" }
+        ]
+      }
+    },
+    {
+      "id": "the-intern",
+      "repo": "The-Intern",
+      "section": "games",
+      "order": 40,
+      "source": "inline",
+      "entry": {
+        "schema": 1,
+        "title": "The Intern",
+        "summary": "One continuous first-person walk through live 3D rooms. There are no menus: each choice is a place to walk to.",
+        "status": "live",
+        "links": [
+          { "label": "Play in the browser", "href": "https://groot99-droid.github.io/The-Intern/", "kind": "play" }
+        ]
+      }
+    },
+    {
+      "id": "strategy-planner",
+      "repo": "Strategy-Planner",
+      "section": "strategy",
+      "order": 10,
+      "source": "inline",
+      "entry": {
+        "schema": 1,
+        "title": "Strategy Planner",
+        "summary": "A codex of the 54 Civilization VI leaders. An unofficial fan guide.",
+        "status": "live",
+        "links": [
+          { "label": "Open the guide", "href": "https://groot99-droid.github.io/Strategy-Planner/", "kind": "site" }
+        ]
+      }
+    },
+    {
+      "id": "world-building",
+      "repo": "Earth_Worldbuild",
+      "section": "world-building",
+      "order": 10,
+      "source": "inline",
+      "entry": {
+        "schema": 1,
+        "title": "World building",
+        "summary": "Three ways into the vault: an illustrated history explorer, an art history timeline, and a museum to walk in 3D.",
+        "status": "live",
+        "links": [
+          { "label": "Open the vault", "href": "https://groot99-droid.github.io/Earth_Worldbuild/", "kind": "site" }
+        ],
+        "items": [
+          { "title": "History explorer", "href": "https://groot99-droid.github.io/Earth_Worldbuild/_Site/", "status": "live" },
+          { "title": "Art history timeline", "href": "https://groot99-droid.github.io/Earth_Worldbuild/Art-Talk-main/", "status": "live" },
+          { "title": "3D museum", "href": "https://groot99-droid.github.io/Earth_Worldbuild/_Museum/web/", "status": "live" }
+        ]
+      }
+    },
+    {
+      "id": "juniper-collective",
+      "repo": "Juniper-Collective",
+      "section": "other-work",
+      "order": 10,
+      "source": "inline",
+      "entry": {
+        "schema": 1,
+        "title": "Juniper Collective",
+        "summary": "A website for Juniper Collective, an advisory firm for experience-based businesses.",
+        "status": "live",
+        "links": [
+          { "label": "Visit the site", "href": "https://groot99-droid.github.io/Juniper-Collective/", "kind": "site" }
+        ]
+      }
+    },
+    {
+      "id": "gamechat",
+      "repo": "gamechat",
+      "section": "other-work",
+      "order": 20,
+      "source": "inline",
+      "entry": {
+        "schema": 1,
+        "title": "gamechat",
+        "summary": "Private voice, video and screen-share rooms for playing with friends. A Windows app with no accounts and no server.",
+        "status": "live",
+        "links": [
+          { "label": "Download for Windows", "href": "https://github.com/groot99-droid/gamechat/releases/latest", "kind": "download" }
+        ]
+      }
+    }
+  ]
+}

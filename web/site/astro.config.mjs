@@ -14,7 +14,13 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [
     // Lab pages and the not-found page are never listed.
-    sitemap({ filter: (page) => !/\/lab\//.test(page) && !/\/404\/?$/.test(page) }),
+    sitemap({
+      filter: (page) =>
+        !/\/lab\//.test(page) &&
+        !/\/404\/?$/.test(page) &&
+        // Short addresses that only forward to a place on the Scenes front.
+        !/\/scenes\/(esc|lot|wdi|itn|sets)\/?$/.test(page),
+    }),
   ],
   vite: {
     build: { assetsInlineLimit: 0 },

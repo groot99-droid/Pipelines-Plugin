@@ -62,6 +62,7 @@ const FAMILY_NAMES: Record<string, string> = {
   'lot/rdwe': 'Right Door Wrong Exit',
   'lot/rdwe_gods': 'Right Door Wrong Exit: the gods',
   'wdi/port_au_levain': 'Port au Levain',
+  'itn/higgsfield': 'Scene builder sets',
 };
 const SMALL = new Set(['of', 'the', 'au', 'and', 'to']);
 export function familyName(project: string, family: string): string {

@@ -25,7 +25,16 @@ jobs:
         run: |
           npm ci --prefix web/site
           npm ci --prefix web/scripts
+      - name: Data copies are current
+        run: |
+          node web/scripts/sync-site-data.mjs --check
+          node web/scripts/build-ui-design-data.mjs --check
+          node web/scripts/build-brush-data.mjs --check
+      - name: Script tests
+        run: node --test web/scripts/tests/
       - name: Build
+        env:
+          PUBLIC_MEDIA_BASE: https://groot99-droid.github.io/hub-media
         run: npm run build --prefix web/site
       - name: Checks
         env:
@@ -52,7 +61,7 @@ jobs:
           node-version: 24
       - name: Install
         if: hashFiles('web/api/package.json') != ''
-        run: npm ci --prefix web/api
+        run: npm ci --omit=dev --prefix web/api
       - name: Tests
         if: hashFiles('web/api/package.json') != ''
         env:
