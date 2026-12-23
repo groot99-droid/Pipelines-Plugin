@@ -245,3 +245,13 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
 @media (prefers-reduced-motion: reduce) {
   .doors a::after, .door__leaf, .door__knob { transition: none; }
 }
+
+/* ---------- Room for a finger ----------
+   Padding on an inline link makes the target taller and moves nothing. */
+.foot a { padding-block: 5px; }
+.lbl a, .sheet td a.t-link { padding-block: 6px; }
+@media (max-width: 900px), (pointer: coarse) {
+  .doors a { padding-top: 15px; padding-bottom: 15px; }
+  .foot ul { gap: 0 1.25rem; }
+  .foot a { display: inline-block; padding-block: 13px; }
+}

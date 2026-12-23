@@ -60,7 +60,7 @@
 .t-form::before { content: ''; width: 0.8em; height: 0.8em; border: 2px solid var(--fg); flex: none; }
 .t-form--browser::before { background: var(--tape); }
 .t-form--docs::before { border-style: dashed; }
-.tsheet__live { display: block; margin-top: 6px; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
+.tsheet__live { display: block; padding-block: 4px; margin: 2px 0 -4px; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
 
 .doorway--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
@@ -190,7 +190,7 @@
 .c-sheet td, .c-sheet th { vertical-align: top; }
 .c-sheet tbody th { width: 30%; }
 .c-toc { display: flex; flex-wrap: wrap; gap: 6px 1.5rem; }
-.c-toc a { text-transform: uppercase; letter-spacing: 0.07em; font-size: var(--t-small); }
+.c-toc a { padding-block: 5px; text-transform: uppercase; letter-spacing: 0.07em; font-size: var(--t-small); }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 900px) {
@@ -238,3 +238,12 @@
 .pagehead h1.t-title { font-size: clamp(2.5rem, 8.4vw, 8.5rem); overflow: visible; overflow-wrap: anywhere; }
 .pagehead h1.t-title > span { text-wrap: balance; }
 @media (max-width: 720px) { .t-stack caption { display: block; } }
+
+/* Fingers: the main controls are 44 px high. */
+@media (max-width: 900px), (pointer: coarse) {
+  .t-in, .t-sel, .t-btn, .t-go, .t-radios label { min-height: 44px; }
+  .t-drop input[type='file'] { padding-block: 6px; }
+  .t-drop ::file-selector-button { min-height: 44px; padding-inline: 1em; }
+  .c-toc { gap: 0 1.5rem; }
+  .c-toc a { display: inline-block; padding-block: 13px; }
+}

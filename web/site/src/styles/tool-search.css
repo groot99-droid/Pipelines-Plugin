@@ -141,7 +141,7 @@
 /* ---------- Empty state and notes ---------- */
 .ts-empty[hidden] { display: none; }
 .ts-examples tbody th { width: 14rem; }
-.ts-examples a { text-decoration-color: var(--sig-text); text-decoration-thickness: 2px; }
+.ts-examples a { padding-block: 5px; text-decoration-color: var(--sig-text); text-decoration-thickness: 2px; }
 .ts-notes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-5) 0; padding-top: var(--s-7); }
 .ts-read { grid-column: span 7; align-self: start; }
 .ts-read tbody th { width: 11rem; }
@@ -149,6 +149,11 @@
 .ts-small { grid-column: 9 / span 4; display: grid; gap: var(--s-4); align-content: start; font-size: var(--t-small); color: var(--fg-2); }
 .ts-small .lbl { display: block; padding-bottom: 3px; color: var(--fg); }
 .ts-small a { color: var(--fg); }
+
+/* Fingers: the main controls are 44 px high. */
+@media (max-width: 900px), (pointer: coarse) {
+  .ts-stackpick select, .ts-rows label { min-height: 44px; }
+}
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 1000px) {
