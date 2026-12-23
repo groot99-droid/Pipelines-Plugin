@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-22)
+
+- blender-film-sets: `references/many-scenes.md`, on improving hundreds of sets: order of work, the faults seen most,
+  how far to trust a vision model, and measured times.
+
 ## 0.3.0 (2026-12-12)
 
 - Skill: blender-film-sets. Building a set in code to film quality with real geometry: what to model and with
