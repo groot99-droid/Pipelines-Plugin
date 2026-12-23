@@ -44,7 +44,7 @@
 
 /* The lists to search in: a row of cells, the chosen one inked in. */
 .ts-pick { display: grid; grid-template-columns: minmax(0, 1fr); }
-.ts-pick > legend, .ts-rows > legend { float: left; }
+.ts-pick > legend { float: left; }
 .ts-pick > legend { width: 100%; padding: 7px 10px 6px; background: var(--bg-2); border-bottom: var(--hair-w) solid var(--line); }
 .ts-lists { clear: both; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ts-lists li { position: relative; border-right: var(--hair-w) solid var(--line); border-bottom: var(--hair-w) solid var(--line); min-width: 0; }
@@ -73,7 +73,7 @@
 .ts-stackpick select:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
 
 .ts-rows { display: flex; flex-wrap: wrap; align-items: stretch; }
-.ts-rows > legend { padding: 9px 12px 8px 10px; background: var(--bg-2); border-right: var(--hair-w) solid var(--line); }
+.ts-rows > .ts-rows__l { align-items: center; padding: 9px 12px 8px 10px; background: var(--bg-2); border-right: var(--hair-w) solid var(--line); }
 .ts-rows > span { position: relative; display: flex; }
 .ts-rows label {
   display: flex; align-items: center; padding: 0 16px; min-width: 3rem; justify-content: center; cursor: pointer;
