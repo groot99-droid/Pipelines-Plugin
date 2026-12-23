@@ -30,6 +30,9 @@ const BIG_OK = /(^|\/)package-lock\.json$|^INDEX\.md$|^web\/site\/src\/data\//;
 const SECRET_NAME = /(^|\/)\.env(\.|$)(?!example)|\.pem$|(^|\/)id_(rsa|ed25519)$|keys\.env$|\.deny\.local$/;
 
 const problems = [];
+function sizeAt(ref, path) {
+  try { return Number(git('cat-file', '-s', `${ref}:${path}`).trim()); } catch { return 0; }
+}
 const branch = git('rev-parse', '--abbrev-ref', 'HEAD').trim();
 if (hasDeny(branch)) problems.push('branch name matches the deny list');
 
@@ -46,7 +49,10 @@ for (const line of names) {
   if (hasDeny(file)) problems.push(`${file}: file name matches the deny list`);
   if (SECRET_NAME.test(file) && !/\.example$/.test(file)) problems.push(`${file}: looks like a secrets file`);
   const size = Number(git('cat-file', '-s', `HEAD:${file}`).trim());
-  if (size > MAX_BYTES && !BIG_OK.test(file)) problems.push(`${file}: ${Math.round(size / 1024)} KB, over the ${MAX_BYTES / 1024} KB limit for a committed file`);
+  // A file that was already over the limit on the base is not new weight: only a new big file,
+  // or one that grew past the limit, is stopped.
+  const wasBig = line.startsWith('M') && sizeAt(base, file) > MAX_BYTES;
+  if (size > MAX_BYTES && !BIG_OK.test(file) && !wasBig) problems.push(`${file}: ${Math.round(size / 1024)} KB, over the ${MAX_BYTES / 1024} KB limit for a committed file`);
 }
 
 let file = '';
