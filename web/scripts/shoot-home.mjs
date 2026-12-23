@@ -7,10 +7,12 @@
 //                                          from the middle of every move, frame times, focus order, keys
 //        [--only shots|times|keys]         one part of it
 //        [--throttle 20]                   also time a cold load over a line held to 20 Mbit/s
+//   node shoot-home.mjs --frames [--shape 1440x900] [--scale 2] [--uncapped] --out <folder>   frame times alone
 //   node shoot-home.mjs --fallbacks --out <folder>          reduce motion, scripts off, a phone, a software
 //                                          renderer, data saver: each must keep the still
 //   node shoot-home.mjs --cross --site <build> --out <folder>   a build made with PUBLIC_MEDIA_BASE set, served
 //                                          with no media of its own: which hosts are asked, does the canvas draw
+//        [--pages home,lab-set,lab-set-embed] [--wait 120] [--tag -x] [--software]
 //   node shoot-home.mjs --explore <views.json> --out <folder>   look at the set from any point (lab page);
 //        [--sweep]                         check every move of the route against the set and draw them on a plan
 //        [--monkey 90]                     90 s of moves cut short by new choices; every place the camera went is tested
@@ -273,6 +275,35 @@ try {
     writeFileSync(join(out, `home-report${only ? '-' + only : ''}.json`), JSON.stringify(report, null, 1));
     console.log(JSON.stringify(report, null, 1));
   }
+  if (flag('frames')) {
+    // Frame times of the home page alone: five seconds at rest and five of travel.
+    // --scale 2 draws as a high-density screen would (the page caps the canvas at 1.5 device pixels
+    // per CSS pixel). --uncapped lifts the browser's 60 a second limit, so the average shows what a
+    // frame really costs and how much room is left under 16.7 ms.
+    const [w, h] = (arg('shape', '1440x900')).split('x').map(Number);
+    browser = await chromium.launch({ headless: true, args: [...GPU, ...(flag('uncapped') ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])] });
+    const { page, errors } = await newPage(browser, { width: w, height: h, deviceScaleFactor: Number(arg('scale', 1)) });
+    await page.goto(`${url}/?meter=1`);
+    await page.waitForFunction(() => window.__home && window.__home.state === 'live' && getComputedStyle(document.querySelector('#set-stage canvas')).opacity === '1', null, { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    const measure = (travel) => page.evaluate(async (go) => {
+      const s = window.__home.set;
+      let on = go;
+      const off = s.on('stop', (x) => { if (on) s.goTo((x.index + 1) % x.count); });
+      if (go) s.goTo(1);
+      s.frames.reset();
+      await new Promise((r) => setTimeout(r, 5000));
+      on = false; off();
+      const f = s.frames.read();
+      return { frames: f.frames, average_ms: f.averageMs, p95_ms: f.p95Ms, worst_ms: f.worstMs, over_33_ms: f.over33 };
+    }, travel);
+    const row = { window: `${w} x ${h}`, device_pixel_ratio: Number(arg('scale', 1)), uncapped: flag('uncapped'), canvas: await page.evaluate(() => { const c = document.querySelector('#set-stage canvas'); return `${c.width} x ${c.height}`; }), file: await page.evaluate(() => window.__home.file), renderer: await page.evaluate(() => window.__home.renderer), at_rest: await measure(false), moving: await measure(true), still_live_after: await page.evaluate(() => window.__home.state), errors };
+    console.log(JSON.stringify(row));
+    const file = join(out, 'frame-times.json');
+    const all = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+    all.push(row);
+    writeFileSync(file, JSON.stringify(all, null, 1));
+  }
   if (flag('fallbacks')) {
     // Each of these must keep the still: no canvas shown, no viewer script, no model asked for.
     const cases = [
@@ -343,6 +374,7 @@ try {
     const pages = [['home', '/', () => window.__home && (window.__home.state === 'live' || (window.__home.state === 'still' && window.__home.reason))], ['lab-set', `/lab/set/?set=${SET}&size=${SIZE}`, () => window.__lab && (window.__lab.report || document.getElementById('note').textContent)], ['lab-set-embed', `/lab/set/embed/?set=${SET}&size=${SIZE}`, () => window.__embed && window.__embed.state !== 'still']];
     for (const software of flag('software') ? [true] : [false]) {
       for (const [name, path, done] of pages) {
+        if (arg('pages') && !arg('pages').split(',').includes(name)) continue;
         browser = await launch(software);
         const { page, errors } = await newPage(browser, { width: 1440, height: 900 });
         const outside = [];
@@ -350,7 +382,7 @@ try {
         const local404 = [];
         page.on('response', (r) => { if (r.url().startsWith(url) && r.status() >= 400) local404.push(`${r.status()} ${r.url().replace(url, '')}`); });
         await page.goto(`${url}${path}`);
-        await page.waitForFunction(done, null, { timeout: 120000 }).catch(() => {});
+        await page.waitForFunction(done, null, { timeout: Number(arg('wait', 120)) * 1000 }).catch(() => {}); // --wait: seconds, for a slow line
         await page.waitForTimeout(1500);
         const canvas = await page.evaluate(() => {
           const c = document.querySelector('#set-stage canvas, #stage canvas');
