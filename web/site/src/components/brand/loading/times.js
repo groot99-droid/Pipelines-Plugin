@@ -4,7 +4,7 @@
 export const COVER = {
   /** It stays at least this long after it is first drawn, so that one whole change is seen. Not with reduced motion. */
   least: 1800,
-  /** It is gone by then, whatever happens. */
+  /** It is gone by then, whatever happens. Counted from the click that led to the page. */
   most: 6000,
   /** The fade it leaves with, inside "most". None with reduced motion. */
   fade: 300,

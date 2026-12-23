@@ -7,7 +7,8 @@
 // visible, and hints at its pictures. Cover.astro then puts the cover in the page. With scripts off nothing is set.
 //
 // It leaves when the page has loaded and "least" is over (and the first change, if one is under way, has ended), and at
-// "most" in any case. While it is up:
+// "most" in any case. "most" counts from the click, not from when this page began to arrive; on a line so slow that
+// less than "least" would be left of it, the cover does not come at all. While it is up:
 //   - the wheel, a finger and the keys do not scroll the page, and Tab does nothing, so the keyboard does not land on
 //     something that cannot be seen. The page itself is not touched: its scrollbar, scroll place and focus are its own,
 //     so nothing moves when the cover goes;
@@ -46,13 +47,14 @@ html[data-cover=leaving] #loading-cover{opacity:0;pointer-events:none;transition
     else delete page.dataset.quiet;
   };
 
-  function raise() {
-    const born = shown = performance.now();
+  // "from" is when the wait began: 0 is the click that led to this page.
+  function raise(from) {
+    shown = performance.now();
     let going = false;
     page.dataset.cover = 'up';
     quiet(true);
     const hold = (e) => {
-      if (performance.now() - born > T.most || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (performance.now() - from > T.most || e.ctrlKey || e.altKey || e.metaKey) return;
       if (e.type === 'wheel' || /^(Tab| |Page|Home|End|Arrow)/.test(e.key)) e.preventDefault();
     };
     const how = { capture: true, passive: false };
@@ -76,7 +78,7 @@ html[data-cover=leaving] #loading-cover{opacity:0;pointer-events:none;transition
         });
       }, calm.matches ? 0 : T.fade);
     };
-    setTimeout(leave, T.most - T.fade);
+    setTimeout(leave, from + T.most - T.fade - performance.now());
     const ready = () => {
       const logo = document.querySelector('#loading-cover [data-morph-logo]');
       const m = logo && logo.__morph;
@@ -94,18 +96,21 @@ html[data-cover=leaving] #loading-cover{opacity:0;pointer-events:none;transition
     source.after(document.importNode(source.content, true));
     shown = performance.now();
     const cover = document.getElementById('loading-cover');
+    // A picture that will not come leaves clear paper, not a broken frame.
+    cover.addEventListener('error', (e) => { e.target.style.visibility = 'hidden'; }, true);
     const word = cover.querySelector('[role=status]');
     setTimeout(() => { word.textContent = word.dataset.say; }, 50);
     return cover.querySelector('[data-morph-logo]');
   }
 
-  window.__cover = { place, play: () => (page.dataset.cover ? null : (raise(), place())) };
+  window.__cover = { place, play: () => (page.dataset.cover ? null : (raise(performance.now()), place())) };
 
   // A browser that stores nothing would show it on every page, so there it shows on none.
   let seen = true;
   try { seen = sessionStorage.getItem(SEEN) === 'yes'; sessionStorage.setItem(SEEN, 'yes'); } catch { /* see above */ }
-  if (asked === 'show' || (!seen && asked !== 'off')) {
-    raise();
+  const late = performance.now() > T.most - T.least;
+  if (asked === 'show' || (!seen && !late && asked !== 'off')) {
+    raise(asked === 'show' ? performance.now() : 0);
     for (const p of pictures) {
       const hint = document.createElement('link');
       Object.assign(hint, { rel: 'preload', as: 'image', imageSizes: sizes, imageSrcset: p.srcset, fetchPriority: 'high' });

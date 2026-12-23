@@ -86,19 +86,20 @@ test('loading screen: the rules alone take it away in the end', { skip }, () => 
 });
 
 // The switch itself, run against a stand-in for the page.
-function open({ search = '', stored = {}, refuses = false } = {}) {
+function open({ search = '', stored = {}, refuses = false, now = 100 } = {}) {
   const dataset = {};
   const storage = refuses
     ? { getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); } }
     : { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = v; } };
   const hints = [];
+  const waits = [];
   const window = {};
   runInNewContext(scriptOf(read('index.html')), {
-    window, URLSearchParams, performance, sessionStorage: storage, location: { search },
+    window, URLSearchParams, performance: { now: () => now }, sessionStorage: storage, location: { search },
     document: { documentElement: { dataset }, readyState: 'loading', createElement: () => ({}), head: { append: (l) => hints.push(l) } },
-    matchMedia: () => ({ matches: false }), addEventListener() {}, setTimeout() {},
+    matchMedia: () => ({ matches: false }), addEventListener() {}, setTimeout: (_, ms) => waits.push(ms),
   });
-  return { up: dataset.cover === 'up', quiet: dataset.quiet, hints, stored };
+  return { up: dataset.cover === 'up', quiet: dataset.quiet, hints, stored, waits };
 }
 
 test('loading screen: the first page of a visit shows it, the next ones do not', { skip }, () => {
@@ -115,6 +116,12 @@ test('loading screen: the first page of a visit shows it, the next ones do not',
   assert.ok(!open({ search: '?loading=off' }).up);
   assert.ok(!open({ refuses: true }).up, 'a browser that stores nothing would see it on every page');
   assert.ok(open({ refuses: true, search: '?loading=show' }).up);
+});
+
+test('loading screen: it is gone in time counted from the click, however late the page begins to arrive', { skip }, () => {
+  assert.deepEqual(open({ now: 500 }).waits, [COVER.most - COVER.fade - 500]);
+  assert.ok(open({ now: COVER.most - COVER.least - 1 }).up);
+  assert.ok(!open({ now: COVER.most - COVER.least + 1 }).up, 'too late for one whole change: no cover');
 });
 
 test('loading screen: the hint names the same files as the picture, so none is fetched twice', { skip }, () => {
