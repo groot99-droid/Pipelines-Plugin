@@ -21,6 +21,8 @@ const rules = [
 ];
 ---
 <Base title="Print preflight" description={line} section="Tools" scene="04/02" sig="sig-tools" current="tools">
+  {/* With scripts off a submit would put the fields in the address, so the form is not shown. */}
+  <noscript slot="head"><style>#pf-form { display: none; }</style></noscript>
   <div class="pagehead sig-tools">
     <p class="lbl" style="padding-bottom: var(--s-3)"><a href="/tools/">Tools</a> / <a href="/tools/graphic-design/">Graphic design</a> / Runs in your browser</p>
     <h1 class="display t-title"><span style="display:block">Print preflight</span></h1>

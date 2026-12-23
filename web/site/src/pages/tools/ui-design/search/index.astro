@@ -102,8 +102,9 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
         </ul>
       </fieldset>
 
-      <fieldset class="ts-rows">
-        <legend class="lbl">Rows to show</legend>
+      {/* A named group, not a fieldset: WebKit puts a fieldset's legend on a line of its own. */}
+      <div class="ts-rows" role="radiogroup" aria-labelledby="ts-rows-l">
+        <span class="ts-rows__l lbl" id="ts-rows-l">Rows to show</span>
         {[3, 10, 20].map((n) => (
           <span>
             <input class="vh" type="radio" name="n" id={`ts-n-${n}`} value={n} checked={n === 10} />
@@ -111,7 +112,7 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
           </span>
         ))}
         <span class="ts-rows__note">The command-line tool shows 3 unless asked for more.</span>
-      </fieldset>
+      </div>
     </form>
 
     <p id="ts-old" class="ts-old" hidden>

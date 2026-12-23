@@ -35,6 +35,8 @@
   background: var(--bg-2); font-family: var(--mono); font-stretch: var(--w-mono); font-size: var(--t-small); line-height: 1.55;
   white-space: pre;
 }
+/* The browser's own rule for code is another typeface (Courier in Safari). */
+.t-code code { font: inherit; font-stretch: inherit; }
 .t-code + .t-code { border-top: 0; }
 .t-code:focus-visible { outline-offset: -3px; }
 
@@ -60,7 +62,7 @@
 .t-form::before { content: ''; width: 0.8em; height: 0.8em; border: 2px solid var(--fg); flex: none; }
 .t-form--browser::before { background: var(--tape); }
 .t-form--docs::before { border-style: dashed; }
-.tsheet__live { display: block; margin-top: 6px; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
+.tsheet__live { display: block; padding-block: 6px; margin-bottom: -6px; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
 
 .doorway--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
@@ -174,6 +176,7 @@
 .b-card__meta { font-size: var(--t-micro); line-height: 1.45; color: var(--bone-2); padding-top: 4px; }
 .b-card__meta strong { color: var(--bone); font-weight: 600; }
 .b-pager { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; justify-content: space-between; padding-top: var(--s-4); }
+.b-pager[hidden] { display: none; }
 .b-sheet .t-btn { background: var(--set); color: var(--bone); border-color: var(--bone); }
 .b-sheet .t-btn:hover:not(:disabled) { background: var(--bone); color: var(--set); }
 .b-sheet .t-btn:disabled { opacity: 0.45; cursor: default; }
@@ -190,7 +193,7 @@
 .c-sheet td, .c-sheet th { vertical-align: top; }
 .c-sheet tbody th { width: 30%; }
 .c-toc { display: flex; flex-wrap: wrap; gap: 6px 1.5rem; }
-.c-toc a { text-transform: uppercase; letter-spacing: 0.07em; font-size: var(--t-small); }
+.c-toc a { padding-block: 5px; text-transform: uppercase; letter-spacing: 0.07em; font-size: var(--t-small); }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 900px) {
@@ -200,7 +203,7 @@
   .t-stages li:nth-child(4) { border-left: 0; }
   .t-stages li:nth-child(n + 4) { border-top: var(--hair-w) solid var(--line); }
   .t-fields > fieldset, .t-fields > .t-field { grid-column: span 6; }
-  .t-fields > .t-wide { grid-column: span 12; }
+  .t-fields > .t-wide, .t-fields > :nth-last-child(2) { grid-column: span 12; } /* the last field before it has no pair */
   .t-fields > :nth-child(odd) { border-left: 0; }
   .t-fields > .t-wide { border-left: 0; }
   .b-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -238,3 +241,12 @@
 .pagehead h1.t-title { font-size: clamp(2.5rem, 8.4vw, 8.5rem); overflow: visible; overflow-wrap: anywhere; }
 .pagehead h1.t-title > span { text-wrap: balance; }
 @media (max-width: 720px) { .t-stack caption { display: block; } }
+
+/* Fingers: the main controls are 44 px high. */
+@media (max-width: 900px), (pointer: coarse) {
+  .t-in, .t-sel, .t-btn, .t-go, .t-radios label { min-height: 44px; }
+  .t-drop input[type='file'] { padding-block: 6px; }
+  .t-drop ::file-selector-button { min-height: 44px; padding-inline: 1em; }
+  .c-toc { gap: 0 1.5rem; }
+  .c-toc a { display: inline-block; padding-block: 13px; }
+}

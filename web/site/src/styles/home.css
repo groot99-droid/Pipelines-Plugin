@@ -103,7 +103,7 @@
   .os-low > * { grid-column: 1 !important; }
   .os-slug { align-items: center; flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .os-sub { font-size: clamp(1.35rem, 6.4vw, 2.2rem); }
-  .os-next { justify-self: center; }
+  .os-next { justify-self: center; padding: 14px 16px 13px; }
   .os-intro > * { grid-column: 1 / -1 !important; }
   .os-intro { gap: var(--s-3); padding-top: var(--s-6); }
   .os-shot { min-height: 0; row-gap: var(--s-3); padding-block: var(--s-4); }
@@ -140,12 +140,18 @@
 /* While a caption shows, the headline stays for readers that do not see the picture. */
 .os-stage[data-at]:not([data-at='open']) .os-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .os-back { font: inherit; font-size: var(--t-micro); letter-spacing: 0.1em; text-transform: uppercase; background: var(--bone); color: var(--set); border: 0; padding: 4px 8px 3px; cursor: pointer; }
+.os-back { min-height: 24px; }
 .os-back[hidden] { display: none; }
 .os-back:hover { background: var(--sig-lot); }
 .os-back:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
 .os-meter { position: fixed; right: 8px; top: 8px; z-index: 20; max-width: 34rem; padding: 8px 10px; background: var(--set); color: var(--bone); border: 1px solid var(--hair-set); font-size: var(--t-micro); line-height: 1.5; pointer-events: none; }
 .os-meter p { margin: 0; overflow-wrap: anywhere; }
 .os-meter b { font-weight: 600; color: var(--bone-2); }
+
+@media (pointer: coarse) {
+  .os-mark__skip { min-width: 44px; height: 44px; }
+  .os-back { min-height: 44px; padding-inline: 12px; }
+}
 
 /* ---------- Lab strip: only on mock-up pages ---------- */
 .lab { display: flex; flex-wrap: wrap; gap: 6px 1.5rem; align-items: baseline; padding: 10px var(--margin); margin-top: var(--s-7); border-top: var(--hair-w) dashed var(--line); font-size: var(--t-small); }

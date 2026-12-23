@@ -64,6 +64,13 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
   font-variant-numeric: tabular-nums;
 }
 
+/* Firefox lines the cells of a row up on their first line but leaves that shift out of
+   the row's height, so a label of two lines ends on the rule. Give the shift back. */
+@supports (-moz-appearance: none) {
+  .sheet tbody tr:has(.sheet__num) > :not(.sheet__num) { padding-bottom: 14px; }
+  .sheet tbody tr:has(.t-code) > th { padding-bottom: 17px; }
+}
+
 /* ---------- Section rows: the body of the call sheet ---------- */
 .rows { border-top: var(--rule-w) solid var(--line); border-bottom: var(--rule-w) solid var(--line); }
 .rows__head, .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -223,7 +230,7 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
   .foot__row > :first-child { border-top: 0; }
 }
 @media (max-width: 620px) {
-  .slate__board { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1.5fr); }
+  .slate__board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1.45fr); }
   .slate__cell { padding: 6px 8px 7px; }
   .slate__cell:first-child { padding-left: var(--margin); }
   .doors ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -244,4 +251,14 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .doors a::after, .door__leaf, .door__knob { transition: none; }
+}
+
+/* ---------- Room for a finger ----------
+   Padding on an inline link makes the target taller and moves nothing. */
+.foot a { padding-block: 5px; }
+.lbl a, .sheet td a.t-link { padding-block: 6px; }
+@media (max-width: 900px), (pointer: coarse) {
+  .doors a { padding-top: 15px; padding-bottom: 15px; }
+  .foot ul { gap: 0 1.25rem; }
+  .foot a { display: inline-block; padding-block: 13px; }
 }

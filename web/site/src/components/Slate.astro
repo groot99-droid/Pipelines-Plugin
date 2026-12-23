@@ -13,7 +13,7 @@ const { section, scene, sig = 'sig-none', over = false, current = '' } = Astro.p
 <header class:list={['slate', sig, { 'slate--over': over }]}>
   <div class="slate__sticks" aria-hidden="true"></div>
   <div class="slate__board">
-    <a class="slate__cell" href="/" aria-label={`${SITE.title}, home`}>
+    <a class="slate__cell" href="/" aria-label={`Prod. ${SITE.title}, home`}>
       <span class="lbl" aria-hidden="true">Prod.</span>
       <span class="slate__val">{SITE.title}</span>
     </a>
