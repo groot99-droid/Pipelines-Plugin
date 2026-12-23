@@ -5,7 +5,8 @@
 // For every query below, the Python tool (plugins/ui-design/catalog/scripts/core.py, called
 // through ui_design_parity_helper.py) and the JavaScript port (web/site/src/tools/ui-design)
 // are run on the same input. They must return the same rows in the same order, the same count,
-// the same decision to abstain and the same reason, and scores equal to six decimal places.
+// the same decision to abstain and the same reason, the same near words offered when nothing
+// is found, and scores equal to six decimal places.
 //
 // Queries: the tool's own 68 domain and stack cases (relevance-cases.json), then a generated
 // set (single words, phrases, misspellings, empty and nonsense text, accents, non-Latin
@@ -220,6 +221,7 @@ function differences(op, py) {
   same('abstained', py.abstained, js.abstained);
   same('reason', py.reason, js.reason);
   same('redirect', py.redirect ?? null, js.redirect ?? null);
+  same('suggestions', py.suggestions ?? [], js.suggestions ?? []);
   if (py.reason !== 'empty-data') {
     same('search query', py.search_query, js.searchQuery);
     same('rewrites', py.rewrites, js.rewrites);

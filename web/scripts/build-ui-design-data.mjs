@@ -152,7 +152,8 @@ function emit(name, payload, sourceRel, table) {
   return { source: sourceRel, sha256: table.sha256, sourceBytes: table.bytes, rows: table.rows.length, json: name, jsonBytes: raw, gzipBytes: gz };
 }
 
-// Font licences, by family name.
+// Font licences, by family name. The licence file uses short codes; the page shows the usual names.
+const LICENCE_NAMES = { OFL: 'OFL', APACHE2: 'Apache-2.0', UFL: 'UFL' };
 const licSrc = readSource('google-font-licenses.json');
 const licences = new Map(JSON.parse(licSrc.text).families.map((f) => [f.name, f.license]));
 
@@ -163,9 +164,10 @@ for (const key of DOMAIN_KEYS) {
   const extra = {};
   if (key === 'google-fonts') {
     const fam = table.header.indexOf('Family');
-    extra.Licence = (r) => {
-      const l = licences.get(r[fam]);
-      if (!l) fail(`no licence on record for a font family in row order ${table.rows.indexOf(r) + 1}`);
+    extra.Licence = (r, n) => {
+      const code = licences.get(r[fam]);
+      const l = LICENCE_NAMES[code];
+      if (!l) fail(`no known licence on record for the font family in row ${n + 1}`);
       manifest.fontLicences[l] = (manifest.fontLicences[l] || 0) + 1;
       return l;
     };
@@ -203,7 +205,8 @@ outputs.set('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 if (checkOnly) {
   const stale = [...outputs].filter(([name, text]) => {
     const f = join(OUT, name);
-    return !existsSync(f) || readFileSync(f, 'utf8') !== text;
+    // A checkout may have turned line endings into CRLF; that is not a difference in the data.
+    return !existsSync(f) || readFileSync(f, 'utf8').replace(/\r\n/g, '\n') !== text;
   }).map(([name]) => name);
   if (stale.length) fail(`out of date, run the script again: ${stale.join(', ')}`);
   console.log(`ui-design data is up to date (${outputs.size} files)`);

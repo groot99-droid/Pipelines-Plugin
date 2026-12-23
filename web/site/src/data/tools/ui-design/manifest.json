@@ -35,8 +35,8 @@
       "sourceBytes": 747241,
       "rows": 1934,
       "json": "google-fonts.json",
-      "jsonBytes": 654197,
-      "gzipBytes": 52004
+      "jsonBytes": 654302,
+      "gzipBytes": 52013
     },
     "icons": {
       "source": "icons.csv",
@@ -313,7 +313,7 @@
   },
   "fontLicences": {
     "OFL": 1894,
-    "APACHE2": 35,
+    "Apache-2.0": 35,
     "UFL": 5
   },
   "markedCells": [
@@ -346,8 +346,8 @@
   "totals": {
     "domains": 12,
     "domainRows": 2856,
-    "domainJsonBytes": 1121751,
-    "domainGzipBytes": 183737,
+    "domainJsonBytes": 1121856,
+    "domainGzipBytes": 183746,
     "stacks": 22,
     "stackRows": 1275,
     "stackJsonBytes": 512858,

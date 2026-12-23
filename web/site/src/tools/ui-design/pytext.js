@@ -109,3 +109,16 @@ export function cmpTuple(a, b) {
   }
   return a.length === b.length ? 0 : a.length < b.length ? -1 : 1;
 }
+
+/** Order two strings as Python does: by code point, not by UTF-16 unit. */
+export function cpCompare(a, b) {
+  if (a === b) return 0;
+  const x = Array.from(a);
+  const y = Array.from(b);
+  const n = Math.min(x.length, y.length);
+  for (let i = 0; i < n; i++) {
+    const d = x[i].codePointAt(0) - y[i].codePointAt(0);
+    if (d) return d < 0 ? -1 : 1;
+  }
+  return x.length < y.length ? -1 : x.length > y.length ? 1 : 0;
+}

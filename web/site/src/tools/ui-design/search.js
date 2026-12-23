@@ -3,15 +3,16 @@
 // Pure functions: no DOM, no network, no clock. The same file runs in Node for the
 // parity test and in the browser.
 //
-// Out of scope here, as in the brief: the automatic choice of a domain, the
-// design-system generator and the "did you mean" suggestions.
+// Out of scope here, as in the brief: the automatic choice of a domain and the
+// design-system generator.
 import {
   DOMAINS, MAX_RESULTS, STACKS, STACK_COLS, STACK_CURRENT_VERSIONS, LEGACY_ONLY_STACKS, STACK_QUERY_NAMES,
   SEARCH_THRESHOLDS, STACK_THRESHOLD, NO_THRESHOLD, STYLE_IDENTITY_FIELDS, LANDING_IDENTITY_FIELDS,
   DOMAIN_QUERY_REWRITES, DOMAIN_KEYWORDS,
 } from './config.js';
 import { BM25, normalize, tokenize } from './bm25.js';
-import { W, S, B, D, casefold, cmpTuple, cpLen, hasPySpace, pyInt, pyLower, pyStrip, reEscape } from './pytext.js';
+import { W, S, B, D, casefold, cmpTuple, cpCompare, cpLen, hasPySpace, pyInt, pyLower, pyStrip, reEscape } from './pytext.js';
+import { ratio, ratioCeiling } from './difflib.js';
 
 const text = (v) => (v === null || v === undefined || v === false || v === '' || v === 0 ? '' : String(v));
 
@@ -100,11 +101,83 @@ function searchDetailed(table, searchCols, query, maxResults, threshold, routing
   for (const [, score] of ranked) if (score > 0) matched++;
   return {
     results,
+    index,
     diag: {
       searchQuery, rewrites, topScore, runnerUpScore, coverage, abstained, matched,
       reason: abstained ? 'low-confidence' : 'matched',
     },
   };
+}
+
+// ---- near words, offered when a search finds nothing ----
+const SUGGEST_AT = 0.72;
+
+function passesThreshold(index, query, t) {
+  const ranked = index.score(query);
+  const topScore = ranked.length ? ranked[0][1] : 0.0;
+  const runnerUpScore = ranked.length > 1 ? ranked[1][1] : 0.0;
+  return topScore > t.minScore && queryCoverage(index, query) >= t.minCoverage
+    && (t.minMargin <= 0 || topScore - runnerUpScore >= t.minMargin);
+}
+
+/** How alike a word is to the nearest of the query's words. */
+function nearest(queryChars, target) {
+  let best = -1;
+  for (const source of queryChars) {
+    if (ratioCeiling(source.length, target.length) <= best) continue;
+    const r = ratio(source, target);
+    if (r > best) best = r;
+  }
+  return best;
+}
+
+/** Words of the list that are close to a query word and would themselves find something (_suggest_terms). */
+function suggestTerms(index, query, threshold, limit = 6) {
+  if (!index) return [];
+  const queryTokens = new Set(tokenize(query));
+  if (!queryTokens.size) return [];
+  const queryChars = [...queryTokens].map((t) => Array.from(t));
+  const candidates = [];
+  for (const term of index.idf.keys()) {
+    if (queryTokens.has(term)) continue;
+    const chars = Array.from(term);
+    if (!queryChars.some((q) => ratioCeiling(q.length, chars.length) >= SUGGEST_AT)) continue;
+    const similarity = nearest(queryChars, chars);
+    if (similarity >= SUGGEST_AT && (!threshold || passesThreshold(index, term, threshold))) {
+      candidates.push([similarity, index.docFreqs.get(term) || 0, term]);
+    }
+  }
+  candidates.sort((x, y) => y[0] - x[0] || y[1] - x[1] || cpCompare(x[2], y[2]));
+  return candidates.slice(0, limit).map((c) => c[2]);
+}
+
+/** Whole names close to the query, so that a second try can be an exact one (_suggest_identities). */
+function suggestIdentities(table, query, fields, limit = 6) {
+  const queryTokens = new Set(tokenize(query));
+  if (!queryTokens.size) return [];
+  const queryChars = [...queryTokens].map((t) => Array.from(t));
+  const asked = casefold(pyStrip(String(query)));
+  const seen = new Set();
+  const candidates = [];
+  for (let id = 0; id < table.rows.length; id++) {
+    for (const identity of rowIdentities(table, id, fields)) {
+      const identityTokens = new Set(tokenize(identity));
+      if (!identityTokens.size) continue;
+      let similarity = -1;
+      for (const target of identityTokens) {
+        const r = nearest(queryChars, Array.from(target));
+        if (r > similarity) similarity = r;
+      }
+      if (similarity >= SUGGEST_AT && casefold(identity) !== asked) {
+        const key = `${similarity}\u001f${identityTokens.size}\u001f${identity}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        candidates.push([similarity, identityTokens.size, identity]);
+      }
+    }
+  }
+  candidates.sort((x, y) => y[0] - x[0] || x[1] - y[1] || cpCompare(x[2], y[2]));
+  return candidates.slice(0, limit).map((c) => c[2]);
 }
 
 // ---- identities: a style or a landing pattern asked for by its own name ----
@@ -187,6 +260,7 @@ function exactAnswer(key, value, query, id, reason) {
   return {
     [key]: value, query, count: 1, results: [{ id, score: null }], abstained: false, reason,
     searchQuery: query, rewrites: [], topScore: 0.0, runnerUpScore: 0.0, coverage: 1.0, matched: 1, redirect: null,
+    suggestions: [],
   };
 }
 
@@ -206,6 +280,7 @@ function answer(key, value, query, found, extra = {}) {
     coverage: d.coverage ?? 0.0,
     matched: d.matched ?? 0,
     redirect: null,
+    suggestions: [],
     ...extra,
   };
 }
@@ -231,16 +306,19 @@ export function searchDomain(table, query, domain, maxResults = MAX_RESULTS) {
   }
 
   let out;
+  let index = null;
   if (exact !== null) {
     out = exactAnswer('domain', domain, query, exact, 'exact-identity');
   } else if (redirect !== null) {
     out = answer('domain', domain, query, { results: [], diag: { abstained: true, reason: 'cross-domain-redirect' } }, { redirect });
   } else {
     const activeOnly = domain === 'style' ? (id) => table.cell(id, 'Status') === 'active' : null;
-    out = answer('domain', domain, query, searchDetailed(
+    const found = searchDetailed(
       table, cfg.searchCols, query, maxResults, SEARCH_THRESHOLDS[domain], domain,
       activeOnly, domain === 'style' ? 'active-only' : '',
-    ));
+    );
+    index = found.index || null;
+    out = answer('domain', domain, query, found);
   }
 
   if (domain === 'icons' && containsPhrase(normalize(pyLower(query)), 'lucide')) {
@@ -248,6 +326,11 @@ export function searchDomain(table, query, domain, maxResults = MAX_RESULTS) {
     out.count = 0;
     out.abstained = true;
     out.reason = 'unsupported-library';
+  }
+  if (!out.count) {
+    out.suggestions = domain === 'landing'
+      ? suggestIdentities(table, query, LANDING_IDENTITY_FIELDS)
+      : suggestTerms(index, query, SEARCH_THRESHOLDS[domain]);
   }
   return out;
 }
@@ -374,10 +457,8 @@ export function searchStack(table, query, stack, maxResults = MAX_RESULTS) {
   let exact = legacySuccessorGuidance(table, query, stack, rowFilter);
   if (exact === null) exact = exactStackIdentifier(table, query, rowFilter);
   if (exact !== null) return { ...exactAnswer('stack', stack, query, exact, 'exact-identifier'), domain: 'stack' };
-  return {
-    ...answer('stack', stack, query, searchDetailed(
-      table, STACK_COLS.searchCols, query, maxResults, threshold, null, rowFilter, variant,
-    )),
-    domain: 'stack',
-  };
+  const found = searchDetailed(table, STACK_COLS.searchCols, query, maxResults, threshold, null, rowFilter, variant);
+  const out = { ...answer('stack', stack, query, found), domain: 'stack' };
+  if (!out.count) out.suggestions = suggestTerms(found.index || null, query, threshold);
+  return out;
 }
