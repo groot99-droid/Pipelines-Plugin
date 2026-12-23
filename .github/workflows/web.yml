@@ -31,7 +31,7 @@ jobs:
           node web/scripts/build-ui-design-data.mjs --check
           node web/scripts/build-brush-data.mjs --check
       - name: Script tests
-        run: node --test web/scripts/tests/
+        run: node --test "web/scripts/tests/*.test.mjs"
       - name: Build
         env:
           PUBLIC_MEDIA_BASE: https://groot99-droid.github.io/hub-media
