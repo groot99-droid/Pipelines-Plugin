@@ -230,7 +230,7 @@ a.slate__cell:focus-visible { outline-offset: -4px; }
   .foot__row > :first-child { border-top: 0; }
 }
 @media (max-width: 620px) {
-  .slate__board { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1.5fr); }
+  .slate__board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1.45fr); }
   .slate__cell { padding: 6px 8px 7px; }
   .slate__cell:first-child { padding-left: var(--margin); }
   .doors ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
