@@ -7,3 +7,8 @@ for (const path of Object.keys(files).sort()) {
   (byKey[key] ??= { key })[size] = files[path];
 }
 export const LOGOS = Object.values(byKey);
+
+// The studio's name, a picture of its own that never changes. layout.json says where it goes under the mark.
+const name = import.meta.glob('../../../assets/brand/logos/name-line-*.webp', { eager: true, query: '?url', import: 'default' });
+export const NAME = {};
+for (const path of Object.keys(name)) NAME[path.match(/-(\d+)\.webp$/)[1]] = name[path];
