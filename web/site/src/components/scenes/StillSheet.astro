@@ -1,6 +1,7 @@
 ---
 // Every still of a set or a scene on one contact sheet. Each frame is a plain
 // link to the large file, so it works with scripts off.
+import LatePicture from './LatePicture.astro';
 import { pick, srcset } from './data';
 import type { Picture } from './data';
 interface Props {
@@ -31,15 +32,13 @@ const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still
         <li class="contact__frame">
           <a href={large.src} data-w={large.w} data-h={large.h} data-cap={`${no} / ${label(p, i)}`}>
             <div class="frame">
-              <img
+              <LatePicture
                 src={small.src}
                 srcset={srcset(p, 960)}
                 sizes="(max-width: 620px) 50vw, (max-width: 900px) 33vw, 25vw"
                 width={small.w}
                 height={small.h}
                 alt={`${subject}: ${label(p, i)}.`}
-                loading="lazy"
-                decoding="async"
               />
             </div>
             <div class="contact__edge"><b>{no}</b>{' '}<span>{label(p, i)}</span><span class="vh">, opens the large still</span></div>
