@@ -9,11 +9,21 @@
 //   { id: 'door-north', label: 'North door', position: [0, 12.6, 1.65], lookAt: [0, 19, 1.6] }
 //   { id: 'entrance',   label: 'Entrance',   position: [4.6, 10, 1.65], yaw: -1.5708, pitch: 0 }
 //   { position: [2, 11, 1.65] }                      // waypoint
+//
+// A room is not a corridor, so a route may also be a small map: give "links", a
+// list of pairs of names, and a move takes the shortest way along them. Waypoints
+// then need a "name" to be linked by:
+//
+//   stops: [{ id: 'bar', ... }, { name: 'aisle', position: [...] }, { id: 'hearth', ... }]
+//   links: [['bar', 'aisle'], ['aisle', 'hearth']]
 import * as THREE from 'three';
 import { toThree } from './loadSet.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const EASES = {
+  cubic: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  gentle: (t) => t * t * (3 - 2 * t), // the same slow start and end, with a lower top speed
+};
 const smooth = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 /** Stops made from a sidecar's camera positions. */
@@ -40,17 +50,65 @@ function orientation(node, position) {
 /**
  * @param {THREE.PerspectiveCamera} camera
  * @param {Array<object>} route
- * @param {{ reducedMotion?: boolean, loop?: boolean, speed?: number, onStop?: Function, onMove?: Function }} [options]
+ * @param {{ reducedMotion?: boolean, loop?: boolean, speed?: number, links?: Array<[string, string]>,
+ *   seconds?: [number, number], ease?: 'cubic' | 'gentle', onStop?: Function, onMove?: Function }} [options]
  *   loop: the route closes on itself, so the last stop is next to the first
+ *   links: the route is a map (see above); a move takes the shortest way along the links
+ *   seconds: the shortest and the longest a move may take; default 1.4 and 7
  */
 export function createRail(camera, route, options = {}) {
   const speed = options.speed || 2.4; // metres a second at the middle of a move
+  const [minSeconds, maxSeconds] = options.seconds || [1.4, 7];
+  const ease = EASES[options.ease] || EASES.cubic;
   let reduced = !!options.reducedMotion;
   const loop = !!options.loop;
   const nodes = route.map((n) => {
     const position = toThree(n.position);
     return { ...n, at: position, facing: n.id ? orientation(n, position) : null };
   });
+  // The map, when the route has one: for every node, its neighbours and the distance to each.
+  const graph = options.links ? nodes.map(() => []) : null;
+  if (graph) {
+    const byName = new Map(nodes.map((n, i) => [n.id || n.name, i]));
+    for (const [a, b] of options.links) {
+      const i = byName.get(a), j = byName.get(b);
+      if (i === undefined || j === undefined) throw new Error(`A link names a node the route does not have: ${a}, ${b}`);
+      const d = nodes[i].at.distanceTo(nodes[j].at);
+      graph[i].push([j, d]);
+      graph[j].push([i, d]);
+    }
+  }
+  /** The shortest way along the links: the nodes after "from", ending at "to", and its length. */
+  function shortest(from, to) {
+    const dist = nodes.map(() => Infinity);
+    const back = nodes.map(() => -1);
+    const open = new Set(nodes.keys());
+    dist[from] = 0;
+    while (open.size) {
+      let k = -1;
+      for (const i of open) if (k < 0 || dist[i] < dist[k]) k = i;
+      if (k === to || dist[k] === Infinity) break;
+      open.delete(k);
+      for (const [j, d] of graph[k]) if (dist[k] + d < dist[j]) { dist[j] = dist[k] + d; back[j] = k; }
+    }
+    const path = [];
+    for (let k = to; k !== from && k >= 0; k = back[k]) path.unshift(k);
+    return { path, length: dist[to] };
+  }
+  /** The curve a move follows, from a point through the nodes of a path. Null when there is nowhere to go. */
+  function curveThrough(start, path) {
+    const points = [start.clone(), ...path.map((k) => nodes[k].at)];
+    const kept = [0];
+    for (let i = 1; i < points.length; i++) if (points[i].distanceToSquared(points[kept[kept.length - 1]]) > 1e-6) kept.push(i);
+    if (kept.length < 2) return null;
+    const curve = new THREE.CatmullRomCurve3(kept.map((i) => points[i]), false, 'centripetal');
+    curve.arcLengthDivisions = 400;
+    const length = curve.getLength();
+    const lengths = curve.getLengths();
+    // How far along the curve each kept point lies, 0 to 1, and which node it is (-1: the start point).
+    const marks = kept.map((i, n) => ({ node: i === 0 ? -1 : path[i - 1], at: lengths[Math.round((n / (kept.length - 1)) * (lengths.length - 1))] / length }));
+    return { curve, length, marks, duration: Math.min(maxSeconds, Math.max(minSeconds, (length / speed) * 1.5)), travel: kept.length > 2 || length > 6 };
+  }
   const baseFov = camera.fov;
   const stops = nodes.map((n, index) => ({ n, index })).filter((e) => e.n.id).map((e, order) => ({ ...e, order }));
   if (!stops.length) throw new Error('A rail needs at least one stop.');
@@ -86,6 +144,7 @@ export function createRail(camera, route, options = {}) {
       return true;
     }
     if (!move && target === current) { place(target); options.onStop?.(describe(target)); return true; }
+    if (graph) return goByMap(target);
     // The path: from where the camera is now, through every node between, to the target.
     // On a looped route the shorter way round is taken.
     const N = nodes.length;
@@ -100,7 +159,7 @@ export function createRail(camera, route, options = {}) {
     if (clean.length < 2) { place(target); arrived(target); return true; }
     const curve = new THREE.CatmullRomCurve3(clean, false, 'centripetal');
     const length = curve.getLength();
-    const duration = Math.min(7, Math.max(1.4, (length / speed) * 1.5));
+    const duration = Math.min(maxSeconds, Math.max(minSeconds, (length / speed) * 1.5));
     const startQ = camera.quaternion.clone();
     const startFov = camera.fov;
     const travel = clean.length > 2 || length > 6; // long enough to look where we are going
@@ -117,6 +176,56 @@ export function createRail(camera, route, options = {}) {
     };
     options.onMove?.(describe(target));
     return true;
+  }
+
+  /** A move on a map. In the middle of a move the camera first makes for one of the two nodes it is between. */
+  function goByMap(target) {
+    let path;
+    if (!move) path = shortest(current.index, target.index).path;
+    else {
+      const u = ease(move.t);
+      const marks = move.marks;
+      let i = 0;
+      while (i < marks.length - 2 && marks[i + 1].at < u) i++;
+      let best = null;
+      for (const m of [marks[i], marks[i + 1]]) {
+        if (m.node < 0) continue;
+        const rest = shortest(m.node, target.index);
+        const cost = camera.position.distanceTo(nodes[m.node].at) + rest.length;
+        if (!best || cost < best.cost) best = { cost, path: [m.node, ...rest.path] };
+      }
+      path = best.path;
+    }
+    const made = curveThrough(camera.position, path);
+    if (!made) { place(target); arrived(target); return true; }
+    move = { t: 0, duration: made.duration, target, curve: made.curve, marks: made.marks, startQ: camera.quaternion.clone(), startFov: camera.fov, travel: made.travel };
+    options.onMove?.({ ...describe(target), seconds: made.duration });
+    return true;
+  }
+
+  /**
+   * The move between two stops at rest, without making it: points along it in the sidecar's
+   * axes, its length and how long it takes. For checking a route against the set.
+   */
+  function plan(fromId, toId, step = 0.02) {
+    const a = find(fromId), b = find(toId);
+    if (!a || !b || a === b) return null;
+    let path;
+    if (graph) path = shortest(a.index, b.index).path;
+    else {
+      const N = nodes.length;
+      let dir = b.index >= a.index ? 1 : -1;
+      if (loop) { const ahead = (b.index - a.index + N) % N; dir = ahead <= N - ahead ? 1 : -1; }
+      path = [];
+      for (let k = a.index; k !== b.index;) { k = (k + dir + N) % N; path.push(k); }
+    }
+    const made = curveThrough(a.n.at, path);
+    if (!made) return null;
+    const n = Math.max(2, Math.ceil(made.length / step));
+    const p = new THREE.Vector3();
+    const points = [];
+    for (let i = 0; i <= n; i++) { made.curve.getPointAt(i / n, p); points.push([p.x, -p.z, p.y]); }
+    return { from: a.n.id, to: b.n.id, via: path.map((k) => nodes[k].id || nodes[k].name || k), length: made.length, seconds: made.duration, points };
   }
 
   /** Advance the move. Returns true while the camera is travelling. */
@@ -144,6 +253,7 @@ export function createRail(camera, route, options = {}) {
   return {
     goTo,
     update,
+    plan,
     next: () => goTo((move ? move.target.order : current.order) + 1),
     previous: () => goTo((move ? move.target.order : current.order) - 1),
     get moving() { return !!move; },

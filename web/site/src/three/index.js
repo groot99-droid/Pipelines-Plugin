@@ -30,6 +30,9 @@ export { toThree, fromThree } from './loadSet.js';
  * @param {string} options.sidecarUrl
  * @param {Array<object>} [options.stops]      a route (see rail.js); default: the sidecar's camera positions
  * @param {boolean} [options.loop]           the route closes on itself: travel takes the shorter way round
+ * @param {Array<[string, string]>} [options.links]  the route is a map: a move takes the shortest way along these links
+ * @param {[number, number]} [options.seconds] the shortest and longest a move may take
+ * @param {'cubic' | 'gentle'} [options.ease]
  * @param {string | number} [options.start]    the first stop, by id or order
  * @param {boolean} [options.reducedMotion]    default: the visitor's own setting
  * @param {boolean} [options.continuous]       draw every frame, even when nothing moves (for measuring)
@@ -187,6 +190,9 @@ export function mount(element, options) {
     rail = createRail(camera, route, {
       reducedMotion: reduced(),
       loop: !!options.loop,
+      links: options.links,
+      seconds: options.seconds,
+      ease: options.ease,
       onStop: (s) => { if (labelEl) labelEl.textContent = s.label; element.dataset.setStop = s.id; emit('stop', s); },
       onMove: (s) => emit('move', s),
     });
@@ -215,6 +221,8 @@ export function mount(element, options) {
     ready,
     on,
     goTo: (id, o) => (rail ? rail.goTo(id, o) : false),
+    /** The move between two stops, as points: see rail.js. */
+    plan: (from, to, step) => (rail ? rail.plan(from, to, step) : null),
     next: () => rail?.next(),
     previous: () => rail?.previous(),
     /** Draw again on the next frame (after moving the camera by hand). */

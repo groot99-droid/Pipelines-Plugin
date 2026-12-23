@@ -85,6 +85,7 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   import { mount, fromThree } from '../../../three/index.js';
   import { createRenderer, loadSet, rendererName } from '../../../three/loadSet.js';
   import { createWalk } from '../../../three/walk.js';
+  import { buildCollider } from '../../../three/collider.js';
   import { routes } from '../../../three/stops/index.js';
 
   const q = new URLSearchParams(location.search);
@@ -184,6 +185,9 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       setUrl, sidecarUrl,
       stops: hand ? hand.stops : undefined,
       loop: hand ? hand.loop : false,
+      links: hand ? hand.links : undefined,
+      seconds: hand ? hand.seconds : undefined,
+      ease: hand ? hand.ease : undefined,
       start: view,
       continuous: true, // the read-out needs a frame every frame
       anisotropy: Math.max(1, Math.min(16, Number(q.get('aniso')) || 1)),
@@ -199,8 +203,17 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
 
     const nav = $('stops');
     let walk = null;
-    const lab = { handle, mode, walk: null, report: null, fromThree };
+    const lab = { handle, mode, walk: null, report: null, fromThree, THREE };
     window.__lab = lab;
+    /** For scripts: put the camera anywhere, in the sidecar's axes. */
+    lab.look = ({ position, lookAt, fov = 60 }) => {
+      const c = handle.camera;
+      c.position.set(position[0], position[2], -position[1]);
+      c.up.set(0, 1, 0);
+      c.lookAt(lookAt[0], lookAt[2], -lookAt[1]);
+      if (c.fov !== fov) { c.fov = fov; c.updateProjectionMatrix(); }
+      handle.invalidate();
+    };
 
     lab.ready = handle.ready.then((report) => {
       if (!report) return null;
@@ -248,6 +261,68 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
       const e = new THREE.Euler().setFromQuaternion(handle.camera.quaternion, 'YXZ');
       $('r-camera').textContent = `[${p.join(', ')}] yaw ${(-e.y).toFixed(3)} pitch ${e.x.toFixed(3)}`;
     }, 500);
+
+    // For scripts: rays against the whole set, in the sidecar's axes and in metres.
+    let solid = null;
+    const caster = new THREE.Raycaster();
+    caster.firstHitOnly = true;
+    const A = new THREE.Vector3();
+    const B = new THREE.Vector3();
+    /** Distance to the first surface from a point along a direction, or null when there is none within "far". */
+    lab.cast = (from, dir, far = 100) => {
+      if (!solid) solid = buildCollider(handle.set.solids);
+      A.set(from[0], from[2], -from[1]);
+      B.set(dir[0], dir[2], -dir[1]).normalize();
+      caster.set(A, B);
+      caster.near = 0;
+      caster.far = far;
+      const hit = caster.intersectObject(solid.meshes[0], false)[0];
+      return hit ? hit.distance : null;
+    };
+    /**
+     * Check every move between two stops against the set. At each point of a move (2 cm apart):
+     * nothing within "radius" of the eye, in 18 directions; and nothing taller than "knee" on the
+     * floor under the camera, at its centre and at four points "body" away from it.
+     */
+    lab.sweep = ({ radius = 0.3, body = 0.2, knee = 0.3, step = 0.02 } = {}) => {
+      const dirs = [];
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; dirs.push([Math.cos(a), Math.sin(a), 0], [Math.cos(a) * 0.7071, Math.sin(a) * 0.7071, 0.7071]); }
+      dirs.push([0, 0, 1], [0, 0, -1]);
+      const under = [[0, 0], [body, 0], [-body, 0], [0, body], [0, -body]];
+      const ids = handle.stops.map((s) => s.id);
+      const moves = [];
+      for (const a of ids) for (const b of ids) {
+        if (a === b) continue;
+        const p = handle.plan(a, b, step);
+        let clear = Infinity, clearAt = null, tallest = 0, tallestAt = null;
+        for (const pt of p.points) {
+          for (const d of dirs) { const hit = lab.cast(pt, d, 2); if (hit !== null && hit < clear) { clear = hit; clearAt = pt; } }
+          for (const [dx, dy] of under) {
+            const hit = lab.cast([pt[0] + dx, pt[1] + dy, pt[2]], [0, 0, -1], pt[2] + 0.5);
+            const top = hit === null ? 0 : pt[2] - hit;
+            if (top > tallest) { tallest = top; tallestAt = pt; }
+          }
+        }
+        const r = (n) => Math.round(n * 100) / 100;
+        moves.push({ from: a, to: b, via: p.via, metres: r(p.length), seconds: r(p.seconds), points: p.points.length, nearest_m: r(clear), nearest_at: clearAt && clearAt.map(r), under_m: r(tallest), under_at: tallestAt && tallestAt.map(r), ok: clear >= radius && tallest <= knee, path: p.points.filter((_, i) => i % 10 === 0).map((q) => [r(q[0]), r(q[1])]) });
+      }
+      return { radius, body, knee, step, moves };
+    };
+    /** A plan of what stands on the floor: for each cell, the height of the highest thing under 2 m, and whether a post stands there. */
+    lab.plan = ({ min, max, step = 0.1 }) => {
+      const rows = [];
+      for (let y = max[1]; y >= min[1] - 1e-6; y -= step) {
+        const row = [];
+        for (let x = min[0]; x <= max[0] + 1e-6; x += step) {
+          const d = lab.cast([x, y, 2.0], [0, 0, -1], 2.2);
+          let top = d === null ? 0 : 2.0 - d;
+          for (const z of [1.0, 1.6]) for (const dir of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) if (lab.cast([x, y, z], dir, step * 0.75) !== null) top = Math.max(top, 2.5);
+          row.push(Math.round(top * 100) / 100);
+        }
+        rows.push(row);
+      }
+      return rows;
+    };
 
     /** For scripts: measure frames for a while, then report. */
     lab.measure = async (seconds = 5) => {
