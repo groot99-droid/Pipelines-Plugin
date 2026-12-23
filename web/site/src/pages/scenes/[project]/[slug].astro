@@ -1,0 +1,126 @@
+---
+// One scene that is ready or has a cover: its slate, its stills, where it
+// belongs, and the scenes before and after it by number.
+import '../../../styles/scenes.css';
+import Base from '../../../layouts/Base.astro';
+import Stamp from '../../../components/Stamp.astro';
+import CallSheet from '../../../components/CallSheet.astro';
+import StillSheet from '../../../components/scenes/StillSheet.astro';
+import { PAGED, PROJECTS, pick, srcset } from '../../../components/scenes/data';
+import type { Scene } from '../../../components/scenes/data';
+
+export function getStaticPaths() {
+  return PAGED.map((scene) => {
+    const mine = PAGED.filter((s) => s.project === scene.project);
+    const i = mine.indexOf(scene);
+    return {
+      params: { project: scene.project, slug: scene.slug },
+      props: { scene, prev: mine[i - 1] ?? null, next: mine[i + 1] ?? null },
+    };
+  });
+}
+interface Props { scene: Scene; prev: Scene | null; next: Scene | null }
+const { scene: s, prev, next } = Astro.props;
+const project = PROJECTS.find((p) => p.code === s.project);
+const sig = project?.sig ?? 'sig-none';
+const family = project?.families.find((f) => f.family === s.family);
+const cover = s.cover!;
+const lead = pick(cover, 1600);
+const view = (cover.label ?? 'Wide').toLowerCase();
+const SHORT: Record<string, string> = { interior: 'Int.', exterior: 'Ext.' };
+const settingShort = s.setting ? SHORT[s.setting] ?? s.setting : 'n/a';
+const rebuilding = 'This scene is being rebuilt. The still shows it as it stands today, and it will change.';
+const rows: (string | number)[][] = [
+  ['Project', s.projectName],
+  ['Family', s.familyName],
+  ['Number', s.number],
+  ...(s.setting ? [['Setting', s.setting.charAt(0).toUpperCase() + s.setting.slice(1)]] : []),
+  ['State', s.ready ? 'Ready' : 'In production'],
+  ['Stills shown', s.stills.length],
+];
+---
+<Base
+  title={`${s.number} ${s.title}`}
+  description={`${s.title}. Scene ${s.number} of ${s.projectName}. ${s.ready ? `${s.stills.length} stills.` : rebuilding}`}
+  section="Scenes"
+  scene={s.number}
+  sig={sig}
+  current="scenes"
+>
+  <div class:list={['sc-board sc-dark', sig]}>
+    <div class="sc-board__sticks" aria-hidden="true"></div>
+    <div class="sc-board__cells">
+      <div><span class="lbl">Scene</span><span class="sc-board__val sc-board__val--sig">{s.number}</span></div>
+      <div><span class="lbl">Project</span><span class="sc-board__val">{s.projectName}</span></div>
+      <div><span class="lbl">Setting</span><span class="sc-board__val">{settingShort}</span></div>
+      <div><span class="lbl">Family</span><span class="sc-board__val">{s.familyName}</span></div>
+    </div>
+    <div class="sc-board__title">
+      <h1 class="display">{s.title}</h1>
+      <Stamp status={s.stamp} />
+    </div>
+    <div class="sc-board__tape" aria-hidden="true"></div>
+  </div>
+
+  <figure class="sc-lead sc-dark">
+    <img
+      src={lead.src}
+      srcset={srcset(cover)}
+      sizes="100vw"
+      width={lead.w}
+      height={lead.h}
+      alt={`${s.title}, ${view} view.`}
+      fetchpriority="high"
+      decoding="async"
+    />
+    <figcaption class="sc-lead__no">{s.number} / {cover.label ?? 'Cover'}</figcaption>
+  </figure>
+
+  {!s.ready && (
+    <div class:list={['sc-rebuild', sig]}>
+      <Stamp status="in production" />
+      <p class="lede">{rebuilding}</p>
+    </div>
+  )}
+
+  {s.ready && s.stills.length > 1 && (
+    <StillSheet
+      roll={s.number}
+      title={s.title}
+      note={`${s.stills.length} stills. A frame opens the large file.`}
+      subject={s.title}
+      stills={s.stills}
+      sig={sig}
+    />
+  )}
+
+  <div class:list={['sc-two', sig]}>
+    <section class="sc-two__a" aria-labelledby="facts-h">
+      <h2 id="facts-h" class="lbl sc-h">Call sheet</h2>
+      <CallSheet caption={`${s.number} / ${s.title}`} rows={rows} />
+    </section>
+    <section class="sc-two__b" aria-labelledby="where-h">
+      <h2 id="where-h" class="lbl sc-h">Where it belongs</h2>
+      <p class="lede">
+        Scene {s.n} of {project?.count.total} in {s.projectName}{family && <>, one of {family.count.total} in the family {s.familyName}</>}.
+      </p>
+      <p class="sc-note">
+        <a href={`/scenes/#${family?.id ?? s.project}`}>See the family on the scenes page</a>
+      </p>
+    </section>
+  </div>
+
+  <nav class:list={['sc-pn', sig]} aria-label="Scenes before and after this one">
+    {prev ? (
+      <a href={prev.href} rel="prev"><span class="lbl">Previous / {prev.number}</span><strong>{prev.title}</strong></a>
+    ) : (
+      <span><span class="lbl">Previous</span><span class="lbl">First scene with a page</span></span>
+    )}
+    <a href={`/scenes/#${s.project}`}><span class="lbl">All scenes of</span><strong>{s.projectName}</strong></a>
+    {next ? (
+      <a href={next.href} rel="next"><span class="lbl">Next / {next.number}</span><strong>{next.title}</strong></a>
+    ) : (
+      <span><span class="lbl">Next</span><span class="lbl">Last scene with a page</span></span>
+    )}
+  </nav>
+</Base>
