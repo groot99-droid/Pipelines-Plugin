@@ -120,6 +120,12 @@ test('head tags: every page outside /lab/ has the full set, and its picture exis
   }
 });
 
+test('privacy page: the contact line is filled in', { skip }, () => {
+  const html = read('privacy/index.html');
+  assert.ok(!/data-owner-gap|\[Owner to add/.test(html), 'the privacy page still has a gap for the owner to fill');
+  assert.match(html, /href="mailto:[^"@]+@rosw\.org"/, 'the privacy page gives no address to write to');
+});
+
 test('robots.txt follows the same switch as the noindex tag', { skip }, () => {
   const robots = read('robots.txt');
   const closed = /<meta name="robots" content="noindex, nofollow"/.test(read('index.html'));
