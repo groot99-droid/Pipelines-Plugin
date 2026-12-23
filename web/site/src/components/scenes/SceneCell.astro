@@ -2,6 +2,7 @@
 // One scene on the front: a small frame with its call-sheet number, its title and a stamp.
 // A scene with a picture links to its page. A scene without one is a typeset slate.
 import Stamp from '../Stamp.astro';
+import LatePicture from './LatePicture.astro';
 import { pick } from './data';
 import type { Scene } from './data';
 interface Props { scene: Scene }
@@ -12,7 +13,7 @@ const img = s.cover ? pick(s.cover, 480) : null;
   {img ? (
     <a class="sc-cell__a" href={s.href}>
       <span class="frame">
-        <img src={img.src} width={img.w} height={img.h} alt="" loading="lazy" decoding="async" />
+        <LatePicture src={img.src} width={img.w} height={img.h} alt="" />
         <span class="frame__no" aria-hidden="true">{s.number}</span>
       </span>
       <span class="sc-cell__edge"><b>{s.number}</b>{' '}<span>{s.title}</span></span>

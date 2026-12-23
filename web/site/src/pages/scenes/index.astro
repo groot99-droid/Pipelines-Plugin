@@ -6,7 +6,9 @@ import Base from '../../layouts/Base.astro';
 import Stamp from '../../components/Stamp.astro';
 import CallSheet from '../../components/CallSheet.astro';
 import SceneCell from '../../components/scenes/SceneCell.astro';
+import LatePicture from '../../components/scenes/LatePicture.astro';
 import { FILM_SETS, PROJECTS, TOTAL, pick, srcset, takenDate } from '../../components/scenes/data';
+import { MODELS, MODEL_KINDS } from '../../components/scenes/models';
 
 const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
 const readyLine =
@@ -17,6 +19,8 @@ const productionLine =
     : `${TOTAL.production} ${TOTAL.production === 1 ? 'is' : 'are'} in production: ${TOTAL.cover} ${TOTAL.cover === 1 ? 'shows' : 'show'} one still of the scene as it stands, ${TOTAL.slate} ${TOTAL.slate === 1 ? 'is' : 'are'} a title slate with no picture yet.`;
 const lede = `${many(TOTAL.total, 'scene', 'scenes')} in ${many(PROJECTS.length, 'project', 'projects')}, each built in code. ${readyLine} ${productionLine}`;
 const setsLine = `The ${many(FILM_SETS.length, 'film set', 'film sets')} below ${FILM_SETS.length === 1 ? 'is' : 'are'} finished.`;
+const modelsLine = `${MODEL_KINDS.map((k) => many(k.models.length, k.one.toLowerCase(), k.name.toLowerCase())).join(' and ')} made for the film sets.`;
+const SET_SIZES = '(max-width: 620px) 50vw, (max-width: 900px) 33vw, 20vw';
 const taken = takenDate();
 const rows = [
   ...PROJECTS.map((p) => [p.name, p.count.total, p.count.ready, p.count.cover, p.count.slate]),
@@ -54,23 +58,15 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
       <span class="lbl">{FILM_SETS.length} finished. A frame opens its set.</span>
     </figcaption>
     <ol class="contact__strip">
-      {FILM_SETS.map((s) => {
+      {FILM_SETS.map((s, i) => {
         const img = s.hero ? pick(s.hero, 480) : null;
         return (
           <li class="contact__frame sc-set">
             <a href={s.href}>
               <div class="frame">
-                {img && s.hero && (
-                  <img
-                    src={img.src}
-                    srcset={srcset(s.hero, 960)}
-                    sizes="(max-width: 620px) 50vw, (max-width: 900px) 33vw, 20vw"
-                    width={img.w}
-                    height={img.h}
-                    alt=""
-                    loading="eager"
-                    decoding="async"
-                  />
+                {img && s.hero && (i < 5
+                  ? <img src={img.src} srcset={srcset(s.hero, 960)} sizes={SET_SIZES} width={img.w} height={img.h} alt="" loading="eager" decoding="async" />
+                  : <LatePicture src={img.src} srcset={srcset(s.hero, 960)} sizes={SET_SIZES} width={img.w} height={img.h} alt="" />
                 )}
               </div>
               <div class="contact__edge"><b>{s.no}</b>{' '}<span>{s.name}</span></div>{' '}
@@ -82,6 +78,13 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
       })}
     </ol>
   </figure>
+
+  <a class="sc-lib sig-scenes" href="/scenes/models/">
+    <span class="sc-lib__no">{MODELS.length}</span>
+    <span class="sc-lib__name display">Models</span>
+    <span class="sc-lib__what">{modelsLine}</span>
+    <span class="sc-lib__go">Open the model library</span>
+  </a>
 
   <section class="grid sc-count" aria-labelledby="count-h">
     <div style="--span:7">

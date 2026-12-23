@@ -1,0 +1,17 @@
+---
+// A picture in a frame that waits until the visitor is near it, with scripts on or off.
+// A browser with scripts off ignores loading="lazy" and fetches every picture at once. There, the img takes an
+// empty picture instead and the real one is its background, inside a part the browser leaves alone until it is
+// close (content-visibility, in scenes.css). A browser that knows neither rule shows the plain img.
+interface Props {
+  src: string;
+  srcset?: string;
+  sizes?: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+const { src, srcset, sizes, width, height, alt } = Astro.props;
+const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+---
+<picture class="sc-late" style={`--late:url("${src}")`}><source media="(scripting: none)" srcset={EMPTY} /><img src={src} srcset={srcset} sizes={sizes} width={width} height={height} alt={alt} loading="lazy" decoding="async" /></picture>

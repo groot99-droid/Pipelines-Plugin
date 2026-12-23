@@ -8,6 +8,7 @@ import StillSheet from '../../../components/scenes/StillSheet.astro';
 import Licence from '../../../components/scenes/Licence.astro';
 import { FILM_SETS, STILLS_NOTE, megabytes, mediaUrl, pick, srcset, usable } from '../../../components/scenes/data';
 import type { FilmSet } from '../../../components/scenes/data';
+import { MODELS, groupsFor, many } from '../../../components/scenes/models';
 
 export function getStaticPaths() {
   return FILM_SETS.map((set, i) => ({
@@ -17,6 +18,7 @@ export function getStaticPaths() {
 }
 interface Props { set: FilmSet; prev: FilmSet | null; next: FilmSet | null }
 const { set, prev, next } = Astro.props;
+const groups = groupsFor(set);
 const lead = set.hero ? pick(set.hero, 1600) : null;
 const firstSentence = set.description.split(/(?<=\.)\s/)[0] ?? set.name;
 const rows = set.facts.map((f) => [f.label, f.value]);
@@ -110,6 +112,17 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
     stills={set.images}
     foot={STILLS_NOTE}
   />
+
+  <section class="sc-mods" aria-labelledby="models-h">
+    <h2 id="models-h" class="lbl sc-h">Models</h2>
+    {groups.map((g) => (
+      <div class="sc-mods__row">
+        <p><strong>{g.name}</strong><span class="lbl">{many(g.models.length, g.kind, `${g.kind}s`)}</span></p>
+        <ul>{g.models.map((m) => <li><a href={m.href}>{m.name}</a></li>)}</ul>
+      </div>
+    ))}
+    <p class="sc-mods__all"><a href="/scenes/models/">Open the model library</a>{' '}<span class="lbl">{many(MODELS.length, 'model', 'models')}</span></p>
+  </section>
 
   <div class="sc-two">
     <section class="sc-two__a" aria-labelledby="credits-h">
