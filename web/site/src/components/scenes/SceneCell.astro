@@ -15,7 +15,7 @@ const img = s.cover ? pick(s.cover, 480) : null;
         <img src={img.src} width={img.w} height={img.h} alt="" loading="lazy" decoding="async" />
         <span class="frame__no" aria-hidden="true">{s.number}</span>
       </span>
-      <span class="sc-cell__edge"><b>{s.number}</b><span>{s.title}</span></span>
+      <span class="sc-cell__edge"><b>{s.number}</b>{' '}<span>{s.title}</span></span>
     </a>
   ) : (
     <div class="sc-cell__a">
@@ -23,7 +23,7 @@ const img = s.cover ? pick(s.cover, 480) : null;
         <span class="sc-slate__no">{s.number}</span>
         <span class="sc-slate__t">{s.title}</span>
       </span>
-      <span class="sc-cell__edge"><b>{s.number}</b><span>{s.title}</span></span>
+      <span class="sc-cell__edge"><b>{s.number}</b>{' '}<span>{s.title}</span></span>
     </div>
   )}
   <Stamp status={s.stamp} />

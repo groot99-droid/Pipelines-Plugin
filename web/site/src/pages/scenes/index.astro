@@ -73,7 +73,7 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
                   />
                 )}
               </div>
-              <div class="contact__edge"><b>{s.no}</b><span>{s.name}</span></div>
+              <div class="contact__edge"><b>{s.no}</b>{' '}<span>{s.name}</span></div>{' '}
               <span class="lbl sc-set__story">{s.story}</span>
             </a>
             <Stamp status="ready" />

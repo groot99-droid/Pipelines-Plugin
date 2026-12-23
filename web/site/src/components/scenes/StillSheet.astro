@@ -29,7 +29,7 @@ const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still
       const no = String(i + 1).padStart(2, '0');
       return (
         <li class="contact__frame">
-          <a href={large.src}>
+          <a href={large.src} data-w={large.w} data-h={large.h} data-cap={`${no} / ${label(p, i)}`}>
             <div class="frame">
               <img
                 src={small.src}
@@ -42,7 +42,7 @@ const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still
                 decoding="async"
               />
             </div>
-            <div class="contact__edge"><b>{no}</b><span>{label(p, i)}</span><span class="vh">, opens the large still</span></div>
+            <div class="contact__edge"><b>{no}</b>{' '}<span>{label(p, i)}</span><span class="vh">, opens the large still</span></div>
           </a>
         </li>
       );
@@ -50,3 +50,61 @@ const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still
   </ol>
   {foot && <p class="sc-sheet__note">{foot}</p>}
 </figure>
+
+<!-- With scripts on, a frame opens here instead of leaving the page. With scripts off it stays a plain link. -->
+<dialog class="sc-box sc-dark" aria-label={`Large stills: ${subject}`}>
+  <div class="sc-box__bar">
+    <span class="sc-box__cap" aria-live="polite"></span>
+    <button type="button" class="sc-box__btn" data-close>Close</button>
+  </div>
+  <img class="sc-box__img" alt="" />
+  <div class="sc-box__bar">
+    <button type="button" class="sc-box__btn" data-step="-1">Previous</button>
+    <a class="sc-box__open" href="#">Open the file</a>
+    <button type="button" class="sc-box__btn" data-step="1">Next</button>
+  </div>
+</dialog>
+
+<script>
+  // The large still in a dialog: arrow keys step, Escape closes, focus goes back to the frame.
+  for (const sheet of document.querySelectorAll<HTMLElement>('.sc-sheet')) {
+    const box = sheet.nextElementSibling;
+    if (!(box instanceof HTMLDialogElement) || typeof box.showModal !== 'function') continue;
+    const links = [...sheet.querySelectorAll<HTMLAnchorElement>('.contact__frame a')];
+    const img = box.querySelector<HTMLImageElement>('.sc-box__img')!;
+    const cap = box.querySelector<HTMLElement>('.sc-box__cap')!;
+    const open = box.querySelector<HTMLAnchorElement>('.sc-box__open')!;
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + links.length) % links.length;
+      const a = links[at];
+      img.removeAttribute('src');
+      img.width = Number(a.dataset.w) || 1600;
+      img.height = Number(a.dataset.h) || 900;
+      img.alt = a.querySelector('img')?.alt ?? '';
+      img.src = a.href;
+      open.href = a.href;
+      cap.textContent = `${a.dataset.cap ?? ''} / ${at + 1} of ${links.length}`;
+    };
+    links.forEach((a, i) => {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        show(i);
+        box.showModal();
+      });
+    });
+    box.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === box || t.closest('[data-close]')) box.close();
+      const step = t.closest<HTMLElement>('[data-step]');
+      if (step) show(at + Number(step.dataset.step));
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+    });
+    // Focus returns to the frame that is showing, so the visitor carries on from there.
+    box.addEventListener('close', () => links[at]?.focus());
+  }
+</script>
