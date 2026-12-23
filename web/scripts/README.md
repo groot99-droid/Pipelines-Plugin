@@ -82,7 +82,9 @@ node --test "web/scripts/tests/*.test.mjs"
 ```
 
 `site-output.test.mjs` reads the built site: the counts on the home page, the share cards, the head tags, robots.txt and
-the sitemap. Build first, or it is skipped.
+the sitemap. Build first, or it is skipped. `paper-look.test.mjs` reads the built site and the stylesheets: the site is ink on
+paper everywhere, and it fails when a dark theme, a dark browser bar or a dark fill bigger than a button comes back. The
+colours and the three paper grounds are explained in `web/site/src/styles/tokens.css`.
 
 ## Share cards
 

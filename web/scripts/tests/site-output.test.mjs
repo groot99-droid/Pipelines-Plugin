@@ -107,7 +107,7 @@ test('head tags: every page outside /lab/ has the full set, and its picture exis
       assert.match(html, new RegExp(`<meta property="${t}" content="[^"]+"`), `${p}: ${t}`);
     }
     assert.match(html, /<meta name="twitter:card" content="summary_large_image"/, p);
-    assert.match(html, /<meta name="theme-color" content="#[0-9a-f]{6}"/, p);
+    assert.match(html, /<meta name="theme-color" content="#efeadd"/, p);
     const img = new URL(html.match(/property="og:image" content="([^"]+)"/)[1]);
     assert.ok(existsSync(join(DIST, img.pathname)), `${p}: ${img.pathname}`);
     if (p === '404.html') { assert.doesNotMatch(html, /rel="canonical"/); continue; }
