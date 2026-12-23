@@ -6,14 +6,14 @@ set_slug: pd-polygonal-stamps
 set_id: s_d193cf721e67
 library: user
 pack: trendy-stamps
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 25
 eras: [E3]
 kinds: [stamp]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:20d41643677345ca"
+generated_fingerprint: "sha256:16:e20e41f442f40412"
 tags: [brushset, library/user, era/E3]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E3]
 
 ## Overview
 
-25 brushes from the pack `trendy-stamps`, read from `PD_Polygonal_Stamps.brushset` (3,693,271 bytes). All 25 are stamps in format era E3. All 25 carry their own shape image. 18 use the blank grain and seven have no grain. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+25 brushes from the pack `trendy-stamps`, read from `PD_Polygonal_Stamps.brushset` (3,693,271 bytes). All 25 are stamps in format era E3. All 25 carry their own shape image. 18 use the blank grain and seven have no grain. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

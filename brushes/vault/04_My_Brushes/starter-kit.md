@@ -6,14 +6,14 @@ set_slug: starter-kit
 set_id: s_c3b9f1f347b9
 library: user
 pack: starter-kit
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 16
 eras: [E2]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:79a64cc1fd5ac2c1"
+generated_fingerprint: "sha256:16:570e1210938e1652"
 tags: [brushset, library/user, era/E2]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E2]
 
 ## Overview
 
-16 brushes from the pack `starter-kit`, read from `Starter_Kit.brushset` (31,058,698 bytes). All 16 are stroke brushes in format era E2. All 16 carry their own shape image. 13 embed a grain image, two use the blank grain and one has no grain. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+16 brushes from the pack `starter-kit`, read from `Starter_Kit.brushset` (31,058,698 bytes). All 16 are stroke brushes in format era E2. All 16 carry their own shape image. 13 embed a grain image, two use the blank grain and one has no grain. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

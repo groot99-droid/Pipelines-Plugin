@@ -6,14 +6,14 @@ set_slug: painterly-pack
 set_id: s_bec4ae4f7da2
 library: user
 pack: painterly-pack
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 17
 eras: [E3]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:aec2dc0c7ab75615"
+generated_fingerprint: "sha256:16:f57a5e1856b8a716"
 tags: [brushset, library/user, era/E3]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E3]
 
 ## Overview
 
-17 brushes from the pack `painterly-pack`, read from `Painterly_Pack.brushset` (54,475,833 bytes). All 17 are stroke brushes in format era E3. 14 carry their own shape image and three use a shape that ships inside Procreate. 16 embed a grain image and one uses a grain that ships inside Procreate. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+17 brushes from the pack `painterly-pack`, read from `Painterly_Pack.brushset` (54,475,833 bytes). All 17 are stroke brushes in format era E3. 14 carry their own shape image and three use a shape that ships inside Procreate. 16 embed a grain image and one uses a grain that ships inside Procreate. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

@@ -6,14 +6,14 @@ set_slug: pattern
 set_id: s_b4a5c79d1eda
 library: user
 pack: pattern
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 28
 eras: [E1, E1b, E1c]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:7991ec7aedb070e6"
+generated_fingerprint: "sha256:16:d45ef98636f85586"
 tags: [brushset, library/user, era/E1, era/E1b, era/E1c]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E1, era/E1b, era/E1c]
 
 ## Overview
 
-28 brushes from the pack `pattern`, read from `Pattern.brushset` (19,527,444 bytes). All 28 are stroke brushes. Their format eras are E1 (25), E1b (1) and E1c (2). All 28 carry their own shape image. All 28 embed a grain image. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+28 brushes from the pack `pattern`, read from `Pattern.brushset` (19,527,444 bytes). All 28 are stroke brushes. Their format eras are E1 (25), E1b (1) and E1c (2). All 28 carry their own shape image. All 28 embed a grain image. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

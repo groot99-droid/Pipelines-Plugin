@@ -6,14 +6,14 @@ set_slug: pd-watercolor-strokes
 set_id: s_efb37a7937bb
 library: user
 pack: trendy-stamps
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 109
 eras: [E4]
 kinds: [stamp]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:2ad4a93ac6512a11"
+generated_fingerprint: "sha256:16:64d5af71b77c29cd"
 tags: [brushset, library/user, era/E4]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E4]
 
 ## Overview
 
-109 brushes from the pack `trendy-stamps`, read from `PD_Watercolor_Strokes.brushset` (45,403,371 bytes). All 109 are stamps in format era E4. All 109 carry their own shape image. 28 use a grain that ships inside Procreate and 81 use the blank grain. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+109 brushes from the pack `trendy-stamps`, read from `PD_Watercolor_Strokes.brushset` (45,403,371 bytes). All 109 are stamps in format era E4. All 109 carry their own shape image. 28 use a grain that ships inside Procreate and 81 use the blank grain. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

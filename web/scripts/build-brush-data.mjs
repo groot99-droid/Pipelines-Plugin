@@ -11,8 +11,9 @@
 //
 // Which packs may show a picture is worked out here from sources.json, never from a typed list:
 //   - a pack under "official" is Procreate's own: picture shown;
-//   - a pack under "packs" whose "vendor" is empty is the owner's own: picture shown;
-//   - a pack under "packs" that names a vendor is a seller's: name, set, pack and seller only.
+//   - a pack under "packs" of kind "mine" is the owner's own: picture shown;
+//   - any other pack under "packs" is a seller's: name, set, pack and seller only, and
+//     "Seller not recorded" where it names none.
 // A pack the catalogue holds but sources.json does not is treated as a seller's pack with no
 // name, so nothing is shown by mistake.
 import { readFileSync, existsSync, mkdirSync, openSync, readSync, closeSync, readdirSync } from 'node:fs';
@@ -33,7 +34,7 @@ const rule = new Map();
 for (const p of sources.official?.packs ?? []) rule.set(p.id, { kind: 'procreate', seller: null });
 for (const p of sources.packs ?? []) {
   const seller = typeof p.vendor === 'string' && p.vendor.trim() ? p.vendor.trim() : null;
-  rule.set(p.id, seller ? { kind: 'seller', seller } : { kind: 'own', seller: null });
+  rule.set(p.id, p.kind === 'mine' ? { kind: 'own', seller: null } : { kind: 'seller', seller });
 }
 const CREDIT = {
   procreate: { credit: 'Procreate', licence: 'CC0' },
@@ -186,7 +187,7 @@ if (flag('check')) {
 
 const by = (kind) => packs.filter((p) => p.kind === kind);
 console.log(`brushes ${index.counts.brushes}, sets ${index.counts.sets}, packs ${index.counts.packs}, facet words ${index.counts.facets}`);
-console.log(`packs: ${by('procreate').length} Procreate, ${by('own').length} with no seller named, ${by('seller').length} with a seller named`);
+console.log(`packs: ${by('procreate').length} Procreate, ${by('own').length} the owner's own, ${by('seller').length} from sellers`);
 console.log(`pictures: ${index.counts.withPicture} brushes may show one (${states.image} real images, ${states.pointer} Git LFS pointers, ${states.missing} missing, ${states.other} not PNG)`);
 console.log(`index: ${(Buffer.byteLength(text) / 1024).toFixed(0)} KB`);
 if (unknownPacks.length) console.log(`WARNING: packs not in sources.json, shown by name only: ${unknownPacks.join(', ')}`);

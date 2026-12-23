@@ -6,14 +6,14 @@ set_slug: everything-watercolour
 set_id: s_5470be4a09a3
 library: user
 pack: everything-watercolour
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 69
 eras: [E4]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:49a33e1896fd2340"
+generated_fingerprint: "sha256:16:3c4d8e0ae9114630"
 tags: [brushset, library/user, era/E4]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E4]
 
 ## Overview
 
-69 brushes from the pack `everything-watercolour`, read from `Everything_Watercolour.brushset` (135,481,414 bytes). All 69 are stroke brushes in format era E4. 46 carry their own shape image and 23 use a shape that ships inside Procreate. 61 embed a grain image, six use a grain that ships inside Procreate and two use the blank grain. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+69 brushes from the pack `everything-watercolour`, read from `Everything_Watercolour.brushset` (135,481,414 bytes). All 69 are stroke brushes in format era E4. 46 carry their own shape image and 23 use a shape that ships inside Procreate. 61 embed a grain image, six use a grain that ships inside Procreate and two use the blank grain. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

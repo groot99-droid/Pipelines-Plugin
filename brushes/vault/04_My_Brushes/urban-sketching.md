@@ -6,14 +6,14 @@ set_slug: urban-sketching
 set_id: s_7346e6a5cb46
 library: user
 pack: urban-sketching
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 17
 eras: [E4]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:733dc78ab5e90349"
+generated_fingerprint: "sha256:16:09e2caabaef64907"
 tags: [brushset, library/user, era/E4]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E4]
 
 ## Overview
 
-17 brushes from the pack `urban-sketching`, read from `Urban_Sketching.brushset` (68,139,610 bytes). All 17 are stroke brushes in format era E4. Eleven carry their own shape image and six use a shape that ships inside Procreate. 16 embed a grain image and one uses a grain that ships inside Procreate. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+17 brushes from the pack `urban-sketching`, read from `Urban_Sketching.brushset` (68,139,610 bytes). All 17 are stroke brushes in format era E4. Eleven carry their own shape image and six use a shape that ships inside Procreate. 16 embed a grain image and one uses a grain that ships inside Procreate. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

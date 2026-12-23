@@ -6,14 +6,14 @@ set_slug: pd-dynamic-brushes
 set_id: s_4ddf8c11a6fb
 library: user
 pack: trendy-stamps
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 8
 eras: [E4]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:08025190c5fc7245"
+generated_fingerprint: "sha256:16:4dc49eba6252b27d"
 tags: [brushset, library/user, era/E4]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E4]
 
 ## Overview
 
-Eight brushes from the pack `trendy-stamps`, read from `PD_Dynamic_Brushes.brushset` (10,229,816 bytes). All eight are stroke brushes in format era E4. All eight carry their own shape image. Five use a grain that ships inside Procreate and three use the blank grain. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+Eight brushes from the pack `trendy-stamps`, read from `PD_Dynamic_Brushes.brushset` (10,229,816 bytes). All eight are stroke brushes in format era E4. All eight carry their own shape image. Five use a grain that ships inside Procreate and three use the blank grain. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

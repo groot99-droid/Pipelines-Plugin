@@ -21,9 +21,9 @@
   "kind": "set",
   "library": "user",
   "name": "Starter Kit",
-  "note": "02_Vendor_Packs/starter-kit.md",
+  "note": "04_My_Brushes/starter-kit.md",
   "pack": "starter-kit",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_c3b9f1f347b9",
   "set_slug": "starter-kit",
   "title": "Starter Kit"

@@ -6,14 +6,14 @@ set_slug: pd-floral-stamps
 set_id: s_8eb7bdb2cf8a
 library: user
 pack: trendy-stamps
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 20
 eras: [E3]
 kinds: [stamp]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:1326a7edebb44ff8"
+generated_fingerprint: "sha256:16:6634b47d62671a57"
 tags: [brushset, library/user, era/E3]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E3]
 
 ## Overview
 
-20 brushes from the pack `trendy-stamps`, read from `PD_Floral_Stamps.brushset` (1,828,221 bytes). All 20 are stamps in format era E3. All 20 carry their own shape image. All 20 have no grain. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+20 brushes from the pack `trendy-stamps`, read from `PD_Floral_Stamps.brushset` (1,828,221 bytes). All 20 are stamps in format era E3. All 20 carry their own shape image. All 20 have no grain. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

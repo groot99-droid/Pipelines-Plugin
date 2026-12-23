@@ -6,14 +6,14 @@ set_slug: sargents-oils
 set_id: s_b7a45075bc6a
 library: user
 pack: sargents-oils
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 14
 eras: [E3]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:3343c4faf1d3b4ba"
+generated_fingerprint: "sha256:16:ca4a4a3fb5f7ea05"
 tags: [brushset, library/user, era/E3]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E3]
 
 ## Overview
 
-14 brushes from the pack `sargents-oils`, read from `Sargent_s_Oils.brushset` (52,648,869 bytes). All 14 are stroke brushes in format era E3. Nine carry their own shape image and five use a shape that ships inside Procreate. All 14 embed a grain image. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+14 brushes from the pack `sargents-oils`, read from `Sargent_s_Oils.brushset` (52,648,869 bytes). All 14 are stroke brushes in format era E3. Nine carry their own shape image and five use a shape that ships inside Procreate. All 14 embed a grain image. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

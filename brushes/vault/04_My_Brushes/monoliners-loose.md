@@ -6,14 +6,14 @@ set_slug: monoliners-loose
 set_id: s_b80e9ab07a0e
 library: user
 pack: monoliners
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 6
 eras: [E3]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:8bed687d85bb7014"
+generated_fingerprint: "sha256:16:c8f8084a0c266467"
 tags: [brushset, library/user, era/E3]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E3]
 
 ## Overview
 
-Six loose brush files from the pack `monoliners` (10,470,043 bytes in all). Three have their sections in this note; the other three are homed in another set and listed under Shared brushes. All three are stroke brushes in format era E3. All three carry their own shape image. Two embed a grain image and one uses the blank grain. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+Six loose brush files from the pack `monoliners` (10,470,043 bytes in all). Three have their sections in this note; the other three are homed in another set and listed under Shared brushes. All three are stroke brushes in format era E3. All three carry their own shape image. Two embed a grain image and one uses the blank grain. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 
@@ -78,8 +78,8 @@ Everything above `## Notes` is generated from the catalog. Write only below it.
 
 ## Shared brushes
 
-- `b_950b71b0b006` Blocky Smooth: see [[02_Vendor_Packs/monoliners#Blocky Smooth]]
-- `b_b7a59c5b2f37` Bobble Smooth: see [[02_Vendor_Packs/monoliners#Bobble Smooth]]
-- `b_ecf3d78a9b66` Bobble Texture: see [[02_Vendor_Packs/monoliners#Bobble Texture]]
+- `b_950b71b0b006` Blocky Smooth: see [[04_My_Brushes/monoliners#Blocky Smooth]]
+- `b_b7a59c5b2f37` Bobble Smooth: see [[04_My_Brushes/monoliners#Bobble Smooth]]
+- `b_ecf3d78a9b66` Bobble Texture: see [[04_My_Brushes/monoliners#Bobble Texture]]
 
 ## Notes

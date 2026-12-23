@@ -6,14 +6,14 @@ set_slug: monoliners
 set_id: s_ea220b773264
 library: user
 pack: monoliners
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 6
 eras: [E3]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:2d27e535121aee7c"
+generated_fingerprint: "sha256:16:67e94e5108a7eddc"
 tags: [brushset, library/user, era/E3]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E3]
 
 ## Overview
 
-Six brushes from the pack `monoliners`, read from `Monoliners.brushset` (10,471,968 bytes). All six are stroke brushes in format era E3. All six carry their own shape image. Three embed a grain image and three use the blank grain. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+Six brushes from the pack `monoliners`, read from `Monoliners.brushset` (10,471,968 bytes). All six are stroke brushes in format era E3. All six carry their own shape image. Three embed a grain image and three use the blank grain. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 

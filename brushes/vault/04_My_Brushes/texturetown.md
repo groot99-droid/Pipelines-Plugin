@@ -6,14 +6,14 @@ set_slug: texturetown
 set_id: s_e4ac1c75592e
 library: user
 pack: texturetown
-pack_kind: vendor
+pack_kind: mine
 vendor: ""
-redistribute: unknown
+redistribute: "yes"
 brush_count: 21
 eras: [E3]
 kinds: [stroke]
 template: brushset-note/1
-generated_fingerprint: "sha256:16:9e89d80fae4d87ce"
+generated_fingerprint: "sha256:16:381398ca942ff601"
 tags: [brushset, library/user, era/E3]
 ---
 
@@ -21,7 +21,7 @@ tags: [brushset, library/user, era/E3]
 
 ## Overview
 
-21 brushes from the pack `texturetown`, read from `TextureTown.brushset` (6,000,312 bytes). All 21 are stroke brushes in format era E3. All 21 use a shape that ships inside Procreate. All 21 embed a grain image. Redistribution is recorded as unknown; licence note: none in pack; store terms apply.
+21 brushes from the pack `texturetown`, read from `TextureTown.brushset` (6,000,312 bytes). All 21 are stroke brushes in format era E3. All 21 use a shape that ships inside Procreate. All 21 embed a grain image. Redistribution is recorded as yes; licence note: CC0. The author's own pack, by the author's statement.
 
 Everything above `## Notes` is generated from the catalog. Write only below it.
 
