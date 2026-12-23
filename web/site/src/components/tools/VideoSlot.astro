@@ -1,0 +1,14 @@
+---
+// The place a tool's video will go. No file yet: an empty 16:9 frame that says so.
+interface Props { line: string; no: string }
+const { line, no } = Astro.props;
+---
+<figure class="t-video">
+  <div class="frame frame--slate">
+    <div>
+      <strong>Video to come</strong>
+      <span>{line}</span>
+    </div>
+  </div>
+  <figcaption><span>Reel {no}</span><span>No film yet</span></figcaption>
+</figure>

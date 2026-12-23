@@ -1,0 +1,158 @@
+---
+// Credits: the licences the site's content needs, each read from its source where there is one.
+import Base from '../../layouts/Base.astro';
+import filmSets from '../../data/film-sets.json';
+import brushIndex from '../../data/tools/brushes/index.json';
+import uiNotice from '../../../../../plugins/ui-design/NOTICE?raw';
+import uiLicence from '../../../../../plugins/ui-design/LICENSE?raw';
+import { fontLicences, packageLicence } from '../../components/tools/licences';
+import { repoLink } from '../../components/tools/tools';
+import { SITE } from '../../components/site';
+import '../../styles/tools.css';
+
+const line = 'The sources and licences behind what this site shows.';
+const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/3.0/';
+const sets = filmSets.sets;
+const scpSets = sets.filter((s) => s.share_alike);
+const meshySets = sets.filter((s) => s.credits.some((c) => /Meshy/.test(c) && !/no generated/i.test(c)));
+const codeSets = sets.filter((s) => !meshySets.includes(s));
+
+const fonts = fontLicences();
+const SITE_FONTS = ['Anybody', 'Martian Mono'];
+const three = packageLicence('three');
+const bvh = packageLicence('three-mesh-bvh');
+const astro = packageLicence('astro');
+
+const order = ['procreate', 'own', 'seller'];
+const packs = [...brushIndex.packs].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.brushes - a.brushes);
+const cc0Packs = packs.filter((p) => p.pictures);
+const sellerPacks = packs.filter((p) => !p.pictures);
+
+const toc = [
+  ['#general', 'General'],
+  ['#film-sets', 'Film sets'],
+  ['#models', 'Models and props'],
+  ['#ui-design', 'UI design catalogue'],
+  ['#site', 'Fonts and code'],
+  ['#brushes', 'Brush packs'],
+];
+---
+<Base title="Credits" description={line} section="Credits" scene="06" sig="sig-none" current="">
+  <div class="pagehead sig-none">
+    <h1 class="display"><span class="fx-squeeze" style="display:block">Credits</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">{line}</p>
+    </div>
+    <nav aria-label="On this page" style="margin-top: var(--s-5)">
+      <ul class="c-toc">{toc.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+    </nav>
+  </div>
+
+  <section class="t-block" id="general" aria-labelledby="general-h">
+    <h2 id="general-h" class="t-h">General <span class="lbl">01</span></h2>
+    <p class="t-text">{SITE.licence}</p>
+    <p class="t-text">The pages below this line are where it says otherwise. Each one names the work, the licence and where the terms can be read.</p>
+  </section>
+
+  <section class="t-block" id="film-sets" aria-labelledby="sets-h">
+    <h2 id="sets-h" class="t-h">Film sets <span class="lbl">02 / {sets.length} sets</span></h2>
+    <p class="t-text">
+      {scpSets.length} of the {sets.length} film sets are based on SCP Foundation material, the entry SCP-049, from the
+      {' '}<a class="t-link" href="https://scp-wiki.wikidot.com/scp-049">SCP Wiki</a>. That material is licensed under
+      {' '}<a class="t-link" href={CC_BY_SA} rel="license">Creative Commons Attribution-ShareAlike 3.0</a>, and the authors of the entry are named on its page there.
+    </p>
+    <p class="t-text">
+      Those {scpSets.length} sets, and the stills and clips of them on this site, are offered under the same licence, CC BY-SA 3.0. You may share and adapt them if you give credit, link the licence and share what you make under the same terms.
+    </p>
+    <table class="sheet c-sheet t-stack" style="margin-top: var(--s-4)">
+      <caption>Film sets / credit and licence</caption>
+      <thead><tr><th scope="col">Set</th><th scope="col">Credit</th><th scope="col">Licence</th></tr></thead>
+      <tbody>
+        {sets.map((s) => (
+          <tr>
+            <th scope="row">{s.name}</th>
+            <td data-l="Credit">{s.credits.map((c) => <span style="display:block">{c}</span>)}</td>
+            <td data-l="Licence">{s.share_alike ? <a class="t-link" href={CC_BY_SA} rel="license">CC BY-SA 3.0</a> : 'All rights reserved'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="note" style="padding-top: var(--s-4)">
+      Where a scene uses a texture, a sky or a model from Poly Haven, its own page says so. Poly Haven assets are CC0: free to use, with no credit required.
+    </p>
+  </section>
+
+  <section class="t-block" id="models" aria-labelledby="models-h">
+    <h2 id="models-h" class="t-h">Models and props <span class="lbl">03</span></h2>
+    <p class="t-text">
+      Some prop models in {meshySets.length} of the film sets were generated with Meshy: {meshySets.map((s) => s.name).join(', ')}.{' '}
+      {codeSets.length > 0 && `${codeSets.map((s) => s.name).join(', ')} ${codeSets.length === 1 ? 'uses' : 'use'} no generated prop models: all geometry, materials and artwork were made in code.`}
+    </p>
+    <p class="t-text">The SCP-049 character model is based on the same SCP Foundation entry as the sets above and is offered under the same licence, <a class="t-link" href={CC_BY_SA} rel="license">CC BY-SA 3.0</a>.</p>
+  </section>
+
+  <section class="t-block" id="ui-design" aria-labelledby="ui-h">
+    <h2 id="ui-h" class="t-h">UI design catalogue <span class="lbl">04 / MIT</span></h2>
+    <p class="t-text">
+      The <a class="t-link" href="/tools/ui-design/">UI design</a> catalogue and its search are released under the MIT licence.
+      The catalogue holds the names of icons from Phosphor Icons (MIT) and facts about Google Fonts families. No icon artwork and no font file is bundled.
+      Its licence and its notice are given in full below, as they stand in <a class="t-link" href={repoLink('plugins/ui-design')}>the tool's folder</a>.
+    </p>
+    <h3 class="lbl" style="padding-top: var(--s-4)">Licence</h3>
+    <pre class="c-notice" tabindex="0">{uiLicence.trim()}</pre>
+    <h3 class="lbl" style="padding-top: var(--s-4)">Notice</h3>
+    <pre class="c-notice" tabindex="0">{uiNotice.trim()}</pre>
+  </section>
+
+  <section class="t-block" id="site" aria-labelledby="site-h">
+    <h2 id="site-h" class="t-h">Fonts and code <span class="lbl">05</span></h2>
+    <p class="t-text">The fonts are served from this site. No visitor is sent to a font service.</p>
+    <table class="sheet c-sheet t-stack" style="margin-top: var(--s-4)">
+      <caption>Fonts / {fonts.length} families</caption>
+      <thead><tr><th scope="col">Font</th><th scope="col">Copyright</th><th scope="col">Licence</th><th scope="col">Used for</th></tr></thead>
+      <tbody>
+        {fonts.map((f) => (
+          <tr>
+            <th scope="row">{f.name}</th>
+            <td data-l="Copyright">{f.copyright}</td>
+            <td data-l="Licence">{f.licence === 'OFL-1.1' ? <a class="t-link" href="https://openfontlicense.org/open-font-license-official-text/" rel="license">SIL Open Font License 1.1</a> : f.licence}</td>
+            <td data-l="Used for">{SITE_FONTS.includes(f.name) ? (f.name === 'Anybody' ? 'Headlines on every page' : 'Text on every page') : 'Test pages for the 3D sets'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <table class="sheet c-sheet t-stack" style="margin-top: var(--s-5)">
+      <caption>Code</caption>
+      <thead><tr><th scope="col">Library</th><th scope="col">Copyright</th><th scope="col">Licence</th><th scope="col">Used for</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">three.js {three.version}</th><td data-l="Copyright">{three.copyright}</td><td data-l="Licence">{three.licence}</td><td data-l="Used for">Drawing the 3D sets in the browser</td></tr>
+        <tr><th scope="row">three-mesh-bvh {bvh.version}</th><td data-l="Copyright">{bvh.copyright}</td><td data-l="Licence">{bvh.licence}</td><td data-l="Used for">Keeping the camera from walking through walls</td></tr>
+        <tr><th scope="row">Astro {astro.version}</th><td data-l="Copyright">{astro.copyright || 'The Astro authors'}</td><td data-l="Licence">{astro.licence}</td><td data-l="Used for">Building these pages</td></tr>
+        <tr><th scope="row">Phosphor Icons</th><td data-l="Copyright">Phosphor Icons</td><td data-l="Licence">MIT</td><td data-l="Used for">Icon names in the UI design catalogue. No artwork is used.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="t-block" id="brushes" aria-labelledby="brushes-h">
+    <h2 id="brushes-h" class="t-h">Brush packs <span class="lbl">06 / {packs.length} packs</span></h2>
+    <p class="t-text">
+      The <a class="t-link" href="/tools/brushes/search/">brush library</a> lists {brushIndex.counts.brushes} Procreate brushes.
+      {' '}{cc0Packs.length} packs are shown with a stroke picture and are CC0: the {packs.filter((p) => p.kind === 'procreate').length} packs from Procreate and the {packs.filter((p) => p.kind === 'own').length} packs of the owner's own.
+      {' '}{sellerPacks.length} packs were bought from the sellers named here. They are shown by name only, with no picture. No brush file can be downloaded from this site.
+    </p>
+    <table class="sheet c-sheet t-stack" style="margin-top: var(--s-4)">
+      <caption>Brush packs / by name</caption>
+      <thead><tr><th scope="col">Pack</th><th scope="col">From</th><th scope="col">Brushes</th><th scope="col">Terms on this site</th></tr></thead>
+      <tbody>
+        {packs.map((p) => (
+          <tr>
+            <th scope="row">{p.name}</th>
+            <td data-l="From">{p.kind === 'procreate' ? 'Procreate' : p.kind === 'own' ? 'The owner' : (p.seller ?? 'Seller not recorded')}</td>
+            <td data-l="Brushes">{p.brushes}</td>
+            <td data-l="Terms on this site">{p.pictures ? 'CC0' : 'Shown by name only'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</Base>
