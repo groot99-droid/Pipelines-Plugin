@@ -35,6 +35,8 @@
   background: var(--bg-2); font-family: var(--mono); font-stretch: var(--w-mono); font-size: var(--t-small); line-height: 1.55;
   white-space: pre;
 }
+/* The browser's own rule for code is another typeface (Courier in Safari). */
+.t-code code { font: inherit; font-stretch: inherit; }
 .t-code + .t-code { border-top: 0; }
 .t-code:focus-visible { outline-offset: -3px; }
 
