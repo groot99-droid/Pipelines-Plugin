@@ -1,0 +1,233 @@
+---
+// Brush library search. The first page of results is in the HTML; the script then reads
+// the slim index and searches it in the page. No brush file is offered anywhere.
+import Base from '../../../layouts/Base.astro';
+import index from '../../../data/tools/brushes/index.json';
+import { PER_PAGE, creditLine, KIND_LABEL, chipLabel } from '../../../tools/brushes/search.js';
+import { repoLink } from '../../../components/tools/tools';
+import '../../../styles/tools.css';
+
+const MEDIA = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
+const c = index.counts;
+const line = `${c.brushes} Procreate brushes in ${c.sets} sets and ${c.packs} packs. Search by name, set or facet. No brush file can be downloaded here.`;
+const first = index.brushes.slice(0, PER_PAGE);
+const pages = Math.ceil(c.brushes / PER_PAGE);
+const no = (n: number) => String(n).padStart(2, '0');
+const groups = [...new Set(index.facets.map((f) => f.group))];
+const MAIN = ['Kind', 'Size', 'Spacing', 'Taper', 'Behaviour'];
+const facetsOf = (g: string) => index.facets.map((f, i) => ({ ...f, i })).filter((f) => f.group === g);
+const kinds = [
+  { key: 'procreate', label: 'Procreate packs', n: index.packs.filter((p) => p.kind === 'procreate').reduce((a, p) => a + p.brushes, 0) },
+  { key: 'own', label: "Owner's packs", n: index.packs.filter((p) => p.kind === 'own').reduce((a, p) => a + p.brushes, 0) },
+  { key: 'seller', label: 'Seller packs, by name only', n: index.packs.filter((p) => p.kind === 'seller').reduce((a, p) => a + p.brushes, 0) },
+];
+const packsSorted = [...index.packs].sort((a, b) => ['procreate', 'own', 'seller'].indexOf(a.kind) - ['procreate', 'own', 'seller'].indexOf(b.kind) || b.brushes - a.brushes);
+---
+<Base title="Brush library" description={line} section="Tools" scene="04/09" sig="sig-tools" current="tools">
+  <div class="pagehead sig-tools">
+    <p class="lbl" style="padding-bottom: var(--s-3)"><a href="/tools/">Tools</a> / <a href="/tools/brushes/">Brushes</a> / Runs in your browser</p>
+    <h1 class="display t-title"><span style="display:block">Brush library</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">{line}</p>
+    </div>
+  </div>
+
+  <section class="t-block sig-tools" aria-labelledby="find-h">
+    <h2 id="find-h" class="t-h">Find a brush <span class="lbl">{c.facets} facets / no tags yet</span></h2>
+    <noscript><p class="t-verdict" style="margin-bottom: var(--s-4); border-bottom: var(--rule-w) solid var(--line)"><strong>Scripts are off</strong> The search needs scripts. The first {PER_PAGE} brushes and the list of packs are below.</p></noscript>
+    <form id="b-form" role="search" aria-label="Brush library">
+      <div class="b-bar">
+        <div class="t-field" style="padding: 0; border: 0">
+          <label for="b-q">Search name, set, pack or facet</label>
+          <input class="t-in" id="b-q" name="q" type="search" autocomplete="off" spellcheck="false" aria-describedby="b-q-h" />
+          <span class="t-hint" id="b-q-h">For example: charcoal, watercolour, stamp, taper.</span>
+        </div>
+        <button type="reset" class="t-btn">Clear</button>
+      </div>
+
+      <fieldset class="b-chipset" style="padding-top: var(--s-4)">
+        <legend>Library</legend>
+        <div class="b-chips">
+          {kinds.map((k) => <button type="button" class="b-chip" data-kind={k.key} aria-pressed="false">{k.label}<b>{k.n}</b></button>)}
+        </div>
+      </fieldset>
+      {groups.filter((g) => MAIN.includes(g)).map((g) => (
+        <fieldset class="b-chipset">
+          <legend>{g}</legend>
+          <div class="b-chips">
+            {facetsOf(g).map((f) => <button type="button" class="b-chip" data-f={f.i} aria-pressed="false" title={f.word}>{chipLabel(f)}<b>{f.count}</b></button>)}
+          </div>
+        </fieldset>
+      ))}
+      <details>
+        <summary class="lbl" style="padding: 6px 0 var(--s-3); cursor: pointer">More facets: {groups.filter((g) => !MAIN.includes(g)).join(', ').toLowerCase()}</summary>
+        {groups.filter((g) => !MAIN.includes(g)).map((g) => (
+          <fieldset class="b-chipset">
+            <legend>{g}</legend>
+            <div class="b-chips">
+              {facetsOf(g).map((f) => <button type="button" class="b-chip" data-f={f.i} aria-pressed="false" title={f.word}>{chipLabel(f)}<b>{f.count}</b></button>)}
+            </div>
+          </fieldset>
+        ))}
+      </details>
+    </form>
+    <p class="note" style="padding-top: var(--s-3)">
+      No brush is tagged yet. The chips are facets: words worked out by code from each brush's own settings, so they are measurements and name guesses, not descriptions.
+    </p>
+  </section>
+
+  <section class="b-sheet sig-tools" aria-labelledby="res-h">
+    <div class="b-count">
+      <h2 id="res-h" class="lbl" style="color: var(--bone-2)">Contact sheet / <strong id="b-status" role="status" aria-live="polite" style="color: var(--bone)">{c.brushes} brushes. Page 1 of {pages}.</strong></h2>
+      <span class="lbl" style="color: var(--bone-2)">{PER_PAGE} to a page</span>
+    </div>
+    <ol class="b-grid" id="b-results" data-media={MEDIA} data-folder={index.preview.folder} data-w={index.preview.width} data-h={index.preview.height}>
+      {first.map((b, i) => {
+        const set = index.sets[b.s];
+        const pack = index.packs[set.pack];
+        return (
+          <li class="b-card">
+            {b.p
+              ? <div class="frame"><img src={`${MEDIA}/${index.preview.folder}/${b.i}.webp`} width={index.preview.width} height={index.preview.height} alt={`Stroke of ${b.n}`} loading="lazy" decoding="async" /></div>
+              : <div class="frame frame--slate"><span>{pack.kind === 'seller' ? 'No picture. Shown by name only.' : 'No stroke picture in the brush file.'}</span></div>}
+            <div class="b-card__edge"><b>{no(i + 1)}</b><span>{KIND_LABEL[pack.kind]}</span></div>
+            <h3 class="b-card__name">{b.n}</h3>
+            <p class="b-card__meta"><strong>{set.title}</strong> / {pack.name}<br />{creditLine(pack)}</p>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="b-none" id="b-none" hidden>No brush matches. Take a word or a chip away.</p>
+    <nav class="b-pager" aria-label="Pages of results" id="b-pager" hidden>
+      <button type="button" class="t-btn" id="b-prev">Previous page</button>
+      <span class="lbl" id="b-page" style="color: var(--bone-2)"></span>
+      <button type="button" class="t-btn" id="b-next">Next page</button>
+    </nav>
+  </section>
+
+  <section class="t-block sig-tools" aria-labelledby="get-h">
+    <h2 id="get-h" class="t-h">Getting a brush <span class="lbl">No downloads here</span></h2>
+    <p class="t-text">
+      The Procreate packs ship with Procreate. The owner's own brushes are in the{' '}
+      <a class="t-link" href={repoLink('brushes')}>public repository</a>. The seller packs are sold by the sellers named below and are listed here by name only.
+    </p>
+  </section>
+
+  <section class="t-block sig-tools" aria-labelledby="packs-h">
+    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} with pictures / {c.packsByNameOnly} by name only</span></h2>
+    <table class="sheet t-stack">
+      <caption>{c.packs} packs</caption>
+      <thead><tr><th scope="col">Pack</th><th scope="col">Brushes</th><th scope="col">Sets</th><th scope="col">Credit</th><th scope="col">Shown as</th></tr></thead>
+      <tbody>
+        {packsSorted.map((p) => (
+          <tr>
+            <th scope="row">{p.name}</th>
+            <td data-l="Brushes">{p.brushes}</td>
+            <td data-l="Sets">{p.sets}</td>
+            <td data-l="Credit">{p.credit}{p.licence ? `. ${p.licence}` : ''}</td>
+            <td data-l="Shown as">{p.pictures ? 'Stroke picture, name, set' : 'Name, set, pack and seller only'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="note" style="padding-top: var(--s-4)">Full licence notes are on the <a class="t-link" href="/credits/#brushes">credits page</a>.</p>
+  </section>
+</Base>
+
+<script>
+  import indexUrl from '../../../data/tools/brushes/index.json?url';
+  import { prepare, search, page, creditLine, KIND_LABEL } from '../../../tools/brushes/search.js';
+
+  const form = document.getElementById('b-form') as HTMLFormElement;
+  const input = document.getElementById('b-q') as HTMLInputElement;
+  const list = document.getElementById('b-results') as HTMLOListElement;
+  const status = document.getElementById('b-status')!;
+  const none = document.getElementById('b-none')!;
+  const pager = document.getElementById('b-pager')!;
+  const prev = document.getElementById('b-prev') as HTMLButtonElement;
+  const next = document.getElementById('b-next') as HTMLButtonElement;
+  const pageLabel = document.getElementById('b-page')!;
+  const { media, folder, w, h } = list.dataset;
+  const state = { q: '', facets: new Set<number>(), kind: '', page: 1 };
+  let index: any = null;
+
+  const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+  function card(b: any, n: number) {
+    const set = index.sets[b.s];
+    const pack = index.packs[set.pack];
+    const li = el('li', 'b-card');
+    if (b.p) {
+      const frame = el('div', 'frame');
+      const img = document.createElement('img');
+      img.width = Number(w); img.height = Number(h);
+      img.loading = 'lazy'; img.decoding = 'async';
+      img.alt = `Stroke of ${b.n}`;
+      img.src = `${media}/${folder}/${b.i}.webp`;
+      frame.append(img);
+      li.append(frame);
+    } else {
+      const frame = el('div', 'frame frame--slate');
+      frame.append(el('span', '', pack.kind === 'seller' ? 'No picture. Shown by name only.' : 'No stroke picture in the brush file.'));
+      li.append(frame);
+    }
+    const edge = el('div', 'b-card__edge');
+    edge.append(el('b', '', String(n).padStart(2, '0')), el('span', '', KIND_LABEL[pack.kind]));
+    const meta = el('p', 'b-card__meta');
+    meta.append(el('strong', '', set.title), document.createTextNode(` / ${pack.name}`), document.createElement('br'), document.createTextNode(creditLine(pack)));
+    li.append(edge, el('h3', 'b-card__name', b.n), meta);
+    return li;
+  }
+
+  function draw(scroll = false) {
+    if (!index) return;
+    const found = search(index, { q: state.q, facets: [...state.facets], kind: state.kind });
+    const pg = page(found, state.page);
+    state.page = pg.at;
+    list.replaceChildren(...pg.items.map((b: any, i: number) => card(b, pg.first + i)));
+    none.hidden = found.length > 0;
+    pager.hidden = pg.pages < 2;
+    prev.disabled = pg.at <= 1;
+    next.disabled = pg.at >= pg.pages;
+    pageLabel.textContent = `Page ${pg.at} of ${pg.pages}`;
+    status.textContent = found.length
+      ? `${found.length} ${found.length === 1 ? 'brush' : 'brushes'}. Page ${pg.at} of ${pg.pages}.`
+      : 'No brush matches.';
+    if (scroll) list.closest('section')!.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  let timer = 0;
+  input.addEventListener('input', () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => { state.q = input.value; state.page = 1; draw(); }, 120);
+  });
+  form.addEventListener('submit', (e) => { e.preventDefault(); state.q = input.value; state.page = 1; draw(); });
+  form.addEventListener('reset', () => {
+    state.q = ''; state.kind = ''; state.facets.clear(); state.page = 1;
+    form.querySelectorAll('.b-chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    window.setTimeout(() => draw(), 0);
+  });
+  form.addEventListener('click', (e) => {
+    const chip = (e.target as HTMLElement).closest('.b-chip') as HTMLElement | null;
+    if (!chip) return;
+    const on = chip.getAttribute('aria-pressed') !== 'true';
+    if (chip.dataset.kind) {
+      form.querySelectorAll('[data-kind]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+      state.kind = on ? chip.dataset.kind : '';
+    } else {
+      const f = Number(chip.dataset.f);
+      if (on) state.facets.add(f); else state.facets.delete(f);
+    }
+    chip.setAttribute('aria-pressed', String(on));
+    state.page = 1;
+    draw();
+  });
+  prev.addEventListener('click', () => { state.page -= 1; draw(true); });
+  next.addEventListener('click', () => { state.page += 1; draw(true); });
+
+  // The index is one file from this site. Until it arrives the first page in the HTML stays.
+  fetch(indexUrl)
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((data) => { index = prepare(data); draw(); })
+    .catch(() => { status.textContent = 'The search could not load its index. The first page of brushes is shown.'; });
+</script>
