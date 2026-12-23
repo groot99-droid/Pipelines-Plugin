@@ -62,7 +62,7 @@
 .t-form::before { content: ''; width: 0.8em; height: 0.8em; border: 2px solid var(--fg); flex: none; }
 .t-form--browser::before { background: var(--tape); }
 .t-form--docs::before { border-style: dashed; }
-.tsheet__live { display: block; padding-block: 4px; margin: 2px 0 -4px; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
+.tsheet__live { display: block; padding-block: 6px; margin-bottom: -6px; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
 
 .doorway--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
