@@ -90,6 +90,18 @@ test('clean: a pack in the air is lengthened down, and its sides take the named 
   assert.ok(uv.slice(-60).some((v) => v > 0.8), 'the sides point at the pale patch');
 });
 
+test('clean: the top of a warped pack stays flat when its low corner lies under half its height', async () => {
+  const doc = await tinySet();
+  const P = doc.getRoot().listNodes()[0].getMesh().listPrimitives()[0].getAttribute('POSITION');
+  const a = P.getArray();
+  for (let i = 0; i < a.length; i += 3) if (Math.abs(a[i] + 0.16) < 1e-6 && Math.abs(a[i + 2] + 0.025) < 1e-6 && a[i + 1] > 1.0105) a[i + 1] = 1.0104; // one top corner, dipped
+  P.setArray(a);
+  await cleanSet(doc, { regions: [{ ...table, do: [{ op: 'stretch', piece: [-0.2, 0, 1.0105], down_to: 1 }] }] });
+  const pack = triangles(doc, 'props').filter((t) => t.every((p) => p[0] < -0.1));
+  assert.ok(Math.abs(Math.min(...pack.flat().map((p) => p[2])) - 1) < 1e-6, 'the pack reaches the table');
+  assert.ok(pack.flat().some((p) => Math.abs(p[2] - 1.0104) < 1e-6), 'the dipped corner is where it was');
+});
+
 test('clean: a black print on a board is painted out in a small picture of its own; the big picture keeps every byte', async () => {
   const doc = await tinySet();
   const was = Buffer.from(doc.getRoot().listTextures()[0].getImage());

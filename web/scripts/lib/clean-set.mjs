@@ -396,7 +396,11 @@ export async function cleanSet(doc, spec) {
         const { mesh, piece } = named(step.piece, here(), 'piece');
         const zs = piece.flatMap((t) => t.p.map((p) => p[2]));
         const low = Math.min(...zs), half = (low + Math.max(...zs)) / 2;
-        const longer = piece.map((t) => place(t, ([x, y, z]) => [x, y, z < half ? step.down_to + z - low : z]));
+        // The top of a thin, warped piece can dip below its half height: its corners stay, or the top would fold down.
+        const level = piece.filter((t) => lean(t.p) > 0.99 && size(t.p) > 1e-5).map((t) => ({ t, z: (t.p[0][2] + t.p[1][2] + t.p[2][2]) / 3 }));
+        const roof = Math.max(...level.map((l) => l.z)) - (half - low);
+        const top = new Set(level.filter((l) => l.z > roof).flatMap((l) => l.t.p.map(String)));
+        const longer = piece.map((t) => place(t, ([x, y, z]) => [x, y, z < half && !top.has(String([x, y, z])) ? step.down_to + z - low : z]));
         if (!whole(longer)) throw new Error(`${name}: the stretched piece would leave the box`);
         if (step.sides_like) {
           const like = mesh.tris.map((t) => ({ t, off: Math.hypot(...sub(middle(t.p), step.sides_like)) })).sort((a, b) => a.off - b.off)[0];

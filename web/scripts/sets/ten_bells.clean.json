@@ -52,6 +52,12 @@
       "do": [{ "op": "drop", "triangles": 1, "darker_than": 16 }]
     },
     {
+      "name": "mantel",
+      "why": "One loose black triangle standing out of the small box on the shelf, seen from the hearth stop.",
+      "box": { "min": [-3.52, 4.85, 1.4], "max": [-3.3, 5.05, 1.6] },
+      "do": [{ "op": "drop", "triangles": 1, "darker_than": 16 }]
+    },
+    {
       "name": "floor round the east table",
       "why": "About 150 black prints, each up to 15 cm long, painted into the boards where small things lay when the light was baked. Those things are not in the model and not in the rendered stills, so the prints read as black slivers, plainly seen from the first stop.",
       "box": { "min": [-1.05, -1.12, -0.02], "max": [1.1, 1.1, 0.0005] },
