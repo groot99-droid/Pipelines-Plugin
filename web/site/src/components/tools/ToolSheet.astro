@@ -1,0 +1,31 @@
+---
+// The tools as a call sheet: number, tool, what it does, form, status.
+import Stamp from '../Stamp.astro';
+import { TOOLS, FORMS } from './tools';
+---
+<table class="sheet tsheet t-stack">
+  <caption>Call sheet / {TOOLS.length} tools</caption>
+  <thead>
+    <tr>
+      <th scope="col">No.</th>
+      <th scope="col">Tool</th>
+      <th scope="col">What it does</th>
+      <th scope="col">Form</th>
+      <th scope="col">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {TOOLS.map((t) => (
+      <tr>
+        <th scope="row" class="tsheet__no"><span class="vh">Tool </span>{t.no}</th>
+        <td class="tsheet__name"><a href={`/tools/${t.slug}/`}>{t.name}</a></td>
+        <td class="tsheet__what" data-l="What it does">{t.line}</td>
+        <td class="tsheet__form" data-l="Form">
+          <span class={`t-form t-form--${t.form}`}>{FORMS[t.form]}</span>
+          {t.form === 'browser' && t.live?.map((l) => <a class="tsheet__live t-link" href={l.href}>{l.label}</a>)}
+        </td>
+        <td class="tsheet__status" data-l="Status"><Stamp status={t.status} /></td>
+      </tr>
+    ))}
+  </tbody>
+</table>
