@@ -54,7 +54,8 @@ v+=g*V(unpack(TEX(a,u+o).xy),1);m+=TEX(a,u+o*V(5,2)).z/9.;}OUT=vec4(pack(v.x/v.y
 
 // a, b: the pictures; c, d: their fields. In order:
 // - mid: the outer margin has no lettering in it, so it only fades.
-// - f: the outline now. New strokes grow out of the old ones before the old ones dry up.
+// - f: the outline now. New strokes grow out of the old ones before the old ones dry up. The bend at half way is
+//   rounded (a soft min(t, 1 - t)), or the change would jump in speed there.
 // - l: how fine the drawing is here. Text is too fine to reshape, so it is written over from left to right.
 // - p, q: where each picture is read, so that its edge falls on the outline.
 // - n: when this place changes. Slow uneven waves through the ink; the paper changes all together.
@@ -62,7 +63,7 @@ v+=g*V(unpack(TEX(a,u+o).xy),1);m+=TEX(a,u+o*V(5,2)).z/9.;}OUT=vec4(pack(v.x/v.y
 // - if (l > 0): the words change one after another, but the paper under them changes with the rest of the sheet.
 const MELT = `F x=field(c,u),y=field(d,u);
 V o=min(u,1.-u);F mid=STEP(.07,.11,min(o.x*1.5,o.y));
-F f=mix(x,y,t)-.8*mid*min(t,1.-t)*abs(x-y);
+F f=mix(x,y,t)-.8*mid*(.51-length(V(t-.5,.1)))*abs(x-y);
 F l=0.;if(max(TEX(c,u).z,TEX(d,u).z)<1.)EACH(i,1)EACH(j,1){V o=u+V(i,j)*V(14,10)/S;
 l=max(l,1.-STEP(.22,.32,max(TEX(c,o).z,TEX(d,o).z)));}
 F near=mid*exp(-f*f/150.)*(1.-l);
