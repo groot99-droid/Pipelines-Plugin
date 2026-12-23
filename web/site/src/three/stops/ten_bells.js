@@ -30,7 +30,7 @@ export const ten_bells = {
     { id: 'scenes', label: 'The back bar', position: [1.0, -1.8, 1.6], lookAt: [5.6, -1.8, 1.85], anchor: [5.2, -1.9, 2.72] },
     // A long look past the end of the counter at the boxing bill pasted on the far wall.
     { id: 'esc', label: 'The boxing bill', position: [1.9, 2.2, 1.65], lookAt: [5.98, 2.65, 2.0], fov: 28, anchor: [5.98, 2.65, 2.46] }, // on the wall above the sheet, so the mark's tag does not cover its headline
-    // Over the card table by the fire: a hand of cards left face up.
+    // Over the card table by the fire: two hands and four cards on the table, all backs up, and the pack.
     { id: 'games', label: 'The card table', position: [-2.6, 1.2, 1.55], lookAt: [-4.2, 2.4, 0.75], anchor: [-4.55, 2.66, 0.82] }, // the table's far rim, so the tag does not lie across the cards
     // Close on the beer pumps at the counter.
     { id: 'tools', label: 'The beer pumps', position: [1.65, -0.9, 1.55], lookAt: [2.85, -0.5, 1.3], anchor: [2.85, -0.5, 1.3] },
