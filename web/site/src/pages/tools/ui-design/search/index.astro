@@ -68,7 +68,8 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
 
       <div class="ts-qrow">
         <label class="ts-qlabel lbl" for="ts-q">Query</label>
-        <input id="ts-q" class="ts-q" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+        {/* No name on this field: even if the script failed, a submit could not put the query in a request. */}
+        <input id="ts-q" class="ts-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
           placeholder="frosted glass, keyboard focus, serif heading" />
         <button class="ts-go" type="submit">Search</button>
       </div>
@@ -93,7 +94,7 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
             </label>
             <span class="ts-stackpick">
               <label class="lbl" for="ts-stack">Stack</label>
-              <select id="ts-stack" name="stack">
+              <select id="ts-stack">
                 {stacks.map((s) => <option value={s.key}>{s.label} ({s.rows})</option>)}
               </select>
             </span>
@@ -113,6 +114,10 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
       </fieldset>
     </form>
 
+    <p id="ts-old" class="ts-old" hidden>
+      The search could not start in this browser. It needs a current Chrome, Edge or Firefox, or Safari 16.4 or later.
+      The catalogue itself is described on <a href={TOOL_PAGE}>the tools page</a>.
+    </p>
     <p id="ts-status" class="ts-status" role="status" aria-live="polite"></p>
 
     <section id="ts-out" class="ts-out" aria-label="Results"></section>
@@ -186,5 +191,14 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
   <script type="application/json" id="ts-sizes" set:html={JSON.stringify(sizes)} />
   <script>
     import '../../../../tools/ui-design/page.js';
+  </script>
+  {/* If the search script did not start (an old browser, a blocked file), say so instead of leaving a dead form. */}
+  <script is:inline>
+    addEventListener('load', function () {
+      setTimeout(function () {
+        var form = document.getElementById('ts-form');
+        if (form && form.getAttribute('data-ready') !== 'true') document.getElementById('ts-old').hidden = false;
+      }, 0);
+    });
   </script>
 </Base>

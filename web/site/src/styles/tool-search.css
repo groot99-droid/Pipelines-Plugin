@@ -85,6 +85,9 @@
 .ts-rows input:checked:focus-visible + label { outline-color: var(--tape); outline-offset: -5px; }
 .ts-rows__note { align-items: center; padding: 8px 12px; font-size: var(--t-micro); color: var(--fg-2); }
 
+.ts-old { margin-top: var(--s-3); padding: 10px 12px; border: var(--rule-w) dashed var(--line); background: var(--bg-2); max-width: 70ch; }
+.ts-old[hidden] { display: none; }
+
 /* ---------- Status line, results ---------- */
 .ts-status { min-height: 2.4rem; padding: 10px 0 6px; font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.07em; }
 .ts-out:empty { display: none; }

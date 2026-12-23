@@ -37,9 +37,12 @@ function start() {
   // The search is kept after the "#" of the address (#q=...&domain=...). Browsers never send
   // that part to a site, so a linked or reloaded result does not carry the query to the server.
   // An address written the other way (?q=...&domain=...) is read too, so such a link still works.
+  // Returns null when the "#" part is something else, such as the skip link's "#main".
   function readAddress() {
     const fromHash = new URLSearchParams(location.hash.replace(/^#/, ''));
-    const p = fromHash.has('q') || fromHash.has('domain') || fromHash.has('stack') ? fromHash : new URLSearchParams(location.search);
+    const ours = ['q', 'domain', 'stack', 'n'].some((k) => fromHash.has(k));
+    if (!ours && location.hash.length > 1) return null;
+    const p = ours ? fromHash : new URLSearchParams(location.search);
     const s = { ...DEFAULTS };
     s.q = p.get('q') || '';
     const d = p.get('domain');
@@ -67,7 +70,11 @@ function start() {
   function writeAddress(push) {
     const url = addressFor(state);
     if (url === `${location.pathname}${location.search}${location.hash}`) return;
-    history[push ? 'pushState' : 'replaceState'](null, '', url);
+    try {
+      history[push ? 'pushState' : 'replaceState'](null, '', url);
+    } catch {
+      // Some browsers refuse many address changes in a short time. The search itself goes on.
+    }
   }
 
   // ---- the form ----
@@ -324,14 +331,14 @@ function start() {
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     history.pushState(null, '', a.getAttribute('href'));
-    state = readAddress();
+    state = readAddress() || { ...DEFAULTS };
     showState();
     input.focus({ preventScroll: true });
     search().then(reveal);
   });
   const fromAddress = () => {
     const next = readAddress();
-    if (JSON.stringify(next) === JSON.stringify(state)) return;
+    if (!next || JSON.stringify(next) === JSON.stringify(state)) return;
     state = next;
     showState();
     search();
@@ -339,7 +346,7 @@ function start() {
   window.addEventListener('popstate', fromAddress);
   window.addEventListener('hashchange', fromAddress);
 
-  state = readAddress();
+  state = readAddress() || { ...DEFAULTS };
   showState();
   form.dataset.ready = 'true';
   search();

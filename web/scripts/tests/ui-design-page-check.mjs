@@ -213,6 +213,11 @@ try {
   ok(rings.every((r) => r.width >= 2 && r.style !== 'none'), `every stop shows a focus ring (${rings.map((r) => `${r.id} ${r.width}px`).join(', ')})`);
   await shot(kpage, 'search-1440-keyboard-details.png');
 
+  // the skip link's "#main" must not wipe the search
+  await kpage.evaluate(() => { location.hash = '#main'; });
+  await kpage.waitForTimeout(300);
+  ok((await kpage.locator('#ts-q').inputValue()) === 'keyboard focus' && await kpage.locator('#ts-out caption').count() === 1, 'following the skip link leaves the search as it was');
+
   // ---------- 3. contrast ----------
   const low = await kpage.evaluate(() => {
     const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -238,6 +243,15 @@ try {
   await kpage.close();
 
   ok(errors.length === 0, `no script error in the page${errors.length ? `: ${errors.slice(0, 3).join(' | ')}` : ''}`);
+
+  // the search script does not arrive: the page must say so
+  const blocked = await context.newPage();
+  await blocked.route(/index\.astro_astro_type_script[^/]*\.js$/, (route) => route.abort());
+  await blocked.goto(base + PAGE, { waitUntil: 'load', timeout: NAV });
+  await blocked.waitForTimeout(300);
+  ok(await blocked.locator('#ts-old').isVisible(), 'if the search script cannot start, the page says so');
+  ok(!(await page.locator('#ts-old').isVisible()), 'and that notice stays hidden when the search works');
+  await blocked.close();
 
   // ---------- 4. scripts off ----------
   const offContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
