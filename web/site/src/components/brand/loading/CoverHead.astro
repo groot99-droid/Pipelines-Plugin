@@ -10,7 +10,8 @@
 // "most" in any case. "most" counts from the click, not from when this page began to arrive; on a line so slow that
 // less than "least" would be left of it, the cover does not come at all. While it is up:
 //   - the wheel, a finger and the keys do not scroll the page, and Tab does nothing, so the keyboard does not land on
-//     something that cannot be seen. The page itself is not touched: its scrollbar, scroll place and focus are its own,
+//     something that cannot be seen. No key reaches the page's own scripts either, so nothing is worked from behind it.
+//     The page itself is not touched: its scrollbar, scroll place and focus are its own,
 //     so nothing moves when the cover goes;
 //   - <html data-quiet="cover"> keeps the logo in the header still (morph/signals.js).
 // If the script should break after the cover is up, the rules alone take the cover away at "most", and the keys and the
@@ -55,7 +56,8 @@ html[data-cover=leaving] #loading-cover{opacity:0;pointer-events:none;transition
     quiet(true);
     const hold = (e) => {
       if (performance.now() - from > T.most || e.ctrlKey || e.altKey || e.metaKey) return;
-      if (e.type === 'wheel' || /^(Tab| |Page|Home|End|Arrow)/.test(e.key)) e.preventDefault();
+      if (e.type === 'keydown') e.stopImmediatePropagation();
+      if (e.type === 'wheel' || /^(Tab|Enter| |Page|Home|End|Arrow)/.test(e.key)) e.preventDefault();
     };
     const how = { capture: true, passive: false };
     addEventListener('keydown', hold, how);

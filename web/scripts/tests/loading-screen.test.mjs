@@ -124,6 +124,106 @@ test('loading screen: it is gone in time counted from the click, however late th
   assert.ok(!open({ now: COVER.most - COVER.least + 1 }).up, 'too late for one whole change: no cover');
 });
 
+// The same script with a clock and a page that answer, to see the cover leave.
+function visit({ calm = false, logo = { index: 1, state: 'hold' } } = {}) {
+  let now = 0;
+  let queue = [];
+  const heard = { keydown: new Set(), wheel: new Set(), load: new Set() };
+  const said = [];
+  const mark = { dataset: {}, __morph: logo };
+  const word = { dataset: { say: 'Loading' } };
+  let cover = null;
+  const made = { addEventListener() {}, querySelector: (s) => (s === '[role=status]' ? word : mark), remove() { cover = null; } };
+  const dataset = {};
+  const window = {};
+  runInNewContext(scriptOf(read('index.html')), {
+    window, URLSearchParams, performance: { now: () => now }, location: { search: '' },
+    sessionStorage: { getItem: () => null, setItem() {} },
+    document: {
+      documentElement: { dataset }, readyState: 'loading', createElement: () => ({}), head: { append() {} },
+      getElementById: (id) => (id === 'loading-cover' ? cover : { content: null, after() { cover = made; } }),
+      importNode: () => null, querySelector: () => cover && mark, dispatchEvent: (e) => said.push(e.type),
+    },
+    Event: class { constructor(type) { this.type = type; } },
+    matchMedia: () => ({ matches: calm }),
+    addEventListener: (type, f) => heard[type].add(f), removeEventListener: (type, f) => heard[type].delete(f),
+    setTimeout: (f, ms = 0) => { queue.push({ at: now + ms, f }); },
+  });
+  window.__cover.place();
+  const to = (end) => {
+    for (;;) {
+      const next = queue.filter((q) => q.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!next) break;
+      queue = queue.filter((q) => q !== next);
+      now = next.at;
+      next.f();
+    }
+    now = end;
+  };
+  const press = (key, more = {}) => {
+    const e = { type: 'keydown', key, preventDefault() { e.held = true; }, stopImmediatePropagation() { e.stopped = true; }, ...more };
+    for (const f of heard.keydown) f(e);
+    return { held: !!e.held, stopped: !!e.stopped };
+  };
+  return { dataset, mark, said, to, press, load: () => { for (const f of heard.load) f(); }, get there() { return !!cover; } };
+}
+
+test('loading screen: it leaves when the page has loaded and its time is over, and leaves nothing behind', { skip }, () => {
+  const v = visit();
+  v.to(500);
+  v.load();
+  v.to(COVER.least - 1);
+  assert.equal(v.dataset.cover, 'up', 'not before its time');
+  v.to(COVER.least);
+  assert.equal(v.dataset.cover, 'leaving');
+  assert.deepEqual([v.dataset.quiet, v.mark.dataset.run], ['cover', undefined], 'the header waits, and the mark melts on in the fade');
+  v.to(COVER.least + COVER.fade);
+  assert.equal(v.mark.dataset.run, 'no', 'the mark gives its WebGL context back');
+  assert.ok(!v.there, 'it is out of the page');
+  assert.deepEqual({ ...v.dataset }, {}, 'nothing holds the header logo any more');
+  assert.deepEqual(v.said, ['cover:gone'], 'and the page is told once');
+  v.to(COVER.most * 2);
+  assert.deepEqual(v.said, ['cover:gone']);
+});
+
+test('loading screen: it lets a first change end, but never stays past the end of its time', { skip }, () => {
+  const logo = { index: 0, state: 'transition' };
+  const v = visit({ logo });
+  v.load();
+  v.to(COVER.least + 400);
+  assert.equal(v.dataset.cover, 'up');
+  Object.assign(logo, { index: 1, state: 'hold' });
+  v.to(COVER.least + 500);
+  assert.equal(v.dataset.cover, 'leaving');
+  const endless = visit({ logo: { index: 0, state: 'transition' } });
+  endless.load();
+  for (const never of [endless, visit()]) { // the first change never ends; the page never loads
+    never.to(COVER.most - COVER.fade - 1);
+    assert.equal(never.dataset.cover, 'up');
+    never.to(COVER.most);
+    assert.ok(!never.there && !never.dataset.cover && !never.dataset.quiet);
+  }
+});
+
+test('loading screen: with reduced motion it leaves as soon as the page has loaded', { skip }, () => {
+  const v = visit({ calm: true });
+  v.to(40);
+  assert.ok(v.there);
+  v.load();
+  v.to(40);
+  assert.ok(!v.there && !v.dataset.cover);
+});
+
+test('loading screen: no key works the page behind it, and every key works again when it leaves', { skip }, () => {
+  const v = visit();
+  for (const key of ['Tab', 'Enter', ' ', 'PageDown', 'End', 'ArrowRight']) assert.deepEqual(v.press(key), { held: true, stopped: true }, key);
+  for (const key of ['1', '5', 'Escape']) assert.ok(v.press(key).stopped, `${key} does not reach the home page's set`);
+  assert.deepEqual(v.press('r', { ctrlKey: true }), { held: false, stopped: false }, "the browser's own keys are left alone");
+  v.load();
+  v.to(COVER.least);
+  assert.deepEqual(v.press('Tab'), { held: false, stopped: false });
+});
+
 test('loading screen: the hint names the same files as the picture, so none is fetched twice', { skip }, () => {
   const [, inside] = read('index.html').match(TEMPLATE);
   const wanted = [...inside.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
@@ -132,6 +232,36 @@ test('loading screen: the hint names the same files as the picture, so none is f
     assert.equal(tag.match(/srcset="([^"]+)"/)[1], hints[i].imageSrcset);
     assert.equal(tag.match(/sizes="([^"]+)"/)[1], hints[i].imageSizes);
   });
+});
+
+test('set loaders: the logo runs only while the set loads, and not behind the loading screen', async (t) => {
+  const page = { dataset: {} };
+  const heard = [];
+  globalThis.document = { documentElement: page, addEventListener: (type, f) => { if (type === 'cover:gone') heard.push(f); } };
+  t.after(() => { delete globalThis.document; });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { setWait } = await import('../../site/src/components/brand/loading/set-wait.js');
+  const logo = { dataset: {} };
+  const words = {};
+  const root = { hidden: true, dataset: {}, querySelector: (s) => (s === '[data-words]' ? words : logo) };
+  page.dataset.cover = 'up';
+  const wait = setWait(root);
+  assert.equal(logo.dataset.run, 'no');
+  wait.show('Loading the set');
+  assert.deepEqual([root.hidden, words.textContent, logo.dataset.run], [false, 'Loading the set', 'no'], 'behind the cover it holds still');
+  delete page.dataset.cover;
+  for (const f of heard) f();
+  assert.equal(logo.dataset.run, 'yes');
+  wait.say('Loading the set, 100%');
+  wait.rest();
+  assert.deepEqual([root.hidden, words.textContent, logo.dataset.run], [false, 'Loading the set, 100%', 'no'], 'the file is here: the context goes back');
+  wait.hide();
+  t.mock.timers.tick(300);
+  assert.ok(root.hidden);
+  wait.show('Again');
+  wait.hide(); // a failure, with no rest() before it
+  t.mock.timers.tick(300);
+  assert.deepEqual([root.hidden, logo.dataset.run], [true, 'no']);
 });
 
 test('set loaders: the mark lies over the still, with the words under it as text', { skip }, () => {

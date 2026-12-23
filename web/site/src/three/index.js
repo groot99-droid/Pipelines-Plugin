@@ -70,7 +70,8 @@ export function mount(element, options) {
   Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block', opacity: '0', transition: reduced() ? 'none' : 'opacity 700ms ease' });
   element.appendChild(canvas);
   element.dataset.setState = 'loading';
-  const rest = quiet('set'); // the logo in the header holds still from here until the set stops drawing
+  // The logo in the header holds still from here until the set has shown that it runs well, or has given way.
+  const rest = quiet('set');
 
   let labelEl = null;
   if (options.label !== false) {
@@ -113,6 +114,8 @@ export function mount(element, options) {
     dirty = true;
   }
   const resizer = new ResizeObserver(fit);
+  // Behind the loading screen of the page nobody sees it, and the logo that melts there would spoil the speed test.
+  const covered = () => 'cover' in document.documentElement.dataset;
   // Out of sight, nothing is drawn: a set scrolled away costs no battery.
   let seen = true;
   const watcher = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { last = performance.now(); dirty = true; } });
@@ -123,7 +126,7 @@ export function mount(element, options) {
     const dt = Math.min((now - last) / 1000, 0.1);
     const gap = now - last;
     last = now;
-    if (!set || !seen) return;
+    if (!set || !seen || covered()) return;
     let changed = rail.update(dt);
     for (const h of hooks) changed = h(dt, now) || changed;
     if (options.flicker !== false) changed = set.animate(now / 1000, camera) || changed;
@@ -138,7 +141,7 @@ export function mount(element, options) {
         const sorted = probe.slice(enough ? 5 : 3).sort((a, b) => a - b);
         const median = sorted[Math.floor(sorted.length / 2)];
         if (median > TOO_SLOW_MS) { probe = null; giveUp('slow', `Frames took about ${Math.round(median)} ms each.`); return; }
-        if (enough) probe = null;
+        if (enough) { probe = null; rest(); }
       }
     }
     if (!(changed || dirty || probe || options.continuous)) return;
@@ -227,6 +230,7 @@ export function mount(element, options) {
     canvas.style.opacity = '1';
     element.dataset.setState = 'live';
     live = true;
+    if (!probe) rest();
     last = performance.now();
     frame = requestAnimationFrame(tick);
     const report = { ...set.stats, firstFrameMs: timing.firstFrameMs, renderer: rendererName(renderer), info: set.info };

@@ -50,8 +50,9 @@ const go = quiet('cover');   // the header logo waits
 go();                        // the cover has gone: it starts
 ```
 
-The 3D viewer (`three/index.js`) does this with the word `set` from `mount()` until the set gives way, fails or is
-disposed of; the home page already does when it begins to fetch the viewer.
+The 3D viewer (`three/index.js`) does this with the word `set` from `mount()` until the set has passed its speed test
+(its first second of frames), gives way, fails or is disposed of; the home page already does when it begins to fetch the
+viewer. After that the small logo changes beside the running set.
 
 ### The loading screen
 

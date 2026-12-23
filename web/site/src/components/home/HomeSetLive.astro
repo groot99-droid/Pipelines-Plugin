@@ -169,7 +169,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     const narrow = matchMedia(stage.dataset.narrow!);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let set: any = null;
-    let letLogoGo = () => {}; // lets the logo in the header move again
+    let letLogoGo = () => {}; // ends this page's own wish that the logo in the header holds still
     let at = opening;
 
     /** Why this visitor keeps the still, or '' to go live. */
@@ -265,6 +265,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       home.renderer = report.renderer;
       home.state = 'live';
       wait.hide();
+      letLogoGo(); // the viewer keeps it still a little longer, until its speed test is over
       stage.dataset.live = 'yes';
       stateEl.textContent = 'Live set. Choose a mark, or press 1 to 5.';
       for (const it of items) it.skip.hidden = false;

@@ -84,7 +84,14 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   async function goLive() {
     wait.show('Loading the set');
     // Fetched only now: none of this is in the first view.
-    const { mount } = await import('../../../three/index.js');
+    let mount;
+    try {
+      ({ mount } = await import('../../../three/index.js'));
+    } catch {
+      wait.hide();
+      window.__embed.state = 'error';
+      return;
+    }
     const set = mount(stage, {
       setUrl: `${folder}/${setName}-${size}.glb`,
       sidecarUrl: `${folder}/${setName}-${size}.json`,

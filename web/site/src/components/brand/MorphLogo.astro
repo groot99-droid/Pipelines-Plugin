@@ -25,7 +25,7 @@ interface Props {
   /** "near": start when it is near the window. "idle": after the page has loaded and the browser is idle.
       "signal": rest until its data-run attribute is set to "yes". */
   start?: 'near' | 'idle' | 'signal';
-  /** Hold still and give the graphics card back while a 3D set runs on the page (see morph/signals.js). */
+  /** Hold still and give the graphics card back while a 3D set loads on the page (see morph/signals.js). */
   yields?: boolean;
   /** Remember for this visit that the visitor paused it, on every page. */
   remember?: boolean;

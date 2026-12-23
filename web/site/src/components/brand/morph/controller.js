@@ -226,7 +226,8 @@ export function mount(root) {
   function animate() {
     let last = null;
     const step = (now) => {
-      if (last !== null) move.ms += now - last;
+      // If the page was busy, the change goes on from where it stood and does not jump.
+      if (last !== null) move.ms += Math.min(now - last, 64);
       last = now;
       if (move.ms < duration) {
         if (draw()) raf = requestAnimationFrame(step);
@@ -362,6 +363,10 @@ export function mount(root) {
   document.addEventListener('visibilitychange', run);
   motion.addEventListener('change', run);
   watch(root, heed);
+  // "Back" can bring a page back just as it was left, and the choice may have changed on another page since.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted && 'remember' in dataset) { paused = recall(); go(); }
+  });
 
   // Near the window: fetch the driver and get ready. In the window: run.
   const near = new IntersectionObserver((seen) => {
