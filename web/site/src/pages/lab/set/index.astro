@@ -288,12 +288,15 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
     lab.sweep = ({ radius = 0.3, body = 0.2, knee = 0.3, step = 0.02 } = {}) => {
       const r = (n) => Math.round(n * 100) / 100;
       const ids = handle.stops.map((s) => s.id);
+      // On a map a move cut short starts again from a waypoint, so those moves are checked as well.
+      const starts = hand && hand.links ? hand.stops.map((n) => n.id || n.name).filter(Boolean) : ids;
       const moves = [];
-      for (const a of ids) for (const b of ids) {
+      for (const a of starts) for (const b of ids) {
         if (a === b) continue;
         const p = handle.plan(a, b, step);
+        if (!p) continue;
         const c = lab.checkPoints(p.points, { body });
-        moves.push({ from: a, to: b, via: p.via, metres: r(p.length), seconds: r(p.seconds), points: p.points.length, ...c, ok: c.nearest_m >= radius && c.under_m <= knee, path: p.points.filter((_, i) => i % 10 === 0).map((q) => [r(q[0]), r(q[1])]) });
+        moves.push({ from: a, to: b, from_a_waypoint: !ids.includes(a), via: p.via, metres: r(p.length), seconds: r(p.seconds), points: p.points.length, ...c, ok: c.nearest_m >= radius && c.under_m <= knee, path: p.points.filter((_, i) => i % 10 === 0).map((q) => [r(q[0]), r(q[1])]) });
       }
       return { radius, body, knee, step, moves };
     };

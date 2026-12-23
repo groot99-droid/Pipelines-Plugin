@@ -58,8 +58,10 @@ through. Positions use the sidecar's axes (Blender, Z up), in metres.
 ```
 
 A room is not a corridor. A route may be a small map instead of a line: name the waypoints and add `links`,
-a list of pairs that have clear floor between them. A move then takes the shortest way along the links, and a
-new choice in the middle of a move first makes for one of the two nodes the camera is between. `seconds` bounds
+a list of pairs that have clear floor between them. A move then takes the shortest way along the links. A
+new choice in the middle of a move never leaves the curve the camera is on: it runs on to the next node,
+slows to a halt there, and a fresh move starts from that node. So every curve the camera can be on starts at
+a node at rest, and all of them can be checked beforehand. `seconds` bounds
 how long a move takes, `ease: 'gentle'` lowers its top speed, and `level: true` turns the camera by heading
 and tilt only, so the horizon never rolls. `stops/ten_bells.js` is one:
 
@@ -80,9 +82,10 @@ node shoot-home.mjs --explore views.json --plan --out <folder>    an obstacle pl
 node shoot-home.mjs --explore views.json --sweep --out <folder>   every move between two stops against the set
 ```
 
-The sweep walks each move 2 cm at a time and fails it if anything is within 0.3 m of the eye, or anything
-taller than 0.3 m stands on the floor under the camera or 0.2 m to either side. It also runs three lines that
-do go through a table, a post and the bar, which must fail.
+The sweep walks each move 2 cm at a time, from every stop and every waypoint to every stop, and fails it if
+anything is within 0.3 m of the eye, or anything taller than 0.3 m stands on the floor under the camera or
+0.2 m to either side. It also runs three lines that do go through a table, a post and the bar, which must
+fail. `--monkey 150` then makes moves and cuts them short for 150 s and tests every place the camera went.
 
 To place one, open the lab page: `?mode=map` draws a plan with a metre grid and the current route, and
 Alt and click in the normal view prints the point under the pointer. With `loop: true` the last stop is next to

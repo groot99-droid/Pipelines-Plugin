@@ -97,7 +97,7 @@ export function createRail(camera, route, options = {}) {
     return { path, length: dist[to] };
   }
   /** The curve a move follows, from a point through the nodes of a path. Null when there is nowhere to go. */
-  function curveThrough(start, path) {
+  function curveThrough(start, path, startNode = -1) {
     const points = [start.clone(), ...path.map((k) => nodes[k].at)];
     const kept = [0];
     for (let i = 1; i < points.length; i++) if (points[i].distanceToSquared(points[kept[kept.length - 1]]) > 1e-6) kept.push(i);
@@ -106,8 +106,8 @@ export function createRail(camera, route, options = {}) {
     curve.arcLengthDivisions = 400;
     const length = curve.getLength();
     const lengths = curve.getLengths();
-    // How far along the curve each kept point lies, 0 to 1, and which node it is (-1: the start point).
-    const marks = kept.map((i, n) => ({ node: i === 0 ? -1 : path[i - 1], at: lengths[Math.round((n / (kept.length - 1)) * (lengths.length - 1))] / length }));
+    // How far along the curve each kept point lies, 0 to 1, and which node it is.
+    const marks = kept.map((i, n) => ({ node: i === 0 ? startNode : path[i - 1], at: lengths[Math.round((n / (kept.length - 1)) * (lengths.length - 1))] / length }));
     return { curve, length, marks, duration: Math.min(maxSeconds, Math.max(minSeconds, (length / speed) * 1.5)), travel: kept.length > 2 || length > 6 };
   }
   const baseFov = camera.fov;
@@ -186,36 +186,57 @@ export function createRail(camera, route, options = {}) {
     return true;
   }
 
-  /** A move on a map. In the middle of a move the camera first makes for one of the two nodes it is between. */
+  // A move on a map always starts at a node and follows one curve, so every curve the camera can
+  // ever be on is one that can be checked beforehand: node to stop, at rest (see plan()).
+  // A new choice in the middle of a move does not leave the curve. The camera runs on along it
+  // to the next node, slowing to a halt there, and a fresh move starts from that node.
   function goByMap(target) {
-    let path;
-    if (!move) path = shortest(current.index, target.index).path;
-    else {
-      const u = ease(move.t);
-      const marks = move.marks;
-      let i = 0;
-      while (i < marks.length - 2 && marks[i + 1].at < u) i++;
-      let best = null;
-      for (const m of [marks[i], marks[i + 1]]) {
-        if (m.node < 0) continue;
-        const rest = shortest(m.node, target.index);
-        const cost = camera.position.distanceTo(nodes[m.node].at) + rest.length;
-        if (!best || cost < best.cost) best = { cost, path: [m.node, ...rest.path] };
-      }
-      path = best.path;
-    }
-    const made = curveThrough(camera.position, path);
-    if (!made) { place(target); arrived(target); return true; }
-    move = { t: 0, duration: made.duration, target, curve: made.curve, marks: made.marks, startQ: camera.quaternion.clone(), startFov: camera.fov, travel: made.travel };
-    if (level) {
-      // Turn by heading and tilt, never by roll. Look along the way only when that asks for
-      // no great swing at either end; otherwise turn straight from the first view to the last.
-      const from = angles(move.startQ), to = angles(target.n.facing);
-      const first = heading(made.curve.getTangentAt(0.02, tangent));
-      const last = heading(made.curve.getTangentAt(0.98, tangent));
-      move.level = { from, to, along: made.travel && Math.abs(turn(from.yaw, first)) < 1.75 && Math.abs(turn(last, to.yaw)) < 1.75 };
-    }
+    if (!move) return begin(current.index, target);
+    if (!move.leg && move.target === target) return true; // already on the way there
+    const u = move.u;
+    const marks = move.marks;
+    let i = 0;
+    while (i < marks.length - 2 && marks[i + 1].at <= u) i++;
+    const ahead = marks[i + 1];
+    const metres = Math.max(0, ahead.at - u) * move.length;
+    // Slowing from the present speed to nothing over that distance takes twice the distance over the speed.
+    const seconds = Math.min(Math.max(0.7, metres / 1.6), Math.max(0.35, (2 * metres) / Math.max(move.speed, 0.01)));
+    move.leg = { from: u, to: ahead.at, node: ahead.node, t: 0, seconds, q: camera.quaternion.clone(), fov: camera.fov };
+    move.target = target;
+    options.onMove?.(describe(target));
+    return true;
+  }
+  function begin(node, target) {
+    const made = curveThrough(nodes[node].at, shortest(node, target.index).path, node);
+    if (!made) { move = null; place(target); arrived(target); return true; }
+    move = { t: 0, u: 0, speed: 0, length: made.length, duration: made.duration, target, curve: made.curve, marks: made.marks, startQ: camera.quaternion.clone(), startFov: camera.fov, travel: made.travel };
+    // Turn by heading and tilt, never by roll. Look along the way only when that asks for
+    // no great swing at either end; otherwise turn straight from the first view to the last.
+    const from = angles(move.startQ), to = angles(target.n.facing);
+    const first = heading(made.curve.getTangentAt(0.02, tangent));
+    const last = heading(made.curve.getTangentAt(0.98, tangent));
+    move.level = { from, to, flat: level, along: level && made.travel && Math.abs(turn(from.yaw, first)) < 1.75 && Math.abs(turn(last, to.yaw)) < 1.75 };
     options.onMove?.({ ...describe(target), seconds: made.duration });
+    return true;
+  }
+  /** The rest of a move cut short: on along its curve to the next node, then on from there. */
+  function runLeg(dt) {
+    const leg = move.leg;
+    leg.t = Math.min(1, leg.t + dt / leg.seconds);
+    const e = leg.t * (2 - leg.t);
+    const u = leg.from + (leg.to - leg.from) * e;
+    if (dt > 0) move.speed = ((u - move.u) * move.length) / dt;
+    move.u = u;
+    move.curve.getPointAt(Math.min(1, Math.max(0, move.u)), camera.position);
+    const target = move.target;
+    const last = leg.node === target.index; // the node ahead is where we now want to be
+    if (last) {
+      camera.quaternion.copy(leg.q).slerp(target.n.facing, smooth(0, 1, leg.t));
+      const fov = target.n.fov || baseFov;
+      if (fov !== leg.fov) { camera.fov = leg.fov + (fov - leg.fov) * e; camera.updateProjectionMatrix(); }
+    }
+    if (leg.t < 1) return true;
+    if (last) { move = null; place(target); arrived(target); } else begin(leg.node, target);
     return true;
   }
 
@@ -224,8 +245,11 @@ export function createRail(camera, route, options = {}) {
    * axes, its length and how long it takes. For checking a route against the set.
    */
   function plan(fromId, toId, step = 0.02) {
-    const a = find(fromId), b = find(toId);
-    if (!a || !b || a === b) return null;
+    // On a map a move can also start at a waypoint, by its name (see goByMap).
+    const named = graph ? nodes.findIndex((n) => !n.id && n.name === fromId) : -1;
+    const a = named >= 0 ? { index: named, n: nodes[named] } : find(fromId);
+    const b = find(toId);
+    if (!a || !b || a.index === b.index) return null;
     let path;
     if (graph) path = shortest(a.index, b.index).path;
     else {
@@ -241,17 +265,20 @@ export function createRail(camera, route, options = {}) {
     const p = new THREE.Vector3();
     const points = [];
     for (let i = 0; i <= n; i++) { made.curve.getPointAt(i / n, p); points.push([p.x, -p.z, p.y]); }
-    return { from: a.n.id, to: b.n.id, via: path.map((k) => nodes[k].id || nodes[k].name || k), length: made.length, seconds: made.duration, points };
+    return { from: a.n.id || a.n.name, to: b.n.id, via: path.map((k) => nodes[k].id || nodes[k].name || k), length: made.length, seconds: made.duration, points };
   }
 
   /** Advance the move. Returns true while the camera is travelling. */
   function update(dt) {
     if (!move) return false;
+    if (move.leg) return runLeg(dt);
     move.t = Math.min(1, move.t + dt / move.duration);
     const k = ease(move.t);
+    if (move.length) { move.speed = dt > 0 ? ((k - move.u) * move.length) / dt : move.speed; move.u = k; }
     move.curve.getPointAt(k, camera.position);
     const end = move.target.n.facing;
-    if (move.level) {
+    if (move.level && !move.level.flat) camera.quaternion.copy(move.startQ).slerp(end, k); // a map without "level
+    else if (move.level) {
       const { from, to, along } = move.level;
       let yaw, pitch;
       if (along) {

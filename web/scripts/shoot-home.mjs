@@ -6,12 +6,14 @@
 //                                          the still, still against first live frame, every stop, two frames
 //                                          from the middle of every move, frame times, focus order, keys
 //        [--only shots|times|keys]         one part of it
+//        [--throttle 20]                   also time a cold load over a line held to 20 Mbit/s
 //   node shoot-home.mjs --fallbacks --out <folder>          reduce motion, scripts off, a phone, a software
 //                                          renderer, data saver: each must keep the still
 //   node shoot-home.mjs --cross --site <build> --out <folder>   a build made with PUBLIC_MEDIA_BASE set, served
 //                                          with no media of its own: which hosts are asked, does the canvas draw
 //   node shoot-home.mjs --explore <views.json> --out <folder>   look at the set from any point (lab page);
 //        [--sweep]                         check every move of the route against the set and draw them on a plan
+//        [--monkey 90]                     90 s of moves cut short by new choices; every place the camera went is tested
 //        [--plan]                          the obstacle plan alone, for placing stops
 //   node shoot-home.mjs --stills --out <folder>             re-shoot the home page's still from the opening stop
 //   node shoot-home.mjs --smoke --out <folder>              open the page once and print its state
@@ -197,6 +199,21 @@ try {
     // --- 5. Times, cold, nothing held back (from this machine's disk: no network time in them).
     await browser.close();
     browser = await launch();
+    if ((!only || only === 'times') && arg('throttle')) {
+      // The same cold load over a line held to --throttle Mbit/s with 40 ms delay. This server sends
+      // nothing compressed, so the model and the viewer weigh more here than from the real hosts.
+      const mbit = Number(arg('throttle'));
+      const { context, page } = await newPage(browser, { width: W, height: H });
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: (mbit * 1e6) / 8, uploadThroughput: (mbit * 1e6) / 16 });
+      await page.goto(`${url}/`, { timeout: 60000 });
+      await page.waitForFunction(() => window.__home && window.__home.state === 'live', null, { timeout: 120000 });
+      report[`times_ms_at_${mbit}_mbit`] = await page.evaluate(() => ({ page_open_to_still: window.__home.t.still, viewer_asked_for_at: window.__home.t.liveStart, page_open_to_first_live_frame: window.__home.t.firstFrame, model_fetch: window.__home.report.fetchMs, model_bytes_uncompressed: window.__home.report.downloadBytes }));
+      await context.close();
+      await browser.close();
+      browser = await launch();
+    }
     if (!only || only === 'times') {
       const { context, page } = await newPage(browser, { width: W, height: H });
       await page.goto(`${url}/?meter=1`);
@@ -287,6 +304,21 @@ try {
       console.log(c.name, JSON.stringify(rows[c.name]));
       await browser.close();
     }
+    // A machine that draws too slowly: the set goes live, then gives way to the still again.
+    // (A software renderer with the graphics card check skipped stands in for a slow machine.)
+    browser = await launch(true);
+    {
+      const { page, errors } = await newPage(browser, { width: 1440, height: 900 });
+      await page.goto(`${url}/?probe=speed`);
+      await page.waitForFunction(() => window.__home && window.__home.state === 'live', null, { timeout: 90000 }).catch(() => {});
+      const wasLive = await page.evaluate(() => window.__home.state === 'live' || window.__home.reason === 'too slow here');
+      await page.waitForFunction(() => window.__home.state === 'still', null, { timeout: 60000 }).catch(() => {});
+      await page.waitForTimeout(1800);
+      rows['6-too-slow'] = { went_live_first: wasLive, ...(await page.evaluate(() => ({ script_says: { state: window.__home.state, reason: window.__home.reason }, canvas: document.querySelectorAll('#set-stage canvas').length, state_line: document.getElementById('set-state').textContent, marks: [...document.querySelectorAll('.os-marks li')].map((li) => `${li.className.replace(/sig-\w+/, '').trim() || '-'} ${li.style.getPropertyValue('--x')},${li.style.getPropertyValue('--y')} ${li.querySelector('.os-mark').textContent.replace(/\s+/g, ' ').trim()}`), arrows_hidden: [...document.querySelectorAll('.os-mark__skip')].every((a) => a.hidden) }))), errors };
+      console.log('6-too-slow', JSON.stringify(rows['6-too-slow']));
+      await page.screenshot({ path: join(out, '07-fallback-6-too-slow-back-to-the-still.png') });
+      await browser.close();
+    }
     // Reduce motion, with the live set asked for by its button: a move is a cut.
     browser = await launch();
     {
@@ -368,7 +400,7 @@ try {
     browser = await launch();
     const [w, h] = (arg('shape', '1600x900')).split('x').map(Number);
     const { page, errors } = await newPage(browser, { width: w, height: h });
-    await page.goto(`${url}/lab/set/?set=${SET}&size=${SIZE}&bare${flag('sweep') ? '' : '&stops=sidecar'}`);
+    await page.goto(`${url}/lab/set/?set=${SET}&size=${SIZE}&bare${flag('sweep') || arg('monkey') ? '' : '&stops=sidecar'}`);
     await page.waitForFunction(() => window.__lab && window.__lab.report, null, { timeout: 90000 });
     await page.waitForFunction(() => getComputedStyle(document.querySelector('#stage canvas')).opacity === '1');
     for (const v of views) {
@@ -391,7 +423,7 @@ try {
     }
     if (flag('sweep')) {
       const sweep = await page.evaluate(() => window.__lab.sweep());
-      for (const m of sweep.moves) console.log(`${m.ok ? 'ok  ' : 'FAIL'} ${m.from} > ${m.to} via ${m.via.join(', ')}: ${m.metres} m in ${m.seconds} s, nearest surface ${m.nearest_m} m at ${JSON.stringify(m.nearest_at)}, tallest thing underfoot ${m.under_m} m at ${JSON.stringify(m.under_at)}`);
+      for (const m of sweep.moves) console.log(`${m.ok ? 'ok  ' : 'FAIL'} ${m.from_a_waypoint ? '(waypoint) ' : ''}${m.from} > ${m.to} via ${m.via.join(', ')}: ${m.metres} m in ${m.seconds} s, nearest surface ${m.nearest_m} m at ${JSON.stringify(m.nearest_at)}, tallest thing underfoot ${m.under_m} m at ${JSON.stringify(m.under_at)}`);
       console.log(`${sweep.moves.filter((m) => m.ok).length} of ${sweep.moves.length} moves clear (nothing within ${sweep.radius} m of the eye; nothing taller than ${sweep.knee} m underfoot, ${sweep.body} m either side)`);
       // The test must be able to fail: two straight lines that do go through things.
       const line = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.02); return Array.from({ length: n + 1 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n, 1.6]); };
@@ -419,6 +451,40 @@ try {
       for (let y = Math.ceil(min[1]); y <= max[1]; y++) svg += `<line y1="${Y(y)}" x1="0" y2="${Y(y)}" x2="${w * k}" stroke="#f2c14e" stroke-opacity="0.25"/>`;
       svg += '</svg>';
       await sharp(px, { raw: { width: w, height: h, channels: 3 } }).resize(w * k, h * k, { kernel: 'nearest' }).composite([{ input: Buffer.from(svg) }]).png().toFile(join(out, '10-route-on-the-floor-plan.png'));
+    }
+    if (arg('monkey')) {
+      // Moves cut short by new choices are not in the sweep, so make a great many of them: every
+      // 0.4 to 2.4 s pick another stop, note where the camera is on every frame, then test every
+      // place it has been with the sweep's two tests.
+      const seconds = Number(arg('monkey'));
+      const walk = await page.evaluate(async (ms) => {
+        const lab = window.__lab, h = lab.handle;
+        let seed = 12345;
+        const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+        const ids = h.stops.map((s) => s.id);
+        const points = [];
+        let choices = 0, cutShort = 0;
+        const t0 = performance.now();
+        let next = t0;
+        await new Promise((done) => {
+          const tick = (now) => {
+            points.push(lab.fromThree(h.camera.position));
+            if (now >= next) {
+              const other = ids.filter((id) => id !== h.current.id);
+              if (h.moving) cutShort++;
+              h.goTo(other[Math.floor(rnd() * other.length)]);
+              choices++;
+              next = now + 400 + rnd() * 2000;
+            }
+            if (now - t0 < ms) requestAnimationFrame(tick); else done(null);
+          };
+          requestAnimationFrame(tick);
+        });
+        return { seconds: ms / 1000, choices, choices_made_in_mid_move: cutShort, places: points.length, ...lab.checkPoints(points) };
+      }, seconds * 1000);
+      walk.ok = walk.nearest_m >= 0.3 && walk.under_m <= 0.3;
+      writeFileSync(join(out, 'route-interrupted-moves.json'), JSON.stringify(walk, null, 1));
+      console.log(`interrupted moves: ${JSON.stringify(walk)}`);
     }
     if (flag('plan')) {
       // A floor plan of obstacles, 10 cm cells: black is clear floor, grey is furniture, white is a wall or post.
