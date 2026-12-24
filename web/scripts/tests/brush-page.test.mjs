@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { DATA, WEB, readJson } from '../lib/common.mjs';
-import { PER_PAGE, cardHtml, chipCounts, chipLabel, fromLine, markMade, markStill, page, prepare, search, split, splitLine, tally } from '../../site/src/tools/brushes/search.js';
+import { CODED_GROUPS, PER_PAGE, cardHtml, cardsHead, chipCounts, chipLabel, fromLine, markMade, markStill, page, prepare, search, split, splitLine, tally } from '../../site/src/tools/brushes/search.js';
 
 const SRC = join(WEB, 'site', 'src');
 const DIST = process.env.HUB_DIST || join(WEB, 'site', 'dist');
@@ -61,7 +61,7 @@ test('brush search: two filters of one group give either, and filters of two gro
   assert.equal(n[f('tilt')], both.length);
   const one = index.packs.findIndex((p) => p.kind === 'procreate');
   assert.equal(search(ix, { pack: one }).length, index.packs[one].brushes);
-  for (const x of index.facets) assert.doesNotMatch(chipLabel(x), /azimuth|thumbnail|^era|^blend/);
+  for (const x of index.facets.filter((f) => !CODED_GROUPS.includes(f.group))) assert.doesNotMatch(chipLabel(x), /azimuth|thumbnail|^era|^blend|\d/);
 });
 
 test('brush data: Procreate\'s packs carry no licence, because the library records none', () => {
@@ -122,8 +122,29 @@ test('brush page: a brush the engine cannot draw shows its picture and is not co
   assert.doesNotMatch(card, /Live brush|<button/);
 });
 
+test('brush page: the heading over the cards is true for what is under it', { skip }, () => {
+  const live = { still: false }, picture = { still: true };
+  assert.match(cardsHead([live]).join(' / '), /^Live brushes \/ Move across a stroke/);
+  assert.match(cardsHead([live, picture]).join(' / '), /^Live brushes and stroke pictures \/ Move across a live brush/);
+  assert.doesNotMatch(cardsHead([picture]).join(' / '), /live|draws|erases/i);
+  const without = index.brushes.slice(0, PER_PAGE).map((b) => ({ still: !engine.brushes[b.i] }));
+  const [, title, hint] = html.match(/<b data-title[^>]*>([^<]+)<\/b>\s*<span data-hint[^>]*>([^<]+)</);
+  assert.deepEqual([title, hint], cardsHead(without));
+  assert.match(readFileSync(join(SRC, 'tools', 'brushes', 'page.js'), 'utf8'), /cardsHead\(cards\)/);
+});
+
+test('brush page: no filter shows a code of the brush file, and the facet count is what is offered', { skip }, () => {
+  const offered = index.facets.map((f, i) => ({ ...f, i })).filter((f) => !CODED_GROUPS.includes(f.group));
+  const chips = [...html.matchAll(/class="b-chip" data-f="(\d+)"[^>]*>([^<]+)</g)];
+  assert.deepEqual(chips.map((m) => Number(m[1])).sort((a, b) => a - b), offered.map((f) => f.i));
+  for (const [, , label] of chips) assert.doesNotMatch(label, /\d/);
+  for (const g of CODED_GROUPS) assert.ok(!html.toLowerCase().includes(g.toLowerCase()), g);
+  assert.match(html, new RegExp(`<dt>Facets</dt><dd>${offered.length}</dd>`));
+  assert.ok(readFileSync(join(DATA, 'tools', 'tools.json'), 'utf8').includes(`${offered.length} computed facets`));
+});
+
 test('brush page: with scripts off nothing is called a live brush on the sheet', { skip }, () => {
-  assert.match(html, /<h3 class="b-part b-js">Live brushes/);
+  assert.match(html, /<h3 class="b-part b-js"><b data-title[^>]*>Live brushes/);
   assert.match(html, /<noscript><h3 class="b-part">Stroke pictures/);
   assert.match(html, /<noscript><style>[^<]*\.b-card__edge span \{ display: none; \}/);
 });

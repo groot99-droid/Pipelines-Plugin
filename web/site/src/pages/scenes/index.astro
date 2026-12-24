@@ -1,5 +1,5 @@
 ---
-// The Scenes front: the ten finished film sets as a contact sheet, then every
+// The Scenes front: the film sets as a contact sheet, then every
 // scene by project and family. Every count is worked out from the data.
 import '../../styles/scenes.css';
 import Base from '../../layouts/Base.astro';
@@ -86,7 +86,7 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
               <div class="contact__edge"><b>{s.no}</b>{' '}<span>{s.name}</span></div>{' '}
               <span class="lbl sc-set__story">{s.story}</span>
             </a>
-            <Stamp status="ready" />
+            <Stamp status={s.stamp} />
           </li>
         );
       })}

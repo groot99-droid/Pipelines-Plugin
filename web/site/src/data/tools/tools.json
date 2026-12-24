@@ -231,7 +231,7 @@
         "code": ["git clone https://github.com/groot99-droid/Pipelines-Plugin.git"]
       },
       "jobs": [
-        { "what": "Search the library in the browser", "text": "Use the search on this site: name, set and 71 computed facets. 342 of the 353 brushes in the owner's own packs also draw there, and you can draw with them." },
+        { "what": "Search the library in the browser", "text": "Use the search on this site: name, set and 53 computed facets. 342 of the 353 brushes in the owner's own packs also draw there, and you can draw with them." },
         { "what": "Look inside one brush file", "code": "python brushes/pipeline/brush_file.py inspect <file.brush>" },
         { "what": "Rebuild the catalogue from the brush files", "code": "python brushes/pipeline/ingest.py build" }
       ],

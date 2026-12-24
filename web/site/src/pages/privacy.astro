@@ -13,6 +13,13 @@ const live = TOOLS.filter((t) => t.form === 'browser').flatMap((t) => t.live ?? 
 const mediaBase = import.meta.env.PUBLIC_MEDIA_BASE || '';
 // The contact line at the foot of the page: the owner's own words, 22 Dec 2026.
 const CONTACT = { mail: 'elijah_skinner@rosw.org', phone: '+1 (706) 994-1355', dial: '+17069941355' };
+// Every key this site's code keeps in a browser. A test compares the list with the sources.
+const KEPT = [
+  ['That you have seen the loading screen', 'Until you close the tab', 'rosw-loading-seen'],
+  ['That you paused the logo', 'Until you play it again or close the tab', 'rosw-logo-paused'],
+  ['That you paused or played the strokes in the brush library', 'Until you close the tab', 'rosw-brush-strokes'],
+];
+const WORD = ['None', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things', 'Six things'];
 const mediaHost = /^https?:\/\//.test(mediaBase) ? new URL(mediaBase).host : 'the media address';
 ---
 <Base title="Privacy" description={line} section="Privacy" scene="07" sig="sig-none" current="">
@@ -33,7 +40,7 @@ const mediaHost = /^https?:\/\//.test(mediaBase) ? new URL(mediaBase).host : 'th
         ['Analytics', 'None', 'No visitor counter and no tracking script'],
         ['Advertising', 'None', 'No adverts and no advert networks'],
         ['Fonts', 'From this site', 'No font service is asked'],
-        ['Storage in your browser', 'Three things', 'That you have seen the loading screen, and that you paused the logo, both until you close the tab; and progress in the ESC-zine99 prototypes, see 04'],
+        ['Storage in your browser', WORD[KEPT.length + 1], 'What you have seen, paused or played here, and your progress and choices in the ESC-zine99 prototypes. Each one is listed in 04'],
         ['Accounts', 'None', 'Sign-up is not open'],
       ]}
     />
@@ -57,8 +64,14 @@ const mediaHost = /^https?:\/\//.test(mediaBase) ? new URL(mediaBase).host : 'th
   </section>
 
   <section class="t-block" aria-labelledby="play-h">
-    <h2 id="play-h" class="t-h">The ESC-zine99 prototypes <span class="lbl">04</span></h2>
-    <p class="t-text">A prototype saves your progress in your own browser (local storage), so you can carry on later. It is not sent anywhere. It is kept under the address the prototypes run from, {mediaHost}, not under this site's address. To remove it, clear the stored data for that address in your browser's settings. That also clears anything the games at that address have saved.</p>
+    <h2 id="play-h" class="t-h">Kept in your browser <span class="lbl">04</span></h2>
+    <CallSheet
+      caption="Privacy / browser storage"
+      head={['What', 'How long', 'Stored as']}
+      rows={[...KEPT, ['Your progress and choices in the ESC-zine99 prototypes', 'Until you clear it', 'Names that start with ez99:']]}
+    />
+    <p class="t-text" style="margin-top: var(--s-3)">These stay in your browser and are not sent anywhere. The searches, the print preflight, the asset library, the Blender files and the 3D sets add nothing to the list.</p>
+    <p class="t-text">A prototype saves your progress, and choices such as gentle mode, in your own browser (local storage), so you can carry on later. It is not sent anywhere. It is kept under the address the prototypes run from, {mediaHost}, not under this site's address. To remove it, clear the stored data for that address in your browser's settings. That also clears anything the games at that address have saved.</p>
   </section>
 
   <section class="t-block" aria-labelledby="acc-h">
