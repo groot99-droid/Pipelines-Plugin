@@ -120,8 +120,9 @@ export function checkAssets(doc, { hold = [] } = {}) {
     const bad = (why) => reasons.push(`${at}, ${e.id}: ${why}`);
     if (!KINDS.includes(e.kind)) { bad('the kind is not model, hdri or texture'); continue; }
     if (e.still !== null && !plainAddress(e.still)) bad(`the still is not a plain https address in ${STILLS_HOSTS.map((h) => h.split('/').pop()).join(' or ')}`);
-    // The cutout is the same picture on a see-through ground. HDRIs have none. A bad one is as bad as a bad still.
+    // The cutout is the same picture on a see-through ground. A bad one is as bad as a bad still.
     if (has(e.cutout) && !plainAddress(e.cutout)) bad(`the cutout is not a plain https address in ${STILLS_HOSTS.map((h) => h.split('/').pop()).join(' or ')}`);
+    if (has(e.cutout) && e.kind === 'hdri') bad('an HDRI has a cutout: its picture is the sky or room itself and is shown as it is');
     if (has(e.cutout) && e.cutout_bytes !== undefined && !whole(e.cutout_bytes)) bad('cutout_bytes is not a whole number');
     if (e.link !== undefined && !(typeof e.link === 'string' && ASSET_PAGE.test(e.link))) bad('the link is not the page of an asset on polyhaven.com');
     if (!text(e.title, 200) || !text(e.project, 80) || !text(e.group, 80)) bad('title, project or group is missing or too long');

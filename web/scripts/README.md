@@ -195,7 +195,7 @@ node web/scripts/resize-assets.mjs --fetch
 
 `take-assets.mjs` prints `ACCEPTED` with the counts, or `REFUSED` with the reasons and exit code 1, and then the site
 keeps the last good snapshot. `--check` writes nothing. It refuses an index with fewer than 1,000 entries, a still or a
-cutout that is not a plain https address in one of the two public repositories (`STILLS_HOSTS`), a link that is not an asset's page on
+cutout that is not a plain https address in one of the two public repositories (`STILLS_HOSTS`), a cutout on an HDRI, a link that is not an asset's page on
 polyhaven.com, a kind that is not model, hdri or texture, a licence the page does not know, an id that could not be a
 file name or that comes twice within a kind, a hold list that names an unknown asset, and any path from a machine.
 

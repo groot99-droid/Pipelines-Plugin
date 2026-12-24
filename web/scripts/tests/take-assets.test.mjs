@@ -76,6 +76,7 @@ const REFUSED = {
   'a cutout that climbs out of the repository': [list(entry('x', { cutout: `${STILLS_HOSTS[0]}/../other/x.webp` })), /the cutout is not a plain https address/],
   'an empty cutout': [list(entry('x', { cutout: '' })), /the cutout is not a plain https address/],
   'a bad cutout on a hidden entry': [list(entry('x', { hide: true, cutout: 'https://example.com/x.webp' })), /the cutout is not a plain https address/],
+  'a cutout on an HDRI': [list(poly('sky', { kind: 'hdri', cutout: CUT, cutout_bytes: 7 })), /sky: an HDRI has a cutout/],
   'a cutout size that is no size': [list(entry('x', { cutout: CUT, cutout_bytes: -1 })), /cutout_bytes is not a whole number/],
   'an id twice within a kind': [list(entry('x'), entry('x')), /listed twice: model\/x/],
   'an id twice, on two shelves, with other triangles': [list(poly('x'), poly('x', { source: 'prop', triangles: 13 })), /listed twice: model\/x/],

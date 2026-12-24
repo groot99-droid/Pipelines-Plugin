@@ -6,7 +6,7 @@
 // The index is REFUSED (reasons printed, exit 1, the last good snapshot left as it is) when:
 //   - it is not valid JSON, has no list of assets, or has fewer than 1,000;
 //   - a still, or a cutout (the still with a see-through background), is not a plain https address in one of the two
-//     public repositories (STILLS_HOSTS);
+//     public repositories (STILLS_HOSTS), or an HDRI has a cutout;
 //   - a link is not the page of an asset on polyhaven.com;
 //   - a kind is not model, hdri or texture, a licence is not one the page knows, or an id could not be a file name;
 //   - an id comes twice within a kind. Two cases across shelves ("source") are not a mistake: the same Poly Haven asset
