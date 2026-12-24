@@ -55,7 +55,7 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
 ---
 <Base title="Brush library" description={`${line} No brush file can be downloaded here.`} section="Tools" scene="04/09" sig="sig-tools" current="tools">
   {/* With scripts off nothing here can move or search, so no control is shown. */}
-  <noscript slot="head"><style>.b-js { display: none !important; } .b-work { display: block !important; } noscript .b-part { margin-top: 1.5rem; }</style></noscript>
+  <noscript slot="head"><style>.b-js { display: none !important; } .b-work { display: block !important; } noscript .b-part { margin-top: 1.5rem; } .b-card__edge span { display: none; } .b-card__edge::after { content: 'Stroke picture'; }</style></noscript>
   <div class="pagehead b-head sig-tools">
     <p class="lbl"><a href="/tools/">Tools</a> / <a href="/tools/brushes/">Brushes</a> / Runs in your browser</p>
     <p class="b-head__go b-js"><a class="t-link" href="#find">Find a brush</a></p>
@@ -157,7 +157,8 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
           </nav>
         </div>
         <div id="b-live-part">
-          <h3 class="b-part">Live brushes <span class="b-js">Move across a stroke: right draws, left erases</span></h3>
+          <h3 class="b-part b-js">Live brushes <span>Move across a stroke: right draws, left erases</span></h3>
+          <noscript><h3 class="b-part">Stroke pictures <span>The owner's own brushes</span></h3></noscript>
           <ol class="b-grid" id="b-live"><Fragment set:html={first.map((b, i) => cardHtml(index, b, i + 1, b.p ? pictureOf(b.i) : '')).join('')} /></ol>
         </div>
         <noscript>
@@ -183,7 +184,7 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
   <section class="t-block sig-tools b-end" aria-labelledby="get-h">
     <div>
       <h2 class="t-h">The live brush <span class="lbl">Written for this site</span></h2>
-      <p class="t-text">This is a brush engine written for this site. It works from each brush's own shape, grain and settings. {made.length} brushes use a shape or a grain that ships inside Procreate or in a seller's pack, and a made one stands in for it. It is close to Procreate, but it is not Procreate, and no brush file is offered here.</p>
+      <p class="t-text">This is a brush engine written for this site. It works from each brush's own shape, grain and settings. {made.length} brushes use a shape or a grain that ships inside Procreate or in a seller's pack, and a made one stands in for it. It is not Procreate, and some strokes look different from what the same brush draws there. No brush file is offered here.</p>
     </div>
     <div>
       <h2 id="get-h" class="t-h">Getting a brush <span class="lbl">No downloads here</span></h2>

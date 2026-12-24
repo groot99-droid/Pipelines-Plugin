@@ -85,6 +85,11 @@ test('credits page: it says how many brushes are live and how many use a made pa
   assert.ok(text.includes(`${live.length} of their 353 brushes draw live there. ${live.filter((b) => b.standin).length} of those use a made shape or grain`));
   assert.ok(html.match(/data-made="([^"]*)"/)[1].split(' ').length === live.filter((b) => b.standin).length);
   assert.doesNotMatch(text, /Procreate's own and are CC0/);
+  for (const p of index.packs.filter((x) => x.kind === 'own')) {
+    const mine = index.brushes.filter((b) => packOf(b).id === p.id);
+    const n = mine.filter((b) => engine.brushes[b.i]).length;
+    assert.ok(text.includes(`${p.licence}. ${n} live${n < mine.length ? `, ${mine.length - n} as a picture` : ''} `), p.id);
+  }
   assert.doesNotMatch(html, /ship with Procreate/);
 });
 
@@ -117,6 +122,12 @@ test('brush page: a brush the engine cannot draw shows its picture and is not co
   assert.doesNotMatch(card, /Live brush|<button/);
 });
 
+test('brush page: with scripts off nothing is called a live brush on the sheet', { skip }, () => {
+  assert.match(html, /<h3 class="b-part b-js">Live brushes/);
+  assert.match(html, /<noscript><h3 class="b-part">Stroke pictures/);
+  assert.match(html, /<noscript><style>[^<]*\.b-card__edge span \{ display: none; \}/);
+});
+
 test('brush page: the engine is fetched when it is needed, not with the page', { skip }, () => {
   const door = readFileSync(join(SRC, 'tools', 'brushes', 'surface.js'), 'utf8');
   assert.match(door, /import\('\.\/engine\/index\.js'\)/);
@@ -143,7 +154,7 @@ test('brush page: the bench, its slider, the pause button and the library switch
   for (const v of ['own', 'procreate', 'seller']) assert.match(html, new RegExp(`name="b-library" value="${v}"`));
   assert.equal(html.match(/<nav class="b-pager/g).length, 2);
   assert.match(html, /<span class="fx-squeeze"[^>]*>Brush library<\/span>/);
-  assert.match(html, /close to Procreate, but it is not Procreate, and no brush file is offered here/);
+  assert.match(html, /It is not Procreate, and some strokes look different from what the same brush draws there\. No brush file is offered here/);
 });
 
 test('brush page: with scripts off it has brushes and rows, and shows no control', { skip }, () => {

@@ -32,6 +32,9 @@ const liveBrushes: { standin?: string[] }[] = Object.values(brushEngine.brushes)
 const madeBrushes = liveBrushes.filter((b) => b.standin).length;
 const ownBrushes = ownPacks.reduce((n, p) => n + p.brushes, 0);
 const sellerPacks = packs.filter((p) => p.kind === 'seller');
+// An own brush the engine has no entry for shows its stroke picture instead.
+const pictureIn = (p: { id: string }) => brushIndex.brushes.filter((b) => brushIndex.packs[brushIndex.sets[b.s].pack].id === p.id && !(b.i in brushEngine.brushes)).length;
+const shownAs = (p: { id: string, brushes: number }) => [`${p.brushes - pictureIn(p)} live`, pictureIn(p) && `${pictureIn(p)} as a picture`].filter(Boolean).join(', ');
 
 const toc = [
   ['#general', 'General'],
@@ -155,7 +158,7 @@ const toc = [
             <th scope="row">{p.name}</th>
             <td data-l="From">{p.kind === 'procreate' ? 'Procreate' : p.kind === 'own' ? 'The owner' : (p.seller ?? 'Seller not recorded')}</td>
             <td data-l="Brushes">{p.brushes}</td>
-            <td data-l="Terms on this site">{p.shown === 'live' ? `${p.licence}. Live brushes` : 'Shown by name only'}</td>
+            <td data-l="Terms on this site">{p.shown === 'live' ? `${p.licence}. ${shownAs(p)}` : 'Shown by name only'}</td>
           </tr>
         ))}
       </tbody>
