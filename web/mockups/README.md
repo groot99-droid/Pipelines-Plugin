@@ -50,7 +50,10 @@ the foot of the screen, and row numbers cut from heavy to thin. Whatever stands 
 of focus is cut off by its box, when a title is soft after the skip link or at the end of the page, when the first view is not the one without motion, when type
 is soft in the middle of the screen, when anything moves with reduced motion or in print, when a page scrolls
 sideways, and when the layout shifts. `--only tools,work` checks some page kinds, `--media <folder>` serves the
-pictures kept outside the site, `--out <folder>` keeps both pictures of a first view that differs.
+pictures kept outside the site, `--out <folder>` keeps both pictures of a first view that differs. It exits 1 when it
+printed a FAIL; behind a pipe the shell shows the exit code of the last command instead (`set -o pipefail`).
+On the brush page the strokes are paused for the picture of the first view, with motion and without, because the bench
+draws by itself when motion is allowed; they play again for the rest of the check.
 
 ## The loop
 

@@ -153,7 +153,7 @@ test('brush page: the bench, its slider, the pause button and the library switch
   assert.match(html, /role="status" aria-live="polite" id="b-say"/);
   for (const v of ['own', 'procreate', 'seller']) assert.match(html, new RegExp(`name="b-library" value="${v}"`));
   assert.equal(html.match(/<nav class="b-pager/g).length, 2);
-  assert.match(html, /<span class="fx-squeeze"[^>]*>Brush library<\/span>/);
+  assert.match(html, /<span class="fx-pull"[^>]*>Brush library<\/span>/);
   assert.match(html, /It is not Procreate, and some strokes look different from what the same brush draws there\. No brush file is offered here/);
 });
 

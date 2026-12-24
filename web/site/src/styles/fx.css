@@ -114,10 +114,12 @@
     }
 
     /* ---------- On entry ---------- */
-    :is(.fx-rack, .fx-rack-in, .fx-cut, .t-block > .t-h) {
+    /* The section headings of the tool pages are in it too. On the brush page (.b-end) three of them stand side by side,
+       each in a column of its own. */
+    :is(.fx-rack, .fx-rack-in, .fx-cut, .t-block > .t-h, .b-end .t-h) {
       animation: fx-s linear both, fx-e linear both;
     }
-    :root :is(.fx-rack, .fx-rack-in, .fx-cut, .t-block > .t-h) {
+    :root :is(.fx-rack, .fx-rack-in, .fx-cut, .t-block > .t-h, .b-end .t-h) {
       animation-timeline: scroll(root), view();
       animation-range: 0 30vh, cover 0% cover 30vh;
       --fx-k: calc(clamp(0, (var(--fx-s) - var(--fx-e)) / 2, 1) * clamp(0, 1 - var(--fx-e) / 26, 1));
@@ -134,12 +136,12 @@
 
     /* Rack focus: a line comes into focus as it enters the frame. It is sharp
        well before it reaches the middle of the screen. --rack: how soft it starts. */
-    :root :is(.fx-rack, .fx-rack-in, .t-block > .t-h) {
+    :root :is(.fx-rack, .fx-rack-in, .t-block > .t-h, .b-end .t-h) {
       filter: blur(calc(var(--fx-k) * var(--rack, 0.11em)));
       opacity: calc(1 - 0.4 * var(--fx-k));
     }
     /* These headings carry a small label, which must not turn into a smear. */
-    :root .t-block > .t-h { --rack: 0.07em; }
+    :root :is(.t-block > .t-h, .b-end .t-h) { --rack: 0.07em; }
     /* fx-rack puts on weight too. Only for lines that wrap the same way thin and heavy;
        fx-rack-in is for the rest. */
     :root .fx-rack { font-weight: calc(800 - 500 * var(--fx-k)); }

@@ -43,12 +43,21 @@ const PAGES = {
   tools: ['/tools/', ['fx-pull', 'door__leaf', 'door__knob', 't-h', 'fx-rack-in']],
   tool: ['/tools/graphic-design/', ['t-title', 't-h']],
   preflight: ['/tools/graphic-design/preflight/', ['t-title', 't-h']],
-  brushes: ['/tools/brushes/search/', ['t-title', 't-h']],
+  brushes: ['/tools/brushes/search/', ['fx-pull', 't-h']],
   catalogue: ['/tools/ui-design/search/', ['fx-pull']],
   credits: ['/credits/', ['fx-squeeze', 't-h'], '#ui-design'],
   privacy: ['/privacy/', ['fx-squeeze', 't-h']],
   missing: ['/404.html', ['fx-pull']],
 };
+/**
+ * The brush page has a live bench: with motion allowed its stroke draws itself over and over, and with motion reduced it
+ * stands finished. So its first view differs between the two on purpose, and by another amount at every look. That is the
+ * brush engine, and check-brush-page.mjs looks after it; here the question is what the scroll styles do. So for the first
+ * picture, and for this page only, the strokes stand still in both modes, by the page's own "Pause strokes" button as an
+ * earlier page of the visit would have left it. Nothing is masked: the bench, its finished stroke and its controls are
+ * compared like the rest. After the picture the strokes play again, and the pass down the page is made with them running.
+ */
+const STROKES = { kind: 'brushes', key: 'rosw-brush-strokes' };
 const only = arg('only')?.split(',');
 const kinds = Object.entries(PAGES).filter(([k]) => !only || only.includes(k));
 
@@ -124,16 +133,27 @@ for (const [wide, high] of sizes) {
       const context = await browser.newContext({ viewport: { width: wide, height: high }, reducedMotion: motion ? 'no-preference' : 'reduce' });
       await noCover(context);
       await context.addInitScript(shifts);
+      const strokes = kind === STROKES.kind;
+      if (strokes) await context.addInitScript((key) => { try { sessionStorage.setItem(key, 'paused'); } catch { /* about:blank stores nothing */ } }, STROKES.key);
       const page = await context.newPage();
       await page.goto(url + path, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(() => Promise.all([...document.images].filter((i) => i.getBoundingClientRect().top < innerHeight && !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 3000); }))));
+      if (strokes) {
+        await page.waitForSelector('#bench.is-live', { timeout: 15000 });
+        const state = await page.evaluate(() => [document.getElementById('b-pause').dataset.paused, document.getElementById('bench-t').value].join(' '));
+        if (state !== 'true 100') fail(where, `the strokes do not stand finished for the first picture (${state})`);
+      }
       await page.waitForTimeout(400);
       await page.evaluate(helpers);
       // The home page offers "Show the live set" to a visitor who asked for less motion. That is meant.
       await page.addStyleTag({ content: '.os-slug { visibility: hidden; }' });
       const top = await page.evaluate(() => Math.ceil(document.querySelector('main').getBoundingClientRect().top) + 6); // the header has the moving logo and a strip of tape
       seen[motion] = { shot: await page.screenshot({ clip: { x: 0, y: top, width: wide, height: high - top } }) };
+      if (strokes && motion) {
+        await page.evaluate(() => document.getElementById('b-pause').click());
+        await page.waitForFunction(() => document.getElementById('bench-t').value !== '100', null, { timeout: 5000 });
+      }
 
       // One pass down the page, as a visitor makes it, for the layout and for sideways scrolling.
       // Shifts while the page loads (a font that comes late) are the same with motion and without, and are not counted.

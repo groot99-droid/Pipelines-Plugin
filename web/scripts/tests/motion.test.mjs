@@ -99,6 +99,21 @@ test('motion: the skip link lands on a sharp title, and a title that comes in so
   assert.ok(rules.some((b) => b.head === '.fx-late' && props(b).includes('overflow-clip-margin')));
 });
 
+test('motion: every section heading of the brush page comes into focus, and its bench, bar, filters and cards do not move', () => {
+  const page = readFileSync(join(SRC, 'pages', 'tools', 'brushes', 'search.astro'), 'utf8');
+  // The headings stand in the sections that fx.css names, in each of the rules that make the move.
+  for (const m of page.matchAll(/<section class="([^"]*)"[^>]*>([\s\S]*?)<\/section>/g)) {
+    if (/class="t-h"/.test(m[2])) assert.match(m[1], /\bt-block\b/);
+    if (/<div>\s*<h2[^>]*class="t-h"/.test(m[2])) assert.match(m[1], /\bb-end\b/);
+  }
+  const heads = rules.filter((b) => b.head.includes('.t-block > .t-h'));
+  assert.equal(heads.length, 4);
+  for (const b of heads) assert.ok(b.head.includes('.b-end .t-h'), b.head);
+  // One movement class on the page, on the title; and no rule of fx.css reaches another part of the page.
+  assert.deepEqual([...page.matchAll(/(?<![\w-])fx-[a-z-]+/g)].map((m) => m[0]), ['fx-pull']);
+  for (const b of rules) assert.doesNotMatch(b.head.replaceAll('.b-end .t-h', ''), /\.b-/);
+});
+
 test('motion: no page and no stylesheet uses an fx class that fx.css does not define', () => {
   let used = 0;
   for (const p of walk(SRC, /\.(astro|ts|js)$/)) {
@@ -127,6 +142,7 @@ test('motion: the build keeps the timelines, and the pages carry the moves', { s
     'games/index.html': ['fx-jump', 'fx-rack-in', 'fx-cut'],
     'work/index.html': ['fx-pan', 'fx-rack-out', 'fx-rack-in', 'fx-cut'],
     'tools/index.html': ['fx-pull', 'fx-rack-in'],
+    'tools/brushes/search/index.html': ['fx-pull', 'b-end', 't-h'],
     '404.html': ['fx-pull'],
   })) {
     const html = readFileSync(join(DIST, page), 'utf8');
