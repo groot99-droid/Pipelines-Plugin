@@ -13,22 +13,6 @@
     {
       "id": "wdi/pal_abbey",
       "reason": "a font packed in the file needs the owner's decision"
-    },
-    {
-      "id": "lot/rdwe_waiting_room",
-      "reason": "the owner has not yet looked at the figures that may be in the file"
-    },
-    {
-      "id": "lot/rdwe_motel_room",
-      "reason": "the owner has not yet looked at the figures that may be in the file"
-    },
-    {
-      "id": "lot/rdwe_dining",
-      "reason": "the owner has not yet looked at the figures that may be in the file"
-    },
-    {
-      "id": "itn/S1_C_WaitingRoom",
-      "reason": "the owner has not yet looked at the figures that may be in the file"
     }
   ]
 }
