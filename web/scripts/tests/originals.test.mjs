@@ -167,4 +167,20 @@ test('originals: what is not wanted any more is deleted, in its own folder only'
   assert.ok(existsSync(o.fileOf(KEY)) && existsSync(o.fileOf('asset-stills/model/a')) && !existsSync(o.fileOf('asset-stills/model/ph/b')));
 }));
 
+test('originals: a still that is now a cutout is downloaded under its own name, and the dark one goes', inTemp(async (media) => {
+  const still = `${FIRST}/a.jpg`, cutout = `${FIRST}/cut/a.webp`, key = 'asset-stills/model/a', sky = 'asset-stills/hdri/a';
+  const { impl, asked } = net({ [still]: 'dark', [cutout]: 'see-through' });
+  const before = originals({ media, fetchImpl: impl });
+  for (const k of [key, sky]) await before.get({ key: k, url: still });
+  before.save();
+  const now = originals({ media, fetchImpl: impl, endOf: (k) => (k === key ? '.webp' : '.jpg') });
+  const file = await now.get({ key, url: cutout });
+  assert.match(file, /a\.webp$/);
+  assert.equal(readFileSync(file, 'utf8'), 'see-through');
+  assert.equal(await now.get({ key, url: cutout }), file);
+  assert.deepEqual(asked, [still, still, cutout], 'and only once');
+  assert.equal(now.prune('asset-stills', new Set([key, sky])), 1);
+  assert.ok(!existsSync(before.fileOf(key)) && existsSync(file) && existsSync(now.fileOf(sky)));
+}));
+
 function readJson(media) { return JSON.parse(readFileSync(join(media, '_originals', '_addresses.json'), 'utf8')); }

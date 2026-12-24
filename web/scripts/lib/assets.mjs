@@ -45,7 +45,7 @@ function whyNot(e, onHold) {
   if (e.nsfw) out.push('nsfw');
   if (has(e.flag)) out.push('flag');
   if (ofHeldProject(e)) out.push('project');
-  if ([e.id, e.path, e.still].some((w) => typeof w === 'string' && neverListed(w))) out.push('name');
+  if ([e.id, e.path, e.still, e.cutout].some((w) => typeof w === 'string' && neverListed(w))) out.push('name');
   if (onHold.has(`${e.kind}/${e.id}`)) out.push('hold');
   return out;
 }
@@ -120,6 +120,10 @@ export function checkAssets(doc, { hold = [] } = {}) {
     const bad = (why) => reasons.push(`${at}, ${e.id}: ${why}`);
     if (!KINDS.includes(e.kind)) { bad('the kind is not model, hdri or texture'); continue; }
     if (e.still !== null && !plainAddress(e.still)) bad(`the still is not a plain https address in ${STILLS_HOSTS.map((h) => h.split('/').pop()).join(' or ')}`);
+    // The cutout is the same picture on a see-through ground. A bad one is as bad as a bad still.
+    if (has(e.cutout) && !plainAddress(e.cutout)) bad(`the cutout is not a plain https address in ${STILLS_HOSTS.map((h) => h.split('/').pop()).join(' or ')}`);
+    if (has(e.cutout) && e.kind === 'hdri') bad('an HDRI has a cutout: its picture is the sky or room itself and is shown as it is');
+    if (has(e.cutout) && e.cutout_bytes !== undefined && !whole(e.cutout_bytes)) bad('cutout_bytes is not a whole number');
     if (e.link !== undefined && !(typeof e.link === 'string' && ASSET_PAGE.test(e.link))) bad('the link is not the page of an asset on polyhaven.com');
     if (!text(e.title, 200) || !text(e.project, 80) || !text(e.group, 80)) bad('title, project or group is missing or too long');
     if (!LICENCES.includes(e.licence)) bad('a licence the page does not know');
@@ -198,6 +202,7 @@ export function checkAssets(doc, { hold = [] } = {}) {
       ...(authors.length && { authors }), ...(e.tags.length && { tags: e.tags }), ...(e.link && { link: e.link }),
       ...(e.triangles && { triangles: e.triangles }), ...(e.size_m && { size_m: e.size_m, size_basis: e.size_basis ?? 'as stored' }),
       still: e.still, width: e.width, height: e.height, ...(e.bytes && { bytes: e.bytes }),
+      ...(has(e.cutout) && { cutout: e.cutout, ...(e.cutout_bytes && { cutout_bytes: e.cutout_bytes }) }),
     });
   }
   return { reasons, rows: mix(rows), left, notes };

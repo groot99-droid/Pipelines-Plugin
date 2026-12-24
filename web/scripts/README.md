@@ -194,8 +194,8 @@ node web/scripts/resize-assets.mjs --fetch
 ```
 
 `take-assets.mjs` prints `ACCEPTED` with the counts, or `REFUSED` with the reasons and exit code 1, and then the site
-keeps the last good snapshot. `--check` writes nothing. It refuses an index with fewer than 1,000 entries, a still that is
-not a plain https address in one of the two public repositories (`STILLS_HOSTS`), a link that is not an asset's page on
+keeps the last good snapshot. `--check` writes nothing. It refuses an index with fewer than 1,000 entries, a still or a
+cutout that is not a plain https address in one of the two public repositories (`STILLS_HOSTS`), a cutout on an HDRI, a link that is not an asset's page on
 polyhaven.com, a kind that is not model, hdri or texture, a licence the page does not know, an id that could not be a
 file name or that comes twice within a kind, a hold list that names an unknown asset, and any path from a machine.
 
@@ -212,7 +212,12 @@ everything of the held project, file names the site never lists, and what `web/s
 Every entry with the same id or the same Poly Haven page as one of those goes with it. Nothing of such an entry is written
 into the snapshot, so nothing of it is on the site.
 
-`resize-assets.mjs` makes `<media>/asset-stills/<kind>/<id>-<w>.webp`, w 320 and 640, and `asset-sizes.json`. It writes
+A `cutout` is the same picture as the `still` on a see-through ground, with its shadow. HDRIs have none: their picture is
+the sky or room itself. The snapshot keeps both addresses.
+
+`resize-assets.mjs` makes `<media>/asset-stills/<kind>/<id>-<w>.webp`, w 320 and 640, and `asset-sizes.json`. It takes the
+cutout where there is one and keeps its see-through ground, and the still where there is none; `cutouts` in
+`asset-sizes.json` names the first sort, and the page lays those straight on the paper. It writes
 down the address of each download, so a still with a new address is fetched and made again. It deletes from
 `asset-stills` and from its own originals what belongs to no asset of the snapshot: a still taken off the page must be
 deleted on the media host as well. An asset with no file shows as a slate. It names every download whose size is not the one the index states;
@@ -231,9 +236,9 @@ fetched once by that page alone. The search, the words on a card and the address
 | `delivery.snapshot.json` | `take-delivery.mjs` | the last accepted delivery file, normalised |
 | `blends.snapshot.json` | `take-blends.mjs` | the Blender file of each scene that offers one: name, size, sha256, pieces in order |
 | `blends-hold.json` | by hand | scenes whose Blender file is not offered, with the reason |
-| `assets.snapshot.json` | `take-assets.mjs` | every asset the library shows: title, project, group, licence, authors, tags, size, still |
+| `assets.snapshot.json` | `take-assets.mjs` | every asset the library shows: title, project, group, licence, authors, tags, size, still, cutout |
 | `assets-hold.json` | by hand | assets the library does not show, with the reason |
-| `asset-sizes.json` | `resize-assets.mjs` | width, height and bytes of every still of the asset library |
+| `asset-sizes.json` | `resize-assets.mjs` | width, height and bytes of every still of the asset library, and which are cutouts |
 | `overnight-ok.json` | `build-scenes.mjs --overnight` | which stills the overnight check rated ok, frozen |
 | `scenes.json` | `build-scenes.mjs` | catalogue + snapshot + overnight check + sizes. This is what pages read |
 | `film-sets.json`, `models.json` | `build-film-sets.mjs` | the ten film sets and the model library |
