@@ -8,6 +8,7 @@ import CallSheet from '../../components/CallSheet.astro';
 import SceneCell from '../../components/scenes/SceneCell.astro';
 import LatePicture from '../../components/scenes/LatePicture.astro';
 import { FILM_SETS, PROJECTS, TOTAL, pick, srcset, takenDate } from '../../components/scenes/data';
+import { READY_WITH_BLEND } from '../../components/scenes/blends';
 import { MODELS, MODEL_KINDS } from '../../components/scenes/models';
 
 const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
@@ -112,7 +113,7 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
     <div class="sc-count__key" style="--span:5">
       <h2 class="lbl sc-h">Three states</h2>
       <ul class="sc-key">
-        <li><Stamp status="ready" /><span>Finished and looked over. The frame opens the scene with every still.</span></li>
+        <li><Stamp status="ready" /><span>Finished and looked over. The frame opens the scene with every still.{READY_WITH_BLEND > 0 && ` ${READY_WITH_BLEND} ${READY_WITH_BLEND === 1 ? 'offers its Blender file' : 'offer their Blender file'} there.`}</span></li>
         <li><Stamp status="in production" /><span>Being rebuilt. With a cover: one still passed the check, so the frame shows it and opens the scene.</span></li>
         <li><span class="sc-key__slate">Slate</span><span>In production with no picture to show yet. A title slate: number and title only, and no page.</span></li>
       </ul>

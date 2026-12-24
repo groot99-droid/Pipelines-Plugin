@@ -1,11 +1,13 @@
 ---
 // One scene that is ready or has a cover: its slate, its stills, where it
-// belongs, and the scenes before and after it by number.
+// belongs, its Blender file, and the scenes before and after it by number.
 import '../../../styles/scenes.css';
 import Base from '../../../layouts/Base.astro';
 import Stamp from '../../../components/Stamp.astro';
 import CallSheet from '../../../components/CallSheet.astro';
 import StillSheet from '../../../components/scenes/StillSheet.astro';
+import BlendFile from '../../../components/scenes/BlendFile.astro';
+import { blendOf } from '../../../components/scenes/blends';
 import { PAGED, PROJECTS, pick, srcset } from '../../../components/scenes/data';
 import type { Scene } from '../../../components/scenes/data';
 
@@ -24,6 +26,7 @@ const { scene: s, prev, next } = Astro.props;
 const project = PROJECTS.find((p) => p.code === s.project);
 const sig = project?.sig ?? 'sig-none';
 const family = project?.families.find((f) => f.family === s.family);
+const blend = blendOf(s);
 const cover = s.cover!;
 const lead = pick(cover, 1600);
 const view = (cover.label ?? 'Wide').toLowerCase();
@@ -108,6 +111,8 @@ const rows: (string | number)[][] = [
       </p>
     </section>
   </div>
+
+  {blend && <BlendFile blend={blend} number={s.number} sig={sig} />}
 
   <nav class:list={['sc-pn', sig]} aria-label="Scenes before and after this one">
     {prev ? (

@@ -98,6 +98,8 @@ interface RawScene {
 export type Shown = 'ready' | 'cover' | 'slate';
 
 export interface Scene {
+  /** The id the delivery files use, for example wdi/bakery. */
+  id: string;
   key: string;
   slug: string;
   project: string;
@@ -131,6 +133,7 @@ function toScene(r: RawScene): Scene {
   const cover = shown === 'slate' ? null : first;
   const known = KNOWN.find((p) => p.code === r.project);
   return {
+    id: r.id,
     key: r.key,
     slug: r.slug,
     project: r.project,

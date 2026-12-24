@@ -197,6 +197,35 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-board__tape { height: 5px; background: var(--tape); }
 .sc-rebuild { padding: var(--s-5) var(--margin); border-bottom: var(--rule-w) solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); align-items: center; }
 
+/* ---------- Scene page: the Blender file ---------- */
+.sc-blend .sc-box__btn { min-height: 44px; font-size: var(--t-small); }
+.sc-blend .sc-box__btn[aria-disabled='true'] { background: var(--slip); color: var(--fg-2); border-style: dashed; cursor: default; }
+.sc-blend p, .sc-blend details { max-width: 72ch; }
+.sc-blend__sum { display: flex; flex-wrap: wrap; gap: 6px var(--s-4); align-items: center; padding-top: var(--s-3); }
+.sc-blend__sum code { flex: 1 1 16rem; min-width: 0; font: inherit; font-size: var(--t-micro); line-height: 1.5; overflow-wrap: anywhere; }
+.sc-blend__sum code b { display: block; font-weight: 500; letter-spacing: 0.06em; color: var(--fg-2); }
+.sc-blend__lack { margin-bottom: var(--s-4); padding-left: 10px; border-left: 4px solid var(--fg); }
+.sc-blend__bar { display: flex; flex-wrap: wrap; gap: 4px var(--s-4); align-items: center; padding-top: var(--s-3); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.sc-blend__bar[hidden] { display: none; }
+.sc-blend__bar progress { appearance: none; flex: 1 1 14rem; min-width: 0; height: 18px; border: var(--rule-w) solid var(--line); border-radius: 0; background: var(--slip); }
+.sc-blend__bar progress::-webkit-progress-bar { background: none; }
+/* The end of the tape is a line of ink, for most tapes are too light to be seen alone. */
+.sc-blend__bar progress::-webkit-progress-value { background: var(--tape); border-right: 2px solid var(--line); }
+.sc-blend__bar progress::-moz-progress-bar { background: var(--tape); border-right: 2px solid var(--line); }
+.sc-blend__say { padding-top: var(--s-3); }
+.sc-blend__say:empty { display: none; }
+.sc-blend__say--bad { font-weight: 600; }
+.sc-blend__plain { padding-top: var(--s-3); font-size: var(--t-small); }
+.sc-blend details { margin-top: var(--s-3); font-size: var(--t-small); }
+.sc-blend summary { cursor: pointer; padding-block: 10px; text-decoration: underline; text-underline-offset: 0.2em; }
+.sc-blend details > * + * { margin-top: var(--s-2); }
+.sc-blend details ol { display: flex; flex-wrap: wrap; gap: 0 1.4em; }
+.sc-blend details li a { display: inline-block; padding-block: 10px; }
+.sc-blend__cmd { display: block; }
+.sc-blend__cmd code { display: block; margin-top: 2px; padding: 6px 8px; font: inherit; font-size: var(--t-micro); line-height: 1.6; overflow-wrap: anywhere; background: var(--panel); border: var(--hair-w) solid var(--hairline); user-select: all; }
+.sc-blend__foot { padding-top: var(--s-4); font-size: var(--t-small); color: var(--fg-2); }
+@media (scripting: none) { .sc-blend button { display: none; } }
+
 /* ---------- A picture that waits, scripts on or off (LatePicture.astro) ---------- */
 @media (scripting: none) {
   .sc-late { display: block; width: 100%; height: 100%; content-visibility: auto; }
