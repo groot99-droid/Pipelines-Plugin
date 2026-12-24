@@ -175,20 +175,27 @@ polyhaven.com, a kind that is not model, hdri or texture, a licence the page doe
 file name or that comes twice within a kind, a hold list that names an unknown asset, and any path from a machine.
 
 One id twice is accepted in two cases, and only when the entries come from different shelves of the index (`source`).
-The same Poly Haven asset (same id, same page, same triangle count) is shown once. Two different things that share a
+The same Poly Haven asset (same id, same page, same triangle count) is one. Two different things that share a
 name are both shown: the second gets its shelf added to its id (`wall_clock--prop`), and `listed` keeps the old one.
 
-It leaves out, and counts: entries marked `hide` or `nsfw`, with no still or with a `flag`, everything of the held
-project, file names the site never lists, and what `web/site/src/data/assets-hold.json` names. Nothing of such an entry
-is written into the snapshot, so nothing of it is on the site.
+A Poly Haven asset is known by its page and shown once, whatever ids the shelves give it: the entry of the Poly Haven
+shelf stays. The code of a shelf in front of a title ("Esc bear bin", "HY 00 Hypnos Lamp") is taken off. The order of
+the snapshot is the order of the sheet: kinds, projects and groups take turns, and working files come last.
+
+It leaves out, and counts: entries marked `hide` (or with a `hide_reason`) or `nsfw`, with no still or with a `flag`,
+everything of the held project, file names the site never lists, and what `web/site/src/data/assets-hold.json` names.
+Every entry with the same id or the same Poly Haven page as one of those goes with it. Nothing of such an entry is written
+into the snapshot, so nothing of it is on the site.
 
 `resize-assets.mjs` makes `<media>/asset-stills/<kind>/<id>-<w>.webp`, w 320 and 640, and `asset-sizes.json`. It writes
 down the address of each download, so a still with a new address is fetched and made again. It deletes from
-`asset-stills` what belongs to no asset of the snapshot: a still taken off the page must be deleted on the media host
-as well. An asset with no file shows as a slate.
+`asset-stills` and from its own originals what belongs to no asset of the snapshot: a still taken off the page must be
+deleted on the media host as well. An asset with no file shows as a slate. It names every download whose size is not the one the index states;
+`--fetch --again` downloads those once more. Give `--media` (or `HUB_MEDIA_DIR`) when you work in a git worktree.
 
 The page is `pages/scenes/library/`. Its slim index is made from the snapshot at build time (`index.json.ts`) and
-fetched once by that page alone. The search and the words on a card are in `components/scenes/library.js`.
+fetched once by that page alone. The search, the words on a card and the address of a search are in
+`components/scenes/library.js`.
 
 ## The files in web/site/src/data
 

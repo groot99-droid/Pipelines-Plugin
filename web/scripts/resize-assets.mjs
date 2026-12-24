@@ -1,13 +1,14 @@
 // Resized stills for the asset library: WebP at 320 and 640 px wide, each in its own shape, metadata stripped.
 //
-//   node web/scripts/resize-assets.mjs [--fetch] [--jobs <1 to 3>] [--limit <n>] [--media <folder>]
+//   node web/scripts/resize-assets.mjs [--fetch] [--again] [--jobs <1 to 3>] [--limit <n>] [--media <folder>]
 //
 // It reads web/site/src/data/assets.snapshot.json (take-assets.mjs). With --fetch a still is downloaded from its
 // address, in the public stills repositories only, into <media>/_originals/asset-stills. The address of each download is
 // written down in a list of its own, so a still that was rendered again and has a new address is downloaded and made
-// again; nothing needs deleting by hand.
+// again; nothing needs deleting by hand. The run names every download whose size is not the one the index states: with
+// --fetch --again those are downloaded once more, for a still that was replaced at the same address.
 // Where to: <media>/asset-stills/<kind>/<id>-<width>.webp. A file there that belongs to no asset of the snapshot is
-// deleted, so the picture of an asset that was taken off the page does not stay in the folder that is uploaded.
+// deleted, and so is its original, so nothing of an asset that was taken off the page stays in the media folder.
 //
 // Safe to stop and to run again: each file is written under a temporary name and then renamed, and
 // <media>/assets-manifest.json remembers what is done. A change of WIDTHS or QUALITY makes everything again.
@@ -39,14 +40,16 @@ const save = () => { writeJson(MANIFEST, { version: 1, how, stills: manifest });
 const outFile = (key, w) => join(media, ...`${key}-${w}.webp`.split('/'));
 const onDisk = (key, m) => m.sizes.every(([w, , bytes]) => existsSync(outFile(key, w)) && statSync(outFile(key, w)).size === bytes);
 
-const jobs = assets.map((e) => ({ key: `asset-stills/${e.kind}/${e.id}`, url: e.still }));
+const jobs = assets.map((e) => ({ key: `asset-stills/${e.kind}/${e.id}`, url: e.still, bytes: e.bytes }));
+const sizeOff = (job) => !!job.bytes && existsSync(origin.fileOf(job.key)) && statSync(origin.fileOf(job.key)).size !== job.bytes;
 const todo = a.limit ? jobs.slice(0, Number(a.limit)) : jobs;
 const stat = { made: 0, skipped: 0, files: 0, bytes: 0, stale: [], missing: [], failed: [] };
 
 async function one(job) {
   const had = manifest[job.key];
-  if (had && had.url === job.url && onDisk(job.key, had)) { stat.skipped++; return; }
-  const source = a.fetch ? await origin.get(job) : null;
+  const again = !!a.fetch && !!a.again && sizeOff(job);
+  if (!again && had && had.url === job.url && onDisk(job.key, had)) { stat.skipped++; return; }
+  const source = a.fetch ? await origin.get(job, { again }) : null;
   if (!source) {
     // An older picture of the same asset stays until the new one can be had; the end of the run says so.
     if (had && onDisk(job.key, had)) stat.stale.push(job.key); else { delete manifest[job.key]; stat.missing.push(job.key); }
@@ -88,7 +91,7 @@ await Promise.all(Array.from({ length: Math.max(1, Math.min(3, Number(a.jobs) ||
 const wanted = new Set(jobs.map((j) => j.key));
 for (const key of Object.keys(manifest)) if (!wanted.has(key)) delete manifest[key];
 const keep = new Set(Object.entries(manifest).flatMap(([key, m]) => m.sizes.map(([w]) => outFile(key, w))));
-let removed = 0;
+let removed = stopping ? 0 : origin.prune('asset-stills', wanted);
 if (!stopping) (function walk(dir) {
   for (const d of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, d.name);
@@ -107,8 +110,10 @@ const shown = Object.keys(table).map((k) => manifest[`asset-stills/${k}`]);
 const per = WIDTHS.map((w, i) => `${w} px ${MB(shown.reduce((t, m) => t + (m.sizes[i]?.[2] ?? 0), 0))}`).join(', ');
 console.log(`made ${stat.made} stills into ${stat.files} files, ${MB(stat.bytes)}, in ${((Date.now() - t0) / 1000).toFixed(0)} s; ${stat.skipped} already done; ${origin.stat.fetched} downloaded${origin.stat.again ? ` (${origin.stat.again} again: their address had changed)` : ''}`);
 console.log(`on disk for the snapshot: ${shown.length} of ${jobs.length} stills, in ${MB(shown.reduce((t, m) => t + m.from, 0))}, out ${MB(shown.reduce((t, m) => t + m.sizes.reduce((x, s) => x + s[2], 0), 0))} (${per})`);
+const off = jobs.filter(sizeOff).map((j) => j.key);
 if (removed) console.log(`deleted ${removed} file(s) that belong to no asset of the snapshot`);
 const some = (list) => `${list.slice(0, 8).join(', ')}${list.length > 8 ? ', ...' : ''}`;
+if (off.length) console.log(`NOT THE SIZE THE INDEX STATES (${off.length}): ${some(off)}  (--fetch --again downloads them once more)`);
 if (stat.missing.length) console.log(`NOT HAD (${stat.missing.length}): ${some(stat.missing)}${a.fetch ? '' : '  (try --fetch)'}`);
 if (stat.stale.length) console.log(`OLDER PICTURE KEPT (${stat.stale.length}): ${some(stat.stale)}${a.fetch ? '' : '  (try --fetch)'}`);
 if (stat.failed.length) { console.log(`FAILED (${stat.failed.length}):`); for (const f of stat.failed.slice(0, 10)) console.log('  ' + f); }

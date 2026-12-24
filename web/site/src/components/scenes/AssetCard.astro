@@ -10,11 +10,11 @@ const pic = picture(it, media);
   {pic && shows
     ? <div class:list={['frame', pic.whole && 'a-whole']}><img src={pic.src} srcset={pic.srcset} sizes={SIZES} width={pic.width} height={pic.height} alt={t.alt} loading="lazy" decoding="async" /></div>
     : <div class="frame frame--slate"><span>{pic ? 'The picture loads with scripts.' : 'No picture yet.'}</span></div>}
-  <p class="a-card__kind">{t.kind}</p>
+  <p class="a-card__kind">{t.kind} / {t.from}</p>
   <h3 class="a-card__name">{it.title}</h3>
   <p class="a-card__where">{t.where}</p>
   {t.facts.map((f: string) => <p>{f}</p>)}
-  <p class="a-card__by">{t.licence}{t.by && `. ${t.by}`}</p>
+  {t.licence && <p class="a-card__by">{t.licence}{t.by && `. ${t.by}`}</p>}
   {it.link && <p><a href={it.link} rel="noopener">On Poly Haven<span class="vh">: {it.title}</span></a></p>}
   {it.model && <p><a href={`/scenes/models/#${it.model}`}>On the models page<span class="vh">: {it.title}</span></a></p>}
 </li>

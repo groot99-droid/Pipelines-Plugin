@@ -11,12 +11,17 @@ export const POLY_HAVEN = 'CC0 1.0';
 export const SMITHSONIAN = 'CC0, Smithsonian Open Access';
 export const LICENCES = [OWN, POLY_HAVEN, SMITHSONIAN];
 
-/** The held project, however it is written: "Man eater", "man-eater/bunk-bed", "ManEater". */
-export const HELD_PROJECT = /man[\W_]*eater/i;
+/** The held project, however it is written: "Man eater", "man-eater/bunk-bed", "ManEater", "Man's eater". */
+export const HELD_PROJECT = /man(?:\W?s)?[\W_]*eater/i;
+const plain = (s) => s.normalize('NFKD').replace(/\p{M}/gu, '');
+/** Is the held project named anywhere in this value: in a text, a list or an entry, with or without accents? */
+export const ofHeldProject = (v) => (typeof v === 'string' ? HELD_PROJECT.test(plain(v)) : !!v && typeof v === 'object' && Object.values(v).some(ofHeldProject));
 /** An asset's page on polyhaven.com, the one outside site an entry may link to. */
 const ASSET_PAGE = /^https:\/\/polyhaven\.com\/a\/[A-Za-z0-9_-]+$/;
 /** An id is also a file name: letters, digits, dot, dash and underscore, in parts divided by "/". */
 const ID = /^[A-Za-z0-9_-][A-Za-z0-9._-]*(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$/;
+/** Windows, where the media is made, drops a dot at the end of a name and keeps these names for itself. */
+const ODD_NAME = /(^|\/)(con|prn|aux|nul|com\d|lpt\d)(\.[^/]*)?(\/|$)|\.(\/|$)/i;
 
 /** Why an entry is not shown, in the order they are asked. An entry can have more than one. */
 export const REASONS = {
@@ -27,17 +32,19 @@ export const REASONS = {
   project: 'of the held project',
   name: 'a file name the site never lists',
   hold: 'named in assets-hold.json',
-  twice: 'the same Poly Haven asset, listed on two shelves under one id',
+  twin: 'shares its id or its Poly Haven page with an entry that is left out',
+  twice: 'a Poly Haven asset that is already shown',
 };
 
-const words = (e) => [e.group, e.project, e.id, e.title, e.path, e.still, e.link, ...(Array.isArray(e.tags) ? e.tags : [])];
+const has = (v) => v !== undefined && v !== null && v !== false;
 function whyNot(e, onHold) {
   const out = [];
-  if (e.hide) out.push('hidden');
+  // A reason to hide without the mark is taken as a slip, and the entry stays off.
+  if (e.hide || has(e.hide_reason)) out.push('hidden');
   if (e.still === null) out.push('still');
   if (e.nsfw) out.push('nsfw');
-  if (e.flag) out.push('flag');
-  if (words(e).some((w) => typeof w === 'string' && HELD_PROJECT.test(w))) out.push('project');
+  if (has(e.flag)) out.push('flag');
+  if (ofHeldProject(e)) out.push('project');
   if ([e.id, e.path, e.still].some((w) => typeof w === 'string' && neverListed(w))) out.push('name');
   if (onHold.has(`${e.kind}/${e.id}`)) out.push('hold');
   return out;
@@ -47,9 +54,37 @@ const text = (v, most) => typeof v === 'string' && v.trim().length > 0 && v.leng
 const texts = (v, most) => Array.isArray(v) && v.every((x) => text(x, most));
 const whole = (n) => Number.isSafeInteger(n) && n > 0;
 
-// Pages show the owner's own work first, then the Smithsonian scans, then Poly Haven.
-const rank = (e) => KINDS.indexOf(e.kind) * LICENCES.length + [OWN, SMITHSONIAN, POLY_HAVEN].indexOf(e.licence);
 const by = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Working files and what no scene uses: shown, but after everything else. */
+const SPARE = /\([^)]*\b(source|not in the game)\b[^)]*\)|, unused$/i;
+/** Takes one from each list in turn until all are empty. */
+function turns(lists) {
+  const out = [];
+  for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) out.push(l[i]);
+  return out;
+}
+const split = (rows, key) => { const m = new Map(); for (const r of rows) m.set(key(r), [...(m.get(key(r)) ?? []), r]); return [...m.values()]; };
+/**
+ * The order of the sheet when nobody searches: two models, an HDRI, a texture, and so on. The models come from each
+ * project in turn, and every project and kind goes through its groups in turn, so a page is a mix and not one shelf.
+ */
+function mix(rows) {
+  const sorted = [...rows].sort((a, b) => LICENCES.indexOf(a.licence) - LICENCES.indexOf(b.licence) || by(a.project, b.project) || by(a.group.toLowerCase(), b.group.toLowerCase()) || by(a.title.toLowerCase(), b.title.toLowerCase()) || by(a.id, b.id));
+  const spare = (r) => SPARE.test(r.title) || SPARE.test(r.group);
+  const lane = (kind) => turns(split(sorted.filter((r) => r.kind === kind && !spare(r)), (r) => r.project).map((p) => turns(split(p, (r) => r.group))));
+  const models = lane('model');
+  return [...turns([models.filter((_, i) => i % 2 === 0), lane('hdri'), models.filter((_, i) => i % 2 === 1), lane('texture')]), ...sorted.filter(spare)];
+}
+
+/** A title made from a file name keeps the code of its shelf in front ("Esc bear bin", "HY 00 Hypnos Lamp"). It goes. */
+function title(e) {
+  const t = e.title.trim(), leaf = e.id.split('/').pop();
+  const code = /^(esc|lot|wdi)_/i.exec(leaf)?.[1] ?? /^([A-Z]{2}-\d\d)_/.exec(leaf)?.[1].replace('-', ' ');
+  if (!code || !t.toLowerCase().startsWith(`${code.toLowerCase()} `)) return t;
+  const rest = t.slice(code.length + 1).trim();
+  return rest ? rest[0].toUpperCase() + rest.slice(1) : t;
+}
 
 /**
  * Checks an index. Returns the reasons to refuse it, the rows to show, and what was left out:
@@ -58,7 +93,7 @@ const by = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 export function checkAssets(doc, { hold = [] } = {}) {
   const reasons = [];
   const left = Object.fromEntries(Object.keys(REASONS).map((k) => [k, { first: 0, all: 0 }]));
-  const notes = { renamed: [], credited: 0, uncredited: [] };
+  const notes = { renamed: [], retitled: 0, credited: 0, uncredited: [] };
   const none = { reasons, rows: [], left, notes };
   if (!Array.isArray(doc?.assets)) { reasons.push('no "assets" list'); return none; }
   if (doc.assets.length < LEAST) reasons.push(`only ${doc.assets.length} entries: a whole index has at least ${LEAST}`);
@@ -81,7 +116,7 @@ export function checkAssets(doc, { hold = [] } = {}) {
   for (const [i, e] of doc.assets.entries()) {
     const at = `entry ${i + 1}`;
     if (!e || typeof e !== 'object') { reasons.push(`${at}: not an entry`); continue; }
-    if (!text(e.id, 160) || !ID.test(e.id)) { reasons.push(`${at}: the id is missing or could not be a file name`); continue; }
+    if (!text(e.id, 160) || !ID.test(e.id) || ODD_NAME.test(e.id)) { reasons.push(`${at}: the id is missing or could not be a file name`); continue; }
     const bad = (why) => reasons.push(`${at}, ${e.id}: ${why}`);
     if (!KINDS.includes(e.kind)) { bad('the kind is not model, hdri or texture'); continue; }
     if (e.still !== null && !plainAddress(e.still)) bad(`the still is not a plain https address in ${STILLS_HOSTS.map((h) => h.split('/').pop()).join(' or ')}`);
@@ -91,6 +126,7 @@ export function checkAssets(doc, { hold = [] } = {}) {
     if ((e.link !== undefined) !== (e.licence === POLY_HAVEN)) bad('the licence and the Poly Haven link do not agree');
     if (!texts(e.authors, 80) || !texts(e.tags, 80)) bad('authors and tags are not lists of short words');
     if (e.still !== null && !(whole(e.width) && whole(e.height))) bad('the still has no width and height');
+    if (e.bytes !== undefined && !whole(e.bytes)) bad('bytes is not a whole number');
     if (e.triangles !== undefined && !whole(e.triangles)) bad('triangles is not a whole number');
     if (e.size_m !== undefined && !(Array.isArray(e.size_m) && e.size_m.length === 3 && e.size_m.every((n) => Number.isFinite(n) && n >= 0))) bad('size_m is not three numbers');
     const key = `${e.kind}/${e.id}`;
@@ -103,22 +139,25 @@ export function checkAssets(doc, { hold = [] } = {}) {
   // An id that comes twice within a kind is refused. The index is put together from shelves ("source") that number their
   // own things, so two cases are not a mistake, and only across shelves: the same Poly Haven asset on both, which is
   // shown once; and two things that share a name, where the second gets its shelf added to its id.
-  const twice = new Set();
+  const shelfOrder = (a, b) => (b.source === 'polyhaven') - (a.source === 'polyhaven') || by(a.source ?? '', b.source ?? '') || by(a.id, b.id);
+  // A Poly Haven asset is known by its page, whatever id a shelf gives it. The entry of the Poly Haven shelf is shown.
+  const pages = new Map();
+  for (const e of doc.assets) if (e?.link) { const k = `${e.kind} ${e.link}`; pages.set(k, [...(pages.get(k) ?? []), e]); }
+  const twice = new Set([...pages.values()].flatMap((list) => [...list].sort(shelfOrder).slice(1)));
   const ids = new Map();
   for (const [key, list] of seen) {
     if (list.length === 1) { ids.set(list[0], list[0].id); continue; }
     const shelves = new Set(list.map((e) => e.source));
     if (shelves.size !== list.length || ![...shelves].every((s) => /^[a-z]+$/.test(s ?? ''))) { reasons.push(`listed twice: ${key}`); continue; }
-    const [first, ...rest] = [...list].sort((a, b) => (b.source === 'polyhaven') - (a.source === 'polyhaven') || by(a.source, b.source));
+    const [first, ...rest] = [...list].sort(shelfOrder);
     ids.set(first, first.id);
     for (const e of rest) {
       if (e.link && e.link === first.link) {
-        if (e.triangles === first.triangles) twice.add(e);
-        else reasons.push(`listed twice: ${key}, with another triangle count the second time`);
+        if (e.triangles !== first.triangles) reasons.push(`listed twice: ${key}, with another triangle count the second time`);
         continue;
       }
       const id = `${e.id}--${e.source}`;
-      if (seen.has(`${e.kind}/${id}`)) { reasons.push(`listed twice: ${key}`); continue; }
+      if (lower.has(`${e.kind}/${id}`.toLowerCase())) { reasons.push(`listed twice: ${key}`); continue; }
       ids.set(e, id);
       notes.renamed.push(`${key} (${e.project}) as ${id}`);
     }
@@ -128,29 +167,38 @@ export function checkAssets(doc, { hold = [] } = {}) {
   for (const k of onHold) if (!seen.has(k)) reasons.push(`the hold list names ${k}, which is not in the index`);
   if (reasons.length) return { ...none, notes };
 
-  // An asset used in a scene is listed again under a name of its own, without its authors: they come from the other entry.
+  // What is left out takes with it every entry of the same id or the same Poly Haven page, so that no copy on another
+  // shelf shows what was to stay off. It goes on until nothing more falls out.
+  const why = new Map(doc.assets.map((e) => [e, whyNot(e, onHold)]));
+  const twins = [...seen.values(), ...pages.values()].filter((l) => l.length > 1);
+  for (let more = true; more;) {
+    more = false;
+    for (const l of twins) if (l.some((e) => why.get(e).length)) for (const e of l) if (!why.get(e).length) { why.get(e).push('twin'); more = true; }
+  }
+
+  // The entry that is shown may name no author where its other copy does.
   const credit = new Map();
   for (const e of doc.assets) if (e.link && e.authors.length) credit.set(`${e.kind} ${e.link}`, e.authors);
 
   const rows = [];
   for (const e of doc.assets) {
-    const why = whyNot(e, onHold);
-    if (twice.has(e)) why.push('twice');
-    why.forEach((w, i) => { left[w].all++; if (!i) left[w].first++; });
-    if (why.length) continue;
+    const off = why.get(e);
+    if (twice.has(e)) off.push('twice');
+    off.forEach((w, i) => { left[w].all++; if (!i) left[w].first++; });
+    if (off.length) continue;
     let authors = e.authors;
     if (e.link && !authors.length) {
       authors = credit.get(`${e.kind} ${e.link}`) ?? [];
       if (authors.length) notes.credited++; else notes.uncredited.push(e.id);
     }
-    const id = ids.get(e);
+    const id = ids.get(e), name = title(e);
+    if (name !== e.title.trim()) notes.retitled++;
     rows.push({
-      kind: e.kind, id, ...(id !== e.id && { listed: e.id }), title: e.title.trim(), project: e.project, group: e.group, licence: e.licence,
+      kind: e.kind, id, ...(id !== e.id && { listed: e.id }), title: name, project: e.project, group: e.group, licence: e.licence,
       ...(authors.length && { authors }), ...(e.tags.length && { tags: e.tags }), ...(e.link && { link: e.link }),
       ...(e.triangles && { triangles: e.triangles }), ...(e.size_m && { size_m: e.size_m, size_basis: e.size_basis ?? 'as stored' }),
-      still: e.still, width: e.width, height: e.height,
+      still: e.still, width: e.width, height: e.height, ...(e.bytes && { bytes: e.bytes }),
     });
   }
-  rows.sort((a, b) => rank(a) - rank(b) || by(a.project, b.project) || by(a.group.toLowerCase(), b.group.toLowerCase()) || by(a.title.toLowerCase(), b.title.toLowerCase()) || by(a.id, b.id));
-  return { reasons, rows, left, notes };
+  return { reasons, rows: mix(rows), left, notes };
 }

@@ -9,11 +9,13 @@
 //   - a link is not the page of an asset on polyhaven.com;
 //   - a kind is not model, hdri or texture, a licence is not one the page knows, or an id could not be a file name;
 //   - an id comes twice within a kind. Two cases across shelves ("source") are not a mistake: the same Poly Haven asset
-//     with the same triangle count is shown once, and two different things that share a name are both shown, the second with its
-//     shelf added to its id;
+//     with the same triangle count, and two different things that share a name, which are both shown, the second with
+//     its shelf added to its id;
 //   - any text in it holds a path from someone's machine;
 //   - assets-hold.json names an asset that is not in it.
 // LEFT OUT, with the count of each: see REASONS in lib/assets.mjs. Nothing of those entries is written anywhere.
+// A Poly Haven asset (one page on polyhaven.com) is shown once, whatever ids it has. An entry that is left out for any
+// other reason takes every entry with the same id or the same page with it.
 // Otherwise it writes web/site/src/data/assets.snapshot.json. --check runs every test and writes nothing.
 // --data is another folder with assets-hold.json, for the tests.
 import { readFileSync, statSync } from 'node:fs';
@@ -67,6 +69,7 @@ const out = Object.values(left).reduce((t, l) => t + l.first, 0);
 console.log(`  LEFT OUT ${out}, each counted under its first reason:`);
 for (const [k, says] of Object.entries(REASONS)) console.log(`    ${says}: ${left[k].first}${left[k].all !== left[k].first ? ` (true of ${left[k].all})` : ''}`);
 for (const r of notes.renamed) console.log(`  note: one id for two different assets: ${r}`);
+if (notes.retitled) console.log(`  note: ${notes.retitled} titles had the code of their shelf in front (Esc, Lot, Wdi, HY 00); it was taken off`);
 if (notes.credited) console.log(`  note: ${notes.credited} Poly Haven entries named no author; taken from the other entry with the same page`);
 if (notes.uncredited.length) console.log(`  WARNING: ${notes.uncredited.length} Poly Haven entries have no author to credit: ${notes.uncredited.slice(0, 6).join(', ')}`);
 

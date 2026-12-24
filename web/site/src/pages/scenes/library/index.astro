@@ -14,18 +14,21 @@ import { KINDS, PER_PAGE, SOURCES, figure } from '../../../components/scenes/lib
 const picturesInHtml = /^https?:\/\//.test(MEDIA_BASE);
 const pages = Math.ceil(TOTAL / PER_PAGE);
 const kinds = `${KIND_LINE.slice(0, -1).join(', ')} and ${KIND_LINE.at(-1)}`;
-const lede = `${figure(TOTAL)} assets behind the scenes: ${kinds}. ${figure(FROM.own)} are the owner's own. ${figure(FROM.polyhaven)} come from Poly Haven: those are CC0 and not the owner's work.`;
+const lede = `${figure(TOTAL)} assets behind the scenes: ${kinds}. ${figure(FROM.own)} are the owner's own. ${figure(FROM.polyhaven)} come from Poly Haven: those are CC0 and not the owner's work.${FROM.smithsonian > 0 ? ` ${figure(FROM.smithsonian)} are from Smithsonian Open Access, also CC0.` : ''}`;
+// Projects by name, with Poly Haven after the owner's.
+const byProject = (a: number, b: number) => Number(LIBRARY.projects[a] === 'Poly Haven') - Number(LIBRARY.projects[b] === 'Poly Haven') || LIBRARY.projects[a].localeCompare(LIBRARY.projects[b], 'en');
 // Groups, by kind and then by project, so the long list reads at a glance.
-const groups = LIBRARY.groups.map(([kind, project, name]: [number, number, string], i: number) => ({ i, kind, project, name, n: COUNTS.group[i] }));
+const groups = LIBRARY.groups.map(([kind, project, name]: [number, number, string], i: number) => ({ i, kind, project, name, n: COUNTS.group[i] }))
+  .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'en'));
 const groupParts = KINDS.flatMap((k, ki) => {
   const mine = groups.filter((g) => g.kind === ki);
-  const projects = [...new Set(mine.map((g) => g.project))];
+  const projects = [...new Set(mine.map((g) => g.project))].sort(byProject);
   return projects.map((p) => ({ kind: ki, title: projects.length > 1 ? `${k.more} / ${LIBRARY.projects[p]}` : k.more, groups: mine.filter((g) => g.project === p) }));
 });
 const licenceName = (l: string) => (l === "owner's own" ? "Owner's own" : l);
 const simple = [
   { key: 'source', title: 'Source', options: SOURCES.map((s, i) => ({ i, name: s.name, n: COUNTS.source[i] })) },
-  { key: 'project', title: 'Project', options: LIBRARY.projects.map((name: string, i: number) => ({ i, name, n: COUNTS.project[i] })) },
+  { key: 'project', title: 'Project', options: LIBRARY.projects.map((name: string, i: number) => ({ i, name, n: COUNTS.project[i] })).sort((a: { i: number }, b: { i: number }) => byProject(a.i, b.i)) },
 ];
 const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: licenceName(l), n: COUNTS.licence[i] }));
 ---
@@ -45,6 +48,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
     <form class="a-bar" id="a-form" role="search" aria-label="Asset library">
       <label class="lbl" for="a-q">Find by name, tag or group</label>
       <input id="a-q" name="q" type="search" autocomplete="off" spellcheck="false" maxlength="80" />
+      <a class="skip a-skip" id="a-skip" href="#a-h">Skip to the assets</a>
       <button type="button" class="sc-box__btn a-open" id="a-open" aria-expanded="false" aria-controls="a-rail">Filters<span id="a-open-n"></span></button>
       <p class="a-count" aria-hidden="true"><strong id="a-num">{figure(TOTAL)}</strong> <span id="a-noun">assets</span></p>
     </form>
@@ -52,6 +56,11 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
 
     <div class="a-cols">
       <div class="a-rail" id="a-rail" role="group" aria-label="Filters">
+        <fieldset class="a-filter">
+          <legend>Kind</legend>
+          <button type="button" class="a-opt a-opt--one" data-kind="-1" aria-pressed="true"><span>All</span>{' '}<b>{figure(COUNTS.any)}</b></button>
+          {KINDS.map((k, i) => <button type="button" class="a-opt a-opt--one" data-kind={i} aria-pressed="false"><span>{k.more}</span>{' '}<b>{figure(COUNTS.kind[i])}</b></button>)}
+        </fieldset>
         {simple.map((f) => (
           <fieldset class="a-filter">
             <legend>{f.title}</legend>
@@ -84,13 +93,16 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
         <div class="a-chosen" id="a-chosen" role="group" aria-label="Chosen filters" hidden></div>
         <nav class="a-pager" aria-label="Pages of assets" data-pager>
           <button type="button" class="sc-box__btn" data-go="-1" aria-disabled="true">Previous</button>
-          <span class="lbl" data-page>Page 1 of {pages}</span>
+          <label class="lbl a-jump">Page <select id="a-at"><option>1</option></select> of <span id="a-pages">{pages}</span></label>
           <button type="button" class="sc-box__btn" data-go="1" aria-disabled="true">Next</button>
         </nav>
         <ol class="a-grid" id="a-list" data-media={MEDIA_BASE} data-index={INDEX_URL}>
           {LIBRARY.items.slice(0, PER_PAGE).map((it: any) => <AssetCard item={it} media={MEDIA_BASE} shows={picturesInHtml} />)}
         </ol>
-        <p class="a-none" id="a-none" hidden>No asset matches. Take a word or a filter away.</p>
+        <div class="a-none" id="a-none" hidden>
+          <p>No asset matches. Take a word or a filter away.</p>
+          <button type="button" class="sc-box__btn" data-clear>Clear all</button>
+        </div>
         <nav class="a-pager" aria-label="Pages of assets, below the sheet" data-pager>
           <button type="button" class="sc-box__btn" data-go="-1" aria-disabled="true">Previous</button>
           <span class="lbl" data-page>Page 1 of {pages}</span>
@@ -106,22 +118,25 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
       <p>It lists the models, HDRIs and textures kept for the scenes on this site, with one still each. An HDRI is a picture of a whole sky or room that lights a scene.</p>
       <p>The {figure(FROM.polyhaven)} Poly Haven assets were made by the authors named on their cards and released as CC0. {FROM.smithsonian > 0 && `${FROM.smithsonian} models are from Smithsonian Open Access, also CC0. `}The <a href="/credits/#asset-library">credits page</a> names everyone.</p>
       <p>A size marked "as stored" is the size in the model's own file. It may not be the size of the real thing.</p>
-      {ON_MODELS_PAGE > 0 && <p>{ON_MODELS_PAGE} of the film-set models are also on the <a href="/scenes/models/">models page</a>, with their terms.</p>}
+      {ON_MODELS_PAGE > 0 && <p>{ON_MODELS_PAGE} of the film-set models are also on the <a href="/scenes/models/">models page</a>.</p>}
       <p>Nothing here is offered for download.</p>
     </div>
   </section>
 </Base>
 
 <script>
-  import { FILTERS, KINDS, SIZES, SOURCES, cardText, emptyState, figure, openIndex, page, picture, search } from '../../../components/scenes/library.js';
+  import { FILTERS, SIZES, SOURCES, cardText, emptyState, figure, fromQuery, openIndex, page, picture, search, toQuery } from '../../../components/scenes/library.js';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const form = $<HTMLFormElement>('a-form'), input = $<HTMLInputElement>('a-q'), list = $<HTMLOListElement>('a-list');
   const status = $('a-status'), num = $('a-num'), noun = $('a-noun'), none = $('a-none'), chosen = $('a-chosen');
   const rail = $('a-rail'), opener = $<HTMLButtonElement>('a-open'), sheet = $('a-sheet');
   const pagers = [...document.querySelectorAll<HTMLElement>('[data-pager]')];
-  const options = [...rail.querySelectorAll<HTMLButtonElement>('.a-opt')];
-  const kinds = [...sheet.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+  const options = [...rail.querySelectorAll<HTMLButtonElement>('[data-f]')];
+  const groups = rail.querySelector<HTMLDetailsElement>('.a-groups')!;
+  const jump = $<HTMLSelectElement>('a-at');
+  // The kinds stand above the sheet and again in the rail, which stays in view.
+  const kinds = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const media = list.dataset.media!;
   const state: any = emptyState();
@@ -151,9 +166,9 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
       img.srcset = pic.srcset; img.src = pic.src;
       frame.append(img);
     } else frame.append(el('span', '', 'No picture yet.'));
-    li.append(frame, el('p', 'a-card__kind', t.kind), el('h3', 'a-card__name', it.title), el('p', 'a-card__where', t.where));
+    li.append(frame, el('p', 'a-card__kind', `${t.kind} / ${t.from}`), el('h3', 'a-card__name', it.title), el('p', 'a-card__where', t.where));
     for (const f of t.facts) li.append(el('p', '', f));
-    li.append(el('p', 'a-card__by', t.licence + (t.by && `. ${t.by}`)));
+    if (t.licence) li.append(el('p', 'a-card__by', t.licence + (t.by && `. ${t.by}`)));
     if (it.link) li.append(link(it.link, 'On Poly Haven', it.title));
     if (it.model) li.append(link(`/scenes/models/#${it.model}`, 'On the models page', it.title));
     return li;
@@ -191,10 +206,16 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
       // An answer that would show nothing steps aside, except the one the visitor is on.
       b.hidden = !n && !on && b !== document.activeElement;
     }
-    rail.querySelectorAll<HTMLElement>('fieldset').forEach((s) => { s.hidden = !s.querySelector('.a-opt:not([hidden])'); });
+    rail.querySelectorAll<HTMLElement>('fieldset').forEach((s) => {
+      const left = [...s.querySelectorAll<HTMLElement>('.a-opt:not([hidden])')];
+      // One answer that everything shares is no choice, so that filter steps aside. A part of the groups keeps its one.
+      const idle = left.length === 1 && !s.classList.contains('a-part') && left[0].getAttribute('aria-pressed') !== 'true' && left[0] !== document.activeElement;
+      s.hidden = !left.length || idle;
+    });
 
-    const open = rail.querySelectorAll('.a-groups .a-opt:not([hidden])').length;
-    rail.querySelector('.a-groups summary b')!.textContent = `${open} ${open === 1 ? 'group' : 'groups'}`;
+    const open = groups.querySelectorAll('.a-opt:not([hidden])').length;
+    groups.hidden = !open;
+    groups.querySelector('summary b')!.textContent = `${open} ${open === 1 ? 'group' : 'groups'}`;
 
     const picked = FILTERS.flatMap((f: string) => [...state[f]].map((v: number) => ({ f, v })));
     chosen.replaceChildren(...picked.map(({ f, v }: any) => {
@@ -205,7 +226,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
       b.append(x);
       return b;
     }));
-    const any = picked.length > 0 || state.kind >= 0 || !!state.q.trim();
+    const any = picked.length > 0;
     if (any) { const b = el('button', 'a-clear', 'Clear all') as HTMLButtonElement; b.type = 'button'; b.dataset.clear = ''; chosen.append(b); }
     chosen.hidden = !any;
     $('a-open-n').textContent = picked.length ? ` (${picked.length})` : '';
@@ -222,12 +243,19 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
     none.hidden = found.length > 0;
     for (const p of pagers) {
       p.hidden = pg.pages < 2;
-      p.querySelector('[data-page]')!.textContent = `Page ${figure(pg.at)} of ${figure(pg.pages)}`;
+      const line = p.querySelector('[data-page]');
+      if (line) line.textContent = `Page ${figure(pg.at)} of ${figure(pg.pages)}`;
       // Not "disabled": a button that takes the focus away with it leaves a keyboard nowhere.
       p.querySelector('[data-go="-1"]')!.setAttribute('aria-disabled', String(pg.at <= 1));
       p.querySelector('[data-go="1"]')!.setAttribute('aria-disabled', String(pg.at >= pg.pages));
     }
+    if (jump.options.length !== pg.pages) jump.replaceChildren(...Array.from({ length: pg.pages }, (_, i) => new Option(String(i + 1), String(i + 1))));
+    jump.value = String(pg.at);
+    $('a-pages').textContent = figure(pg.pages);
     drawFilters(counts);
+    // The address follows, so Back, a reload and a shared link show the same sheet.
+    const query = String(toQuery(index, state, at, new URLSearchParams(location.search)));
+    try { history.replaceState(history.state, '', `${location.pathname}${query && `?${query}`}${location.hash}`); } catch { /* a browser may refuse too many in a row */ }
     if (settle) tick(found.length); else { shown = found.length; num.textContent = figure(shown); noun.textContent = shown === 1 ? 'asset' : 'assets'; }
     if (say) status.textContent = found.length ? `${figure(found.length)} ${found.length === 1 ? 'asset' : 'assets'}. Page ${pg.at} of ${pg.pages}.` : 'No asset matches.';
   }
@@ -236,15 +264,22 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
   const toSheet = (always = false) => {
     if (always || sheet.getBoundingClientRect().top < 0) sheet.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
   };
+  // The groups are how HDRIs and textures are browsed, so choosing one of those opens them.
+  const showGroups = () => { if (state.kind > 0) groups.open = true; };
+  const clearAll = () => { Object.assign(state, emptyState()); input.value = ''; again(); input.focus({ preventScroll: true }); toSheet(); };
+  const toCards = () => { $('a-h').focus({ preventScroll: true }); toSheet(true); };
   const openRail = (on: boolean) => { rail.classList.toggle('is-open', on); opener.setAttribute('aria-expanded', String(on)); };
 
   let timer = 0;
   const typed = () => { window.clearTimeout(timer); if (state.q === input.value) return; state.q = input.value; again(); toSheet(); };
   input.addEventListener('input', () => { window.clearTimeout(timer); timer = window.setTimeout(typed, 120); });
   form.addEventListener('submit', (e) => { e.preventDefault(); typed(); });
-  for (const b of kinds) b.addEventListener('click', () => { state.kind = Number(b.dataset.kind); again(); });
+  for (const b of kinds) b.addEventListener('click', () => { state.kind = Number(b.dataset.kind); showGroups(); again(); if (rail.contains(b) && !rail.classList.contains('is-open')) toSheet(); });
+  none.querySelector('[data-clear]')!.addEventListener('click', clearAll);
+  $('a-skip').addEventListener('click', (e) => { e.preventDefault(); toCards(); });
+  jump.addEventListener('change', () => { at = Number(jump.value); draw(); });
   rail.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.a-opt');
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-f]');
     if (!b) return;
     const set = state[b.dataset.f!], v = Number(b.dataset.v);
     if (!set.delete(v)) set.add(v);
@@ -254,11 +289,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
   chosen.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (!b) return;
-    if (b.dataset.clear !== undefined) {
-      Object.assign(state, emptyState()); input.value = '';
-      again(); input.focus({ preventScroll: true });
-      return;
-    }
+    if (b.dataset.clear !== undefined) { clearAll(); return; }
     const was = [...chosen.children].indexOf(b);
     state[b.dataset.f!].delete(Number(b.dataset.v));
     again();
@@ -271,25 +302,28 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
     at += Number(b.dataset.go);
     draw();
     // From the lower pager the page goes back to the top of the sheet, and the focus goes with it.
-    if (p === pagers.at(-1)) { $('a-h').focus({ preventScroll: true }); toSheet(true); }
+    if (p === pagers.at(-1)) toCards();
   });
   opener.addEventListener('click', () => {
     const on = opener.getAttribute('aria-expanded') !== 'true';
     openRail(on);
     if (on) rail.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
   });
-  $('a-done').addEventListener('click', () => { openRail(false); $('a-h').focus({ preventScroll: true }); toSheet(true); });
+  $('a-done').addEventListener('click', () => { openRail(false); toCards(); });
 
   // The index is one file from this site, fetched once the page has loaded. Until it is here the first page stays.
   const start = () => fetch(list.dataset.index!)
     .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then((data) => {
       index = openIndex(data);
-      // A link may carry a search: /scenes/library/?q=chair
-      const q = new URLSearchParams(location.search).get('q');
-      if (q && !input.value) input.value = q.slice(0, 80);
-      state.q = input.value;
-      const asked = !!state.q.trim() || state.kind >= 0 || FILTERS.some((f: string) => state[f].size);
+      // The address may carry a search, a kind, filters and a page: /scenes/library/?q=chair
+      const asks = fromQuery(index, new URLSearchParams(location.search));
+      Object.assign(state, asks.state);
+      at = asks.at;
+      // What was typed while the index loaded goes first.
+      if (input.value && input.value !== state.q) { state.q = input.value; at = 1; } else input.value = state.q;
+      showGroups();
+      const asked = !!state.q.trim() || state.kind >= 0 || at > 1 || FILTERS.some((f: string) => state[f].size);
       draw({ settle: false, say: asked });
     })
     .catch(() => { status.classList.remove('vh'); status.classList.add('a-fail'); status.textContent = 'The search could not load its index. The first page of assets is shown.'; });

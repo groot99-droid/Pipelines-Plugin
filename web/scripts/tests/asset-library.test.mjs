@@ -6,8 +6,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { DATA, WEB, readJson, room3dDir } from '../lib/common.mjs';
-import { HELD_PROJECT } from '../lib/assets.mjs';
-import { PER_PAGE, cardText, emptyState, openIndex, packIndex, page, picture, search } from '../../site/src/components/scenes/library.js';
+import { ofHeldProject } from '../lib/assets.mjs';
+import { PER_PAGE, cardText, emptyState, forms, fromQuery, openIndex, packIndex, page, picture, search, toQuery } from '../../site/src/components/scenes/library.js';
 
 const DIST = process.env.HUB_DIST || join(WEB, 'site', 'dist');
 const PAGE = join(DIST, 'scenes', 'library', 'index.html');
@@ -39,6 +39,32 @@ test('library search: words are looked for in name, tag and group, and the best 
   assert.equal(ids({ q: '   ' }).length, 8);
 });
 
+test('library search: many of a thing finds the thing, and a whole word comes before the start of one', () => {
+  for (const [many, one] of [['chairs', 'chair'], ['lamps', 'lamp'], ['doors', 'door'], ['shelves', 'shelf'], ['knives', 'knife'], ['boxes', 'box'], ['benches', 'bench'], ['bodies', 'body'], ['trees', 'tree'], ['sky', 'skies']]) assert.ok(forms(many).includes(one), many);
+  for (const w of ['glass', 'cactus', 'bus', 'gas']) assert.deepEqual(forms(w), [w]);
+  assert.ok(!forms('trees').includes('tre'), 'which would find a trestle');
+  const few = openIndex(packIndex([own('a', 'Card Table'), own('b', 'Rail Car'), own('c', 'Wagon', { tags: ['car'] }), own('d', 'Scarf'), own('e', 'Garage', { group: 'Pure Skies' }), own('f', 'Skylit Hall')]));
+  const find = (q) => search(few, { ...emptyState(), q }).found.map((it) => it.id);
+  assert.deepEqual(find('car'), ['b', 'c', 'a', 'd']);
+  assert.deepEqual(find('cars'), ['b', 'c', 'a', 'd']);
+  assert.deepEqual(find('sky'), ['e', 'f']);
+  // On the real snapshot a plural finds no less than its singular.
+  const all = openIndex(packIndex(assets));
+  const n = (q) => search(all, { ...emptyState(), q }).found.length;
+  for (const w of ['chair', 'lamp', 'door', 'table', 'tree', 'brick']) assert.ok(n(w) > 10 && n(`${w}s`) >= n(w), w);
+});
+
+test('library address: a search, a kind, filters and a page go into the address and come back', () => {
+  const state = { ...emptyState(), q: ' oak door ', kind: 0, source: new Set([0]), project: new Set([0, 1]), group: new Set([4]), licence: new Set([1]) };
+  const query = toQuery(made, state, 3, new URLSearchParams('loading=off&page=9'));
+  assert.equal(query.get('loading'), 'off', 'what is not ours stays');
+  assert.match(String(query), /source=own/);
+  const back = fromQuery(made, new URLSearchParams(String(query)));
+  assert.deepEqual(back, { state: { ...state, q: 'oak door' }, at: 3 });
+  assert.equal(String(toQuery(made, emptyState(), 1)), '');
+  assert.deepEqual(fromQuery(made, new URLSearchParams('kind=sound&source=nobody&group=x&page=-2')), { state: emptyState(), at: 1 });
+});
+
 test('library search: one answer of each filter used, any answer within a filter, and true counts', () => {
   assert.deepEqual(ids({ source: new Set([2]) }), ['bust']);
   assert.deepEqual(ids({ source: new Set([0, 2]) }), ['oak_door', 'head', 'prop/door-frame', 'clock--prop', 'bust']);
@@ -61,6 +87,8 @@ test('library cards: ids, links, sizes and the link to the models page survive t
   assert.equal(at('clock').model, '', 'only the film-set model of that name is on the models page');
   assert.deepEqual(cardText(at('oak_door')).facts, ['1,200 triangles', '0.90 × 0.0061 × 2.00 m, as stored']);
   assert.equal(cardText(at('clock')).by, 'By Gabriel Radić');
+  assert.deepEqual([cardText(at('clock')).from, cardText(at('clock')).licence], ['Poly Haven', 'CC0 1.0']);
+  assert.deepEqual([cardText(at('oak_door')).from, cardText(at('oak_door')).licence], ["Owner's own", '']);
   assert.equal(cardText(at('old_hall')).alt, 'Old Hall, an HDRI.');
   assert.equal(picture(at('clock'), '/media'), null);
   assert.equal(picture(at('bust'), '/media').whole, true);
@@ -101,7 +129,9 @@ test('built library: the first 48 cards, true counts, and a rule for scripts off
   const text = plain(html);
   const n = (test) => assets.filter(test).length.toLocaleString('en-GB');
   assert.ok(text.includes(`${n(() => true)} assets behind the scenes: ${n((e) => e.kind === 'model')} models, ${n((e) => e.kind === 'hdri')} HDRIs and ${n((e) => e.kind === 'texture')} textures.`));
-  assert.ok(text.includes(`${n((e) => e.licence === "owner's own")} are the owner's own. ${n((e) => e.link)} come from Poly Haven: those are CC0 and not the owner's work.`));
+  assert.ok(text.includes(`${n((e) => e.licence === "owner's own")} are the owner's own. ${n((e) => e.link)} come from Poly Haven: those are CC0 and not the owner's work. ${n((e) => /Smithsonian/.test(e.licence))} are from Smithsonian Open Access, also CC0.`));
+  const kindsShown = new Set([...html.matchAll(/class="a-card__kind">(\w+) \//g)].map((m) => m[1]));
+  assert.deepEqual([...kindsShown].sort(), ['HDRI', 'Model', 'Texture'], 'the first page shows every kind');
   assert.match(html, /<noscript><style>[^<]*\.a-bar, \.a-rail, \.a-kinds, \.a-pager \{ display: none !important; \}/);
   assert.match(text, /Scripts are off\./);
   assert.match(text, /Nothing here is offered for download\./);
@@ -125,6 +155,7 @@ test('built library: it is linked from the Scenes front, both ways with the mode
   const read = (p) => files.find((f) => f.p === p).text;
   assert.match(read('scenes/index.html'), /<a class="sc-lib[^"]*" id="library" href="\/scenes\/library\/"/);
   assert.match(read('scenes/index.html'), /<a href="#library"/);
+  assert.doesNotMatch(read('scenes/models/index.html'), /Every asset behind the scenes/, 'the library does not show them all');
   assert.match(read('scenes/models/index.html'), /href="\/scenes\/library\/"/);
   assert.match(html, /href="\/scenes\/models\/"/);
   for (const m of Object.values(JSON.parse(readFileSync(join(DIST, 'scenes', 'library', 'index.json'), 'utf8')).model)) assert.ok(read('scenes/models/index.html').includes(`id="${m}"`), m);
@@ -141,7 +172,7 @@ const noList = skip || (existsSync(REAL) ? false : 'the real assets.json is not 
 test('built site: no id, title or reason of a hidden asset, and nothing of the held project', { skip: noList }, () => {
   const real = JSON.parse(readFileSync(REAL, 'utf8')).assets;
   const off = real.filter((e) => e.hide || e.still === null || e.nsfw || e.flag);
-  const held = real.filter((e) => HELD_PROJECT.test([e.group, e.project, e.id, e.title, e.path, ...e.tags].join('\n')));
+  const held = real.filter(ofHeldProject);
   assert.ok(off.length > 0 && held.length > 0, 'the real index has nothing to leave out: is it the right file?');
   const all = [...files, { p: 'assets.snapshot.json', text: readFileSync(join(DATA, 'assets.snapshot.json'), 'utf8') }, { p: 'asset-sizes.json', text: readFileSync(join(DATA, 'asset-sizes.json'), 'utf8') }];
   // The library's own files, with every spelling of a title. The site also has scenes and words of its own.
@@ -156,6 +187,6 @@ test('built site: no id, title or reason of a hidden asset, and nothing of the h
   const shown = new Set(assets.map((e) => e.title));
   const titles = off.map((e) => e.title).filter((t) => !shown.has(t)).flatMap((t) => [t, t.replaceAll("'", '&#39;')]);
   look(mine, new RegExp(`["'>](?:${titles.map(esc).join('|')})["'<]`), 'a title');
-  look(mine, HELD_PROJECT, 'the held project');
+  for (const f of mine) if (ofHeldProject(f.text)) wrong.push(`${f.p}: the held project`);
   assert.deepEqual(wrong, []);
 });

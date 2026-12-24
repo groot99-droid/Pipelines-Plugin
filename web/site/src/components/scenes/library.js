@@ -66,17 +66,32 @@ export function openIndex(x) {
       source: sourceOf({ link, licence }), link, authors: x.author[i].map((n) => x.authors[n]), triangles: x.tri[i], size: x.size[i] || null, basis: BASIS[x.basis[i]],
       pic: x.pic[i], model: x.model[i] ?? '',
       // What stands in brackets says where a thing is from, so it counts for less than its name.
-      _t: ` ${fold(title.split(' (')[0])}`, _n: ` ${fold(title)}`, _g: ` ${groupText[g]}`, _k: x.tag[i].map((n) => ` ${tagText[n]}`).join(','), _p: ` ${projectText[project]} ${fold(id)}`, _a: x.author[i].map((n) => ` ${authorText[n]}`).join(','),
+      _t: ` ${fold(title.split(' (')[0])} `, _n: ` ${fold(title)}`, _g: ` ${groupText[g]} `, _k: x.tag[i].map((n) => ` ${tagText[n]} `).join(','), _p: ` ${projectText[project]} ${fold(id)}`, _a: x.author[i].map((n) => ` ${authorText[n]}`).join(','),
     };
   });
   return { items, groups: x.groups, projects: x.projects, licences: x.licences };
 }
 
-/** How well one word fits an asset: 0 is not at all. The start of a word counts for more than its middle. */
+/** The word as typed, and what it may be one or many of: "lamps" also looks for "lamp", "shelves" for "shelf", "sky" for "skies". */
+export function forms(w) {
+  const out = [w];
+  if (w.length > 2 && /[^aeiou]y$/.test(w)) out.push(`${w.slice(0, -1)}ies`);
+  if (w.length < 4 || !/[^su]s$/.test(w)) return out;
+  out.push(w.slice(0, -1));
+  if (/ies$/.test(w)) out.push(`${w.slice(0, -3)}y`);
+  if (/ves$/.test(w)) out.push(`${w.slice(0, -3)}f`, `${w.slice(0, -3)}fe`);
+  if (/(ss|x|z|ch|sh|o)es$/.test(w)) out.push(w.slice(0, -2));
+  return out;
+}
+
+/** How well one word fits an asset: 0 is not at all. A whole word counts for more than its start, and that for more than its middle. */
 function fit(it, w) {
-  const s = ` ${w}`;
-  if (it._t.startsWith(s)) return 9;
-  if (it._t.includes(s)) return 8;
+  const s = ` ${w}`, whole = (text) => text.includes(`${s} `) || text.includes(`${s}s `);
+  if (whole(it._t)) return it._t.startsWith(s) ? 12 : 11;
+  if (whole(it._k)) return 9;
+  if (whole(it._g)) return 8;
+  if (it._t.startsWith(s)) return 7;
+  if (it._t.includes(s)) return 6;
   if (it._k.includes(s)) return 5;
   if (it._g.includes(s)) return 4;
   if (it._n.includes(s)) return 4;
@@ -93,12 +108,12 @@ export const emptyState = () => ({ q: '', kind: -1, source: new Set(), project: 
  * filters as they are.
  */
 export function search(index, state) {
-  const words = fold(state.q ?? '').split(/\s+/).filter(Boolean);
+  const words = fold(state.q ?? '').split(/\s+/).filter(Boolean).map(forms);
   const counts = { kind: KINDS.map(() => 0), any: 0, source: SOURCES.map(() => 0), project: index.projects.map(() => 0), group: index.groups.map(() => 0), licence: index.licences.map(() => 0) };
   const out = [];
   index.items.forEach((it, at) => {
     let score = 0;
-    for (const w of words) { const s = fit(it, w); if (!s) return; score += s; }
+    for (const w of words) { const s = Math.max(...w.map((f) => fit(it, f))); if (!s) return; score += s; }
     const no = [];
     if (state.kind >= 0 && it.kind !== state.kind) no.push('kind');
     for (const f of FILTERS) if (state[f].size && !state[f].has(it[f])) no.push(f);
@@ -109,6 +124,33 @@ export function search(index, state) {
   });
   if (words.length) out.sort((a, b) => b.score - a.score || a.at - b.at);
   return { found: out.map((r) => r.it), counts };
+}
+
+const keyOf = (index, f, v) => (f === 'source' ? SOURCES[v].key : f === 'project' ? index.projects[v] : f === 'licence' ? index.licences[v] : [KINDS[index.groups[v][0]].key, index.projects[index.groups[v][1]], index.groups[v][2]].join('~'));
+
+/** The search, the kind, the filters and the page as they stand in the address. Answers go by name, so a link outlives a new index. */
+export function toQuery(index, state, at, params = new URLSearchParams()) {
+  const out = new URLSearchParams(params);
+  for (const k of ['q', 'kind', 'page', ...FILTERS]) out.delete(k);
+  if (state.q.trim()) out.set('q', state.q.trim());
+  if (state.kind >= 0) out.set('kind', KINDS[state.kind].key);
+  for (const f of FILTERS) for (const v of state[f]) out.append(f, keyOf(index, f, v));
+  if (at > 1) out.set('page', String(at));
+  return out;
+}
+
+/** The same, read back. What the index does not know is passed over. */
+export function fromQuery(index, params) {
+  const state = emptyState();
+  state.q = (params.get('q') ?? '').slice(0, 80);
+  state.kind = KINDS.findIndex((k) => k.key === params.get('kind'));
+  const many = { source: SOURCES.length, project: index.projects.length, group: index.groups.length, licence: index.licences.length };
+  for (const f of FILTERS) {
+    const asked = new Set(params.getAll(f));
+    for (let v = 0; asked.size && v < many[f]; v++) if (asked.has(keyOf(index, f, v))) state[f].add(v);
+  }
+  const at = Number(params.get('page'));
+  return { state, at: Number.isSafeInteger(at) && at > 0 ? at : 1 };
 }
 
 /** One page of a result list. */
@@ -129,10 +171,12 @@ export function cardText(it) {
   if (it.size) facts.push(`${it.size.map(metres).join(' × ')} m${it.basis === 'as stored' ? ', as stored' : ''}`);
   return {
     kind: KINDS[it.kind].one,
+    from: SOURCES[it.source].name,
     alt: `${it.title}, ${it.kind === 1 ? 'an' : 'a'} ${it.kind === 1 ? 'HDRI' : KINDS[it.kind].one.toLowerCase()}.`,
     where: it.projectName === it.groupName ? it.projectName : `${it.projectName} / ${it.groupName}`,
     facts,
-    licence: it.licenceName === "owner's own" ? "Owner's own" : it.licenceName,
+    // For the owner's own that is the licence too, and it already stands beside the kind.
+    licence: it.source === 0 ? '' : it.licenceName,
     by: it.authors.length ? `By ${it.authors.join(', ')}` : '',
   };
 }

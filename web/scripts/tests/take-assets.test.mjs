@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATA, STILLS_HOSTS, neverListed, onStillsHost, readJson } from '../lib/common.mjs';
-import { HELD_PROJECT, KINDS, LICENCES } from '../lib/assets.mjs';
+import { KINDS, LICENCES, ofHeldProject } from '../lib/assets.mjs';
 
 const TAKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'take-assets.mjs');
 const EMPTY = { version: 1, hold: [] };
@@ -42,7 +42,7 @@ test('take-assets accepts a good index, keeps only what the page needs, and writ
   assert.match(r.out, /ACCEPTED: 1001 entries/);
   assert.match(r.out, /the date of the file/);
   const row = JSON.parse(r.text).assets.find((e) => e.id === 'Chair_01');
-  assert.deepEqual(Object.keys(row).sort(), ['authors', 'group', 'height', 'id', 'kind', 'licence', 'link', 'project', 'size_basis', 'size_m', 'still', 'tags', 'title', 'triangles', 'width']);
+  assert.deepEqual(Object.keys(row).sort(), ['authors', 'bytes', 'group', 'height', 'id', 'kind', 'licence', 'link', 'project', 'size_basis', 'size_m', 'still', 'tags', 'title', 'triangles', 'width']);
   const c = take(doc, { check: true });
   assert.equal(c.code, 0, c.out);
   assert.match(c.out, /nothing written/);
@@ -63,6 +63,8 @@ const REFUSED = {
   'an id twice, on two shelves, with other triangles': [list(poly('x'), poly('x', { source: 'prop', triangles: 13 })), /listed twice: model\/x/],
   'two ids that differ only in capitals': [list(entry('Door'), entry('door')), /only in capitals/],
   'an id that climbs out of the folder': [list(entry('../x')), /could not be a file name/],
+  'an id whose folder ends in a dot': [list(entry('a./b')), /could not be a file name/],
+  'an id that Windows keeps for itself': [list(entry('Nul/x')), /could not be a file name/],
   'another kind': [list(entry('x', { kind: 'sound' })), /the kind is not/],
   'an unknown licence': [list(entry('x', { licence: 'CC BY-NC 4.0' })), /a licence the page does not know/],
   'a Poly Haven link on the owner\'s own': [list(entry('x', { link: 'https://polyhaven.com/a/x' })), /do not agree/],
@@ -94,6 +96,12 @@ const LEFT_OUT = {
   'the held project, by a tag': [entry('gone', { title: 'Gone thing', tags: ['wood', 'ManEater'] }), /of the held project: 1/],
   'the held project, by its id': [entry('man-eater/gone', { title: 'Gone thing' }), /of the held project: 1/],
   'the held project, by its title': [entry('gone', { title: 'Gone thing, Man_Eater' }), /of the held project: 1/],
+  'the held project, with an accent': [entry('gone', { title: 'Gone thing', tags: ['m\u00e1n eater'] }), /of the held project: 1/],
+  'the held project, with a possessive': [entry('gone', { title: 'Gone thing', group: 'Man\u2019s eater' }), /of the held project: 1/],
+  'the held project, by its author': [entry('gone', { title: 'Gone thing', authors: ['Man Eater'] }), /of the held project: 1/],
+  'the held project, by its shelf': [entry('gone', { title: 'Gone thing', source: 'man-eater' }), /of the held project: 1/],
+  'a reason to hide without the mark': [entry('gone', { title: 'Gone thing', hide_reason: 'odd lump' }), /marked "hide": 1/],
+  'an empty flag': [entry('gone', { title: 'Gone thing', flag: '' }), /carries a "flag": 1/],
   'plan.jpg': [entry('gone', { title: 'Gone thing', path: 'prop/gone/plan.jpg' }), /never lists: 1/],
   'n7_windigo': [entry('gone_n7_windigo', { title: 'Gone thing' }), /never lists: 1/],
 };
@@ -122,30 +130,70 @@ test('take-assets: the hold list takes an asset off, needs a reason, must name a
 test('take-assets: one id on two shelves is one Poly Haven asset, or two things with a name of their own each', () => {
   const r = take(list(poly('clock', { source: 'prop', group: 'polyhaven' }), poly('clock'), entry('lamp', { source: 'library' }), entry('lamp')));
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /listed on two shelves under one id: 1/);
+  assert.match(r.out, /that is already shown: 1/);
   assert.match(r.out, /model\/lamp \(Who-Did-It\) as lamp--prop/);
   const rows = JSON.parse(r.text).assets;
   assert.deepEqual(rows.filter((e) => e.id === 'clock').map((e) => e.group), ['Furniture']);
   assert.deepEqual(rows.filter((e) => /^lamp/.test(e.id)).map((e) => [e.id, e.listed]), [['lamp', undefined], ['lamp--prop', 'lamp']]);
 });
 
-test('take-assets: a Poly Haven entry without authors gets them from the other entry with the same page', () => {
-  const r = take(list(poly('sofa'), poly('ph/sofa', { source: 'library', project: 'shared', authors: [], link: 'https://polyhaven.com/a/sofa' })));
+test('take-assets: a Poly Haven asset under two ids is shown once, from the Poly Haven shelf, with its authors', () => {
+  const copy = poly('ph/sofa', { source: 'library', project: 'shared', triangles: 5, authors: ['B. Maker'], link: 'https://polyhaven.com/a/sofa' });
+  for (const two of [[poly('sofa', { authors: [] }), copy], [copy, poly('sofa', { authors: [] })]]) {
+    const r = take(list(...two));
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /that is already shown: 1/);
+    assert.deepEqual(JSON.parse(r.text).assets.filter((e) => e.link).map((e) => [e.id, e.authors]), [['sofa', ['B. Maker']]]);
+  }
+});
+
+test('take-assets: what is left out takes its copies on other shelves with it, in either order', () => {
+  const marks = { hide: { hide: true, hide_reason: 'odd lump' }, nsfw: { nsfw: true }, flag: { flag: 'odd lump' }, still: { still: null } };
+  for (const [what, mark] of Object.entries(marks)) {
+    const pairs = {
+      'one id, the owner\'s': [entry('gone', { source: 'library' }), entry('gone', mark)],
+      'one id, marked on the first shelf': [entry('gone', { source: 'library', ...mark }), entry('gone')],
+      'one id, Poly Haven': [poly('gone'), poly('gone', { source: 'prop', ...mark })],
+      'one id, marked on the Poly Haven shelf': [poly('gone', mark), poly('gone', { source: 'prop' })],
+      'one page under two ids': [poly('gone'), poly('ph/gone', { source: 'library', link: 'https://polyhaven.com/a/gone', ...mark })],
+    };
+    for (const [how, two] of Object.entries(pairs)) for (const doc of [list(...two), list(...two.toReversed())]) {
+      const r = take(doc);
+      assert.equal(r.code, 0, r.out);
+      assert.doesNotMatch(r.text, /gone|odd lump/, `${what}: ${how}`);
+      assert.equal(JSON.parse(r.text).assets.length, 1000);
+    }
+  }
+});
+
+test('take-assets: the code of a shelf goes from a title, and only when the id has it too', () => {
+  const r = take(list(entry('esc_bear_bin', { title: 'Esc bear bin' }), entry('rdwe/HY-00_Hypnos_Lamp', { title: 'HY 00 Hypnos Lamp' }), entry('lot_sign', { title: 'Sign' }), entry('sale', { title: 'Lot for sale' })));
   assert.equal(r.code, 0, r.out);
-  assert.deepEqual(JSON.parse(r.text).assets.find((e) => e.id === 'ph/sofa').authors, ['A. Maker']);
+  const of = Object.fromEntries(JSON.parse(r.text).assets.map((e) => [e.id, e.title]));
+  assert.deepEqual([of.esc_bear_bin, of['rdwe/HY-00_Hypnos_Lamp'], of.lot_sign, of.sale], ['Bear bin', 'Hypnos Lamp', 'Sign', 'Lot for sale']);
+});
+
+test('take-assets: the first page is a mix of kinds and projects, and working files come last', () => {
+  const r = take(list(entry('raw', { title: 'Aardvark (Meshy source)' }), entry('other', { project: 'esc-ZINE99' }), poly('sky', { kind: 'hdri' }), poly('brick', { kind: 'texture' })));
+  assert.equal(r.code, 0, r.out);
+  const rows = JSON.parse(r.text).assets;
+  assert.deepEqual(rows.slice(0, 4).map((e) => e.kind), ['model', 'hdri', 'model', 'texture']);
+  assert.notEqual(rows[0].project, rows[2].project);
+  assert.equal(rows.at(-1).id, 'raw');
 });
 
 test('the snapshot: every still is in a public stills repository, every key is one file, and every credit is there', () => {
   const { assets } = readJson(join(DATA, 'assets.snapshot.json'));
   assert.ok(assets.length >= 1000);
-  const keys = new Set();
+  const keys = new Set(), pages = new Set();
   for (const e of assets) {
     assert.ok(onStillsHost(e.still), e.id);
     assert.ok(KINDS.includes(e.kind) && LICENCES.includes(e.licence), e.id);
     const key = `${e.kind}/${e.id}`.toLowerCase();
     assert.ok(!keys.has(key), `twice: ${key}`);
     keys.add(key);
-    assert.ok(!HELD_PROJECT.test(JSON.stringify(e)) && !neverListed(e.still), e.id);
+    if (e.link) { assert.ok(!pages.has(`${e.kind} ${e.link}`), `shown twice: ${e.link}`); pages.add(`${e.kind} ${e.link}`); }
+    assert.ok(!ofHeldProject(e) && !neverListed(e.still), e.id);
     for (const k of ['hide', 'hide_reason', 'nsfw', 'flag', 'path']) assert.ok(!(k in e), `${e.id}: ${k}`);
     if (e.licence === 'CC0 1.0') { assert.match(e.link, /^https:\/\/polyhaven\.com\/a\/[\w-]+$/); assert.ok(e.authors?.length, `${e.id}: no author`); }
   }
