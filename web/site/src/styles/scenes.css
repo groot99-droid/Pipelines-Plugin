@@ -2,14 +2,8 @@
    Built from the shared tokens and parts; every class here starts with "sc-".
    All corners are square. */
 
-/* A dark block on a paper page. Parts inside read the stage values. */
-.sc-dark {
-  --bg: var(--set); --bg-2: var(--set-2); --fg: var(--bone); --fg-2: var(--bone-2);
-  --line: var(--bone); --hairline: var(--hair-set);
-  background: var(--set); color: var(--bone);
-}
-.sc-dark[class*='sig-'] { --sig-text: var(--tape); }
-.sc-dark .lbl { color: var(--bone-2); }
+/* A block on shaded paper. */
+.sc-panel { background: var(--panel); color: var(--fg); }
 
 /* ---------- Front: head and jump links ---------- */
 .sc-head { padding-top: var(--s-5); }
@@ -37,16 +31,15 @@
 @media (min-width: 901px) { .sc-sets .contact__strip { --frames: 5; } }
 .sc-set { position: relative; }
 .sc-set a { display: block; text-decoration: none; }
-.sc-set .contact__edge span { color: var(--bone); }
-.sc-set__story { display: block; padding-top: 2px; color: var(--bone-2); text-transform: none; letter-spacing: 0.02em; }
+.sc-set .contact__edge span { color: var(--fg); }
+.sc-set__story { display: block; padding-top: 2px; color: var(--fg-2); text-transform: none; letter-spacing: 0.02em; }
 .sc-set a:hover .contact__edge span, .sc-set a:focus-visible .contact__edge span { text-decoration: underline; text-decoration-thickness: 2px; }
 .sc-set .stamp, .sc-cell .stamp {
   position: absolute; top: 7px; right: 7px; pointer-events: none;
   font-size: 0.625rem; letter-spacing: 0.1em; padding: 0.5em 0.6em 0.42em;
 }
 /* On a picture a stamp carries its own ground, so it reads on any still. */
-.sc-set .stamp--production, .sc-cell .stamp--production, .sc-lead .stamp--production { background: var(--set); color: var(--bone); }
-.sc-set .stamp--ready, .sc-cell .stamp--ready, .sc-lead .stamp--ready { background: var(--bone); color: var(--set); border-color: var(--bone); }
+.sc-set .stamp, .sc-cell .stamp, .sc-lead .stamp { background: var(--slip); }
 
 /* ---------- Front: counts and the key to the three states ---------- */
 .sc-count { border-bottom: var(--rule-w) solid var(--line); }
@@ -57,7 +50,7 @@
 .sc-key li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--s-4); align-items: center; }
 .sc-key .stamp { justify-self: start; }
 .sc-key__slate {
-  justify-self: start; padding: 0.35em 0.7em 0.3em; background: var(--set); color: var(--bone);
+  justify-self: start; padding: 0.35em 0.7em 0.3em; background: var(--panel); color: var(--fg); border: var(--hair-w) solid var(--hairline);
   font-family: var(--display); font-stretch: 62%; font-weight: 800; font-size: 1.1rem; line-height: 1; text-transform: uppercase;
 }
 
@@ -99,18 +92,19 @@ a.sc-cell__a:hover .sc-cell__edge span, a.sc-cell__a:focus-visible .sc-cell__edg
 a.sc-cell__a:focus-visible { outline-offset: 2px; }
 
 /* A scene with no picture yet: a typeset slate with its number and title. */
-.sc-slate { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 0 8px 7px; border: var(--hair-w) solid var(--hair-set); }
+.frame.sc-slate { background: var(--panel); }
+.sc-slate { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 0 8px 7px; border: var(--hair-w) solid var(--hairline); }
 .sc-slate::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px;
-  background: repeating-linear-gradient(-55deg, var(--bone) 0 9px, var(--set) 9px 18px);
+  background: repeating-linear-gradient(-55deg, var(--fg) 0 9px, var(--bg) 9px 18px);
 }
 .sc-slate__no {
   font-family: var(--display); font-stretch: 56%; font-weight: 800; font-size: clamp(1.5rem, 2.3vw, 2.25rem); line-height: 0.9;
-  text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--bone);
+  text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--fg);
 }
 .sc-slate__t {
   font-family: var(--display); font-stretch: 70%; font-weight: 500; font-size: 0.8125rem; line-height: 1.05; text-transform: uppercase;
-  letter-spacing: 0.03em; color: var(--bone-2);
+  letter-spacing: 0.03em; color: var(--fg-2);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 
@@ -119,7 +113,7 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-lead img { width: 100%; height: auto; max-height: 76svh; object-fit: cover; }
 .sc-lead__no {
   position: absolute; left: 0; bottom: 0; padding: 4px var(--margin) 3px;
-  background: var(--set); color: var(--bone);
+  background: var(--slip); color: var(--fg);
   font-size: var(--t-micro); line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .sc-lead .stamp { position: absolute; right: var(--margin); top: var(--s-4); }
@@ -138,35 +132,39 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-h { padding-bottom: var(--s-3); }
 
 /* The clip: a poster until the visitor presses play. */
-.sc-clip { background: var(--set); color: var(--bone); border: var(--rule-w) solid var(--line); }
+.sc-clip { background: var(--panel); color: var(--fg); border: var(--rule-w) solid var(--line); }
 .sc-clip + .sc-clip { margin-top: var(--s-5); }
-.sc-clip video, .sc-clip img { width: 100%; height: auto; background: var(--set); }
-.sc-clip figcaption { display: flex; flex-wrap: wrap; gap: 2px 1.5rem; justify-content: space-between; padding: 8px 10px 9px; font-size: var(--t-micro); letter-spacing: 0.09em; text-transform: uppercase; color: var(--bone-2); }
-.sc-clip figcaption strong { color: var(--bone); font-weight: 600; }
-.sc-clip video:focus-visible { outline: 3px solid var(--bone); outline-offset: -5px; }
+.sc-clip video, .sc-clip img { width: 100%; height: auto; background: var(--well); }
+.sc-clip figcaption { display: flex; flex-wrap: wrap; gap: 2px 1.5rem; justify-content: space-between; padding: 8px 10px 9px; font-size: var(--t-micro); letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-2); }
+.sc-clip figcaption strong { color: var(--fg); font-weight: 600; }
+.sc-clip video:focus-visible { outline-offset: 0; }
+/* With scripts on, the browser's own controls wait for the first press: they lay a black fade over the poster. */
+.sc-clip__screen { position: relative; }
+.sc-clip__play { position: absolute; left: 10px; bottom: 10px; min-height: 44px; }
+.sc-clip__play:focus-visible { outline: var(--ring-paper); outline-offset: 2px; box-shadow: var(--ring-ink); }
 
-/* Every still on one sheet. A frame opens the large file. */
+/* Every still on one sheet. A frame opens the large file. The part above ends in a rule, so the sheet brings none. */
+.contact.sc-sheet, .contact.sc-sets { border-top: 0; }
 .sc-sheet { scroll-margin-top: 0.5rem; }
 @media (min-width: 901px) { .sc-sheet .contact__strip { --frames: 4; } }
 .sc-sheet .contact__frame a { display: block; text-decoration: none; color: inherit; }
-.sc-sheet .contact__frame a:hover .contact__edge span, .sc-sheet .contact__frame a:focus-visible .contact__edge span { text-decoration: underline; text-decoration-thickness: 2px; color: var(--bone); }
-.sc-sheet .contact__frame a:hover .frame { outline-color: var(--bone); }
-.sc-sheet__note { padding-top: var(--s-4); color: var(--bone-2); font-size: var(--t-small); max-width: 70ch; }
+.sc-sheet .contact__frame a:hover .contact__edge span, .sc-sheet .contact__frame a:focus-visible .contact__edge span { text-decoration: underline; text-decoration-thickness: 2px; color: var(--fg); }
+.sc-sheet .contact__frame a:hover .frame { outline-color: var(--fg); }
+.sc-sheet__note { padding-top: var(--s-4); color: var(--fg-2); font-size: var(--t-small); max-width: 70ch; }
 
 /* The large still, opened over the page when scripts are on. */
 .sc-box { width: 100vw; max-width: 100vw; height: 100svh; max-height: 100svh; margin: 0; padding: 0; border: 0; overflow: hidden; }
 .sc-box[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.sc-box::backdrop { background: var(--set); }
+.sc-box::backdrop { background: var(--paper-2, #e2dbc9); }
 .sc-box__bar { display: flex; gap: var(--s-4); align-items: center; justify-content: space-between; padding: 8px var(--margin); font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.09em; }
-.sc-box__bar:first-child { border-bottom: var(--hair-w) solid var(--hair-set); }
-.sc-box__bar:last-child { border-top: var(--hair-w) solid var(--hair-set); }
+.sc-box__bar:first-child { border-bottom: var(--hair-w) solid var(--hairline); }
+.sc-box__bar:last-child { border-top: var(--hair-w) solid var(--hairline); }
 .sc-box__img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
 .sc-box__btn {
   font: inherit; text-transform: uppercase; letter-spacing: 0.09em; cursor: pointer;
-  padding: 0.7em 1em 0.6em; min-width: 6.5rem; background: var(--set); color: var(--bone); border: var(--rule-w) solid var(--bone); border-radius: 0;
+  padding: 0.7em 1em 0.6em; min-width: 6.5rem; background: var(--slip); color: var(--fg); border: var(--rule-w) solid var(--line); border-radius: 0;
 }
-.sc-box__btn:hover { background: var(--bone); color: var(--set); }
-.sc-box__open { color: var(--bone); }
+.sc-box__btn:hover { background: var(--fg); color: var(--bg); }
 
 /* Credits and licence. */
 .sc-credits li { padding: 6px 0; border-top: var(--hair-w) solid var(--hairline); max-width: 80ch; }
@@ -186,11 +184,11 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-pn strong { font-family: var(--display); font-stretch: 62%; font-weight: 800; font-size: 1.5rem; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
 .sc-pn a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
 
-/* ---------- Scene page: the slate ---------- */
-.sc-board { border-bottom: var(--rule-w) solid var(--bone); }
-.sc-board__sticks { height: 14px; background: repeating-linear-gradient(-55deg, var(--bone) 0 22px, var(--set) 22px 44px); border-bottom: var(--rule-w) solid var(--bone); }
-.sc-board__cells { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 3fr); border-bottom: var(--hair-w) solid var(--bone); }
-.sc-board__cells > div { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px 10px; border-left: var(--hair-w) solid var(--bone); min-width: 0; }
+/* ---------- Scene page: the slate ----------
+   No clapper stripes of its own: it lies right under the header, which has them. */
+.sc-board { border-bottom: var(--rule-w) solid var(--line); }
+.sc-board__cells { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 3fr); border-bottom: var(--hair-w) solid var(--line); }
+.sc-board__cells > div { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px 10px; border-left: var(--hair-w) solid var(--line); min-width: 0; }
 .sc-board__cells > div:first-child { border-left: 0; padding-left: var(--margin); }
 .sc-board__val { font-family: var(--display); font-stretch: 62%; font-weight: 800; font-size: clamp(1.25rem, 2.6vw, 2.5rem); line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
 .sc-board__val--sig { color: var(--sig-text); }
@@ -249,32 +247,33 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-find__say { font-size: var(--t-small); color: var(--fg-2); }
 
 /* ---------- Model library: the sheets ---------- */
-.sc-kind { scroll-margin-top: 0; padding-bottom: var(--s-4); border-bottom: var(--rule-w) solid var(--hair-set); }
+.sc-kind { scroll-margin-top: 0; padding-bottom: var(--s-4); border-bottom: var(--rule-w) solid var(--line); }
 .sc-kind__h { font-size: var(--t-row); padding: var(--s-5) var(--margin) var(--s-3); }
 .sc-roll { scroll-margin-top: 0.5rem; }
-.sc-roll summary { cursor: pointer; border-top: var(--hair-w) solid var(--hair-set); padding-top: 8px; list-style: none; }
+.contact.sc-roll { border-block: 0; background: none; } /* it lies on the panel of its kind */
+.sc-roll summary { cursor: pointer; border-top: var(--hair-w) solid var(--hairline); padding-top: 8px; list-style: none; }
 .sc-roll summary::-webkit-details-marker { display: none; }
 .sc-roll summary > :last-child::after { content: '+'; display: inline-block; width: 1.2em; margin-left: 0.8em; text-align: center; border: var(--hair-w) solid currentColor; }
 .sc-roll[open] summary > :last-child::after { content: '-'; }
 .sc-roll summary:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
 .sc-roll h3 { display: inline; font: inherit; }
 .sc-roll__sets { padding-bottom: var(--s-3); font-size: var(--t-small); }
-.sc-roll__sets a { color: var(--bone); }
+.sc-roll__sets a { color: var(--fg); }
 @media (min-width: 1201px) { .sc-roll .contact__strip { --frames: 5; } }
 @media (min-width: 901px) and (max-width: 1200px) { .sc-roll .contact__strip { --frames: 4; } }
 .sc-roll--prop .frame { aspect-ratio: 1; }
 .sc-roll--character .frame { aspect-ratio: 3 / 5; }
 .sc-roll .contact__strip { row-gap: var(--s-5); }
 .sc-model { scroll-margin-top: 1rem; min-width: 0; }
-.sc-model:target .frame { outline: 3px solid var(--sig-scenes); }
-.sc-model .contact__edge h4 { margin: 0; font: inherit; color: var(--bone); font-weight: 600; overflow-wrap: anywhere; }
+.sc-model:target .frame { outline: 3px solid var(--sig-scenes-ink); }
+.sc-model .contact__edge h4 { margin: 0; font: inherit; color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
 .sc-model__what, .sc-model__facts { padding-right: 8px; }
-.sc-model__what { padding-top: 4px; font-size: var(--t-small); line-height: 1.45; color: var(--bone-2); }
+.sc-model__what { padding-top: 4px; font-size: var(--t-small); line-height: 1.45; color: var(--fg-2); }
 .sc-model__facts { padding-top: 4px; font-size: var(--t-micro); line-height: 1.5; }
 .sc-model__facts div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.6em; }
-.sc-model__facts dt { color: var(--bone-2); }
-.sc-model__facts dd { margin: 0; color: var(--bone); overflow-wrap: anywhere; }
-.sc-model__facts a { color: var(--bone); }
+.sc-model__facts dt { color: var(--fg-2); }
+.sc-model__facts dd { margin: 0; color: var(--fg); overflow-wrap: anywhere; }
+.sc-model__facts a { color: var(--fg); }
 
 /* ---------- Set page: the models made for it ---------- */
 .sc-mods { padding: var(--s-5) var(--margin); border-bottom: var(--rule-w) solid var(--line); }
@@ -307,7 +306,7 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
   .sc-two__b { border-left: 0; border-top: var(--hair-w) solid var(--line); }
   .sc-board__cells { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .sc-board__cells > div:nth-child(3) { border-left: 0; padding-left: var(--margin); }
-  .sc-board__cells > div:nth-child(n + 3) { border-top: var(--hair-w) solid var(--bone); }
+  .sc-board__cells > div:nth-child(n + 3) { border-top: var(--hair-w) solid var(--line); }
 }
 @media (max-width: 620px) {
   .sc-index, .sc-mods__row { grid-template-columns: 1fr; }

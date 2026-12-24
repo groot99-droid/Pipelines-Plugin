@@ -43,18 +43,17 @@ const bare = (html) => html.replace(/<template id="loading-cover-source">[\s\S]*
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 const marksIn = (html) => [...html.matchAll(/<img\b[^>]*logo-\d-[^>]*>/g)].map((m) => m[0]);
 
-test('morphing logo: the lab page shows it large, as in the header, and on a plate', { skip }, () => {
+test('morphing logo: the lab page shows it large and as in the header', { skip }, () => {
   const html = read(PAGE);
   const all = figures(bare(html).replace(headerOf(html), ''));
-  assert.equal(all.length, 4, 'large, two header cells, and one on a plate');
-  const [large, paper, set, plate] = all;
+  assert.equal(all.length, 2, 'large, and one header cell');
+  const [large, header] = all;
   assert.match(large, /name-line/);
   assert.match(marksIn(large)[0], new RegExp(`alt="${ALT}"`));
   assert.match(marksIn(large)[0], /srcset="[^"]+ 300w, [^"]+ 600w, [^"]+ 1200w"/);
   assert.equal(Number(attr(large, 'data-hold')) + Number(attr(large, 'data-duration')), 4000, 'the large logo keeps its timing');
-  for (const f of [paper, set]) assert.equal(attr(f, 'data-every'), '5000');
-  assert.match(plate, /class="[^"]*\bmlogo--plate\b/);
-  assert.doesNotMatch(html, /On ink/);
+  assert.equal(attr(header, 'data-every'), '5000');
+  assert.doesNotMatch(html, /mlogo--plate/, 'every ground is paper, so no logo needs a plate');
   for (const tag of marksIn(html)) assert.ok(tag.includes(`width="${mark.width}" height="${mark.height}"`), tag);
 });
 

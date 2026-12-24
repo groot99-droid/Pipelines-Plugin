@@ -47,8 +47,7 @@ const rows: (string | number)[][] = [
   sig={sig}
   current="scenes"
 >
-  <div class:list={['sc-board sc-dark', sig]}>
-    <div class="sc-board__sticks" aria-hidden="true"></div>
+  <div class:list={['sc-board sc-panel', sig]}>
     <div class="sc-board__cells">
       <div><span class="lbl">Scene</span><span class="sc-board__val sc-board__val--sig">{s.number}</span></div>
       <div><span class="lbl">Project</span><span class="sc-board__val">{s.projectName}</span></div>
@@ -62,7 +61,7 @@ const rows: (string | number)[][] = [
     <div class="sc-board__tape" aria-hidden="true"></div>
   </div>
 
-  <figure class="sc-lead sc-dark">
+  <figure class="sc-lead sc-panel">
     <img
       src={lead.src}
       srcset={srcset(cover)}

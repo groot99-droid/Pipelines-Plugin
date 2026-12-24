@@ -12,7 +12,7 @@ export function getStaticPaths() {
 const key = Astro.params.set ?? HOME_SET;
 const set = SETS[key];
 ---
-<Base title={`Mock-up 2: On set (${set.name})`} description={SITE.line} section="Home" scene="00" theme="set" over noindex>
+<Base title={`Mock-up 2: On set (${set.name})`} description={SITE.line} section="Home" scene="00" noindex>
   <HomeOnSet set={set} />
   <LabStrip mock={2} set={key} />
 </Base>

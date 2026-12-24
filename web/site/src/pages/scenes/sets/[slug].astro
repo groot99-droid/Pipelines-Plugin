@@ -34,7 +34,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
   current="scenes"
 >
   {lead && set.hero && (
-    <figure class="sc-lead sc-dark">
+    <figure class="sc-lead sc-panel">
       <img
         src={lead.src}
         srcset={srcset(set.hero)}
@@ -72,6 +72,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
         const poster = usable(c.poster) ? pick(c.poster, 960) : null;
         return c.web && c.web.media ? (
           <figure class="sc-clip">
+            <div class="sc-clip__screen">
             <video
               controls
               muted
@@ -85,6 +86,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
               <source src={mediaUrl(c.web.media)} type="video/mp4" />
               <a href={mediaUrl(c.web.media)}>Open the clip: {c.title}</a>
             </video>
+            </div>
             <figcaption>
               <strong>{c.title}</strong>
               <span>{c.web.seconds} s / {megabytes(c.web.bytes)} / no sound</span>
@@ -152,3 +154,25 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
     )}
   </nav>
 </Base>
+
+<script>
+  // The browser's own controls lay a black fade over a clip that has not been played. So they wait for the first
+  // press, and until then one paper button lies on the poster. With scripts off the controls are there from the start.
+  for (const video of document.querySelectorAll<HTMLVideoElement>('.sc-clip video')) {
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'sc-box__btn sc-clip__play';
+    play.textContent = 'Play the clip';
+    video.controls = false;
+    video.after(play);
+    const start = () => {
+      if (video.controls) return;
+      video.controls = true;
+      video.focus({ preventScroll: true });
+      play.remove();
+      video.play().catch(() => {}); // the controls are there now, and say what is wrong
+    };
+    play.addEventListener('click', start);
+    video.addEventListener('click', start);
+  }
+</script>

@@ -29,8 +29,6 @@ interface Props {
   yields?: boolean;
   /** Remember for this visit that the visitor paused it, on every page. */
   remember?: boolean;
-  /** Lay it on a plate of paper colour, for a dark or pictured ground. "set": only on pages of the dark theme. */
-  plate?: boolean | 'set';
   /** Fetch the first picture at once. For a logo at the top of a page. */
   priority?: boolean;
   /** Fetch the first picture with the page ("eager") or when it is near the window. */
@@ -60,7 +58,6 @@ const {
   start = 'near',
   yields = false,
   remember = false,
-  plate = false,
   priority = false,
   loading = priority ? 'eager' : 'lazy',
   width,
@@ -85,7 +82,7 @@ const load = {
 ---
 <figure
   id={id}
-  class:list={['mlogo', className, { 'mlogo--plate': plate === true, 'mlogo--plate-set': plate === 'set' }]}
+  class:list={['mlogo', className]}
   data-morph-logo
   data-order={order.join(',')}
   data-every={every}
@@ -139,14 +136,6 @@ const load = {
   .mlogo__box :global(.mlogo__stage > *) { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* Once a driver draws, the picture in the page stays for screen readers only. */
   .mlogo.is-live .mlogo__box > img { opacity: 0; }
-
-  /* Every design is made for paper. On a dark or pictured ground the logo brings its own: a strip of paper tape,
-     cut by hand at both ends. Whatever is on it reads the colours of a paper page. */
-  .mlogo--plate, :global([data-theme='set']) .mlogo--plate-set {
-    --bg: var(--paper); --fg: var(--ink); --fg-2: var(--ink-2); --line: var(--ink);
-    padding: var(--plate-pad, var(--s-3) var(--s-4)); background: var(--paper); color: var(--ink);
-    clip-path: var(--tape-cut);
-  }
 
   /* The buttons sit under the picture, never on it. Their row keeps its height while they are away. */
   .mlogo__keys { display: flex; justify-content: flex-end; padding-top: var(--s-2); visibility: hidden; }

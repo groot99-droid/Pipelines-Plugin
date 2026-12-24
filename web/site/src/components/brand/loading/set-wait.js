@@ -4,7 +4,7 @@
 //   const wait = setWait(element);
 //   wait.show('Loading the live set');   wait.say('Loading the live set, 42%');
 //   wait.rest();    the file is here: the logo stops and gives its WebGL context back, before the set is unpacked
-//   wait.hide();    ready, or failed: the plate leaves. show() can bring it back.
+//   wait.hide();    ready, or failed: the mark leaves. show() can bring it back.
 const FADE = 300; // as in LoadingMark.astro
 const page = document.documentElement;
 

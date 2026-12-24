@@ -25,31 +25,45 @@ const pairs = [
   ['ink-2', 'paper', 4.5, 'secondary text on paper'],
   ['ink', 'paper-2', 4.5, 'text on a shaded cell'],
   ['ink-2', 'paper-2', 4.5, 'secondary text on a shaded cell'],
-  ['bone', 'set', 4.5, 'body text on the dark stage'],
-  ['bone-2', 'set', 4.5, 'secondary text on the dark stage'],
-  ['bone', 'set-2', 4.5, 'text on a raised dark cell'],
-  ['bone-2', 'set-2', 4.5, 'secondary text on a raised dark cell'],
+  ['ink', 'paper-3', 4.5, 'text on the ground behind a picture'],
+  ['ink-2', 'paper-3', 4.5, 'secondary text on the ground behind a picture'],
+  ['paper', 'ink', 4.5, 'paper text on an inked button, chip or stamp'],
+  ['ink', 'hair', 4.5, 'ink text on plain paper tape (Work, and pages with no colour)'],
   ['hair', 'paper', 1.4, 'hairline on paper (decoration, no minimum in WCAG)'],
   ['ink', 'paper', 3, 'focus ring on paper'],
-  ['bone', 'set', 3, 'focus ring on the stage'],
+  ['ink', 'paper-2', 3, 'focus ring on a shaded panel'],
+  ['paper', 'ink', 3, 'the two rings of a control on a picture, against each other'],
+  ['paper', 'ink', 3, 'focus ring on an inked button (hover and focus together)'],
+  ['sig-tools', 'ink', 3, 'focus ring on a chosen, inked cell of the catalogue search'],
+  ['ink', 'paper', 3, 'the line over the tape of the current page in the header'],
+  ['ink-2', 'paper-2', 3, 'dashed edge of a disabled button'],
+  ['sig-scenes-ink', 'paper-2', 3, 'ring round the model a link went to, and round a picked frame'],
 ];
 for (const p of projects) {
   pairs.push([`ink`, `sig-${p}`, 4.5, `ink text on the ${p} tape`]);
   pairs.push([`sig-${p}-ink`, 'paper', 4.5, `${p} text colour on paper`]);
   pairs.push([`sig-${p}-ink`, 'paper-2', 4.5, `${p} text colour on a shaded cell`]);
-  pairs.push([`sig-${p}`, 'set', 4.5, `${p} tape colour as text on the stage`]);
 }
-// Text that sits on a picture has a dark box behind it that lets a little of the
-// picture through. The worst case is a white picture: mix the box with white.
-const mix = (hex, share) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * share + 255 * (1 - share)).toString(16).padStart(2, '0')).join('');
-tok['slate-over-white'] = mix(tok['set'], 0.86);
-tok['subtitle-over-white'] = mix(tok['set'], 0.9);
-pairs.push(['bone', 'slate-over-white', 4.5, 'slate text over the brightest possible picture']);
-pairs.push(['bone-2', 'slate-over-white', 4.5, 'slate labels over the brightest possible picture']);
-pairs.push(['bone', 'subtitle-over-white', 4.5, 'subtitle over the brightest possible picture']);
-for (const p of projects) pairs.push([`sig-${p}`, 'set-2', 4.5, `${p} link colour on a raised dark row`]);
-pairs.push(['set', 'bone', 4.5, 'dark text on a light button on the stage']);
-pairs.push(['set', 'sig-lot', 4.5, 'dark text on the yellow hover of that button']);
+// Two kinds of pair are left out because the site must not use them. web/scripts/tests/paper-look.test.mjs has a test for each:
+//   a tape colour as a word, ring or edge on paper (1.3:1 to 2.6:1);
+//   secondary ink on a tape (3.0:1 to 5.9:1). That test knows the grounds by name, so a new one has to be looked at.
+// Text that sits on a picture lies on an opaque strip of paper, so its pairs are the ones on paper above.
+// The grain darkens the paper a little. Its worst case is a grain that is ink at full strength of its alpha (.13).
+const alpha = Number((css.match(/0 0 0 (\.\d+) 0'\/%3E%3C\/filter/) || [])[1]);
+if (!alpha) { console.log('MISSING the strength of the grain in --grain'); process.exit(1); }
+const mix = (hex, over, share) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - share) + parseInt(over.slice(i, i + 2), 16) * share).toString(16).padStart(2, '0')).join('');
+for (const g of ['paper', 'paper-2', 'paper-3']) {
+  tok[`${g}-grain`] = mix(tok[g], tok.ink, alpha);
+  pairs.push(['ink', `${g}-grain`, 4.5, `text on the darkest grain of ${g}`]);
+  pairs.push(['ink-2', `${g}-grain`, 4.5, `secondary text on the darkest grain of ${g}`]);
+}
+
+// A coloured letter lies over many grains, so its ground is the paper as it looks on average: measured in a picture of
+// the site, the grain takes 4.5% of the way to ink where its alpha is .13, so about 35% of its alpha.
+for (const g of ['paper', 'paper-2']) {
+  tok[`${g}-average`] = mix(tok[g], tok.ink, alpha * 0.35);
+  for (const p of projects) pairs.push([`sig-${p}-ink`, `${g}-average`, 4.5, `${p} text colour on ${g} with its grain`]);
+}
 
 let bad = 0;
 for (const [fg, bg, min, use] of pairs) {

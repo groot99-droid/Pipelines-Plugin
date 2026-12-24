@@ -45,7 +45,7 @@ let roll = 0;
   </div>
 
   {MODEL_KINDS.map((k, ki) => (
-    <section class="sc-kind sc-dark sig-scenes" id={k.id} aria-labelledby={`${k.id}-h`} data-find-part>
+    <section class="sc-kind sc-panel sig-scenes" id={k.id} aria-labelledby={`${k.id}-h`} data-find-part>
       <h2 id={`${k.id}-h`} class="display sc-kind__h">{k.name}</h2>
       {k.groups.map((g, gi) => {
         roll += 1;

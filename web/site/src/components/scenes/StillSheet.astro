@@ -18,7 +18,7 @@ interface Props {
 const { roll, title, note, subject, stills, sig = 'sig-scenes', id = 'stills', foot } = Astro.props;
 const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still ${i + 1}`;
 ---
-<figure class:list={['contact sc-dark sc-sheet', sig]} id={id}>
+<figure class:list={['contact sc-panel sc-sheet', sig]} id={id}>
   <figcaption class="contact__head">
     <span class="lbl">Roll {roll} / <strong>{title}</strong></span>
     {note && <span class="lbl">{note}</span>}
@@ -51,7 +51,7 @@ const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still
 </figure>
 
 <!-- With scripts on, a frame opens here instead of leaving the page. With scripts off it stays a plain link. -->
-<dialog class="sc-box sc-dark" aria-label={`Large stills: ${subject}`}>
+<dialog class="sc-box sc-panel" aria-label={`Large stills: ${subject}`}>
   <div class="sc-box__bar">
     <span class="sc-box__cap" aria-live="polite"></span>
     <button type="button" class="sc-box__btn" data-close>Close</button>

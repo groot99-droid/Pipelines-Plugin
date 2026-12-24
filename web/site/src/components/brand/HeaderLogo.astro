@@ -7,12 +7,10 @@ import MorphPause from './MorphPause.astro';
 import { SITE } from '../site';
 
 interface Props {
-  /** The slate lies over a picture: the logo gets its plate of paper on any page. */
-  over?: boolean;
   /** Only for a second one on the same page. */
   id?: string;
 }
-const { over = false, id = 'slate-logo' } = Astro.props;
+const { id = 'slate-logo' } = Astro.props;
 ---
 <div class="slate__cell slate__cell--home">
   <a class="slate__home" href="/" aria-label={`Prod. ${SITE.title}, home`}>
@@ -27,7 +25,6 @@ const { over = false, id = 'slate-logo' } = Astro.props;
       start="idle"
       yields
       remember
-      plate={over ? true : 'set'}
       loading="eager"
       width={132}
       sizes="(max-width: 620px) 92px, 132px"

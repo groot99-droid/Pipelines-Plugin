@@ -25,7 +25,6 @@ All props are optional.
 | `start` | `near` (usual): when it is near the window. `idle`: after the page has loaded and the browser is idle. `signal`: it rests until told to run, see below. |
 | `yields` | It rests while the page is told to be quiet, see below. |
 | `remember` | A pause holds for the visit, on every page (`sessionStorage`, key `rosw-logo-paused`, only there while paused). A logo paused on an earlier page fetches nothing until it is played. |
-| `plate` | `true`: on a strip of paper colour. Every design is made for paper, so anywhere dark or over a picture it needs this; there is no dark version. `'set'`: only where `data-theme="set"`. The strip's padding is `--plate-pad`. |
 | `width` | The most CSS pixels it is ever wide. Up to 150, the page offers the 300 file first and never the 1200 one. |
 | `density` | The most device pixels to a CSS pixel its pictures are fetched for (`2` on the loading screen: a phone with three then loads the 600 files). Write `sizes` to match, for the first picture. |
 | `sizes`, `loading`, `priority`, `alt`, `id`, `class` | As on a picture. `priority` fetches the first picture before others, `loading="eager"` with the page. |

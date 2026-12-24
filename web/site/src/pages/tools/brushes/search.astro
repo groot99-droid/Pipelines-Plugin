@@ -84,8 +84,8 @@ const packsSorted = [...index.packs].sort((a, b) => ['procreate', 'own', 'seller
 
   <section class="b-sheet sig-tools" aria-labelledby="res-h">
     <div class="b-count">
-      <h2 id="res-h" class="lbl" style="color: var(--bone-2)">Contact sheet / <strong id="b-status" role="status" aria-live="polite" style="color: var(--bone)">{c.brushes} brushes. Page 1 of {pages}.</strong></h2>
-      <span class="lbl" style="color: var(--bone-2)">{PER_PAGE} to a page</span>
+      <h2 id="res-h" class="lbl">Contact sheet / <strong id="b-status" role="status" aria-live="polite" class="b-status">{c.brushes} brushes. Page 1 of {pages}.</strong></h2>
+      <span class="lbl">{PER_PAGE} to a page</span>
     </div>
     <ol class="b-grid" id="b-results" data-media={MEDIA} data-folder={index.preview.folder} data-w={index.preview.width} data-h={index.preview.height}>
       {first.map((b, i) => {
@@ -106,7 +106,7 @@ const packsSorted = [...index.packs].sort((a, b) => ['procreate', 'own', 'seller
     <p class="b-none" id="b-none" hidden>No brush matches. Take a word or a chip away.</p>
     <nav class="b-pager" aria-label="Pages of results" id="b-pager" hidden>
       <button type="button" class="t-btn" id="b-prev">Previous page</button>
-      <span class="lbl" id="b-page" style="color: var(--bone-2)"></span>
+      <span class="lbl" id="b-page"></span>
       <button type="button" class="t-btn" id="b-next">Next page</button>
     </nav>
   </section>

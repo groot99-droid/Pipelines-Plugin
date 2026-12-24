@@ -32,13 +32,14 @@
 .works-cover { aspect-ratio: 1200 / 630; }
 .works-credit { font-size: var(--t-micro); line-height: 1.4; color: var(--fg-2); letter-spacing: 0.03em; }
 
-/* A work with no picture gets a typeset card: its name, set large on black. */
-.works-card { display: grid; grid-template-rows: auto 1fr auto; padding: 10px 12px; border: var(--hair-w) solid var(--hair-set); }
-.works-card span { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.1em; color: var(--bone-2); }
+/* A work with no picture gets a typeset card: its name, set large on shaded paper. */
+.frame.works-card { background: var(--panel); }
+.works-card { display: grid; grid-template-rows: auto 1fr auto; padding: 10px 12px; border: var(--hair-w) solid var(--hairline); }
+.works-card span { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-2); }
 .works-card strong {
   align-self: center;
   font-family: var(--display); font-stretch: 56%; font-weight: 800; text-transform: uppercase;
-  font-size: clamp(2.5rem, 7vw, 6rem); line-height: 0.86; color: var(--bone);
+  font-size: clamp(2.5rem, 7vw, 6rem); line-height: 0.86; color: var(--fg);
 }
 
 /* Links: the whole line is the link; a small tag says what kind it is. */

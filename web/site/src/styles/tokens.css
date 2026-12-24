@@ -3,22 +3,15 @@
   /* Paper and ink: the call sheet. */
   --paper: #efeadd;
   --paper-2: #e2dbc9;
+  --paper-3: #d3cab5;
   --ink: #14120e;
   --ink-2: #4a453b;
   --hair: #a69f8d;
 
-  /* The stage: pages that sit in the picture. */
-  --set: #0c0b09;
-  --set-2: #1c1a15;
-  --bone: #efeadd;
-  --bone-2: #b6af9f;
-  --hair-set: #57524a;
-
   /* One signal colour per project, named after spike tape. Each has a tape
-     colour (ink text goes on it; it is also the text colour on the stage)
-     and a darker ink for text on paper. */
+     colour (a background, with ink text on it) and a darker ink for text on paper. */
   --sig-scenes: #ff5a1f;
-  --sig-scenes-ink: #a83608;
+  --sig-scenes-ink: #a03307;
   --sig-esc: #ff5fa2;
   --sig-esc-ink: #a8124f;
   --sig-lot: #f2c80f;
@@ -26,7 +19,7 @@
   --sig-wdi: #5b9bff;
   --sig-wdi-ink: #1848b8;
   --sig-intern: #25c685;
-  --sig-intern-ink: #0a6a43;
+  --sig-intern-ink: #08643f;
   --sig-tools: #a58bff;
   --sig-tools-ink: #5330c9;
 }
@@ -64,26 +57,35 @@
   --s-8: 6.5rem;
 }
 
-/* A page is on paper or on the stage. Parts read these, never the raw colours. */
-[data-theme='paper'] {
+/* One look: ink on paper, with a grain. There is no dark theme, and no dark colour here for a background to use.
+   Three grounds carry the grain. Each is a whole "background" value (a colour and a picture), so write
+   "background: var(--panel)", never "background-color".
+     --slip   plain paper: the page, and every label that lies over a picture
+     --panel  shaded paper: a block, a bar, a slate with no picture
+     --well   darker paper: what is behind a picture, a film or the 3D view until it is there
+   The grain is one small noise tile drawn by the browser, no request. The loading cover has it too. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --slip: var(--paper) var(--grain);
+  --panel: var(--paper-2) var(--grain);
+  --well: var(--paper-3) var(--grain);
+
+  /* What parts read. --bg-2 is a ground like the three above. */
   --bg: var(--paper);
-  --bg-2: var(--paper-2);
+  --bg-2: var(--panel);
   --fg: var(--ink);
   --fg-2: var(--ink-2);
   --line: var(--ink);
   --hairline: var(--hair);
+
+  /* The focus ring of a control that lies on a picture: paper outside, ink inside, so one of them always shows. */
+  --ring-paper: 3px solid var(--paper);
+  --ring-ink: 0 0 0 2px var(--ink);
 }
-[data-theme='set'] {
-  --bg: var(--set);
-  --bg-2: var(--set-2);
-  --fg: var(--bone);
-  --fg-2: var(--bone-2);
-  --line: var(--bone);
-  --hairline: var(--hair-set);
-}
+@media print { :root { --grain: none; } }
 
 /* Signal colours. --tape is a background (a section with several projects gets stripes);
-   --sig-text is the readable text colour for the current theme. */
+   --sig-text is the same project's colour as text on paper. */
 .sig-scenes { --tape: var(--sig-scenes); --sig-text: var(--sig-scenes-ink); }
 .sig-esc { --tape: var(--sig-esc); --sig-text: var(--sig-esc-ink); }
 .sig-lot { --tape: var(--sig-lot); --sig-text: var(--sig-lot-ink); }
@@ -94,10 +96,5 @@
   --tape: linear-gradient(90deg, var(--sig-lot) 0 33.4%, var(--sig-wdi) 33.4% 66.7%, var(--sig-intern) 66.7%);
   --sig-text: var(--fg);
 }
-.sig-work, .sig-none { --tape: var(--fg); --sig-text: var(--fg); }
-[data-theme='set'] .sig-scenes { --sig-text: var(--sig-scenes); }
-[data-theme='set'] .sig-esc { --sig-text: var(--sig-esc); }
-[data-theme='set'] .sig-lot { --sig-text: var(--sig-lot); }
-[data-theme='set'] .sig-wdi { --sig-text: var(--sig-wdi); }
-[data-theme='set'] .sig-intern { --sig-text: var(--sig-intern); }
-[data-theme='set'] .sig-tools { --sig-text: var(--sig-tools); }
+/* No colour of its own: plain brown paper tape. Ink tape would make thick black bars. */
+.sig-work, .sig-none { --tape: var(--hair); --sig-text: var(--fg); }
