@@ -46,7 +46,8 @@ move per page family: Scenes opens wide, ESC-zine99 pans, Games cuts, Work slide
 pull back, scene and film set pages go soft while the picture is pushed in. Names and headings come into focus at
 the foot of the screen, and row numbers cut from heavy to thin. Whatever stands in the first view never moves in.
 
-`motion-check.mjs` fails when something does not move, when the first view is not the one without motion, when type
+`motion-check.mjs` fails when something does not move enough to be noticed while it is on the screen, when a line out
+of focus is cut off by its box, when a title is soft after the skip link or at the end of the page, when the first view is not the one without motion, when type
 is soft in the middle of the screen, when anything moves with reduced motion or in print, when a page scrolls
 sideways, and when the layout shifts. `--only tools,work` checks some page kinds, `--media <folder>` serves the
 pictures kept outside the site, `--out <folder>` keeps both pictures of a first view that differs.

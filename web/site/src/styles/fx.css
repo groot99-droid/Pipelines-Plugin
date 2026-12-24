@@ -12,6 +12,8 @@
                  with; the move is what the first screen of scrolling does to it. One move per page family.
      on entry    fx-rack, fx-rack-in, fx-cut. Names, headings and numbers, as they come up from the foot of the screen.
      pictures    fx-push, and the doors of the tools page.
+   A racked line keeps a filter of blur(0px) once it is sharp: with the blur worked out from --fx-k there is no
+   way back to none. No page was slower for it.
    web/mockups/motion-check.mjs looks at one page of each kind in the built site. */
 
 /* How far, in hundredths of the screen's height, the page has moved (s) and the element has come in (e),
@@ -50,15 +52,18 @@
     }
 
     /* Rack out: the headline loses focus as the page leaves it, so the eye
-       goes to what comes in. */
+       goes to what comes in. In a low window the range is kept in lengths, not in parts of the screen: the header
+       above a title does not get lower with the window, and the title must not go soft before it is near the top. */
     .fx-rack-out {
       animation: fx-rack-out linear both;
     }
     :root .fx-rack-out {
       animation-timeline: scroll(root);
-      animation-range: 10vh 44vh;
+      animation-range: max(10vh, 5rem) max(44vh, 22rem);
     }
-    /* A title below a picture: it goes soft near the top of the screen, wherever on the page it stands. */
+    /* A title below a picture: it goes soft near the top of the screen, wherever on the page it stands.
+       It also comes in soft, and the h1 clips: the margin leaves room for the blur, or it would end in a straight edge. */
+    .fx-late { overflow-clip-margin: 0.4em; }
     :root .fx-rack-out.fx-late {
       animation-timeline: view();
       animation-range: cover 72% cover 100%;
@@ -117,6 +122,13 @@
       animation-range: 0 30vh, cover 0% cover 30vh;
       --fx-k: calc(clamp(0, (var(--fx-s) - var(--fx-e)) / 2, 1) * clamp(0, 1 - var(--fx-e) / 26, 1));
     }
+    /* On Work, Games and ESC-zine99 the number and the name go by their row, so they always move together. The row
+       counts from where its words start, 14px below its edge (the padding of its cells). */
+    :root :is(.works-row, .esc-row) { view-timeline-name: --fx-row; view-timeline-inset: 0 14px; }
+    :root :is(.works-row, .esc-row) :is(.works-row__no, .works-row__name, .esc-row__no, .esc-row__name) {
+      animation-timeline: scroll(root), --fx-row;
+      animation-range: 0 30vh, cover 0% cover 30vh;
+    }
     @keyframes fx-s { from { --fx-s: 0; } to { --fx-s: 30; } }
     @keyframes fx-e { from { --fx-e: 0; } to { --fx-e: 30; } }
 
@@ -126,6 +138,8 @@
       filter: blur(calc(var(--fx-k) * var(--rack, 0.11em)));
       opacity: calc(1 - 0.4 * var(--fx-k));
     }
+    /* These headings carry a small label, which must not turn into a smear. */
+    :root .t-block > .t-h { --rack: 0.07em; }
     /* fx-rack puts on weight too. Only for lines that wrap the same way thin and heavy;
        fx-rack-in is for the rest. */
     :root .fx-rack { font-weight: calc(800 - 500 * var(--fx-k)); }
@@ -143,23 +157,27 @@
 
     /* What a jump link or the keyboard has reached is sharp at once. */
     :root :is(:target, li:focus-within, section:focus-within, a:focus-visible) :is(.fx-rack, .fx-rack-in, .fx-cut, .t-h),
-    :root :is(.fx-rack, .fx-rack-in, .fx-cut, .t-h):is(:target, :focus, :focus-within) {
+    :root :is(.fx-rack, .fx-rack-in, .fx-cut, .t-h):is(:target, :focus, :focus-within),
+    /* The skip link goes to main, with the title at the top of the screen. */
+    :root :target .fx-rack-out {
       animation: none;
     }
 
     /* ---------- Pictures and doors ---------- */
 
-    /* Push: the camera moves in on a lead picture, inside the frame that clips it. */
+    /* Push: the camera moves in on a lead picture, inside the frame that clips it. The range ends about when the picture
+       has left, so that the move is made while there is something to see. On a phone the picture is low, and gone sooner. */
     .fx-push {
       animation: fx-push linear both;
       will-change: transform;
     }
     :root .fx-push {
       animation-timeline: scroll(root);
-      animation-range: 0 100vh;
+      animation-range: 0 60vh;
     }
+    @media (max-width: 620px) { :root .fx-push { animation-range: 0 40vh; } }
     @keyframes fx-push {
-      to { transform: scale(1.05); }
+      to { transform: scale(1.07); }
     }
 
     /* The three doors of the tools page open a little, one after the other, and close.
@@ -173,7 +191,12 @@
     :root .doorway--3 .door:nth-child(2) :is(.door__leaf, .door__knob) { animation-range: 7vh 31vh; }
     :root .doorway--3 .door:nth-child(3) :is(.door__leaf, .door__knob) { animation-range: 13vh 37vh; }
     .doorway--3 { --door-gap: calc((100vw - 2 * var(--margin)) / 30); }
-    @media (max-width: 720px) { .doorway--3 { --door-gap: calc((100vw - 2 * var(--margin)) / 10); } }
+    /* One below the other they wait longer, so that each opens when it is on the screen. */
+    @media (max-width: 720px) {
+      .doorway--3 { --door-gap: calc((100vw - 2 * var(--margin)) / 10); }
+      :root .doorway--3 .door:nth-child(2) :is(.door__leaf, .door__knob) { animation-range: calc(1vh + 6.5rem) calc(25vh + 6.5rem); }
+      :root .doorway--3 .door:nth-child(3) :is(.door__leaf, .door__knob) { animation-range: calc(1vh + 13rem) calc(25vh + 13rem); }
+    }
     @keyframes fx-door-leaf { 50% { transform: scaleX(0.9); } }
     @keyframes fx-door-knob { 50% { transform: translateX(calc(-1 * var(--door-gap))); } }
     /* Under the hand or the keyboard a door does what it always did. */

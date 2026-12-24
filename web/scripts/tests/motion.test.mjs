@@ -85,6 +85,20 @@ test('motion: titles start from the finished title', () => {
   }
 });
 
+test('motion: the number and the name of a row share the timeline of the row', () => {
+  const named = rules.find((b) => props(b).includes('view-timeline-name'));
+  assert.ok(named, 'no rule names the timeline of a row');
+  const name = /view-timeline-name:\s*(--[\w-]+)/.exec(named.body)[1];
+  const users = rules.filter((b) => b.body.includes(`scroll(root), ${name}`));
+  assert.equal(users.length, 1);
+  for (const c of ['works-row__no', 'works-row__name', 'esc-row__no', 'esc-row__name']) assert.ok(users[0].head.includes(`.${c}`), c);
+});
+
+test('motion: the skip link lands on a sharp title, and a title that comes in soft has room for the blur', () => {
+  assert.ok(rules.some((b) => b.head.includes(':target .fx-rack-out') && /animation:\s*none/.test(b.body)));
+  assert.ok(rules.some((b) => b.head === '.fx-late' && props(b).includes('overflow-clip-margin')));
+});
+
 test('motion: no page and no stylesheet uses an fx class that fx.css does not define', () => {
   let used = 0;
   for (const p of walk(SRC, /\.(astro|ts|js)$/)) {
@@ -113,6 +127,7 @@ test('motion: the build keeps the timelines, and the pages carry the moves', { s
     'games/index.html': ['fx-jump', 'fx-rack-in', 'fx-cut'],
     'work/index.html': ['fx-pan', 'fx-rack-out', 'fx-rack-in', 'fx-cut'],
     'tools/index.html': ['fx-pull', 'fx-rack-in'],
+    '404.html': ['fx-pull'],
   })) {
     const html = readFileSync(join(DIST, page), 'utf8');
     const has = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
