@@ -112,7 +112,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
   <ol class="os-shots">
     {SECTIONS.map((s, i) => (
       <li class:list={['os-shot', s.sig]}>
-        <span class="os-shot__no" aria-hidden="true">{s.no}</span>
+        <span class="os-shot__no fx-cut" aria-hidden="true">{s.no}</span>
         <h3 class="os-shot__name display fx-rack">
           {s.lines.length > 1 ? s.lines.map((l) => <small>{l}</small>) : s.title}
         </h3>

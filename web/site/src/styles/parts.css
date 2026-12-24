@@ -166,6 +166,8 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
 .door__no, .door__name, .door__go { position: relative; grid-column: 1; padding: 10px 12px; }
 .door__no { grid-row: 1; font-size: var(--t-small); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); }
 .door__name { grid-row: 2; align-self: end; font-size: clamp(2rem, 4vw, 3.5rem); overflow-wrap: anywhere; }
+/* Three wide doors: the name stays on the leaf when the door opens. */
+.doorway--3 .door__name { font-size: clamp(2rem, 3.5vw, 3.5rem); padding-right: calc(10% + 10px); }
 .door__go { grid-row: 3; font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.07em; border-top: var(--hair-w) solid var(--line); }
 .door__knob { position: absolute; right: 14px; top: 38%; width: 8px; height: 22px; background: var(--fg); }
 .door:hover .door__leaf, .door:focus-visible .door__leaf { transform: scaleX(0.9); }

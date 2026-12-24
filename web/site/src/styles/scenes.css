@@ -109,7 +109,7 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 }
 
 /* ---------- Set and scene pages: lead still ---------- */
-.sc-lead { position: relative; border-bottom: var(--rule-w) solid var(--line); }
+.sc-lead { position: relative; overflow: clip; border-bottom: var(--rule-w) solid var(--line); }
 .sc-lead img { width: 100%; height: auto; max-height: 76svh; object-fit: cover; }
 .sc-lead__no {
   position: absolute; left: 0; bottom: 0; padding: 4px var(--margin) 3px;
