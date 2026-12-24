@@ -1,7 +1,7 @@
 // Downloaded originals of scene stills: <media>/_originals/<key>.jpg, and beside them a list of the
 // address each one came from. A scene that is rendered again keeps its key but gets a new address, so
 // a file is used again only while its address is the one asked for.
-import { existsSync, statSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, statSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { onStillsHost, readJson, writeJson } from './common.mjs';
 
@@ -10,10 +10,11 @@ import { onStillsHost, readJson, writeJson } from './common.mjs';
  * @param {string} o.media      the media folder
  * @param {Map<string, number>} [o.bytesOf]  byte counts the delivery states, by address
  * @param {typeof fetch} [o.fetchImpl]       for tests
+ * @param {string} [o.list]     file name of the list of addresses: a script that may run beside another one keeps its own
  */
-export function originals({ media, bytesOf = new Map(), fetchImpl = fetch }) {
+export function originals({ media, bytesOf = new Map(), fetchImpl = fetch, list = '_addresses.json' }) {
   const root = join(media, '_originals');
-  const LIST = join(root, '_addresses.json');
+  const LIST = join(root, list);
   let from = {};
   if (existsSync(LIST)) { try { from = readJson(LIST).from || {}; } catch { from = {}; } }
   let dirty = false;
@@ -31,12 +32,12 @@ export function originals({ media, bytesOf = new Map(), fetchImpl = fetch }) {
     return false;
   }
 
-  /** The original for a job { key, url }, downloaded if it is not here or its address has changed. Null if it cannot be had. */
-  async function get(job) {
+  /** The original for a job { key, url }, downloaded if it is not here, its address has changed, or again is set. Null if it cannot be had. */
+  async function get(job, { again = false } = {}) {
     if (!job.url) return null;
     if (!onStillsHost(job.url)) { stat.refused++; return null; }
     const file = fileOf(job.key);
-    if (current(job.key, job.url)) return file;
+    if (!again && current(job.key, job.url)) return file;
     const had = existsSync(file);
     let res;
     try { res = await fetchImpl(job.url, { redirect: 'error' }); } catch { return null; }
@@ -62,5 +63,21 @@ export function originals({ media, bytesOf = new Map(), fetchImpl = fetch }) {
     dirty = false;
   }
 
-  return { get, save, stat, fileOf };
+  /** Deletes the originals in one folder of keys that are not wanted any more, and their addresses. Returns how many. */
+  function prune(folder, wanted) {
+    let n = 0;
+    for (const key of Object.keys(from)) if (key.startsWith(`${folder}/`) && !wanted.has(key)) { delete from[key]; dirty = true; }
+    const keep = new Set([...wanted].map(fileOf));
+    (function walk(dir) {
+      if (!existsSync(dir)) return;
+      for (const d of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, d.name);
+        if (d.isDirectory()) walk(p);
+        else if (d.isFile() && !keep.has(p) && /\.jpg(\.tmp)?$/.test(d.name)) { rmSync(p); n++; }
+      }
+    })(join(root, folder));
+    return n;
+  }
+
+  return { get, save, stat, fileOf, prune };
 }

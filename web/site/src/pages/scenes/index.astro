@@ -10,6 +10,7 @@ import LatePicture from '../../components/scenes/LatePicture.astro';
 import { FILM_SETS, PROJECTS, TOTAL, pick, srcset, takenDate } from '../../components/scenes/data';
 import { READY_WITH_BLEND } from '../../components/scenes/blends';
 import { MODELS, MODEL_KINDS } from '../../components/scenes/models';
+import { FROM, KIND_LINE, TOTAL as ASSETS } from '../../components/scenes/library.ts';
 
 const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
 const readyLine =
@@ -54,12 +55,13 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
       <Stamp status={status} />
       <p class="lede">{lede} {setsLine}</p>
     </div>
-    <nav class="sc-jump" aria-label="Jump to a part of this page" style={`--n:${PROJECTS.length + 1}`}>
+    <nav class="sc-jump" aria-label="Jump to a part of this page" style={`--n:${PROJECTS.length + 2}`}>
       <ol>
         <li class="sig-scenes"><a href="#sets"><span>Film sets</span>{' '}<b>{FILM_SETS.length}</b></a></li>
         {PROJECTS.map((p) => (
           <li class={p.sig}><a href={`#${p.code}`}><span>{p.name}</span>{' '}<b>{p.count.total}</b></a></li>
         ))}
+        <li class="sig-scenes"><a href="#library"><span>Asset library</span>{' '}<b>{ASSETS.toLocaleString('en-GB')}</b></a></li>
       </ol>
     </nav>
   </div>
@@ -96,6 +98,12 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
     <span class="sc-lib__name display">Models</span>
     <span class="sc-lib__what">{modelsLine}</span>
     <span class="sc-lib__go">Open the model library</span>
+  </a>
+  <a class="sc-lib sig-scenes" id="library" href="/scenes/library/">
+    <span class="sc-lib__no">{ASSETS.toLocaleString('en-GB')}</span>
+    <span class="sc-lib__name display">Asset library</span>
+    <span class="sc-lib__what">{KIND_LINE.slice(0, -1).join(', ')} and {KIND_LINE.at(-1)} behind the scenes. {FROM.polyhaven.toLocaleString('en-GB')} are from Poly Haven.</span>
+    <span class="sc-lib__go">Search the asset library</span>
   </a>
 
   <section class="grid sc-count" aria-labelledby="count-h">

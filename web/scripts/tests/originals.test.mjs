@@ -147,4 +147,24 @@ test('originals: an empty answer is not kept', inTemp(async (media) => {
   assert.ok(!existsSync(o.fileOf(KEY)));
 }));
 
+test('originals: a still replaced at the same address is downloaded once more when asked', inTemp(async (media) => {
+  const url = `${FIRST}/x.jpg`;
+  const table = { [url]: 'dark' };
+  const o = originals({ media, fetchImpl: net(table).impl });
+  await o.get({ key: KEY, url });
+  table[url] = 'light';
+  assert.equal(readFileSync(await o.get({ key: KEY, url }), 'utf8'), 'dark');
+  assert.equal(readFileSync(await o.get({ key: KEY, url }, { again: true }), 'utf8'), 'light');
+}));
+
+test('originals: what is not wanted any more is deleted, in its own folder only', inTemp(async (media) => {
+  const url = `${FIRST}/x.jpg`;
+  const o = originals({ media, fetchImpl: net({ [url]: 'x' }).impl });
+  for (const key of [KEY, 'asset-stills/model/a', 'asset-stills/model/ph/b']) await o.get({ key, url });
+  assert.equal(o.prune('asset-stills', new Set(['asset-stills/model/a'])), 1);
+  o.save();
+  assert.deepEqual(Object.keys(readJson(media).from), [KEY, 'asset-stills/model/a']);
+  assert.ok(existsSync(o.fileOf(KEY)) && existsSync(o.fileOf('asset-stills/model/a')) && !existsSync(o.fileOf('asset-stills/model/ph/b')));
+}));
+
 function readJson(media) { return JSON.parse(readFileSync(join(media, '_originals', '_addresses.json'), 'utf8')); }
