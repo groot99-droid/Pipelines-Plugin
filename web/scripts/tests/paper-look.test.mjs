@@ -151,6 +151,58 @@ test('paper look: a tape colour is a ground, never a word, a ring or an edge on 
   assert.deepEqual(TAPED.filter((s) => !met.has(s)), []);
 });
 
+// Every ground of tape. Secondary ink is only 3:1 on some tapes, so words on a tape are full ink.
+// Tapes with words: the ground, then the rules that make its words ink (its own colour, and any part that is secondary elsewhere).
+const WORDS_ON_TAPE = {
+  '.door': ['.door'], // its number is secondary ink, and stays on the paper leaf: the leaf opens by a tenth, at the other side
+  '.t-go': ['.t-go'],
+  '.ts-go': ['.ts-go'],
+  '.t-btn--go': ['.t-btn'],
+  '.t-drop.is-over': ['.t-drop.is-over, .t-drop.is-over :is(.t-lab, .t-hint)'],
+  '.os-next:hover, .os-back:hover': ['.os-next', '.os-back'],
+  '.os-marks .is-here .os-mark__tag': ['.os-marks .is-here .os-mark__tag', '.os-marks .is-here .os-mark__tag b'],
+  "#stops button[aria-current='true']": ['#stops button'], // the two lab pages of the set
+};
+// Strips and marks of tape that hold no words. A ::before or ::after with an empty content is one too.
+const BARE_TAPE = ['.slate__tape', '.os-mark__dot', '.sc-board__tape', '.card__tape', '.t-form--browser::before'];
+
+/** What is wrong with the words on the tapes of these rules, and which grounds were met. */
+function tapes(all) {
+  const wrong = [], met = new Set();
+  for (const [file, selector, body] of all) {
+    if (!/(?:^|[;\s])background(?:-color|-image)?:[^;]*var\(--(?:tape|sig-(?!text)[a-z]+(?!-ink)\b)\)/.test(body)) continue;
+    if (/::(before|after)$/.test(selector) && /content: ''/.test(body)) continue;
+    met.add(selector);
+    if (BARE_TAPE.includes(selector)) continue;
+    const words = WORDS_ON_TAPE[selector];
+    if (!words) { wrong.push(`${file}: ${selector} is a new ground of tape. Has it words, and are they all ink?`); continue; }
+    for (const w of words) {
+      const colours = all.filter(([f, s]) => s === w && (f === file || !w.startsWith('#'))).flatMap(([, , b]) => [...b.matchAll(/(?:^|[;\s])color:\s*([^;]+)/g)].map((m) => m[1].trim()));
+      if (!colours.length || colours.some((c) => !/^var\(--(ink|fg)\)$/.test(c))) wrong.push(`${file}: ${w} { color: ${colours.join(', ') || 'none'} } is on tape and is not ink`);
+    }
+  }
+  return { wrong, met };
+}
+
+test('paper look: words on a tape are full ink, never secondary ink', () => {
+  const { wrong, met } = tapes(rules());
+  assert.deepEqual(wrong, []);
+  assert.deepEqual([...Object.keys(WORDS_ON_TAPE), ...BARE_TAPE].filter((s) => !met.has(s)), [], 'names in the lists that no rule has any more');
+  // The check sees a new ground, a colour that is not ink, and a colour that is missing.
+  for (const all of [
+    [['x.css', '.new', 'background: var(--tape)']], [['x.css', '.new', 'background: var(--sig-lot); color: var(--fg-2)']],
+    [['x.css', '.t-go', 'background: var(--tape); color: var(--fg-2)']], [['x.css', '.t-go', 'background: var(--tape)']],
+  ]) assert.equal(tapes(all).wrong.length, 1, JSON.stringify(all));
+});
+
+test('paper look: the lab page of the set opens with a file that every set has', () => {
+  for (const page of ['index', 'embed']) assert.match(readFileSync(join(SRC, 'pages', 'lab', 'set', `${page}.astro`), 'utf8'), /q\.get\('size'\) : '2048q16';/, page);
+});
+
+test('tool pages: a long command cannot push the table of jobs past the window', () => {
+  assert.ok(rules().some(([, s, body]) => s === '.t-jobs' && /table-layout: fixed/.test(body)));
+});
+
 test('paper look: no dark ground written into a page or set by a script', { skip }, () => {
   for (const p of pages) {
     for (const [, style] of readFileSync(p, 'utf8').matchAll(/\sstyle="([^"]*)"/g)) {

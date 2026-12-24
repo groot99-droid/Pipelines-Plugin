@@ -44,8 +44,9 @@ for (const p of projects) {
   pairs.push([`sig-${p}-ink`, 'paper', 4.5, `${p} text colour on paper`]);
   pairs.push([`sig-${p}-ink`, 'paper-2', 4.5, `${p} text colour on a shaded cell`]);
 }
-// A tape colour is never a mark by itself on paper (1.3:1 to 2.6:1), and secondary ink never lies on tape:
-// web/scripts/tests/paper-look.test.mjs keeps tapes out of text, rings and edges.
+// Two kinds of pair are left out because the site must not use them. web/scripts/tests/paper-look.test.mjs has a test for each:
+//   a tape colour as a word, ring or edge on paper (1.3:1 to 2.6:1);
+//   secondary ink on a tape (3.0:1 to 5.9:1). That test knows the grounds by name, so a new one has to be looked at.
 // Text that sits on a picture lies on an opaque strip of paper, so its pairs are the ones on paper above.
 // The grain darkens the paper a little. Its worst case is a grain that is ink at full strength of its alpha (.13).
 const alpha = Number((css.match(/0 0 0 (\.\d+) 0'\/%3E%3C\/filter/) || [])[1]);

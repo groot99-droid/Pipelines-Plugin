@@ -74,8 +74,11 @@
 .tool__side .sheet td { overflow-wrap: anywhere; }
 .tool__live { display: grid; gap: var(--s-3); margin-bottom: var(--s-5); justify-items: start; }
 .tool__notes { margin-top: var(--s-5); }
+/* Fixed columns: a long command scrolls in its own box and cannot push the table past the window. */
+.t-jobs { table-layout: fixed; }
 .t-jobs td { font-size: var(--t-small); }
-.t-jobs tbody th { width: 34%; }
+.t-jobs th { overflow-wrap: break-word; }
+.t-jobs thead th:first-child, .t-jobs tbody th { width: 34%; }
 .t-jobs .t-code { border-left-width: var(--hair-w); }
 .t-stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: var(--rule-w) solid var(--line); margin-bottom: var(--s-4); counter-reset: stage; }
 .t-stages li { counter-increment: stage; padding: 8px 10px 10px; border-left: var(--hair-w) solid var(--line); font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
