@@ -18,6 +18,7 @@ const { for: logo, class: className } = Astro.props;
   .mpause[hidden] { display: none; }
   .mpause:hover { color: var(--bg); background: var(--fg); }
   .mpause:focus-visible { outline-offset: -3px; color: var(--fg); }
+  .mpause:hover:focus-visible { outline-color: var(--paper); color: var(--paper); }
   .mpause svg { width: 9px; height: 9px; fill: currentColor; }
   .mpause__tri, .mpause[data-paused='true'] .mpause__bars { display: none; }
   .mpause[data-paused='true'] .mpause__tri { display: inline; }

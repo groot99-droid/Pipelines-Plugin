@@ -38,8 +38,8 @@
   position: absolute; top: 7px; right: 7px; pointer-events: none;
   font-size: 0.625rem; letter-spacing: 0.1em; padding: 0.5em 0.6em 0.42em;
 }
-/* On a picture a stamp carries its own ground, so it reads on any still. The solid one is ink already. */
-.sc-set .stamp:not(.stamp--ready), .sc-cell .stamp:not(.stamp--ready), .sc-lead .stamp:not(.stamp--ready) { background: var(--slip); }
+/* On a picture a stamp carries its own ground, so it reads on any still. */
+.sc-set .stamp, .sc-cell .stamp, .sc-lead .stamp { background: var(--slip); }
 
 /* ---------- Front: counts and the key to the three states ---------- */
 .sc-count { border-bottom: var(--rule-w) solid var(--line); }
@@ -138,6 +138,10 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-clip figcaption { display: flex; flex-wrap: wrap; gap: 2px 1.5rem; justify-content: space-between; padding: 8px 10px 9px; font-size: var(--t-micro); letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-2); }
 .sc-clip figcaption strong { color: var(--fg); font-weight: 600; }
 .sc-clip video:focus-visible { outline-offset: 0; }
+/* With scripts on, the browser's own controls wait for the first press: they lay a black fade over the poster. */
+.sc-clip__screen { position: relative; }
+.sc-clip__play { position: absolute; left: 10px; bottom: 10px; min-height: 44px; }
+.sc-clip__play:focus-visible { outline: var(--ring-paper); outline-offset: 2px; box-shadow: var(--ring-ink); }
 
 /* Every still on one sheet. A frame opens the large file. The part above ends in a rule, so the sheet brings none. */
 .contact.sc-sheet, .contact.sc-sets { border-top: 0; }
@@ -180,9 +184,9 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-pn strong { font-family: var(--display); font-stretch: 62%; font-weight: 800; font-size: 1.5rem; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
 .sc-pn a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
 
-/* ---------- Scene page: the slate ---------- */
+/* ---------- Scene page: the slate ----------
+   No clapper stripes of its own: it lies right under the header, which has them. */
 .sc-board { border-bottom: var(--rule-w) solid var(--line); }
-.sc-board__sticks { height: 14px; background: repeating-linear-gradient(-55deg, var(--fg) 0 22px, var(--bg) 22px 44px); border-bottom: var(--rule-w) solid var(--line); }
 .sc-board__cells { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 3fr); border-bottom: var(--hair-w) solid var(--line); }
 .sc-board__cells > div { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px 10px; border-left: var(--hair-w) solid var(--line); min-width: 0; }
 .sc-board__cells > div:first-child { border-left: 0; padding-left: var(--margin); }
@@ -261,7 +265,7 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-roll--character .frame { aspect-ratio: 3 / 5; }
 .sc-roll .contact__strip { row-gap: var(--s-5); }
 .sc-model { scroll-margin-top: 1rem; min-width: 0; }
-.sc-model:target .frame { outline: 3px solid var(--sig-scenes); }
+.sc-model:target .frame { outline: 3px solid var(--sig-scenes-ink); }
 .sc-model .contact__edge h4 { margin: 0; font: inherit; color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
 .sc-model__what, .sc-model__facts { padding-right: 8px; }
 .sc-model__what { padding-top: 4px; font-size: var(--t-small); line-height: 1.45; color: var(--fg-2); }

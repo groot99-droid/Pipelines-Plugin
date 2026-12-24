@@ -33,12 +33,19 @@ const pairs = [
   ['ink', 'paper', 3, 'focus ring on paper'],
   ['ink', 'paper-2', 3, 'focus ring on a shaded panel'],
   ['paper', 'ink', 3, 'the two rings of a control on a picture, against each other'],
+  ['paper', 'ink', 3, 'focus ring on an inked button (hover and focus together)'],
+  ['sig-tools', 'ink', 3, 'focus ring on a chosen, inked cell of the catalogue search'],
+  ['ink', 'paper', 3, 'the line over the tape of the current page in the header'],
+  ['ink-2', 'paper-2', 3, 'dashed edge of a disabled button'],
+  ['sig-scenes-ink', 'paper-2', 3, 'ring round the model a link went to, and round a picked frame'],
 ];
 for (const p of projects) {
   pairs.push([`ink`, `sig-${p}`, 4.5, `ink text on the ${p} tape`]);
   pairs.push([`sig-${p}-ink`, 'paper', 4.5, `${p} text colour on paper`]);
   pairs.push([`sig-${p}-ink`, 'paper-2', 4.5, `${p} text colour on a shaded cell`]);
 }
+// A tape colour is never a mark by itself on paper (1.3:1 to 2.6:1), and secondary ink never lies on tape:
+// web/scripts/tests/paper-look.test.mjs keeps tapes out of text, rings and edges.
 // Text that sits on a picture lies on an opaque strip of paper, so its pairs are the ones on paper above.
 // The grain darkens the paper a little. Its worst case is a grain that is ink at full strength of its alpha (.13).
 const alpha = Number((css.match(/0 0 0 (\.\d+) 0'\/%3E%3C\/filter/) || [])[1]);
@@ -51,9 +58,9 @@ for (const g of ['paper', 'paper-2', 'paper-3']) {
 }
 
 // A coloured letter lies over many grains, so its ground is the paper as it looks on average: measured in a picture of
-// the site, the grain takes 4.5% of the way to ink.
+// the site, the grain takes 4.5% of the way to ink where its alpha is .13, so about 35% of its alpha.
 for (const g of ['paper', 'paper-2']) {
-  tok[`${g}-average`] = mix(tok[g], tok.ink, 0.045);
+  tok[`${g}-average`] = mix(tok[g], tok.ink, alpha * 0.35);
   for (const p of projects) pairs.push([`sig-${p}-ink`, `${g}-average`, 4.5, `${p} text colour on ${g} with its grain`]);
 }
 

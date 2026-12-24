@@ -135,7 +135,8 @@
 .t-rowline--img { grid-template-columns: minmax(0, 3fr) repeat(4, minmax(0, 1fr)) auto; }
 .t-rowline label { display: block; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-2); padding-bottom: 4px; }
 .t-drop { border: var(--rule-w) dashed var(--line); padding: 14px 12px; background: var(--bg-2); }
-.t-drop.is-over { background: var(--tape); color: var(--ink); }
+.t-drop.is-over, .t-drop.is-over :is(.t-lab, .t-hint) { color: var(--ink); }
+.t-drop.is-over { background: var(--tape); }
 .t-drop input[type='file'] { font: inherit; font-size: var(--t-small); max-width: 100%; }
 .t-drop input[type='file']:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 
@@ -180,7 +181,7 @@
 .b-card__meta strong { color: var(--fg); font-weight: 600; }
 .b-pager { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; justify-content: space-between; padding-top: var(--s-4); }
 .b-pager[hidden] { display: none; }
-.b-sheet .t-btn:disabled { opacity: 0.45; cursor: default; background: var(--paper); color: var(--ink); }
+.b-sheet .t-btn:disabled { cursor: default; background: none; color: var(--ink-2); border-style: dashed; border-color: var(--ink-2); }
 .b-none { padding: var(--s-6) 0; font-size: var(--t-lead); color: var(--fg); }
 
 /* ---------- Credits ---------- */

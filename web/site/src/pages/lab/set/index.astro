@@ -55,8 +55,10 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
           <div><dt>Camera</dt><dd id="r-camera">-</dd></div>
         </dl>
       </section>
-      <nav id="stops" aria-label="Stops"></nav>
-      <p id="note" role="status"></p>
+      <div id="low">
+        <p id="note" role="status"></p>
+        <nav id="stops" aria-label="Stops"></nav>
+      </div>
     </main>
   </body>
 </html>
@@ -76,11 +78,14 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   #readout dl div { display: grid; grid-template-columns: 11em 1fr; gap: 8px; }
   #readout dt { color: var(--ink-2); }
   #readout dd { margin: 0; overflow-wrap: anywhere; }
-  #stops { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px); }
+  /* The hint lies above the stops, so it covers none of them at any width. */
+  #low { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; justify-items: start; gap: 8px; pointer-events: none; }
+  #low > * { pointer-events: auto; }
+  #stops { display: flex; flex-wrap: wrap; gap: 6px; }
   #stops button { font: inherit; color: var(--ink); background: var(--slip); border: 1px solid var(--ink); padding: 6px 10px; cursor: pointer; }
   #stops button[aria-current='true'] { background: var(--sig-lot); }
   #stops button:focus-visible { outline: var(--ring-paper); outline-offset: 2px; box-shadow: var(--ring-ink); }
-  #note { position: absolute; right: 12px; bottom: 12px; margin: 0; background: var(--slip); padding: 6px 10px; max-width: 40em; }
+  #note { margin: 0; background: var(--slip); padding: 6px 10px; max-width: 40em; }
   #note:empty { display: none; }
   .set-stop-label { position: absolute; right: 12px; top: 12px; margin: 0; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--slip); padding: 4px 10px 3px; }
   body.bare #readout, body.bare #stops, body.bare #note, body.bare .set-stop-label { display: none; }
@@ -143,6 +148,10 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
     cam.position.set(c.x, 200, c.z);
     cam.up.set(0, 0, -1);
     cam.lookAt(c.x, 0, c.z);
+    // Outside the room there is paper, and what is drawn on the plan is ink, with a slip of paper under every word.
+    const colour = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const ink = colour('--ink'), paper = colour('--paper'), red = colour('--sig-scenes');
+    set.scene.background = new THREE.Color(colour('--paper-3'));
     renderer.render(set.scene, cam);
     const grid = $('grid');
     grid.hidden = false;
@@ -150,35 +159,50 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
     const g = grid.getContext('2d');
     const toX = (x) => ((x - c.x) / (half * aspect) + 1) * 0.5 * innerWidth; // sidecar x
     const toY = (y) => ((-y - c.z) / half + 1) * 0.5 * innerHeight;          // sidecar y (north is up)
-    g.font = '11px monospace';
+    const word = (text, x, y, size) => {
+      g.font = size > 11 ? `bold ${size}px monospace` : `${size}px monospace`;
+      g.fillStyle = paper; g.fillRect(x - 3, y - size, g.measureText(text).width + 6, size + 4);
+      g.fillStyle = ink; g.fillText(text, x, y);
+    };
+    // A line is ink with paper on both sides, so it shows on the dark floor and on the paper round it.
+    const line = (path, wide, core = ink) => {
+      for (const [w, c] of [[wide + 2, paper], [wide, core]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); path(); g.stroke(); }
+    };
     for (let x = Math.ceil(c.x - half * aspect); x <= c.x + half * aspect; x++) {
-      g.strokeStyle = x % 5 === 0 ? 'rgba(242,193,78,0.8)' : 'rgba(242,193,78,0.25)';
-      g.beginPath(); g.moveTo(toX(x), 0); g.lineTo(toX(x), innerHeight); g.stroke();
-      if (x % 2 === 0) { g.fillStyle = '#f2c14e'; g.fillText(String(x), toX(x) + 2, 12); }
+      g.globalAlpha = x % 5 === 0 ? 0.8 : 0.25;
+      line(() => { g.moveTo(toX(x), 0); g.lineTo(toX(x), innerHeight); }, 1);
+      g.globalAlpha = 1;
+      if (x % 2 === 0) word(String(x), toX(x) + 4, 12, 11);
     }
     for (let y = Math.ceil(-c.z - half); y <= -c.z + half; y++) {
-      g.strokeStyle = y % 5 === 0 ? 'rgba(242,193,78,0.8)' : 'rgba(242,193,78,0.25)';
-      g.beginPath(); g.moveTo(0, toY(y)); g.lineTo(innerWidth, toY(y)); g.stroke();
-      if (y % 2 === 0) { g.fillStyle = '#f2c14e'; g.fillText(String(y), 2, toY(y) - 2); }
+      g.globalAlpha = y % 5 === 0 ? 0.8 : 0.25;
+      line(() => { g.moveTo(0, toY(y)); g.lineTo(innerWidth, toY(y)); }, 1);
+      g.globalAlpha = 1;
+      if (y % 2 === 0) word(String(y), 4, toY(y) - 4, 11);
     }
     // The hand-placed route, if the set has one: stops numbered, waypoints as small dots.
     const hand = routes[setName];
     if (hand) {
-      g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath();
-      hand.stops.forEach((n, i) => (i ? g.lineTo(toX(n.position[0]), toY(n.position[1])) : g.moveTo(toX(n.position[0]), toY(n.position[1]))));
-      if (hand.loop) g.closePath();
-      g.stroke();
-      let k = 0;
-      g.font = 'bold 13px monospace';
+      line(() => {
+        hand.stops.forEach((n, i) => (i ? g.lineTo(toX(n.position[0]), toY(n.position[1])) : g.moveTo(toX(n.position[0]), toY(n.position[1]))));
+        if (hand.loop) g.closePath();
+      }, 2);
+      const at = (n) => [toX(n.position[0]), toY(n.position[1])];
+      // The way each stop looks, then the names over it.
       for (const n of hand.stops) {
-        const x = toX(n.position[0]), y = toY(n.position[1]);
-        g.fillStyle = n.id ? '#ffffff' : '#f2c14e';
-        g.beginPath(); g.arc(x, y, n.id ? 9 : 4, 0, 7); g.fill();
+        if (!n.id || !n.lookAt) continue;
+        const [x, y] = at(n);
+        line(() => { g.moveTo(x, y); g.lineTo(x + (toX(n.lookAt[0]) - x) * 0.3, y + (toY(n.lookAt[1]) - y) * 0.3); }, 3, red);
+      }
+      let k = 0;
+      for (const n of hand.stops) {
+        const [x, y] = at(n);
+        g.fillStyle = paper; g.strokeStyle = ink; g.lineWidth = 2;
+        g.beginPath(); g.arc(x, y, n.id ? 9 : 4, 0, 7); g.fill(); g.stroke();
         if (!n.id) continue;
         k += 1;
-        g.fillStyle = '#000000'; g.fillText(String(k), x - 4, y + 5);
-        g.fillStyle = '#ffffff'; g.fillText(n.label, x + 13, y + 5);
-        if (n.lookAt) { g.strokeStyle = '#ff5d5d'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (toX(n.lookAt[0]) - x) * 0.3, y + (toY(n.lookAt[1]) - y) * 0.3); g.stroke(); }
+        g.font = 'bold 13px monospace'; g.fillStyle = ink; g.fillText(String(k), x - 4, y + 5);
+        word(n.label, x + 16, y + 5, 13);
       }
     }
     wait.hide();

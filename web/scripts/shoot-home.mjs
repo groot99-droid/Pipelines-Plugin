@@ -18,6 +18,8 @@
 //        [--monkey 90]                     90 s of moves cut short by new choices; every place the camera went is tested
 //        [--plan]                          the obstacle plan alone, for placing stops
 //   node shoot-home.mjs --stills --out <folder>             re-shoot the home page's still from the opening stop
+//   node shoot-home.mjs --header                            the header's height at every width against --head-h
+//                                          in home.css; exit 1 when one is out
 //   node shoot-home.mjs --smoke --out <folder>              open the page once and print its state
 //
 // Build the site first (npm run build in web/site). The media folder comes from
@@ -71,6 +73,19 @@ try {
   server = started.server;
   const url = started.url;
 
+  if (flag('header')) {
+    browser = await launch(true);
+    for (const [width, hasTouch] of [[320, true], [359, true], [360, true], [375, true], [620, true], [621, true], [768, true], [900, false], [901, false], [1024, true], [1024, false], [1280, false], [1440, false], [1920, false], [2560, false]]) {
+      const { context, page } = await newPage(browser, { width, hasTouch, isMobile: hasTouch });
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      const [is, said, bottom] = await page.evaluate(() => { const st = document.querySelector('.os-stage'); return [document.querySelector('.slate').getBoundingClientRect().height, parseFloat(getComputedStyle(st).getPropertyValue('--head-h')), st.getBoundingClientRect().bottom - innerHeight]; });
+      const ok = Math.abs(is - said) <= 1;
+      if (!ok) process.exitCode = 1;
+      console.log(`${ok ? 'ok  ' : 'FAIL'} ${width}${hasTouch ? ' touch' : ''}: header ${is.toFixed(1)} px, --head-h ${said} px, the set ends ${bottom.toFixed(1)} px from the foot of the screen`);
+      await context.close();
+    }
+  }
   if (flag('smoke')) {
     browser = await launch();
     const [w, h] = (arg('shape', '1440x900')).split('x').map(Number);

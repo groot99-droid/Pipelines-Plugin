@@ -30,7 +30,8 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
 .slate__pause { position: absolute; top: 0; left: calc(var(--margin) + var(--logo-w) - 26px); }
 .slate__tape { position: absolute; left: 0; right: 0; bottom: calc(var(--rule-w) * -1 - 5px); height: 5px; background: var(--tape); }
 
-/* ---------- Door navigation ---------- */
+/* ---------- Door navigation ----------
+   The current page is marked by a strip of its tape under an ink line: most tapes are too light to be seen alone. */
 .doors ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: var(--rule-w) solid var(--line); }
 .doors li { border-left: var(--hair-w) solid var(--line); min-width: 0; }
 .doors li:first-child { border-left: 0; }
@@ -42,12 +43,10 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
 }
 .doors__no { color: var(--fg-2); font-variant-numeric: tabular-nums; }
 .doors a::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
-  background: var(--tape); transform: scaleX(0); transform-origin: left center;
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px;
+  background: var(--tape); border-top: 2px solid var(--line); transform: scaleX(0); transform-origin: left center;
   transition: transform 0.16s steps(4);
 }
-/* Too light to mark the current page by itself. */
-.doors .sig-work { --tape: var(--fg); }
 .doors a:hover::after, .doors a:focus-visible::after, .doors a[aria-current='page']::after { transform: scaleX(1); }
 .doors a:focus-visible { outline-offset: -4px; }
 
@@ -55,7 +54,7 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
 .sheet { width: 100%; border-collapse: collapse; border: var(--rule-w) solid var(--line); font-size: var(--t-small); }
 .sheet caption {
   caption-side: top; text-align: left; padding: 6px 10px;
-  background: var(--panel); color: var(--fg); border: var(--rule-w) solid var(--line); border-bottom: 0;
+  background: var(--panel); color: var(--fg); border: var(--rule-w) solid var(--line); border-bottom-width: 0;
   font-size: var(--t-micro); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em;
 }
 .sheet th, .sheet td { border: var(--hair-w) solid var(--line); padding: 7px 10px; text-align: left; vertical-align: baseline; }
@@ -138,7 +137,7 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
 /* The pick: a grease-pencil ring, drawn by hand so it is not a tidy shape. */
 .contact__frame--pick::after {
   content: ''; position: absolute; inset: -7px -5px 14px -5px; pointer-events: none;
-  border: 3px solid var(--sig-scenes); border-radius: 48% 52% 50% 50% / 58% 46% 54% 42%;
+  border: 3px solid var(--sig-scenes-ink); border-radius: 48% 52% 50% 50% / 58% 46% 54% 42%;
   transform: rotate(-2deg);
 }
 
@@ -151,7 +150,8 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
 }
 .stamp--production::after { content: ''; position: absolute; inset: 2px; border: 1px solid currentColor; }
 .stamp--prototype { border-style: dashed; }
-.stamp--ready { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* One thick line, against two thin ones and a dashed one. */
+.stamp--ready { border-width: 4px; padding: calc(0.6em - 2px) calc(0.8em - 2px) calc(0.5em - 2px); }
 
 /* ---------- Door link ---------- */
 .door {

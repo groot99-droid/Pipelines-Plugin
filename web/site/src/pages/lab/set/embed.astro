@@ -46,7 +46,6 @@ const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/,
   html, body { margin: 0; height: 100%; background: var(--slip); color: var(--ink); font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 13px; }
   main { position: fixed; inset: 0; }
   #stage { position: absolute; inset: 0; background: var(--well); }
-  #stage:focus-visible { outline: var(--ring-paper); outline-offset: -3px; }
   #still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #waiting { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
   #foot { position: absolute; left: 20px; right: 20px; bottom: 18px; display: grid; gap: 12px; pointer-events: none; }

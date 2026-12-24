@@ -37,7 +37,8 @@
 /* ---------- On set ---------- */
 .os-stage {
   /* The header above the set and the set together fill the screen. --head-h is the header's
-     height as parts.css makes it, one value for each of its widths. */
+     height as parts.css makes it, one value for each of its widths. After a change to the header run
+     web/scripts/shoot-home.mjs --header, which measures them all and fails when one is out. */
   --head-h: 146px;
   --stage-h: max(calc(100svh - var(--head-h)), 26rem);
   --plate-w: max(100vw, calc(var(--stage-h) * 16 / 9));
@@ -45,6 +46,7 @@
 }
 @media (max-width: 900px), (pointer: coarse) { .os-stage { --head-h: 156px; } }
 @media (max-width: 620px) { .os-stage { --head-h: 179px; } }
+@media (max-width: 359px) { .os-stage { --head-h: 173px; } }
 /* The plate keeps the picture's shape and covers the screen. */
 .os-plate { position: absolute; left: 50%; top: 50%; width: var(--plate-w); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
 .os-plate .set-stage { position: absolute; inset: 0; }
@@ -146,7 +148,8 @@
 .os-marks .is-here .os-mark:hover .os-mark__tag, .os-marks .is-here .os-mark:focus-visible .os-mark__tag { background: var(--slip); }
 /* Its thing is out of the picture. */
 .os-marks .is-off { visibility: hidden; }
-.os-subs { grid-column: 4 / span 6; text-align: center; }
+/* The room at the sides keeps a wide caption off the slug beside it: both are paper. */
+.os-subs { grid-column: 4 / span 6; padding-inline: 1.5rem; text-align: center; }
 .os-subs .os-sub { grid-column: auto; }
 .os-cap { font-size: clamp(1.05rem, 1.9vw, 1.8rem); }
 .os-cap[hidden] { display: none; }
