@@ -126,6 +126,78 @@ test('privacy page: the contact line is filled in', { skip }, () => {
   assert.match(html, /href="mailto:[^"@]+@rosw\.org"/, 'the privacy page gives no address to write to');
 });
 
+// The scripts a page can carry: every line of the site's source that is not a comment.
+const SRC = join(WEB, 'site', 'src');
+const sources = readdirSync(SRC, { recursive: true }).map(String).filter((p) => /\.(astro|[cm]?[jt]sx?)$/.test(p)).map((p) => {
+  const code = readFileSync(join(SRC, p), 'utf8').replace(/(^|[\s{(,;])(?:\/\*[\s\S]*?\*\/|\/\/.*$)/gm, '$1');
+  return [p.split(sep).join('/'), code];
+});
+
+test('privacy page: it names every key the site keeps in a browser, and no other', () => {
+  // A key is a word in quotes, or a constant that some file sets to one.
+  const constants = new Map();
+  for (const [, code] of sources) for (const [, name, text] of code.matchAll(/\bconst (\w+) = ['"]([^'"]+)['"]/g)) constants.set(name, [...(constants.get(name) ?? []), text]);
+  const used = new Set();
+  for (const [p, code] of sources) {
+    assert.doesNotMatch(code, /\bindexedDB\b|\bdocument\.cookie\b|\bcookieStore\b|\bcaches\.open\b|\bstorage\.getDirectory\b|\bserviceWorker\b/, `${p}: another kind of storage; tell the privacy page and this test`);
+    for (const m of code.matchAll(/\b(?:local|session)Storage\b(?:\s*\.\s*(?:get|set|remove)Item\(\s*(?:(\w+)|['"]([^'"]+)['"])\s*[,)])?/g)) {
+      const own = m[1] && code.match(new RegExp(`\\bconst ${m[1]} = ['"]([^'"]+)['"]`))?.[1];
+      const found = m[2] ?? own ?? (constants.get(m[1])?.length === 1 ? constants.get(m[1])[0] : null);
+      assert.ok(found, `${p}: the key of "${code.slice(m.index, m.index + 60)}" cannot be read; use a named constant`);
+      used.add(found);
+    }
+  }
+  const page = readFileSync(join(SRC, 'pages', 'privacy.astro'), 'utf8');
+  const named = [...page.match(/const KEPT = \[([\s\S]*?)\n\];/)[1].matchAll(/'([^']+)'\],/g)].map((m) => m[1]);
+  assert.ok(used.size > 0);
+  assert.deepEqual([...used].sort(), named.sort());
+});
+
+test('privacy page: the built page shows each key, and its count is right', { skip }, () => {
+  const text = textOf(read('privacy/index.html'));
+  const keys = [...text.matchAll(/\brosw-[a-z-]+/g)].map((m) => m[0]);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.match(text, new RegExp(`Storage in your browser ${WORDS[keys.length + 1]} things`, 'i'));
+  assert.match(text, /Names that start with ez99:/);
+});
+
+test('film sets: each is stamped from its own status, on the Scenes front and on its page', { skip }, () => {
+  const stampOf = (html) => html.match(/<span class="stamp stamp--\w+"[^>]*>([^<]+)</)[1];
+  const strip = read('scenes/index.html').match(/id="sets"[\s\S]*?<\/figure>/)[0].split(/<li\b/).slice(1);
+  const sets = readJson(join(DATA, 'film-sets.json')).sets;
+  assert.equal(strip.length, sets.length);
+  sets.forEach((s, i) => {
+    const want = s.status === 'Finished' ? 'ready' : 'in production';
+    assert.ok(strip[i].includes(`href="/scenes/sets/${s.slug}/"`), s.slug);
+    assert.equal(stampOf(strip[i]), want, `${s.slug} on the Scenes front`);
+    assert.equal(stampOf(read(`scenes/sets/${s.slug}/index.html`)), want, `${s.slug} on its own page`);
+  });
+  // The home page stands in the Ten Bells and stamps it ready.
+  assert.equal(sets.find((s) => s.slug === 'ten-bells').status, 'Finished');
+});
+
+test('film sets: the licence speaks of a clip only where one plays', { skip }, () => {
+  for (const s of readJson(join(DATA, 'film-sets.json')).sets.filter((x) => x.share_alike)) {
+    const html = read(`scenes/sets/${s.slug}/index.html`);
+    const n = [...html.matchAll(/<video\b/g)].length;
+    const want = ['The stills', 'The stills and the clip', 'The stills and the clips'][Math.min(n, 2)];
+    assert.ok(textOf(html).includes(`${want} on this page carry the same licence`), s.slug);
+  }
+});
+
+test('work page: a download has a rights line beside it', { skip }, () => {
+  const rows = read('work/index.html').split(/<li class="works-row\b/).slice(1).filter((r) => r.includes('works-kind--download'));
+  assert.ok(rows.length > 0);
+  for (const r of rows) assert.match(textOf(r.split('</ol>')[0]), /where the installer is\. All rights reserved, except where a page says otherwise\./);
+});
+
+test('headers: the host sets them, and no list of them is served as a page', { skip }, () => {
+  const caddy = readFileSync(join(WEB, 'site', 'Caddyfile'), 'utf8');
+  assert.match(caddy, /X-Content-Type-Options "nosniff"/);
+  assert.match(caddy, /Referrer-Policy "strict-origin-when-cross-origin"/);
+  assert.ok(!existsSync(join(DIST, '_headers')));
+});
+
 test('site icon: the pages link the rose, and the files are in the build', { skip }, () => {
   const html = read('index.html');
   assert.match(html, /<link rel="icon" type="image\/png" sizes="96x96" href="\/favicon\.png"/);
@@ -142,11 +214,14 @@ test('robots.txt follows the same switch as the noindex tag', { skip }, () => {
     for (const p of pages) assert.match(read(p), /<meta name="robots" content="noindex, nofollow"/, p);
   } else {
     assert.match(robots, /^Allow: \/$/m);
-    assert.match(robots, /^Disallow: \/lab\/$/m);
     assert.match(robots, /^Sitemap: https:\/\/[^/]+\/sitemap-index\.xml$/m);
-    assert.doesNotMatch(robots, /^Disallow: \/$/m);
-    for (const p of pages.filter((x) => x.startsWith('lab/') || x === '404.html')) assert.match(read(p), /content="noindex, nofollow"/, p);
+    // A crawler kept out of /lab/ would never read the noindex on its pages.
+    assert.doesNotMatch(robots, /^Disallow:/m);
+    assert.match(read('404.html'), /<meta name="robots" content="noindex, nofollow"/);
   }
+  const lab = pages.filter((x) => x.startsWith('lab/'));
+  assert.ok(lab.length > 0);
+  for (const p of lab) assert.match(read(p), /<meta name="robots" content="noindex, nofollow"/, p);
 });
 
 test('sitemap: every page a visitor should find, and no other', { skip }, () => {

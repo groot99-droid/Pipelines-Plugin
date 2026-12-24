@@ -6,7 +6,7 @@ import CallSheet from '../../components/CallSheet.astro';
 import Door from '../../components/Door.astro';
 import WorkRow from '../../components/works/WorkRow.astro';
 import { worksIn, statusLine } from '../../components/works/works';
-import { SECTIONS } from '../../components/site';
+import { SECTIONS, SITE } from '../../components/site';
 
 const works = worksIn(['strategy', 'world-building', 'other-work']);
 const others = SECTIONS.filter((s) => s.key !== 'work');
@@ -60,7 +60,7 @@ const line = `${works.map((w) => w.title).join(', ')}.`;
         {works.map((w, i) => (
           <WorkRow work={w} no={String(i + 1).padStart(2, '0')} sig="sig-work" eager={i === 0} cardLines={['No picture', 'Voice / video / screen share']}>
             {w.links.some((l) => l.kind === 'download') && (
-              <p class="note">A Windows download. The link opens the release page, where the installer is.</p>
+              <p class="note">A Windows download. The link opens the release page, where the installer is. {SITE.licence}</p>
             )}
           </WorkRow>
         ))}

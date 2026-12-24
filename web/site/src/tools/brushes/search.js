@@ -3,6 +3,9 @@
 
 export const PER_PAGE = 24;
 
+/** Facet groups the page does not offer: their words are codes of the brush file, and no plain name for them is known. */
+export const CODED_GROUPS = ['File version', 'Blend mode'];
+
 /** Marks the owner's brushes the engine has no entry for: they show their stroke picture and are not counted as live. */
 export function markStill(index, ids) {
   const still = new Set(ids);
@@ -109,6 +112,13 @@ export function splitLine(n) {
   return [n.live && `${n.live} live`, n.own > n.live && `${n.own - n.live} as a picture`, n.procreate && `${n.procreate} Procreate`, n.seller && `${n.seller} from sellers`].filter(Boolean).join(', ');
 }
 
+/** The heading over the cards and its hint, true for the brushes in it: live ones, stroke pictures, or both. */
+export function cardsHead(list) {
+  const live = list.some((b) => !b.still), pictures = list.some((b) => b.still);
+  if (live && pictures) return ['Live brushes and stroke pictures', 'Move across a live brush: right draws, left erases'];
+  return pictures ? ['Stroke pictures', 'Shown as a picture only'] : ['Live brushes', 'Move across a stroke: right draws, left erases'];
+}
+
 /** Who a brush is from, and its licence. */
 export function creditLine(pack) {
   return pack.licence ? `${pack.credit}. ${pack.licence}.` : `${pack.credit}.`;
@@ -121,13 +131,11 @@ export function fromLine(set, pack) {
 }
 
 // Facet words that say nothing to a visitor, in plain words.
-const PLAIN = { azimuth: 'pen direction', 'no-thumbnail': 'no picture in the file', randomised: 'random turn', scatter: 'scattered turn', streamline: 'steadied line' };
+const PLAIN = { azimuth: 'pen direction', randomised: 'random turn', scatter: 'scattered turn', streamline: 'steadied line' };
 
 /** A facet word without its group, for a chip: "spacing-tight" in the group Spacing reads "tight". */
 export function chipLabel(facet) {
   if (PLAIN[facet.word]) return PLAIN[facet.word];
-  if (facet.group === 'File version') return facet.word.replace('era-', '');
-  if (facet.group === 'Blend mode') return facet.word.replace('blend-', 'number ');
   const head = facet.group.toLowerCase() + '-';
   return (facet.word.startsWith(head) ? facet.word.slice(head.length) : facet.word).replaceAll('-', ' ');
 }

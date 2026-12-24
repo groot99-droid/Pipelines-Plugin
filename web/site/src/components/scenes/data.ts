@@ -234,6 +234,8 @@ export interface FilmSet {
   /** 'Finished', or 'New' while the set is still being made. */
   status?: string;
   no: string;
+  /** What every stamp on the set says, from its status. */
+  stamp: Status;
   hero: Picture | null;
   href: string;
 }
@@ -242,7 +244,7 @@ export interface FilmSet {
 const aboutWalk = /\bwalk/i;
 const sentences = (text: string) => text.split(/(?<=\.)\s+/).filter(Boolean);
 
-export const FILM_SETS: FilmSet[] = (setsFile.sets as unknown as Omit<FilmSet, 'no' | 'hero' | 'href'>[]).map((s, i) => {
+export const FILM_SETS: FilmSet[] = (setsFile.sets as unknown as Omit<FilmSet, 'no' | 'stamp' | 'hero' | 'href'>[]).map((s, i) => {
   const images = (s.images ?? []).filter(usable);
   return {
     ...s,
@@ -252,6 +254,7 @@ export const FILM_SETS: FilmSet[] = (setsFile.sets as unknown as Omit<FilmSet, '
     clips: s.clips ?? [],
     credits: s.credits ?? [],
     no: String(i + 1).padStart(2, '0'),
+    stamp: s.status === 'Finished' ? 'ready' : 'in production',
     hero: images.find((x) => x.name === 'hero') ?? images[0] ?? null,
     href: `/scenes/sets/${s.slug}/`,
   };

@@ -5,7 +5,7 @@
 import Base from '../../../layouts/Base.astro';
 import data from '../../../data/tools/brushes/index.json';
 import engine from '../../../data/tools/brushes/engine.json';
-import { PER_PAGE, markMade, markStill, chipLabel, cardHtml, fromLine, split, splitLine } from '../../../tools/brushes/search.js';
+import { CODED_GROUPS, PER_PAGE, cardsHead, markMade, markStill, chipLabel, cardHtml, fromLine, split, splitLine } from '../../../tools/brushes/search.js';
 import { repoLink } from '../../../components/tools/tools';
 import '../../../styles/tools.css';
 
@@ -28,6 +28,7 @@ const kinds = split(index, index.brushes);
 const line = `${c.brushes} brushes for Procreate in ${c.sets} sets. ${kinds.live} of them draw live in this page, and you can draw with them.`;
 const first = index.brushes.slice(0, PER_PAGE);
 const byName = index.brushes.filter((b) => index.packs[index.sets[b.s].pack].shown === 'name');
+const [title, hint] = cardsHead(first);
 const pages = Math.ceil(c.brushes / PER_PAGE);
 
 // The brush the bench opens with: broad, with streaks that show how a stroke is built.
@@ -36,7 +37,8 @@ const bench = index.brushes.find((b) => b.i === BENCH && live[b.i]);
 if (!bench) throw new Error(`the bench brush ${BENCH} is not a live brush of the index`);
 const benchSet = index.sets[bench.s];
 
-const groups = [...new Set(index.facets.map((f) => f.group))];
+const offered = index.facets.filter((f) => !CODED_GROUPS.includes(f.group));
+const groups = [...new Set(offered.map((f) => f.group))];
 const MAIN = ['Kind', 'Size', 'Spacing', 'Taper', 'Behaviour'];
 const main = MAIN.filter((g) => groups.includes(g));
 const more = groups.filter((g) => !MAIN.includes(g));
@@ -66,7 +68,7 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
         <div><dt>Brushes</dt><dd>{c.brushes}</dd></div>
         <div><dt>Live</dt><dd>{kinds.live}</dd></div>
         <div><dt>Packs</dt><dd>{c.packs}</dd></div>
-        <div><dt>Facets</dt><dd>{c.facets}</dd></div>
+        <div><dt>Facets</dt><dd>{offered.length}</dd></div>
       </dl>
     </div>
   </div>
@@ -157,7 +159,7 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
           </nav>
         </div>
         <div id="b-live-part">
-          <h3 class="b-part b-js">Live brushes <span>Move across a stroke: right draws, left erases</span></h3>
+          <h3 class="b-part b-js"><b data-title>{title}</b> <span data-hint>{hint}</span></h3>
           <noscript><h3 class="b-part">Stroke pictures <span>The owner's own brushes</span></h3></noscript>
           <ol class="b-grid" id="b-live"><Fragment set:html={first.map((b, i) => cardHtml(index, b, i + 1, b.p ? pictureOf(b.i) : '')).join('')} /></ol>
         </div>

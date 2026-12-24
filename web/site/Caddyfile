@@ -26,7 +26,7 @@
 
 	header {
 		X-Content-Type-Options "nosniff"
-		# Ours: the same rule as public/_headers, which this server does not read.
+		# Ours: a link that leaves the site names the site, not the page.
 		Referrer-Policy "strict-origin-when-cross-origin"
 		-Server
 	}

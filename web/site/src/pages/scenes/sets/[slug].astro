@@ -1,5 +1,5 @@
 ---
-// One finished film set: lead still, story, facts, the clip, every still, credits.
+// One film set: lead still, story, facts, the clip, every still, credits.
 import '../../../styles/scenes.css';
 import Base from '../../../layouts/Base.astro';
 import Stamp from '../../../components/Stamp.astro';
@@ -19,7 +19,7 @@ export function getStaticPaths() {
 interface Props { set: FilmSet; prev: FilmSet | null; next: FilmSet | null }
 const { set, prev, next } = Astro.props;
 const groups = groupsFor(set);
-const done = set.status === 'Finished';
+const done = set.stamp === 'ready';
 const lead = set.hero ? pick(set.hero, 1600) : null;
 const firstSentence = set.description.split(/(?<=\.)\s/)[0] ?? set.name;
 const rows = set.facts.map((f) => [f.label, f.value]);
@@ -55,7 +55,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
     <p class="lbl">{set.story}</p>
     <h1 class="display sc-title fx-rack-out fx-late"><span class="fx-rack-in" style="display:block">{set.name}</span></h1>
     <div class="pagehead__meta sc-meta">
-      <Stamp status={done ? 'ready' : 'in production'} />
+      <Stamp status={set.stamp} />
       <p class="lede">{set.description}</p>
     </div>
     {set.note && <p class="sc-note">{set.note}</p>}

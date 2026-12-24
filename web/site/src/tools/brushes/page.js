@@ -1,7 +1,7 @@
 // The brush page: the bench, the search with its filters, and the sheet of live cards.
 // The page itself is pages/tools/brushes/search.astro. The engine is reached through surface.js only, and late.
 import indexUrl from '../../data/tools/brushes/index.json?url';
-import { markMade, markStill, prepare, search, page, chipCounts, split, splitLine, chipLabel, cardHtml, fromLine } from './search.js';
+import { markMade, markStill, prepare, search, page, chipCounts, split, splitLine, chipLabel, cardHtml, cardsHead, fromLine } from './search.js';
 import { openEngine } from './surface.js';
 
 const $ = (id) => document.getElementById(id);
@@ -305,15 +305,18 @@ function draw({ settle = true } = {}) {
 
   for (const li of liveCards()) { onScreen.unobserve(li); calmDown(li); }
   const html = { live: '', name: '' };
-  const named = new Set();
+  const named = new Set(), cards = [];
   pg.items.forEach((b, i) => {
     const { shown, kind } = index.packs[index.sets[b.s].pack];
-    if (shown === 'name') named.add(kind);
+    if (shown === 'name') named.add(kind); else cards.push(b);
     html[shown] += cardHtml(index, b, pg.first + i, b.p ? pictureOf(b.i) : '');
   });
   live.innerHTML = html.live;
   names.innerHTML = html.name;
   $('b-live-part').hidden = !html.live;
+  const [title, hint] = cardsHead(cards);
+  $('b-live-part').querySelector('[data-title]').textContent = title;
+  $('b-live-part').querySelector('[data-hint]').textContent = hint;
   $('b-names-part').hidden = !html.name;
   for (const p of document.querySelectorAll('[data-why]')) p.hidden = !named.has(p.dataset.why);
   if (settle && !less.matches) [...live.children, ...names.children].forEach((li, i) => { li.classList.add('b-settle'); li.style.setProperty('--i', String(Math.min(i, 14))); });
