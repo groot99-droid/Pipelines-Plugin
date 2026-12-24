@@ -30,6 +30,7 @@ Each one says more in the comment at its top.
 | `build-covers.mjs` | Fetches and crops a cover for each linked work |
 | `build-ui-design-data.mjs` | Makes the data for the catalogue search |
 | `build-brush-data.mjs` | Makes the index for the brush search, and its stroke pictures |
+| `build-brush-engine.mjs` | Makes the shapes, grains and settings the live brush draws with, from the owner's own packs only (needs Python 3) |
 | `build-share-cards.mjs` | Takes the pictures a shared link shows |
 | `build-site-icon.mjs` | Makes the site icon files from the rose of the logo; `--check` compares them |
 | `build-logo-assets.mjs` | Makes the see-through pictures of the morphing logo and of the studio's name from the cut-outs (`--src`), and says where the name goes |
@@ -87,6 +88,25 @@ paper everywhere, and it fails when a dark theme, a dark browser bar or a dark f
 or when a bright tape colour is used for a word, a ring or an edge on paper. After a change to the header, run
 `node shoot-home.mjs --header`: it measures the header against the heights written in `home.css`. The
 colours and the three paper grounds are explained in `web/site/src/styles/tokens.css`.
+
+## The live brush
+
+```
+node web/scripts/build-brush-engine.mjs --media <media folder>
+node web/scripts/build-brush-engine.mjs --check
+```
+
+This makes `web/site/src/data/tools/brushes/engine.json` and `<media>/brushes/engine/<hash>.webp`, which the live brush
+(`web/site/src/tools/brushes/engine/`) draws with. It takes about four minutes: each brush is fitted to its own stroke
+picture (`lib/brush-raster.mjs`), which gives its diameter, its strength and the size of its grain. `--check` does the
+same work and writes nothing. `--worst 40` lists the brushes that look least like their picture, and `--pack <id>` works on one pack.
+
+Only packs of kind `own` in the brush index are read. Any other pack is refused, by this script and again by
+`build-brush-engine.py`, which reads the brush files. Some of the owner's brushes use a shape or a grain that ships inside
+Procreate, or that a seller's pack holds too. Those images are not published: a made one stands in, and the
+manifest says so with `"standin"`. Upload the folder `brushes/engine` with the rest of the media before a publish.
+
+Look at the engine on `/lab/brush-engine/`. Its tests are in `tests/brush-engine.test.mjs`.
 
 ## Share cards
 
