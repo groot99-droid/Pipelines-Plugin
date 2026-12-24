@@ -22,9 +22,11 @@ Each one says more in the comment at its top.
 | `make-standin-delivery.mjs` | Makes a stand-in delivery file until a real one arrives |
 | `take-delivery.mjs` | Checks a delivery file and makes it the snapshot the site uses |
 | `take-blends.mjs` | Checks the list of Blender files and makes it the snapshot the scene pages offer downloads from |
+| `take-assets.mjs` | Checks the index of every asset behind the scenes and makes it the snapshot the asset library reads |
 | `build-film-sets.mjs` | Makes the data for the film sets and the model library |
 | `build-scenes.mjs` | Joins catalogue, delivery, overnight check and sizes into what pages read |
 | `resize-stills.mjs` | Makes the WebP stills and thumbnails |
+| `resize-assets.mjs` | Makes the WebP stills of the asset library |
 | `encode-clips.mjs` | Makes web-sized copies of the film-set clips (needs ffmpeg) |
 | `make-contact-sheets.mjs` | Puts the covers on sheets for a person to look at |
 | `build-esc.mjs` | Makes the public copy of the ESC-zine99 prototypes, their key art and their data |
@@ -157,6 +159,37 @@ own file and no script has the list. The browser joins the pieces (`blend-join.j
 (`blend-save.js`); after a change to either, build and run `node --test web/scripts/tests/blend-save-check.mjs`.
 The addresses work only while their branches exist. `check-links.mjs` asks for every piece as well, by HEAD.
 
+## Taking the index of assets
+
+Run both again when the index changes, also when only its stills were rendered again:
+
+```
+node web/scripts/take-assets.mjs <path to assets.json>
+node web/scripts/resize-assets.mjs --fetch
+```
+
+`take-assets.mjs` prints `ACCEPTED` with the counts, or `REFUSED` with the reasons and exit code 1, and then the site
+keeps the last good snapshot. `--check` writes nothing. It refuses an index with fewer than 1,000 entries, a still that is
+not a plain https address in one of the two public repositories (`STILLS_HOSTS`), a link that is not an asset's page on
+polyhaven.com, a kind that is not model, hdri or texture, a licence the page does not know, an id that could not be a
+file name or that comes twice within a kind, a hold list that names an unknown asset, and any path from a machine.
+
+One id twice is accepted in two cases, and only when the entries come from different shelves of the index (`source`).
+The same Poly Haven asset (same id, same page, same triangle count) is shown once. Two different things that share a
+name are both shown: the second gets its shelf added to its id (`wall_clock--prop`), and `listed` keeps the old one.
+
+It leaves out, and counts: entries marked `hide` or `nsfw`, with no still or with a `flag`, everything of the held
+project, file names the site never lists, and what `web/site/src/data/assets-hold.json` names. Nothing of such an entry
+is written into the snapshot, so nothing of it is on the site.
+
+`resize-assets.mjs` makes `<media>/asset-stills/<kind>/<id>-<w>.webp`, w 320 and 640, and `asset-sizes.json`. It writes
+down the address of each download, so a still with a new address is fetched and made again. It deletes from
+`asset-stills` what belongs to no asset of the snapshot: a still taken off the page must be deleted on the media host
+as well. An asset with no file shows as a slate.
+
+The page is `pages/scenes/library/`. Its slim index is made from the snapshot at build time (`index.json.ts`) and
+fetched once by that page alone. The search and the words on a card are in `components/scenes/library.js`.
+
 ## The files in web/site/src/data
 
 | File | Made by | What it is |
@@ -166,6 +199,9 @@ The addresses work only while their branches exist. `check-links.mjs` asks for e
 | `delivery.snapshot.json` | `take-delivery.mjs` | the last accepted delivery file, normalised |
 | `blends.snapshot.json` | `take-blends.mjs` | the Blender file of each scene that offers one: name, size, sha256, pieces in order |
 | `blends-hold.json` | by hand | scenes whose Blender file is not offered, with the reason |
+| `assets.snapshot.json` | `take-assets.mjs` | every asset the library shows: title, project, group, licence, authors, tags, size, still |
+| `assets-hold.json` | by hand | assets the library does not show, with the reason |
+| `asset-sizes.json` | `resize-assets.mjs` | width, height and bytes of every still of the asset library |
 | `overnight-ok.json` | `build-scenes.mjs --overnight` | which stills the overnight check rated ok, frozen |
 | `scenes.json` | `build-scenes.mjs` | catalogue + snapshot + overnight check + sizes. This is what pages read |
 | `film-sets.json`, `models.json` | `build-film-sets.mjs` | the ten film sets and the model library |
@@ -205,7 +241,7 @@ A model's thumbnail is `thumb_web` in `models.json`: `<media base>/model-thumbs/
 w 480 or 640. A film-set clip's web-sized copy is `web` on the clip: `<media base>/sets-clips/<file>`.
 The model files themselves (`models/...glb`) are not copied anywhere by these scripts.
 
-The media folder also holds `stills-manifest.json`, `clips-manifest.json` and `_originals/` (downloaded
+The media folder also holds `stills-manifest.json`, `assets-manifest.json`, `clips-manifest.json` and `_originals/` (downloaded
 stills). They are working files and are not for upload.
 
 ## Slugs and keys

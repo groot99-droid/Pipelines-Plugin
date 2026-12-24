@@ -10,10 +10,11 @@ import { onStillsHost, readJson, writeJson } from './common.mjs';
  * @param {string} o.media      the media folder
  * @param {Map<string, number>} [o.bytesOf]  byte counts the delivery states, by address
  * @param {typeof fetch} [o.fetchImpl]       for tests
+ * @param {string} [o.list]     file name of the list of addresses: a script that may run beside another one keeps its own
  */
-export function originals({ media, bytesOf = new Map(), fetchImpl = fetch }) {
+export function originals({ media, bytesOf = new Map(), fetchImpl = fetch, list = '_addresses.json' }) {
   const root = join(media, '_originals');
-  const LIST = join(root, '_addresses.json');
+  const LIST = join(root, list);
   let from = {};
   if (existsSync(LIST)) { try { from = readJson(LIST).from || {}; } catch { from = {}; } }
   let dirty = false;
