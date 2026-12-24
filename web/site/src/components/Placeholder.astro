@@ -10,7 +10,7 @@ const others = SECTIONS.filter((s) => s.key !== current);
 ---
 <Base title={title} description={line} section={slate ?? title} scene={scene} sig={sig} current={current}>
   <div class:list={['pagehead', sig]}>
-    <h1 class="display">{lines ? lines.map((l) => <span class="fx-squeeze" style="display:block">{l}</span>) : <span class="fx-squeeze" style="display:block">{title}</span>}</h1>
+    <h1 class="display">{lines ? lines.map((l) => <span class="fx-pull" style="display:block">{l}</span>) : <span class="fx-pull" style="display:block">{title}</span>}</h1>
     <div class="pagehead__meta">
       <Stamp status="in production" />
       <p class="lede">{line}</p>

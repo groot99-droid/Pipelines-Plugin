@@ -94,14 +94,14 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
   </figure>
 
   <a class="sc-lib sig-scenes" href="/scenes/models/">
-    <span class="sc-lib__no">{MODELS.length}</span>
-    <span class="sc-lib__name display">Models</span>
+    <span class="sc-lib__no fx-cut">{MODELS.length}</span>
+    <span class="sc-lib__name display fx-rack-in">Models</span>
     <span class="sc-lib__what">{modelsLine}</span>
     <span class="sc-lib__go">Open the model library</span>
   </a>
   <a class="sc-lib sig-scenes" id="library" href="/scenes/library/">
-    <span class="sc-lib__no">{ASSETS.toLocaleString('en-GB')}</span>
-    <span class="sc-lib__name display">Asset library</span>
+    <span class="sc-lib__no fx-cut">{ASSETS.toLocaleString('en-GB')}</span>
+    <span class="sc-lib__name display fx-rack-in">Asset library</span>
     <span class="sc-lib__what">{KIND_LINE.slice(0, -1).join(', ')} and {KIND_LINE.at(-1)} behind the scenes. {FROM.polyhaven.toLocaleString('en-GB')} are from Poly Haven.</span>
     <span class="sc-lib__go">Search the asset library</span>
   </a>
@@ -133,7 +133,7 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
       <div class="sc-proj__head">
         <div class="sc-proj__name">
           <span class="lbl">Project {String(pi + 1).padStart(2, '0')} / {p.code.toUpperCase()}</span>
-          <h2 id={`${p.code}-h`} class="display">{p.name}</h2>
+          <h2 id={`${p.code}-h`} class="display fx-rack-in">{p.name}</h2>
         </div>
         <div class="sc-proj__what">
           <p>

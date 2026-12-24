@@ -19,7 +19,7 @@ let roll = 0;
 <Base title="Models" description={lede} section="Scenes" scene="01" sig="sig-scenes" current="scenes">
   <div class="pagehead sig-scenes sc-head">
     <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><span>Models</span></p>
-    <h1 class="display sc-title">Models</h1>
+    <h1 class="display sc-title"><span class="fx-squeeze" style="display:block">Models</span></h1>
     <div class="pagehead__meta">
       <p class="lede">
         {lede}{allMove && ' Every character is rigged and has moves of its own.'} In the finished sets,
@@ -47,7 +47,7 @@ let roll = 0;
 
   {MODEL_KINDS.map((k, ki) => (
     <section class="sc-kind sc-panel sig-scenes" id={k.id} aria-labelledby={`${k.id}-h`} data-find-part>
-      <h2 id={`${k.id}-h`} class="display sc-kind__h">{k.name}</h2>
+      <h2 id={`${k.id}-h`} class="display sc-kind__h fx-rack-in">{k.name}</h2>
       {k.groups.map((g, gi) => {
         roll += 1;
         return (

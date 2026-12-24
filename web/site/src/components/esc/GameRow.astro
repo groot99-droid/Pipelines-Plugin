@@ -11,13 +11,13 @@ const rowSizes = '(max-width: 620px) 94vw, (max-width: 900px) 40vw, 32vw';
 const epSizes = '(max-width: 620px) 94vw, (max-width: 900px) 40vw, 16vw';
 ---
 <li class="esc-row" id={g.slug}>
-  <div class="esc-row__no" aria-hidden="true">{g.no}</div>
+  <div class="esc-row__no fx-cut" aria-hidden="true">{g.no}</div>
   <div class="esc-row__art">
     <EscFrame art={g.art} no={g.no} sizes={rowSizes} slate={g.held ? 'No picture. Held.' : 'Slate only. No picture yet.'} />
     {g.play && <a class="esc-go" href={mediaUrl(g.play)}>Open the game menu <span aria-hidden="true">&rarr;</span></a>}
   </div>
   <div class="esc-row__text">
-    <h3 class="esc-row__name display">{g.title}</h3>
+    <h3 class="esc-row__name display fx-rack-in">{g.title}</h3>
     <p>{g.premise}</p>
     {g.held ? <span class="stamp esc-stamp--held">Held</span> : <Stamp status="prototype" />}
   </div>
@@ -44,7 +44,7 @@ const epSizes = '(max-width: 620px) 94vw, (max-width: 900px) 40vw, 16vw';
             <EscFrame art={e.art} no={`${g.no}.${e.n}`} sizes={epSizes} slate="Slate only. Key art under review." />
           </div>
           <div class="esc-ep__text">
-            <h4 class="esc-ep__name display">{e.title}</h4>
+            <h4 class="esc-ep__name display fx-rack-in">{e.title}</h4>
             <p>{e.premise}</p>
             <a class="esc-go" href={mediaUrl(e.play)}>Open the episode menu <span aria-hidden="true">&rarr;</span></a>
           </div>

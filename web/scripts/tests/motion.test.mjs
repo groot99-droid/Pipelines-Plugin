@@ -1,0 +1,121 @@
+// The scroll movement (web/site/src/styles/fx.css), as far as it can be tested without a browser.
+// What it looks like in one is the work of web/mockups/motion-check.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SITE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'site');
+const SRC = join(SITE, 'src');
+const DIST = join(SITE, 'dist');
+const skip = existsSync(join(DIST, 'index.html')) ? false : 'the site is not built';
+
+function walk(dir, want, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, want, out);
+    else if (want.test(name)) out.push(p);
+  }
+  return out;
+}
+
+/** Every block of a stylesheet: what stands before its brace, the blocks it lies in, and its own declarations. */
+function blocks(css) {
+  const out = [];
+  const open = [];
+  let text = '';
+  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
+    if (ch === '{') {
+      const at = Math.max(text.lastIndexOf(';'), -1);
+      if (open.length) open.at(-1).body += text.slice(0, at + 1);
+      const b = { head: text.slice(at + 1).trim().replace(/\s+/g, ' '), within: open.map((o) => o.head), body: '' };
+      out.push(b); open.push(b); text = '';
+    } else if (ch === '}') {
+      open.pop().body += text; text = '';
+    } else text += ch;
+  }
+  assert.equal(open.length, 0, 'the braces do not match');
+  return out;
+}
+const props = (b) => b.body.split(';').map((d) => d.split(':')[0].trim()).filter(Boolean);
+
+const css = readFileSync(join(SRC, 'styles', 'fx.css'), 'utf8');
+const all = blocks(css);
+const rules = all.filter((b) => !b.head.startsWith('@') && !b.within.some((w) => w.startsWith('@keyframes')));
+const frames = all.filter((b) => b.within.some((w) => w.startsWith('@keyframes')));
+const defined = new Set(rules.flatMap((b) => [...b.head.matchAll(/\.(fx-[a-z-]+)/g)].map((m) => m[1])));
+
+test('motion: every rule lies inside the reduced-motion and the @supports guard', () => {
+  assert.ok(rules.length > 15, `${rules.length} rules`);
+  for (const b of [...rules, ...frames]) {
+    assert.ok(b.within.includes('@media screen and (prefers-reduced-motion: no-preference)'), `${b.head}: not under the reduced-motion guard`);
+    assert.ok(b.within.includes('@supports (animation-timeline: view())'), `${b.head}: not under the @supports guard`);
+  }
+});
+
+test('motion: a timeline is in a ":root ..." rule of its own, apart from the animation shorthand', () => {
+  const timed = rules.filter((b) => props(b).includes('animation-timeline'));
+  assert.ok(timed.length >= 8, `${timed.length} timelines`);
+  for (const b of timed) {
+    assert.ok(b.head.startsWith(':root '), b.head);
+    assert.ok(!props(b).includes('animation'), `${b.head}: the minifier folds the two into one, and browsers drop it`);
+    assert.ok(props(b).includes('animation-range'), `${b.head}: no range`);
+  }
+  // Each animation that is started has keyframes.
+  const named = new Set(all.filter((b) => b.head.startsWith('@keyframes')).map((b) => b.head.split(' ')[1]));
+  for (const b of rules) for (const m of b.body.matchAll(/animation(?:-name)?:([^;]+)/g)) {
+    for (const n of m[1].match(/fx-[a-z-]+/g) ?? []) assert.ok(named.has(n), `${b.head}: no keyframes ${n}`);
+  }
+});
+
+test('motion: only what costs no layout moves, and nothing gets too faint to read', () => {
+  const MAY = ['transform', 'opacity', 'filter', 'font-weight', 'font-stretch', '--fx-s', '--fx-e'];
+  for (const b of frames) for (const p of props(b)) assert.ok(MAY.includes(p), `${b.within.at(-1)} moves ${p}`);
+  for (const m of css.matchAll(/opacity:\s*([\d.]+)/g)) assert.ok(Number(m[1]) >= 0.6, m[0]);
+  assert.match(css, /opacity: calc\(1 - 0\.4 \* var\(--fx-k\)\)/);
+});
+
+test('motion: titles start from the finished title', () => {
+  // The first keyframe is left out on purpose: then it is whatever the page says, and the first view is unchanged.
+  for (const n of ['fx-squeeze', 'fx-squeeze-lens', 'fx-rack-out', 'fx-pan', 'fx-jump', 'fx-pull', 'fx-push', 'fx-door-leaf', 'fx-door-knob']) {
+    const steps = frames.filter((b) => b.within.at(-1) === `@keyframes ${n}`).map((b) => b.head);
+    assert.equal(steps.length, 1, n);
+    assert.ok(['to', '50%'].includes(steps[0]), `${n}: ${steps}`);
+  }
+});
+
+test('motion: no page and no stylesheet uses an fx class that fx.css does not define', () => {
+  let used = 0;
+  for (const p of walk(SRC, /\.(astro|ts|js)$/)) {
+    for (const m of readFileSync(p, 'utf8').matchAll(/class(?::list)?=(?:"([^"]*)"|\{([^\n]*?)\}(?=[ >]))/g)) {
+      for (const c of (m[1] ?? m[2]).match(/(?<![\w-])fx-[a-z-]+/g) ?? []) { used += 1; assert.ok(defined.has(c), `${p}: ${c}`); }
+    }
+  }
+  assert.ok(used > 20, `${used} uses`);
+  for (const p of walk(join(SRC, 'styles'), /\.css$/)) {
+    if (p.endsWith('fx.css')) continue;
+    for (const m of readFileSync(p, 'utf8').matchAll(/\.(fx-[a-z-]+)/g)) assert.ok(defined.has(m[1]), `${p}: ${m[1]}`);
+  }
+});
+
+test('motion: the build keeps the timelines, and the pages carry the moves', { skip }, () => {
+  const built = walk(join(DIST, '_astro'), /\.css$/).map((p) => readFileSync(p, 'utf8')).join('\n');
+  const want = rules.filter((b) => props(b).includes('animation-timeline')).length;
+  assert.equal([...built.matchAll(/animation-timeline:(?!view\(\)\))/g)].length, want);
+  for (const [page, classes] of Object.entries({
+    'index.html': ['fx-rack', 'fx-cut'],
+    'scenes/index.html': ['fx-squeeze', 'fx-rack-in', 'fx-cut'],
+    'scenes/models/index.html': ['fx-squeeze', 'fx-rack-in'],
+    'scenes/library/index.html': ['fx-squeeze', 'fx-rack-in'],
+    'scenes/sets/ten-bells/index.html': ['fx-rack-out', 'fx-late', 'fx-push'],
+    'esc-zine99/index.html': ['fx-pan', 'fx-rack-in', 'fx-cut'],
+    'games/index.html': ['fx-jump', 'fx-rack-in', 'fx-cut'],
+    'work/index.html': ['fx-pan', 'fx-rack-out', 'fx-rack-in', 'fx-cut'],
+    'tools/index.html': ['fx-pull', 'fx-rack-in'],
+  })) {
+    const html = readFileSync(join(DIST, page), 'utf8');
+    const has = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+    for (const c of classes) assert.ok(has.has(c), `${page}: no ${c}`);
+  }
+});
