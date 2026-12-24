@@ -36,6 +36,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
   {lead && set.hero && (
     <figure class="sc-lead sc-panel">
       <img
+        class="fx-push"
         src={lead.src}
         srcset={srcset(set.hero)}
         sizes="100vw"
@@ -52,7 +53,7 @@ const clips = set.clips.filter((c) => (c.web && c.web.media) || usable(c.poster)
   <div class="pagehead sig-scenes">
     <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><a href="/scenes/#sets">Film sets</a><span aria-hidden="true">/</span><span>Set {set.no} of {FILM_SETS.length}</span></p>
     <p class="lbl">{set.story}</p>
-    <h1 class="display sc-title">{set.name}</h1>
+    <h1 class="display sc-title fx-rack-out fx-late"><span class="fx-rack-in" style="display:block">{set.name}</span></h1>
     <div class="pagehead__meta sc-meta">
       <Stamp status={done ? 'ready' : 'in production'} />
       <p class="lede">{set.description}</p>

@@ -7,7 +7,7 @@ const { work: w, no, sig = 'sig-none', eager = false, cardLines = ['No picture',
 const sizes = '(max-width: 620px) 94vw, (max-width: 900px) 48vw, 32vw';
 ---
 <li class:list={['works-row', sig]} id={w.id}>
-  <div class="works-row__no" aria-hidden="true">{no}</div>
+  <div class="works-row__no fx-cut" aria-hidden="true">{no}</div>
   <div class="works-row__cover">
     {w.cover ? (
       <>
@@ -40,7 +40,7 @@ const sizes = '(max-width: 620px) 94vw, (max-width: 900px) 48vw, 32vw';
     )}
   </div>
   <div class="works-row__text">
-    <h3 class="works-row__name display">{w.title}</h3>
+    <h3 class="works-row__name display fx-rack-in">{w.title}</h3>
     <p>{w.summary}</p>
     {w.items.length > 0 && (
       <ul class="works-links works-links--parts" aria-label={`Parts of ${w.title}`} style="align-self: stretch">

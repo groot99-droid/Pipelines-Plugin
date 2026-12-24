@@ -58,7 +58,7 @@ const rows: (string | number)[][] = [
       <div><span class="lbl">Family</span><span class="sc-board__val">{s.familyName}</span></div>
     </div>
     <div class="sc-board__title">
-      <h1 class="display">{s.title}</h1>
+      <h1 class="display fx-rack-out">{s.title}</h1>
       <Stamp status={s.stamp} />
     </div>
     <div class="sc-board__tape" aria-hidden="true"></div>
@@ -66,6 +66,7 @@ const rows: (string | number)[][] = [
 
   <figure class="sc-lead sc-panel">
     <img
+      class="fx-push"
       src={lead.src}
       srcset={srcset(cover)}
       sizes="100vw"

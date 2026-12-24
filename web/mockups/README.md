@@ -29,14 +29,28 @@ Run them from `web/scripts`, which holds sharp and Playwright.
 ```
 cd web/scripts
 node ../mockups/contrast.mjs        # contrast ratio of every token pair that carries text
-node ../mockups/fx-check.mjs        # proves the scroll-driven type runs in the built site
+node ../mockups/fx-check.mjs        # proves the scroll-driven type runs on the fallback layout
+node ../mockups/motion-check.mjs    # the scroll movement on one page of each kind, at two sizes; about 4 minutes
 OUT=<folder> MEDIA_DIR=<folder served as /media> node ../mockups/shots.mjs
                                     # screenshots, first-view weight, keyboard pass, scripts-off pass
 SETS_SRC=<set pictures> GALLERIES_SRC=<galleries stills> KEYART_SRC=<game folders> node ../mockups/make-assets.mjs
                                     # rebuilds the small WebP images in web/site/src/assets/home
 ```
 
-`shots.mjs` and `fx-check.mjs` serve `web/site/dist` themselves, so build the site first.
+`shots.mjs`, `fx-check.mjs` and `motion-check.mjs` serve `web/site/dist` themselves, so build the site first.
+
+## The scroll movement
+
+It is all in `web/site/src/styles/fx.css`, and it is CSS only. Titles move with the first screen of scrolling, one
+move per page family: Scenes opens wide, ESC-zine99 pans, Games cuts, Work slides apart and goes soft, tool pages
+pull back, scene and film set pages go soft while the picture is pushed in. Names and headings come into focus at
+the foot of the screen, and row numbers cut from heavy to thin. Whatever stands in the first view never moves in.
+
+`motion-check.mjs` fails when something does not move enough to be noticed while it is on the screen, when a line out
+of focus is cut off by its box, when a title is soft after the skip link or at the end of the page, when the first view is not the one without motion, when type
+is soft in the middle of the screen, when anything moves with reduced motion or in print, when a page scrolls
+sideways, and when the layout shifts. `--only tools,work` checks some page kinds, `--media <folder>` serves the
+pictures kept outside the site, `--out <folder>` keeps both pictures of a first view that differs.
 
 ## The loop
 
