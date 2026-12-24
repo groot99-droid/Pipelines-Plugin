@@ -1,137 +1,217 @@
 ---
-// Brush library search. The first page of results is in the HTML; the script then reads
-// the slim index and searches it in the page. No brush file is offered anywhere.
+// The brush library: a bench with one live brush, and a sheet of all brushes to search.
+// The first page of results is in the HTML; web/site/src/tools/brushes/page.js then runs the page.
+// No brush file is offered anywhere.
 import Base from '../../../layouts/Base.astro';
-import index from '../../../data/tools/brushes/index.json';
-import { PER_PAGE, creditLine, KIND_LABEL, chipLabel } from '../../../tools/brushes/search.js';
+import data from '../../../data/tools/brushes/index.json';
+import engine from '../../../data/tools/brushes/engine.json';
+import { PER_PAGE, markMade, markStill, chipLabel, cardHtml, fromLine, split, splitLine } from '../../../tools/brushes/search.js';
 import { repoLink } from '../../../components/tools/tools';
 import '../../../styles/tools.css';
+
+// What the engine has no entry for shows its stroke picture, and is not counted as live.
+const live: Record<string, { standin?: string[] }> = engine.brushes;
+const still = data.brushes.filter((b) => data.packs[data.sets[b.s].pack].shown === 'live' && !live[b.i]).map((b) => b.i);
+// A brush with a shape or a grain that is not the owner's to publish draws with a made one, and its card says so.
+const made = Object.entries(live).filter(([, b]) => b.standin).map(([id, b]) => `${id}:${b.standin!.join('+')}`);
+const index = markMade(markStill(data, still), made.join(' '));
 
 const MEDIA = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
 // The first page carries its pictures in the HTML when the media address is a full one.
 // With the local fallback the script draws them, so the built site holds no link into a
 // media folder that is not part of it.
 const picturesInHtml = /^https?:\/\//.test(MEDIA);
+const pictureOf = (id: string) => (picturesInHtml ? `${MEDIA}/${index.preview.folder}/${id}.webp` : '');
+
 const c = index.counts;
-const line = `${c.brushes} Procreate brushes in ${c.sets} sets and ${c.packs} packs. Search by name, set or facet. No brush file can be downloaded here.`;
+const kinds = split(index, index.brushes);
+const line = `${c.brushes} brushes for Procreate in ${c.sets} sets. ${kinds.live} of them draw live in this page, and you can draw with them.`;
 const first = index.brushes.slice(0, PER_PAGE);
+const byName = index.brushes.filter((b) => index.packs[index.sets[b.s].pack].shown === 'name');
 const pages = Math.ceil(c.brushes / PER_PAGE);
-const no = (n: number) => String(n).padStart(2, '0');
+
+// The brush the bench opens with: broad, with streaks that show how a stroke is built.
+const BENCH = 'b_9802cd5429f8';
+const bench = index.brushes.find((b) => b.i === BENCH && live[b.i]);
+if (!bench) throw new Error(`the bench brush ${BENCH} is not a live brush of the index`);
+const benchSet = index.sets[bench.s];
+
 const groups = [...new Set(index.facets.map((f) => f.group))];
 const MAIN = ['Kind', 'Size', 'Spacing', 'Taper', 'Behaviour'];
+const main = MAIN.filter((g) => groups.includes(g));
+const more = groups.filter((g) => !MAIN.includes(g));
 const facetsOf = (g: string) => index.facets.map((f, i) => ({ ...f, i })).filter((f) => f.group === g);
-const kinds = [
-  { key: 'procreate', label: 'Procreate packs', n: index.packs.filter((p) => p.kind === 'procreate').reduce((a, p) => a + p.brushes, 0) },
-  { key: 'own', label: "Owner's packs", n: index.packs.filter((p) => p.kind === 'own').reduce((a, p) => a + p.brushes, 0) },
-  { key: 'seller', label: 'Seller packs, by name only', n: index.packs.filter((p) => p.kind === 'seller').reduce((a, p) => a + p.brushes, 0) },
+const libraries = [
+  { key: '', label: 'All', n: c.brushes },
+  { key: 'own', label: 'Own brushes', n: kinds.own },
+  { key: 'procreate', label: 'Procreate bundle', n: kinds.procreate },
+  { key: 'seller', label: 'Seller packs', n: kinds.seller },
 ];
-const packsSorted = [...index.packs].sort((a, b) => ['procreate', 'own', 'seller'].indexOf(a.kind) - ['procreate', 'own', 'seller'].indexOf(b.kind) || b.brushes - a.brushes);
+const order = ['own', 'procreate', 'seller'];
+const packsSorted = [...index.packs].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.brushes - a.brushes);
+const stillIn = (p: { id: string }) => index.brushes.filter((b) => still.includes(b.i) && index.packs[index.sets[b.s].pack].id === p.id).length;
+const shownAs = (p: { id: string, shown: string, brushes: number }) => (p.shown !== 'live' ? 'By name' : [`${p.brushes - stillIn(p)} live`, stillIn(p) && `${stillIn(p)} as a picture`].filter(Boolean).join(', '));
+const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).length;
 ---
-<Base title="Brush library" description={line} section="Tools" scene="04/09" sig="sig-tools" current="tools">
-  {/* With scripts off the search and its chips do nothing, so they are not shown. */}
-  <noscript slot="head"><style>#b-form, #b-form + .note { display: none; }</style></noscript>
-  <div class="pagehead sig-tools">
-    <p class="lbl" style="padding-bottom: var(--s-3)"><a href="/tools/">Tools</a> / <a href="/tools/brushes/">Brushes</a> / Runs in your browser</p>
-    <h1 class="display t-title"><span style="display:block">Brush library</span></h1>
-    <div class="pagehead__meta">
+<Base title="Brush library" description={`${line} No brush file can be downloaded here.`} section="Tools" scene="04/09" sig="sig-tools" current="tools">
+  {/* With scripts off nothing here can move or search, so no control is shown. */}
+  <noscript slot="head"><style>.b-js { display: none !important; } .b-work { display: block !important; } noscript .b-part { margin-top: 1.5rem; } .b-card__edge span { display: none; } .b-card__edge::after { content: 'Stroke picture'; }</style></noscript>
+  <div class="pagehead b-head sig-tools">
+    <p class="lbl"><a href="/tools/">Tools</a> / <a href="/tools/brushes/">Brushes</a> / Runs in your browser</p>
+    <p class="b-head__go b-js"><a class="t-link" href="#find">Find a brush</a></p>
+    <h1 class="display"><span class="fx-squeeze" style="display:block">Brush library</span></h1>
+    <div class="b-head__side">
       <p class="lede">{line}</p>
+      <dl class="b-counts">
+        <div><dt>Brushes</dt><dd>{c.brushes}</dd></div>
+        <div><dt>Live</dt><dd>{kinds.live}</dd></div>
+        <div><dt>Packs</dt><dd>{c.packs}</dd></div>
+        <div><dt>Facets</dt><dd>{c.facets}</dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="t-block sig-tools" aria-labelledby="find-h">
-    <h2 id="find-h" class="t-h">Find a brush <span class="lbl">{c.facets} facets / no tags yet</span></h2>
-    <noscript><p class="t-verdict" style="margin-bottom: var(--s-4); border-bottom: var(--rule-w) solid var(--line)"><strong>Scripts are off</strong> The search needs scripts. The first {PER_PAGE} brushes and the list of packs are below.</p></noscript>
-    <form id="b-form" role="search" aria-label="Brush library">
-      <div class="b-bar">
-        <div class="t-field" style="padding: 0; border: 0">
-          <label for="b-q">Search name, set, pack or facet</label>
-          <input class="t-in" id="b-q" name="q" type="search" autocomplete="off" spellcheck="false" aria-describedby="b-q-h" />
-          <span class="t-hint" id="b-q-h">For example: charcoal, watercolour, stamp, taper.</span>
+  <section class="b-bench sig-tools" id="bench" tabindex="-1" aria-labelledby="bench-h" data-id={BENCH}>
+    <div class="b-bench__cap">
+      <h2 id="bench-h" class="lbl">On the bench</h2>
+      <p class="b-bench__brush"><strong id="bench-name">{bench.n}</strong> <span id="bench-from">{fromLine(benchSet, index.packs[benchSet.pack]).join(' / ')}</span></p>
+      <button type="button" class="b-clear b-bench__back" id="bench-back" hidden>Back to the sheet</button>
+    </div>
+    <p class="vh" role="status" aria-live="polite" id="b-say"></p>
+    <div class="frame b-bench__paper">
+      {picturesInHtml && <img src={pictureOf(BENCH)} width={index.preview.width} height={index.preview.height} alt={`Stroke of ${bench.n}`} decoding="async" />}
+      <canvas id="bench-canvas" class="b-js" aria-hidden="true"></canvas>
+    </div>
+    <p class="note" id="bench-fail" hidden>The live brush could not start in this browser. Its stroke picture is shown.</p>
+    <div class="b-bench__board b-js">
+      <div class="b-bench__slide">
+        <label for="bench-t">Draw / erase</label>
+        <input type="range" id="bench-t" class="b-range" min="0" max="100" step="0.5" value="0" autocomplete="off" aria-valuetext="0% drawn" aria-describedby="bench-hint" />
+        <span class="lbl" id="bench-hint">Right draws, left erases</span>
+      </div>
+      <div class="b-bench__row">
+        <button type="button" class="t-btn b-bench__play" id="bench-play">Pause</button>
+        <fieldset class="b-seg">
+          <legend>Speed</legend>
+          {[['0.5', 'Slow'], ['1', 'Normal'], ['2', 'Fast']].map(([v, l]) => <label><input type="radio" name="b-speed" value={v} checked={v === '1'} autocomplete="off" /><span>{l}</span></label>)}
+        </fieldset>
+        <fieldset class="b-seg">
+          <legend>Your pointer</legend>
+          {[['draw', 'Draw'], ['erase', 'Erase']].map(([v, l]) => <label><input type="radio" name="b-tool" value={v} checked={v === 'draw'} autocomplete="off" /><span>{l}</span></label>)}
+        </fieldset>
+        <button type="button" class="t-btn" id="bench-clear">Clear</button>
+        <p class="b-bench__tip">Draw on the paper with a mouse, a finger or a pen.</p>
+      </div>
+    </div>
+    <p class="note b-js" id="bench-standin" hidden></p>
+  </section>
+
+  <section class="b-find sig-tools" id="find" aria-labelledby="find-h">
+    <h2 id="find-h" class="vh">Find a brush</h2>
+    <noscript><p class="b-off"><strong>Scripts are off.</strong> The live brushes and the search need scripts. Below are the first {PER_PAGE} brushes with their stroke pictures, the first {PER_PAGE} shown by name, and the list of packs.</p></noscript>
+    <form id="b-form" class="b-bar b-js" role="search" aria-label="Brush library">
+      <label for="b-q" class="b-bar__l">Search</label>
+      <input class="b-bar__q" id="b-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Name or set" />
+      <p class="b-bar__n" aria-hidden="true"><b id="b-number">{c.brushes}</b> <span id="b-in">found</span></p>
+      <button type="button" class="b-filter-button" id="b-filter-button" aria-expanded="false" aria-controls="b-rail">Filters<b data-n hidden></b></button>
+      <button type="button" class="b-bar__pause" id="b-pause"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="b-bar__bars" d="M1 0h3v10H1zM6 0h3v10H6z" /><path class="b-bar__tri" d="M1 0l8 5-8 5z" /></svg><span data-word>Pause</span> <span class="b-bar__more">strokes</span></button>
+    </form>
+    <div class="b-work">
+      <div class="b-side b-js">
+        <div class="b-rail" id="b-rail" role="group" aria-label="Filters">
+          {main.map((g) => (
+            <fieldset class="b-chipset">
+              <legend>{g}</legend>
+              <div class="b-chips">{facetsOf(g).map((f) => <button type="button" class="b-chip" data-f={f.i} aria-pressed="false">{chipLabel(f)}<b>{f.count}</b></button>)}</div>
+            </fieldset>
+          ))}
+          <details class="b-more">
+            <summary>More filters <span>{more.join(', ').toLowerCase()}</span></summary>
+            {more.map((g) => (
+              <fieldset class="b-chipset">
+                <legend>{g}</legend>
+                <div class="b-chips">{facetsOf(g).map((f) => <button type="button" class="b-chip" data-f={f.i} aria-pressed="false">{chipLabel(f)}<b>{f.count}</b></button>)}</div>
+              </fieldset>
+            ))}
+          </details>
+          <p class="note b-rail__note">No brush is tagged yet. These are facets: words worked out by code from each brush's own settings, so they are measurements and name guesses, not descriptions. Two filters of one group give the brushes of either.</p>
+          <div class="b-rail__done"><button type="button" class="t-btn" id="b-show">Show {c.brushes} brushes</button><button type="button" class="b-clear" data-clear-all>Clear all</button></div>
         </div>
-        <button type="reset" class="t-btn">Clear</button>
       </div>
 
-      <fieldset class="b-chipset" style="padding-top: var(--s-4)">
-        <legend>Library</legend>
-        <div class="b-chips">
-          {kinds.map((k) => <button type="button" class="b-chip" data-kind={k.key} aria-pressed="false">{k.label}<b>{k.n}</b></button>)}
-        </div>
-      </fieldset>
-      {groups.filter((g) => MAIN.includes(g)).map((g) => (
-        <fieldset class="b-chipset">
-          <legend>{g}</legend>
-          <div class="b-chips">
-            {facetsOf(g).map((f) => <button type="button" class="b-chip" data-f={f.i} aria-pressed="false" title={f.word}>{chipLabel(f)}<b>{f.count}</b></button>)}
-          </div>
+      <div class="b-sheet" id="b-sheet" data-media={MEDIA} data-still={still.join(' ')} data-made={made.join(' ')}>
+        <fieldset class="b-seg b-library b-js">
+          <legend>Library</legend>
+          {libraries.map((l) => <label><input type="radio" name="b-library" value={l.key} checked={l.key === ''} autocomplete="off" /><span>{l.label} <b>{l.n}</b></span></label>)}
         </fieldset>
-      ))}
-      <details>
-        <summary class="lbl" style="padding: 6px 0 var(--s-3); cursor: pointer">More facets: {groups.filter((g) => !MAIN.includes(g)).join(', ').toLowerCase()}</summary>
-        {groups.filter((g) => !MAIN.includes(g)).map((g) => (
-          <fieldset class="b-chipset">
-            <legend>{g}</legend>
-            <div class="b-chips">
-              {facetsOf(g).map((f) => <button type="button" class="b-chip" data-f={f.i} aria-pressed="false" title={f.word}>{chipLabel(f)}<b>{f.count}</b></button>)}
-            </div>
-          </fieldset>
-        ))}
-      </details>
-    </form>
-    <p class="note" style="padding-top: var(--s-3)">
-      No brush is tagged yet. The chips are facets: words worked out by code from each brush's own settings, so they are measurements and name guesses, not descriptions.
-    </p>
-  </section>
-
-  <section class="b-sheet sig-tools" aria-labelledby="res-h">
-    <div class="b-count">
-      <h2 id="res-h" class="lbl">Contact sheet / <strong id="b-status" role="status" aria-live="polite" class="b-status">{c.brushes} brushes. Page 1 of {pages}.</strong></h2>
-      <span class="lbl">{PER_PAGE} to a page</span>
+        <div class="b-chosen b-js" id="b-chosen" role="group" aria-label="Chosen filters" hidden>
+          <ul class="b-chips"></ul>
+          <button type="button" class="b-clear" data-clear-all>Clear all</button>
+        </div>
+        <div class="b-count">
+          <p class="b-status b-js" id="b-status" role="status" aria-live="polite">{c.brushes} brushes: {splitLine(kinds)}.</p>
+          <nav class="b-pager b-js" aria-label="Pages of results, top">
+            <button type="button" class="t-btn" data-go="-1" disabled>Previous<span class="vh"> page</span></button>
+            <span class="lbl" data-page>Page 1 of {pages}</span>
+            <button type="button" class="t-btn" data-go="1">Next<span class="vh"> page</span></button>
+          </nav>
+        </div>
+        <div id="b-live-part">
+          <h3 class="b-part b-js">Live brushes <span>Move across a stroke: right draws, left erases</span></h3>
+          <noscript><h3 class="b-part">Stroke pictures <span>The owner's own brushes</span></h3></noscript>
+          <ol class="b-grid" id="b-live"><Fragment set:html={first.map((b, i) => cardHtml(index, b, i + 1, b.p ? pictureOf(b.i) : '')).join('')} /></ol>
+        </div>
+        <noscript>
+          <h3 class="b-part">By name only <span>Procreate's packs and seller packs</span></h3>
+          <ol class="b-rows"><Fragment set:html={byName.slice(0, PER_PAGE).map((b, i) => cardHtml(index, b, kinds.own + i + 1, '')).join('')} /></ol>
+        </noscript>
+        <div id="b-names-part" hidden>
+          <h3 class="b-part">By name only</h3>
+          <p class="b-why" data-why="procreate">{packsOf('procreate')} older packs by Procreate. They are not the owner's to publish, so they are listed by name, with no picture and no live brush.</p>
+          <p class="b-why" data-why="seller">Sold by the sellers named. They are listed by name only.</p>
+          <ol class="b-rows" id="b-names"></ol>
+        </div>
+        <div class="b-none" id="b-none" hidden><p>No brush matches. Take a word or a filter away.</p><button type="button" class="t-btn" data-clear-all>Clear all</button></div>
+        <nav class="b-pager b-pager--end b-js" aria-label="Pages of results, bottom">
+          <button type="button" class="t-btn" data-go="-1" disabled>Previous<span class="vh"> page</span></button>
+          <span class="lbl" data-page>Page 1 of {pages}</span>
+          <button type="button" class="t-btn" data-go="1">Next<span class="vh"> page</span></button>
+        </nav>
+      </div>
     </div>
-    <ol class="b-grid" id="b-results" data-media={MEDIA} data-folder={index.preview.folder} data-w={index.preview.width} data-h={index.preview.height}>
-      {first.map((b, i) => {
-        const set = index.sets[b.s];
-        const pack = index.packs[set.pack];
-        return (
-          <li class="b-card">
-            {b.p && picturesInHtml
-              ? <div class="frame"><img src={`${MEDIA}/${index.preview.folder}/${b.i}.webp`} width={index.preview.width} height={index.preview.height} alt={`Stroke of ${b.n}`} loading="lazy" decoding="async" /></div>
-              : <div class="frame frame--slate"><span>{b.p ? 'The stroke picture loads with scripts.' : pack.kind === 'seller' ? 'No picture. Shown by name only.' : 'No stroke picture in the brush file.'}</span></div>}
-            <div class="b-card__edge"><b>{no(i + 1)}</b><span>{KIND_LABEL[pack.kind]}</span></div>
-            <h3 class="b-card__name">{b.n}</h3>
-            <p class="b-card__meta"><strong>{set.title}</strong> / {pack.name}<br />{creditLine(pack)}</p>
-          </li>
-        );
-      })}
-    </ol>
-    <p class="b-none" id="b-none" hidden>No brush matches. Take a word or a chip away.</p>
-    <nav class="b-pager" aria-label="Pages of results" id="b-pager" hidden>
-      <button type="button" class="t-btn" id="b-prev">Previous page</button>
-      <span class="lbl" id="b-page"></span>
-      <button type="button" class="t-btn" id="b-next">Next page</button>
-    </nav>
   </section>
 
-  <section class="t-block sig-tools" aria-labelledby="get-h">
-    <h2 id="get-h" class="t-h">Getting a brush <span class="lbl">No downloads here</span></h2>
-    <p class="t-text">
-      The Procreate packs ship with Procreate. The owner's own brushes are in the{' '}
-      <a class="t-link" href={repoLink('brushes')}>public repository</a>. The seller packs are sold by the sellers named below and are listed here by name only.
-    </p>
+  <section class="t-block sig-tools b-end" aria-labelledby="get-h">
+    <div>
+      <h2 class="t-h">The live brush <span class="lbl">Written for this site</span></h2>
+      <p class="t-text">This is a brush engine written for this site. It works from each brush's own shape, grain and settings. {made.length} brushes use a shape or a grain that ships inside Procreate or in a seller's pack, and a made one stands in for it. It is not Procreate, and some strokes look different from what the same brush draws there. No brush file is offered here.</p>
+    </div>
+    <div>
+      <h2 id="get-h" class="t-h">Getting a brush <span class="lbl">No downloads here</span></h2>
+      <p class="t-text">
+        The live brushes are from the owner's own packs. They are in the{' '}
+        <a class="t-link" href={repoLink('brushes')}>public repository</a>. The seller packs are sold by the sellers named below and are listed here by name only.
+      </p>
+    </div>
+    <div>
+      <h2 class="t-h">The Procreate bundle <span class="lbl">{packsOf('procreate')} packs / {kinds.procreate} brushes</span></h2>
+      <p class="t-text">These are Procreate's own older packs. Procreate offers them for download on its help pages. They are listed here by name only, with no picture and no live brush.</p>
+    </div>
   </section>
 
   <section class="t-block sig-tools" aria-labelledby="packs-h">
-    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} with pictures / {c.packsByNameOnly} by name only</span></h2>
-    <table class="sheet t-stack">
+    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} of the owner's own / {c.packsByNameOnly} by name only</span></h2>
+    <table class="sheet t-stack b-packs">
       <caption>{c.packs} packs</caption>
       <thead><tr><th scope="col">Pack</th><th scope="col">Brushes</th><th scope="col">Sets</th><th scope="col">Credit</th><th scope="col">Shown as</th></tr></thead>
       <tbody>
         {packsSorted.map((p) => (
           <tr>
-            <th scope="row">{p.name}</th>
+            <th scope="row" data-pack={index.packs.indexOf(p)}>{p.name}</th>
             <td data-l="Brushes">{p.brushes}</td>
             <td data-l="Sets">{p.sets}</td>
             <td data-l="Credit">{p.credit}{p.licence ? `. ${p.licence}` : ''}</td>
-            <td data-l="Shown as">{p.pictures ? 'Stroke picture, name, set' : 'Name, set, pack and seller only'}</td>
+            <td data-l="Shown as">{shownAs(p)}</td>
           </tr>
         ))}
       </tbody>
@@ -141,105 +221,5 @@ const packsSorted = [...index.packs].sort((a, b) => ['procreate', 'own', 'seller
 </Base>
 
 <script>
-  import indexUrl from '../../../data/tools/brushes/index.json?url';
-  import { prepare, search, page, creditLine, KIND_LABEL } from '../../../tools/brushes/search.js';
-
-  const form = document.getElementById('b-form') as HTMLFormElement;
-  const input = document.getElementById('b-q') as HTMLInputElement;
-  const list = document.getElementById('b-results') as HTMLOListElement;
-  const status = document.getElementById('b-status')!;
-  const none = document.getElementById('b-none')!;
-  const pager = document.getElementById('b-pager')!;
-  const prev = document.getElementById('b-prev') as HTMLButtonElement;
-  const next = document.getElementById('b-next') as HTMLButtonElement;
-  const pageLabel = document.getElementById('b-page')!;
-  const { media, folder, w, h } = list.dataset;
-  const state = { q: '', facets: new Set<number>(), kind: '', page: 1 };
-  let index: any = null;
-
-  const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-
-  function card(b: any, n: number) {
-    const set = index.sets[b.s];
-    const pack = index.packs[set.pack];
-    const li = el('li', 'b-card');
-    if (b.p) {
-      const frame = el('div', 'frame');
-      const img = document.createElement('img');
-      img.width = Number(w); img.height = Number(h);
-      img.loading = 'lazy'; img.decoding = 'async';
-      img.alt = `Stroke of ${b.n}`;
-      img.src = `${media}/${folder}/${b.i}.webp`;
-      frame.append(img);
-      li.append(frame);
-    } else {
-      const frame = el('div', 'frame frame--slate');
-      frame.append(el('span', '', pack.kind === 'seller' ? 'No picture. Shown by name only.' : 'No stroke picture in the brush file.'));
-      li.append(frame);
-    }
-    const edge = el('div', 'b-card__edge');
-    edge.append(el('b', '', String(n).padStart(2, '0')), el('span', '', KIND_LABEL[pack.kind]));
-    const meta = el('p', 'b-card__meta');
-    meta.append(el('strong', '', set.title), document.createTextNode(` / ${pack.name}`), document.createElement('br'), document.createTextNode(creditLine(pack)));
-    li.append(edge, el('h3', 'b-card__name', b.n), meta);
-    return li;
-  }
-
-  function draw(scroll = false) {
-    if (!index) return;
-    const found = search(index, { q: state.q, facets: [...state.facets], kind: state.kind });
-    const pg = page(found, state.page);
-    state.page = pg.at;
-    list.replaceChildren(...pg.items.map((b: any, i: number) => card(b, pg.first + i)));
-    none.hidden = found.length > 0;
-    pager.hidden = pg.pages < 2;
-    prev.disabled = pg.at <= 1;
-    next.disabled = pg.at >= pg.pages;
-    pageLabel.textContent = `Page ${pg.at} of ${pg.pages}`;
-    status.textContent = found.length
-      ? `${found.length} ${found.length === 1 ? 'brush' : 'brushes'}. Page ${pg.at} of ${pg.pages}.`
-      : 'No brush matches.';
-    if (scroll) list.closest('section')!.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }
-
-  let timer = 0;
-  input.addEventListener('input', () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => { state.q = input.value; state.page = 1; draw(); }, 120);
-  });
-  form.addEventListener('submit', (e) => { e.preventDefault(); state.q = input.value; state.page = 1; draw(); });
-  form.addEventListener('reset', () => {
-    state.q = ''; state.kind = ''; state.facets.clear(); state.page = 1;
-    form.querySelectorAll('.b-chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
-    window.setTimeout(() => draw(), 0);
-  });
-  form.addEventListener('click', (e) => {
-    const chip = (e.target as HTMLElement).closest('.b-chip') as HTMLElement | null;
-    if (!chip) return;
-    const on = chip.getAttribute('aria-pressed') !== 'true';
-    if (chip.dataset.kind) {
-      form.querySelectorAll('[data-kind]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
-      state.kind = on ? chip.dataset.kind : '';
-    } else {
-      const f = Number(chip.dataset.f);
-      if (on) state.facets.add(f); else state.facets.delete(f);
-    }
-    chip.setAttribute('aria-pressed', String(on));
-    state.page = 1;
-    draw();
-  });
-  prev.addEventListener('click', () => { state.page -= 1; draw(true); });
-  next.addEventListener('click', () => { state.page += 1; draw(true); });
-
-  // The index is one file from this site. Until it arrives the first page in the HTML stays.
-  fetch(indexUrl)
-    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-    .then((data) => {
-      index = prepare(data);
-      // A link may carry a search: /tools/brushes/search/?q=charcoal
-      const q = new URLSearchParams(location.search).get('q');
-      if (q) { input.value = q.slice(0, 80); state.q = input.value; }
-      draw();
-    })
-    .catch(() => { status.textContent = 'The search could not load its index. The first page of brushes is shown.'; });
+  import '../../../tools/brushes/page.js';
 </script>

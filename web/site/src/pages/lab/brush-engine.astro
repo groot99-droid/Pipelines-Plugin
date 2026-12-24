@@ -1,0 +1,165 @@
+---
+// The live brush engine on its own: one large sheet, and 24 small ones that all draw at once.
+import '../../styles/tools.css';
+import Base from '../../layouts/Base.astro';
+import index from '../../data/tools/brushes/index.json';
+import manifestUrl from '../../data/tools/brushes/engine.json?url';
+
+const media = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/+$/, '');
+const packs = index.packs.map((p, i) => ({ ...p, i })).filter((p) => p.kind === 'own')
+  .map((p) => ({ name: p.name, brushes: index.brushes.filter((b) => index.sets[b.s].pack === p.i) }));
+const cells = Array.from({ length: 24 }, (_, i) => i);
+---
+<Base title="Brush engine" description="A test page for the live brush." section="Lab" scene="00" noindex>
+  <div class="pagehead"><h1 class="display">Brush engine</h1></div>
+  <section class="t-block" id="lab" data-manifest={manifestUrl} data-media={media}>
+    <p class="note">A test page. Each stroke is drawn in this page from the brush's shape, grain and settings. Draw on the large sheet with a mouse, a finger or a pen.</p>
+    <div class="bar">
+      <label>Brush
+        <select id="pick">
+          {packs.map((p) => <optgroup label={p.name}>{p.brushes.map((b) => <option value={b.i}>{b.n}</option>)}</optgroup>)}
+        </select>
+      </label>
+      <button type="button" id="play">Pause</button>
+      <label>Stroke <input type="range" id="seek" min="0" max="1" step="0.001" value="0" /></label>
+      <label>Speed <input type="range" id="speed" min="0.25" max="3" step="0.25" value="1" /></label>
+      <button type="button" data-tool="draw" aria-pressed="true">Draw</button>
+      <button type="button" data-tool="erase" aria-pressed="false">Erase</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+    <canvas id="big" class="sheet" aria-label="A sheet to draw on"></canvas>
+    <p class="note" id="says" role="status"></p>
+  </section>
+  <section class="t-block">
+    <h2 class="t-h">24 at once</h2>
+    <p class="note" id="pace">Measuring.</p>
+    <div class="bar">
+      <button type="button" id="all">Pause all</button>
+      <button type="button" id="next">Next 24</button>
+      <label>At most in one frame <input type="number" id="max" min="1" max="25" value="25" /></label>
+    </div>
+    <ul class="many">
+      {cells.map(() => <li><canvas class="small" aria-hidden="true"></canvas><span class="lbl"></span></li>)}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { createSurface, hasBrush, loadBrush, loadManifest, scheduler } from '../../tools/brushes/engine/index.js';
+
+  const $ = (id: string) => document.getElementById(id) as any;
+  const lab = $('lab');
+  const { manifest: url, media } = lab.dataset;
+  const pick = $('pick');
+  const says = $('says');
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || 'black';
+  const options = [...pick.options] as HTMLOptionElement[];
+
+  const big = createSurface($('big'), { ink, dprCap: 2 });
+  const small = [...document.querySelectorAll<HTMLCanvasElement>('.small')].map((canvas) => ({
+    surface: createSurface(canvas, { ink, dprCap: 2 }), label: canvas.nextElementSibling as HTMLElement,
+  }));
+  let list: any = null;
+  // Under reduced motion nothing starts by itself. A press on Play is the visitor's own wish.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !still;
+  let page = 0;
+  let allPlay = !still;           // the 24 small ones
+
+  const say = () => { $('play').textContent = playing ? 'Pause' : 'Play'; };
+  const play = () => { playing = true; big.play({ speed: Number($('speed').value), force: true }); say(); };
+  const pause = () => { playing = false; big.pause(); say(); };
+
+  async function choose(id: string) {
+    const brush: any = await loadBrush(list, id, media);
+    if (pick.value !== id) return;
+    standin = brush.standin || [];
+    big.setBrush(brush);
+    if (playing) play(); else big.seek(1);
+  }
+  let standin: string[] = [];
+  big.on('ready', () => {
+    const made = standin.length ? ` Its ${standin.join(' and ')} cannot be shown here, so a made one stands in.` : '';
+    says.textContent = `${pick.selectedOptions[0].textContent} is ready.${made}`;
+  });
+  big.on('error', () => { says.textContent = 'This brush did not load.'; });
+  big.on('progress', (t: number) => { $('seek').value = String(t); });
+
+  async function fill() {
+    const step = Math.max(1, Math.floor(options.length / 24));
+    await Promise.all(small.map(async ({ surface, label }, i) => {
+      const o = options[(i * step + page) % options.length];
+      const brush: any = await loadBrush(list, o.value, media);
+      label.textContent = o.textContent;
+      surface.setBrush(brush);
+      surface.seek(still && !allPlay ? 1 : (i % 8) / 8);
+      if (!still || allPlay) surface.play({ force: true });
+    }));
+  }
+
+  pick.addEventListener('change', () => choose(pick.value));
+  $('play').addEventListener('click', () => (playing ? pause() : play()));
+  $('seek').addEventListener('input', (e: any) => { playing = false; say(); big.seek(Number(e.target.value)); });
+  $('speed').addEventListener('input', () => { if (playing) play(); });
+  $('clear').addEventListener('click', () => { playing = false; say(); big.clear(); });
+  for (const b of document.querySelectorAll<HTMLElement>('[data-tool]')) b.addEventListener('click', () => {
+    big.setTool(b.dataset.tool);
+    for (const o of document.querySelectorAll<HTMLElement>('[data-tool]')) o.setAttribute('aria-pressed', String(o === b));
+  });
+  const sheet = $('big');
+  sheet.addEventListener('pointerdown', (e: PointerEvent) => { playing = false; say(); big.pointerDown(e); });
+  sheet.addEventListener('pointermove', (e: PointerEvent) => big.pointerMove(e));
+  for (const name of ['pointerup', 'pointercancel']) sheet.addEventListener(name, (e: PointerEvent) => big.pointerUp(e));
+  $('all').textContent = allPlay ? 'Pause all' : 'Play all';
+  $('all').addEventListener('click', () => {
+    allPlay = !allPlay;
+    if (allPlay) { scheduler.resumeAll(); for (const { surface } of small) surface.play({ force: true }); } else scheduler.pauseAll();
+    $('all').textContent = allPlay ? 'Pause all' : 'Play all';
+  });
+  $('next').addEventListener('click', () => { page += 1; fill(); });
+  $('max').addEventListener('input', (e: any) => scheduler.setMaxActive(Number(e.target.value) || 1));
+
+  // Frame times of the last five seconds.
+  let frames: [number, number][] = [];
+  let last = 0;
+  let shown = 0;
+  const pace = (now: number) => {
+    if (last) frames.push([now, now - last]);
+    last = now;
+    if (now - shown > 500) {
+      shown = now;
+      frames = frames.filter(([at]) => now - at < 5000);
+      const times = frames.map(([, ms]) => ms).sort((a, b) => a - b);
+      const middle = times[times.length >> 1] || 0;
+      $('pace').textContent = `${times.length} frames in the last 5 s. Middle ${middle.toFixed(1)} ms, longest ${(times.at(-1) || 0).toFixed(1)} ms. Over 34 ms: ${times.filter((t) => t > 34).length}.`;
+    }
+    requestAnimationFrame(pace);
+  };
+  requestAnimationFrame(pace);
+
+  // For the checks that drive this page from outside.
+  (window as any).__brush = { big, small, scheduler, load: (id: string) => loadBrush(list, id, media), frames: () => frames.map(([, ms]) => ms) };
+
+  loadManifest(url).then(async (m: any) => {
+    list = m;
+    for (const o of options) if (!hasBrush(m, o.value)) o.disabled = true;
+    const asked = new URLSearchParams(location.search).get('brush');
+    if (asked && hasBrush(m, asked)) pick.value = asked;
+    await choose(pick.value);
+    await fill();
+    document.documentElement.dataset.brushes = 'ready';
+  }).catch(() => { says.textContent = 'The list of brushes did not load.'; });
+</script>
+
+<style>
+  .bar { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: center; margin-block: var(--s-4); font-size: var(--t-small); }
+  .bar label { display: inline-flex; gap: var(--s-2); align-items: center; }
+  .bar select { max-width: 16rem; }
+  .bar button, .bar select, .bar input { font: inherit; color: var(--fg); }
+  .bar button { padding: 0.5em 0.9em; background: var(--slip); border: var(--rule-w) solid var(--line); border-radius: 0; cursor: pointer; }
+  .bar button[aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 3px; font-weight: 700; }
+  .sheet { display: block; width: 100%; aspect-ratio: 1060 / 380; border: var(--rule-w) solid var(--line); touch-action: none; cursor: crosshair; }
+  .many { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--s-3); }
+  .many li { border: var(--rule-w) solid var(--line); padding: var(--s-2); }
+  .small { display: block; width: 100%; aspect-ratio: 1060 / 324; }
+</style>
