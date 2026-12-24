@@ -140,9 +140,13 @@ node web/scripts/take-blends.mjs <path to blends.json>
 
 It prints `ACCEPTED` with the counts, or `REFUSED` with the reasons and exit code 1, and then the site keeps the last
 good snapshot. `--check` writes nothing. It refuses a list where an address is not a plain https address in one of the
-two public repositories (`STILLS_HOSTS`) or does not name its scene, piece sizes do not add up to the size of the file,
+two public repositories (`STILLS_HOSTS`), an address does not end in `out/<id>/refined.blend` (for several pieces with
+`.part000`, `.part001` and so on, in order), a piece is over 100 MB or there are more than 50, piece sizes do not add up to the size of the file,
 pieces, addresses and sizes disagree in number, a sha256 is not 64 hex characters, an id is not in the catalogue or
 comes twice, two files would be saved under one name, or any text holds a path from a machine.
+
+This script and `build-scenes.mjs` print a `WARNING` when the list is older than the delivery the site shows. Scenes made
+again since then would offer their old file, so take a new list before a publish.
 
 It leaves out, and counts: scenes the site holds (title slates, scenes with no page), scenes named in
 `web/site/src/data/blends-hold.json`, rows marked stale, and rows with no file. To hold a file back, add its id and the

@@ -18,6 +18,19 @@ export function heldBySite(cat, scene) {
   return '';
 }
 
+/** How the address of piece n (from 0) of a scene's file must end. The number in it is the joining order. */
+export const addressEnd = (id, n, pieces) => `/out/${id}/refined.blend${pieces > 1 ? `.part${String(n).padStart(3, '0')}` : ''}`;
+
+/** GitHub takes no file over 100 MB, so a bigger piece, or a very long list of them, is a mistake in the list. */
+const MOST_BYTES = 100 * 1048576;
+const MOST_PIECES = 50;
+
+/** A line to print when the list of Blender files is older than the delivery the site shows, else ''. */
+export const olderThanDelivery = (blends, delivery) =>
+  Date.parse(blends?.generated) < Date.parse(delivery?.generated)
+    ? `the list of Blender files (${blends.generated}) is older than the delivery (${delivery.generated}): scenes made again since then would offer their old file. Run take-blends.mjs on a new list.`
+    : '';
+
 const whole = (n) => Number.isSafeInteger(n) && n > 0;
 
 /** Checks a list against the site's scenes. Returns the reasons to refuse it, the rows to offer, and what was left out. */
@@ -63,10 +76,12 @@ export function checkBlends(doc, { catalogue, scenes, hold }) {
       if (!urls.length) bad('no address');
       for (const [n, u] of urls.entries()) {
         if (!plainAddress(u)) bad(`address ${n + 1} is not a plain https address in ${STILLS_HOSTS.map((h) => h.split('/').pop()).join(' or ')}`);
-        else if (!u.includes(`/${id}/`)) bad(`address ${n + 1} does not name this scene`);
+        else if (!u.endsWith(addressEnd(id, n, urls.length))) bad(`address ${n + 1} does not end in ${addressEnd(id, n, urls.length)}`);
       }
       if (new Set(urls).size !== urls.length) bad('an address comes twice');
       if (urls.length !== b.pieces || sizes.length !== b.pieces) bad(`says ${b.pieces} piece(s), lists ${urls.length} address(es) and ${sizes.length} size(s)`);
+      if (urls.length > MOST_PIECES || sizes.length > MOST_PIECES) bad(`more than ${MOST_PIECES} pieces`);
+      if (sizes.some((x) => x > MOST_BYTES)) bad('a piece is over 100 MB, more than GitHub takes');
       if (!whole(b.bytes) || !sizes.every(whole)) bad('a size is not a whole number of bytes');
       else if (sizes.reduce((n, x) => n + x, 0) !== b.bytes) bad('the piece sizes do not add up to the size of the file');
       if (typeof b.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(b.sha256)) bad('the sha256 is not 64 hex characters');

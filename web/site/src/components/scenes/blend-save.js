@@ -118,6 +118,7 @@ export function start(box) {
   save.addEventListener('click', async () => {
     if (busy) return;
     busy = true;
+    run = null; // an earlier run that was cancelled says nothing about this one
     tell('');
     try {
       let handle = null;

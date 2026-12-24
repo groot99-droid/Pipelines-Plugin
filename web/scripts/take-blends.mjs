@@ -5,19 +5,22 @@
 // Run it after every delivery, after build-scenes.mjs: it reads scenes.json to know which scenes have a page.
 // The list is REFUSED (reasons printed, exit 1, the last good snapshot left as it is) when:
 //   - it is not valid JSON, or has no list of scenes;
-//   - an address is not a plain https address in one of the two public repositories (STILLS_HOSTS), or names another scene;
+//   - an address is not a plain https address in one of the two public repositories (STILLS_HOSTS);
+//   - an address does not end in out/<id>/refined.blend, with .part000, .part001 and so on in order for several pieces;
+//   - a piece is over 100 MB, or there are more than 50 of them;
 //   - the piece sizes do not add up to the size of the file, or pieces, addresses and sizes disagree in number;
 //   - a sha256 is not 64 hex characters;
 //   - an id is not in the scene catalogue, or comes twice;
 //   - any text in it holds a path from someone's machine.
 // LEFT OUT, with the count of each: scenes the site holds (title slates, scenes with no page), scenes named in
 // blends-hold.json, rows marked stale, rows with no file.
+// It warns when the list is older than the delivery the site shows.
 // Otherwise it writes web/site/src/data/blends.snapshot.json. --check runs every test and writes nothing.
 // --data is another folder with scene-catalogue.json, scenes.json and blends-hold.json, for the tests.
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DATA, args, readJson, writeRows, exists } from './lib/common.mjs';
-import { checkBlends } from './lib/blends.mjs';
+import { checkBlends, olderThanDelivery } from './lib/blends.mjs';
 
 const a = args();
 const data = typeof a.data === 'string' ? resolve(a.data) : DATA;
@@ -63,6 +66,9 @@ console.log(`  LEFT OUT, named in blends-hold.json: ${left.hold.length}${some(le
 console.log(`  LEFT OUT, marked stale: ${left.stale.length}${some(left.stale)}`);
 console.log(`  LEFT OUT, no file: ${left.none.length}${some(left.none)}`);
 if (missing.length) console.log(`  note: ${missing.length} catalogue scene(s) are not in the list${some(missing)}`);
+const delivery = join(data, 'delivery.snapshot.json');
+const older = exists(delivery) ? olderThanDelivery(doc, readJson(delivery)) : '';
+if (older) console.log(`  WARNING: ${older}`);
 
 if (a.check) { console.log('check only: nothing written'); process.exit(0); }
 const taken = new Date().toISOString().replace(/\.\d+Z$/, 'Z');

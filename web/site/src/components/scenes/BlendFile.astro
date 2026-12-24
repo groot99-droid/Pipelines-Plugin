@@ -52,7 +52,7 @@ const rows: (string | number)[][] = [
       <p data-toobig hidden>This browser cannot join a file of this size. Save the {pieces.length} pieces below, then join them with one command.</p>
     )}
     {!several && (
-      <p class="sc-blend__plain">Plain way: the <a href={b.urls[0]} rel="noopener" data-piece>direct link</a>. It saves under the name {pieces[0]}.</p>
+      <p class="sc-blend__plain">The <a href={b.urls[0]} rel="noopener" data-piece>direct link</a> saves the file under the name {pieces[0]}.</p>
     )}
     <details open>
       <summary>{several ? 'The pieces, and the commands to join and check them' : 'The command to check the file'}</summary>
@@ -66,11 +66,11 @@ const rows: (string | number)[][] = [
           <p class="sc-blend__cmd">Join, on Mac and Linux <code>{join.unix}</code></p>
         </>
       )}
-      <p>This prints the sha256 of your file. It should be the one on this page.{!several && ` For a file saved by the direct link, write ${pieces[0]} instead.`}</p>
+      <p>To check the file, run the command below. It prints the sha256, which should be the one on this page.{!several && ` For a file saved by the direct link, write ${pieces[0]} instead.`}</p>
       <p class="sc-blend__cmd">Check, on Windows <code>{check.windows}</code></p>
       <p class="sc-blend__cmd">Check, on Mac and Linux <code>{check.unix}</code></p>
     </details>
-    <p class="sc-blend__foot">Served from GitHub, which is not a download service. If it fails, try later. {SITE.licence}</p>
+    <p class="sc-blend__foot">Served from GitHub, which is not a download service. If it fails, try later. {SITE.licence} Assets from Poly Haven are <a href="/credits/#poly-haven">CC0</a>.</p>
   </div>
 </section>
 <script is:inline>

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATA, STILLS_HOSTS, readJson } from '../lib/common.mjs';
-import { blendName, heldBySite, plainAddress } from '../lib/blends.mjs';
+import { addressEnd, blendName, heldBySite, olderThanDelivery, plainAddress } from '../lib/blends.mjs';
 
 const TAKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'take-blends.mjs');
 const catalogue = readJson(join(DATA, 'scene-catalogue.json')).scenes;
@@ -22,18 +22,19 @@ const row = (id, sizes = [5, 3], more = {}) => ({
   id, project: id.split('/')[0], scene: id.split('/').slice(1).join('/'), status: 'ready',
   blend: {
     name: 'refined.blend', bytes: sizes.reduce((n, x) => n + x, 0), sha256: SHA, pieces: sizes.length, piece_bytes: sizes,
-    urls: sizes.map((_, i) => `${STILLS_HOSTS[i % 2]}/night/out/${id}/refined.blend.part00${i}`), self_contained: true, needs: [], ...more,
+    urls: sizes.map((_, i) => `${STILLS_HOSTS[i % 2]}/night/out/${id}/refined.blend${sizes.length > 1 ? `.part${String(i).padStart(3, '0')}` : ''}`), self_contained: true, needs: [], ...more,
   },
 });
 const list = (...rows) => ({ version: 1, generated: '2026-12-24T07:18:38Z', scenes: rows });
 
 /** Runs the script on a list against the real catalogue and scenes, in a folder of its own. */
-function take(doc, { check = false, before = null, holds = hold } = {}) {
+function take(doc, { check = false, before = null, holds = hold, delivery = null } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'hub-blends-'));
   try {
     for (const f of ['scene-catalogue.json', 'scenes.json']) writeFileSync(join(dir, f), readFileSync(join(DATA, f)));
     if (holds) writeFileSync(join(dir, 'blends-hold.json'), JSON.stringify(holds));
     const snap = join(dir, 'blends.snapshot.json');
+    if (delivery) writeFileSync(join(dir, 'delivery.snapshot.json'), JSON.stringify(delivery));
     if (before) writeFileSync(snap, before);
     const file = join(dir, 'blends.json');
     writeFileSync(file, typeof doc === 'string' ? doc : JSON.stringify(doc));
@@ -71,7 +72,15 @@ const REFUSED = {
   'an address that climbs out of the repository': [url(`${STILLS_HOSTS[0]}/../other/n/wdi/bakery/a`), /not a plain https address/],
   'the same, escaped': [url(`${STILLS_HOSTS[0]}/%2e%2e/other/n/wdi/bakery/a`), /not a plain https address/],
   'an address with a query': [url(`${STILLS_HOSTS[0]}/n/wdi/bakery/a?token=1`), /not a plain https address/],
-  'an address of another scene': [url(`${STILLS_HOSTS[0]}/n/${manEater[0]}/refined.blend`), /does not name this scene/],
+  'an address of another scene': [url(`${STILLS_HOSTS[0]}/n/${manEater[0]}/refined.blend`), /address 1 does not end in \/out\/wdi\/bakery\//],
+  'an address of a held scene with the id of the row before it': [url(`${STILLS_HOSTS[0]}/n/wdi/bakery/out/${manEater[0]}/refined.blend.part000`), /address 1 does not end in/],
+  'a file of another name': [url(`${STILLS_HOSTS[0]}/n/out/wdi/bakery/evil.exe`), /address 1 does not end in/],
+  'pieces out of order': [change((b) => { b.urls.reverse(); }), /address 1 does not end in .*part000[\s\S]*address 2 does not end in .*part001/],
+  'a gap in the pieces': [change((b) => { b.urls[1] = b.urls[1].replace('part001', 'part007'); }), /address 2 does not end in .*part001/],
+  'one piece twice, from two branches': [change((b) => { b.urls[1] = b.urls[0].replace('/night/', '/other/'); }), /address 2 does not end in .*part001/],
+  'one piece that is only the first of several': [list(row('wdi/bakery', [4], { urls: [`${STILLS_HOSTS[0]}/n/out/wdi/bakery/refined.blend.part000`] })), /address 1 does not end in \/out\/wdi\/bakery\/refined\.blend$/m],
+  'a piece over 100 MB': [list(row('wdi/bakery', [100 * 1048576 + 1, 1])), /a piece is over 100 MB/],
+  'more than 50 pieces': [list(row('wdi/bakery', Array(51).fill(1))), /more than 50 pieces/],
   'the same address twice': [change((b) => { b.urls[1] = b.urls[0]; }), /comes twice/],
   'no address': [change((b) => { b.urls = []; b.pieces = 0; b.piece_bytes = []; }), /no address/],
   'sizes that do not add up': [change((b) => { b.bytes += 1; }), /do not add up/],
@@ -160,6 +169,19 @@ test('names: safe characters only, and an address is written plainly', () => {
   for (const bad of [`${STILLS_HOSTS[0]}/a//b`, `${STILLS_HOSTS[0]}/a/./b`, `${STILLS_HOSTS[0]}/`, `${STILLS_HOSTS[0]}/a'b`, `${STILLS_HOSTS[0]}/a#b`, null]) assert.ok(!plainAddress(bad), String(bad));
 });
 
+test('a list older than the delivery is warned about, not refused', () => {
+  const at = (generated) => ({ generated });
+  assert.match(olderThanDelivery(at('2026-12-24T06:00:00Z'), at('2026-12-24T07:00:00Z')), /is older than the delivery/);
+  assert.equal(olderThanDelivery(at('2026-12-24T07:00:00Z'), at('2026-12-24T07:00:00Z')), '');
+  assert.equal(olderThanDelivery(at('2026-12-24T08:00:00Z'), null), '');
+  const doc = list(row('wdi/bakery'));
+  for (const [generated, warns] of [['2026-12-24T07:18:39Z', true], ['2026-12-24T07:18:37Z', false]]) {
+    const r = take(doc, { delivery: { generated } });
+    assert.equal(r.code, 0, r.out);
+    assert.equal(/WARNING: the list of Blender files/.test(r.out), warns, r.out);
+  }
+});
+
 test('the committed snapshot: no held scene, only the two repositories, sizes that add up, one name each', () => {
   const site = new Map(scenes.map((s) => [s.id, s]));
   const cats = new Map(catalogue.map((c) => [c.id, c]));
@@ -170,7 +192,7 @@ test('the committed snapshot: no held scene, only the two repositories, sizes th
   assert.ok(snapshot.scenes.length > 300);
   for (const s of snapshot.scenes) {
     assert.equal(heldBySite(cats.get(s.id), site.get(s.id)), '', s.id);
-    for (const u of s.urls) assert.ok(plainAddress(u) && u.includes(`/${s.id}/`), u);
+    for (const [n, u] of s.urls.entries()) assert.ok(plainAddress(u) && u.endsWith(addressEnd(s.id, n, s.urls.length)), u);
     assert.equal(s.urls.length, s.piece_bytes.length, s.id);
     assert.equal(s.piece_bytes.reduce((n, x) => n + x, 0), s.bytes, s.id);
     assert.match(s.sha256, /^[0-9a-f]{64}$/, s.id);

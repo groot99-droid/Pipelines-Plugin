@@ -25,8 +25,16 @@ test('scene page: a file in one piece has its name, size, sha256 and a direct li
   const b = blends.find((x) => x.urls.length === 1 && x.complete === true);
   const html = block(page(b.id)), text = plain(html);
   assert.deepEqual(links(html), b.urls);
-  for (const want of [b.name, sizeText(b.bytes), b.sha256, 'Save the Blender file', 'It saves under the name refined.blend', 'Saved by Blender 5.2; an older Blender may not open it', 'Served from GitHub, which is not a download service. If it fails, try later.', 'All rights reserved, except where a page says otherwise.']) assert.ok(text.includes(want), want);
+  for (const want of [b.name, sizeText(b.bytes), b.sha256, 'Save the Blender file', 'direct link saves the file under the name refined.blend', 'Saved by Blender 5.2; an older Blender may not open it', 'Served from GitHub, which is not a download service. If it fails, try later.', 'All rights reserved, except where a page says otherwise.']) assert.ok(text.includes(want), want);
   assert.doesNotMatch(text, /copy \/b|pink/);
+});
+
+test('rights: a download names no licence of its own, and points at the one exception the credits page states', { skip }, () => {
+  const credits = plain(readFileSync(join(DIST, 'credits', 'index.html'), 'utf8'));
+  assert.match(credits, /Some scenes use textures or models from Poly Haven\. Scene pages do not list them one by one\./);
+  assert.doesNotMatch(credits, /its own page says so/);
+  assert.match(readFileSync(join(DIST, 'credits', 'index.html'), 'utf8'), /id="poly-haven"/);
+  for (const b of blends) assert.match(block(page(b.id)), /Assets from Poly Haven are <a href="\/credits\/#poly-haven"[^>]*>CC0<\/a>\./, b.id);
 });
 
 test('scene page: a file in several pieces lists them in order, with the commands filled in', { skip }, () => {

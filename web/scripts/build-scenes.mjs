@@ -16,7 +16,9 @@
 // --overnight      read <room3d>/refine/qwen/tonight.jsonl again and rewrite overnight-ok.json.
 //                  Without it the committed file is used, so a later check run cannot move covers.
 // --require-media  drop every still that has no resized file yet (use before a publish).
-import { args, room3dDir, fail, exists } from './lib/common.mjs';
+import { join } from 'node:path';
+import { DATA, args, room3dDir, fail, exists, readJson } from './lib/common.mjs';
+import { olderThanDelivery } from './lib/blends.mjs';
 import { FILES, freezeOvernight, loadInputs, writeScenes, writeJson } from './lib/scenes.mjs';
 
 const a = args();
@@ -28,6 +30,9 @@ try {
     console.log(`overnight-ok.json: ${Object.keys(frozen.scenes).length} scenes with at least one still rated ok`);
   }
   writeScenes(loadInputs(), { requireMedia: Boolean(a['require-media']) });
+  const [blends, delivery] = ['blends', 'delivery'].map((n) => join(DATA, `${n}.snapshot.json`));
+  const older = exists(blends) && exists(delivery) ? olderThanDelivery(readJson(blends), readJson(delivery)) : '';
+  if (older) console.log(`WARNING: ${older}`);
 } catch (e) {
   fail(`STOPPED: scenes.json not written: ${e.message}`);
 }

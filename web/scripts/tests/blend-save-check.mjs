@@ -88,6 +88,10 @@ const picker = (how) => {
     const dir = await navigator.storage.getDirectory();
     const file = await dir.getFileHandle(o.suggestedName, { create: true });
     if (how === 'full') { const w = await file.createWritable(); await w.write('older work'); await w.close(); }
+    if (how === 'refused-later') {
+      window.__times = (window.__times ?? 0) + 1;
+      if (window.__times > 1) file.createWritable = async () => { throw new DOMException('not allowed', 'NotAllowedError'); };
+    }
     return file;
   };
 };
@@ -190,6 +194,20 @@ test('Cancel stops the fetch and leaves nothing; the button works again', async 
     await p.save.click();
     await p.said(/incomplete/);
   }
+});
+
+test('a try that fails before the download starts is not called cancelled because an earlier one was', async (t) => {
+  const p = await open(t, THREE, [PARTS[0], { slow: randomBytes(500000) }, PARTS[2]], { how: 'refused-later' });
+  await p.save.click();
+  await p.page.waitForFunction(() => document.querySelector('progress').value > 700001);
+  await p.cancel.click();
+  await p.said(/^Cancelled/);
+  const before = asked.length;
+  await p.save.click();
+  await p.page.waitForFunction(() => window.__times === 2);
+  await p.page.waitForTimeout(300);
+  assert.match(await p.say.textContent(), /^The file could not be written\..*The file was not saved\.$/);
+  assert.equal(asked.length, before, 'nothing was fetched');
 });
 
 test('a short piece is reported as incomplete, a wrong byte as a wrong file', async (t) => {
