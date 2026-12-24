@@ -13,10 +13,17 @@ import { MODELS, MODEL_KINDS } from '../../components/scenes/models';
 const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
 const readyLine =
   TOTAL.ready === 0 ? 'None of them is ready yet.' : TOTAL.ready === 1 ? '1 is ready.' : `${TOTAL.ready} are ready.`;
+// A part with nothing in it is left out, so the line never says "0 show one still".
+const productionParts = [
+  TOTAL.cover > 0 ? `${TOTAL.cover} ${TOTAL.cover === 1 ? 'shows' : 'show'} one still of the scene as it stands` : '',
+  TOTAL.slate > 0 ? `${TOTAL.slate} ${TOTAL.slate === 1 ? 'is' : 'are'} a title slate with no picture yet` : '',
+].filter(Boolean);
 const productionLine =
   TOTAL.production === 0
     ? 'None is in production.'
-    : `${TOTAL.production} ${TOTAL.production === 1 ? 'is' : 'are'} in production: ${TOTAL.cover} ${TOTAL.cover === 1 ? 'shows' : 'show'} one still of the scene as it stands, ${TOTAL.slate} ${TOTAL.slate === 1 ? 'is' : 'are'} a title slate with no picture yet.`;
+    : productionParts.length === 1
+      ? `${TOTAL.production} ${TOTAL.production === 1 ? 'is' : 'are'} in production and ${TOTAL.cover > 0 ? (TOTAL.production === 1 ? 'shows' : 'show') + ' one still of the scene as it stands' : (TOTAL.production === 1 ? 'is' : 'are') + ' a title slate with no picture yet'}.`
+      : `${TOTAL.production} ${TOTAL.production === 1 ? 'is' : 'are'} in production: ${productionParts.join(', ')}.`;
 const lede = `${many(TOTAL.total, 'scene', 'scenes')} in ${many(PROJECTS.length, 'project', 'projects')}, each built in code. ${readyLine} ${productionLine}`;
 const setsDone = FILM_SETS.filter((s) => s.status === 'Finished').length;
 const setsLine =
