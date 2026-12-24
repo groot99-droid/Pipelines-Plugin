@@ -1,7 +1,7 @@
 // The join the pages read: catalogue + delivery snapshot + the overnight check (+ resized sizes).
 import { join } from 'node:path';
 import {
-  DATA, PROJECTS, PROJECT_CODES, HELD_FAMILIES, readJson, writeJson, writeRows, neverListed, cameraLabel, safeName, exists,
+  DATA, PROJECTS, PROJECT_CODES, HELD_FAMILIES, heldScenes, readJson, writeJson, writeRows, neverListed, cameraLabel, safeName, exists,
 } from './common.mjs';
 import { readVerdicts, boxOf } from './overnight.mjs';
 
@@ -48,10 +48,11 @@ export function joinScenes({ catalogue, snapshot, standin, overnight }) {
   const earlier = new Map((standin?.scenes || []).map((s) => [s.id, s]));
   const ok = overnight?.scenes || {};
   const scenes = [];
+  const heldOne = heldScenes();
   for (const cat of catalogue.scenes) {
     const d = delivered.get(cat.id);
     if (!d) throw new Error(`the delivery snapshot has no entry for ${cat.id}: take a delivery file first`);
-    const held = HELD_FAMILIES.has(`${cat.project}/${cat.family}`);
+    const held = HELD_FAMILIES.has(`${cat.project}/${cat.family}`) || heldOne.has(cat.id);
     const clean = (list) => (list || []).filter((st) => !neverListed(st.url) && !neverListed(st.camera));
     const out = {
       ...cat,

@@ -31,6 +31,11 @@ export const LOCAL_PATH = /(?<![A-Za-z])[A-Za-z]:[\\/](?![\\/])(?=[A-Za-z_])|[\\
 
 // Held scenes: this family shows as a title slate everywhere and never carries a still.
 export const HELD_FAMILIES = new Set(['esc/man-eater']);
+// Single scenes that are held, by id, with the reason: web/site/src/data/scenes-hold.json. A held scene is a title slate.
+export const heldScenes = () => {
+  const file = new URL('../../site/src/data/scenes-hold.json', import.meta.url);
+  try { return new Set((JSON.parse(readFileSync(file, 'utf8')).scenes || []).map((s) => s.id)); } catch { return new Set(); }
+};
 // File names that are never listed, whatever a delivery file says.
 export const NEVER_LISTED = [/n7_windigo/i, /(^|\/)plan\.jpe?g$/i];
 export const neverListed = (nameOrUrl) => {
