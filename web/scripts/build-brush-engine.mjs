@@ -44,6 +44,11 @@ const OUT = a.out ? resolve(a.out) : join(DATA, 'tools', 'brushes', 'engine.json
 const index = readJson(a.index || join(DATA, 'tools', 'brushes', 'index.json'));
 const catalogFile = a.catalog || join(REPO, 'brushes', 'catalog', 'catalog.json');
 
+// Brushes the engine cannot draw so that anyone would know them. They get no entry, and the page shows their picture.
+const AS_PICTURE = new Set([
+  'b_9b6b0e40d5a6', // Charcoal Light Smudged: a faint shape under a very dark grain, it comes out with a seventh of its ink
+]);
+
 // ---- Whose brushes --------------------------------------------------------------------
 const kinds = new Map(index.packs.map((p) => [p.id, p.kind]));
 const wanted = a.pack ? String(a.pack).split(',') : index.packs.filter((p) => p.kind === 'own').map((p) => p.id);
@@ -91,8 +96,8 @@ function noise(size, cells, seed) {
 }
 function blotch() {
   const n = noise(SHAPE_MAX, [5, 11, 23, 47], 11);
-  const round = disc(SHAPE_MAX, 1, (r) => r);
-  return { blotch: true, w: SHAPE_MAX, h: SHAPE_MAX, data: round.data.map((r, i) => Math.round(255 * Math.min(1, Math.max(0, (0.98 - r / 255 - (n[i] - 0.35) * 0.9) * 5)) * (0.55 + 0.45 * n[i]))) };
+  const round = disc(SHAPE_MAX, 1, (r) => Math.min(1, r)); // no more than 1: a byte that runs over would ink the corners
+  return { blotch: true, w: SHAPE_MAX, h: SHAPE_MAX, data: round.data.map((r, i) => (r === 255 ? 0 : Math.round(255 * Math.min(1, Math.max(0, (0.98 - r / 255 - (n[i] - 0.35) * 0.9) * 5)) * (0.55 + 0.45 * n[i])))) };
 }
 function madeShape(name) {
   const n = name || '';
@@ -187,7 +192,7 @@ try {
 
   for (const { i: id } of index.brushes) {
     const b = read[id];
-    if (!b || !wanted.includes(packOf.get(id))) continue;
+    if (!b || AS_PICTURE.has(id) || !wanted.includes(packOf.get(id))) continue;
     const standin = [];
     let options = tapers(b.params);
     const mayUse = (t) => t.file && t.source === 'embedded' && !theirs.has(t.texture);
@@ -226,7 +231,7 @@ try {
   }
 } finally { rmSync(work, { recursive: true, force: true }); }
 
-const missing = index.brushes.filter((b) => wanted.includes(packOf.get(b.i)) && !entries[b.i]);
+const missing = index.brushes.filter((b) => wanted.includes(packOf.get(b.i)) && !entries[b.i] && !AS_PICTURE.has(b.i));
 if (missing.length) fail([`${missing.length} brush(es) of the index are not in the brush files: ${missing.slice(0, 5).map((b) => b.i).join(', ')}`]);
 
 // ---- Write ----------------------------------------------------------------------------

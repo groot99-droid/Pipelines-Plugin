@@ -3,6 +3,13 @@
 
 export const PER_PAGE = 24;
 
+/** Marks the owner's brushes the engine has no entry for: they show their stroke picture and are not counted as live. */
+export function markStill(index, ids) {
+  const still = new Set(ids);
+  for (const b of index.brushes) b.still = still.has(b.i);
+  return index;
+}
+
 /** Adds to each brush the lower-case text the search reads: name, set, pack, seller, facet words. */
 export function prepare(index) {
   for (const b of index.brushes) {
@@ -62,16 +69,20 @@ export function tally(index, list) {
   return out;
 }
 
-/** How many brushes of a list each library holds: { own, procreate, seller }. */
+/** How many brushes of a list each library holds: { own, procreate, seller }, and how many of the own ones draw live. */
 export function split(index, list) {
-  const out = { own: 0, procreate: 0, seller: 0 };
-  for (const b of list) out[index.packs[index.sets[b.s].pack].kind] += 1;
+  const out = { own: 0, live: 0, procreate: 0, seller: 0 };
+  for (const b of list) {
+    const { kind } = index.packs[index.sets[b.s].pack];
+    out[kind] += 1;
+    if (kind === 'own' && !b.still) out.live += 1;
+  }
   return out;
 }
 
-/** The three parts of a result in words: "353 live, 393 Procreate, 244 from sellers". Empty parts are left out. */
+/** The three parts of a result in words: "352 live, 1 as a picture, 393 Procreate, 244 from sellers". Empty parts are left out. */
 export function splitLine(n) {
-  return [n.own && `${n.own} live`, n.procreate && `${n.procreate} Procreate`, n.seller && `${n.seller} from sellers`].filter(Boolean).join(', ');
+  return [n.live && `${n.live} live`, n.own > n.live && `${n.own - n.live} as a picture`, n.procreate && `${n.procreate} Procreate`, n.seller && `${n.seller} from sellers`].filter(Boolean).join(', ');
 }
 
 /** Who a brush is from, and its licence. */
@@ -103,9 +114,9 @@ export function cardHtml(index, b, n, picture) {
   const still = !b.p ? '<span class="b-live__word">No stroke picture in the brush file.</span>'
     : picture ? `<img src="${esc(picture)}" width="${width}" height="${height}" alt="Stroke of ${esc(b.n)}" loading="lazy" decoding="async" />`
       : '<span class="b-live__word">The stroke picture loads with scripts.</span>';
-  return `<li class="b-card" data-id="${esc(b.i)}"><div class="frame b-live">${still}</div>`
-    + `<div class="b-card__edge"><b>${no(n)}</b><span>Live brush</span></div>`
+  return `<li class="b-card${b.still ? ' is-picture' : ''}" data-id="${esc(b.i)}"><div class="frame b-live">${still}</div>`
+    + `<div class="b-card__edge"><b>${no(n)}</b><span>${b.still ? 'Stroke picture' : 'Live brush'}</span></div>`
     + `<h4 class="b-card__name">${esc(b.n)}</h4>`
     + `<p class="b-card__meta"><strong>${esc(set.title)}</strong> / ${esc(pack.name)}<br />${esc(creditLine(pack))}</p>`
-    + `<button type="button" class="b-put b-js">On the bench<span class="vh">: ${esc(b.n)}</span></button></li>`;
+    + (b.still ? '</li>' : `<button type="button" class="b-put b-js">On the bench<span class="vh">: ${esc(b.n)}</span></button></li>`);
 }

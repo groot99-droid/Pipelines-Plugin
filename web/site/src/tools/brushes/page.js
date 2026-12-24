@@ -1,33 +1,24 @@
 // The brush page: the bench, the search with its filters, and the sheet of live cards.
-// The page itself is pages/tools/brushes/search.astro. The engine is reached through surface.js only.
+// The page itself is pages/tools/brushes/search.astro. The engine is reached through surface.js only, and late.
 import indexUrl from '../../data/tools/brushes/index.json?url';
-import { prepare, search, page, tally, split, splitLine, chipLabel, cardHtml } from './search.js';
-import { loadManifest, hasBrush, loadBrush, createSurface, scheduler } from './surface.js';
-
-// The engine's own list of brushes, once it is in the repository. Until then the stand-in reads the index.
-const engineUrl = Object.values(import.meta.glob('../../data/tools/brushes/engine.json', { query: '?url', import: 'default', eager: true }))[0];
+import { markStill, prepare, search, page, tally, split, splitLine, chipLabel, cardHtml } from './search.js';
+import { openEngine } from './surface.js';
 
 const $ = (id) => document.getElementById(id);
 const less = window.matchMedia('(prefers-reduced-motion: reduce)');
 const INK = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
-const AT_ONCE = 6; // strokes that move at the same time
+const WAVE = 170; // milliseconds between one card and the next when a sheet starts to play
 
 const sheet = $('b-sheet'), bench = $('bench'), status = $('b-status'), say = $('b-say');
 const MEDIA = sheet.dataset.media;
 const pictureOf = (id) => `${MEDIA}/${index.preview.folder}/${id}.webp`;
 let index = null;
-let manifest = null;
-scheduler.setMaxActive(AT_ONCE);
-const manifestReady = loadManifest(engineUrl ?? indexUrl);
-// An address asked for while it is still a promise: a failure is told by whoever waits for it.
-manifestReady.catch(() => {});
 
 // ---- Pause strokes: one button, remembered for the visit ---------------------------------
 const KEY = 'rosw-brush-strokes';
 let kept = null;
 try { kept = sessionStorage.getItem(KEY); } catch { /* storage is off */ }
 let paused = kept ? kept === 'paused' : less.matches;
-if (kept === 'paused') scheduler.pauseAll();
 const pauseButton = $('b-pause');
 function showPause() {
   pauseButton.querySelector('[data-word]').textContent = paused ? 'Play' : 'Pause';
@@ -36,8 +27,10 @@ function showPause() {
 function setPaused(on, keep = true) {
   paused = on;
   if (keep) try { sessionStorage.setItem(KEY, on ? 'paused' : 'playing'); } catch { /* storage is off */ }
-  if (on) { stopBench(); for (const c of awake.values()) rest(c); scheduler.pauseAll(); }
-  else { scheduler.resumeAll(); for (const c of awake.values()) rest(c); if (stage && !drawn) playBench(); }
+  // Every surface is stopped by itself, and the engine's frame loop ends when none is left. So Play on the bench
+  // still works while the sheet stands still.
+  for (const c of awake.values()) rest(c);
+  if (on) stopBench(); else if (stage && !drawn) playBench();
   showPause();
 }
 pauseButton.addEventListener('click', () => setPaused(!paused));
@@ -60,8 +53,8 @@ function showPlay() { playButton.textContent = playing ? 'Pause' : 'Play'; }
 function playBench() {
   if (!stage) return;
   if (drawn) { stage.clear(); drawn = false; }
-  if (scheduler.paused) scheduler.resumeAll(); // the cards stay still: each one is paused by itself
-  stage.play({ speed: speed() });
+  // force: under reduced motion the page starts paused, so whoever gets here has pressed a play button.
+  stage.play({ speed: speed(), force: true });
   playing = true;
   showPlay();
 }
@@ -74,11 +67,11 @@ function stopBench() {
 async function putOnBench(id, { byVisitor = false, name = '', set = '', pack = '' } = {}) {
   const ask = ++benchAsk;
   try {
-    manifest ??= await manifestReady;
-    const brush = await loadBrush(manifest, id, MEDIA);
+    const engine = await openEngine();
+    const brush = await engine.brush(id, MEDIA);
     if (ask !== benchAsk) return;
     if (!stage) {
-      stage = createSurface(benchCanvas, { ink: INK, dprCap: 2, tall: true });
+      stage = engine.createSurface(benchCanvas, { ink: INK, dprCap: 2 });
       stage.on('progress', showSlider);
       stage.on('error', benchFailed);
       stage.setTool(bench.querySelector('input[name="b-tool"]:checked').value);
@@ -88,6 +81,7 @@ async function putOnBench(id, { byVisitor = false, name = '', set = '', pack = '
     drawn = false;
     bench.classList.remove('is-still');
     bench.classList.add('is-live');
+    showStandin(brush.standin);
     if (byVisitor) {
       $('bench-name').textContent = name;
       $('bench-from').textContent = `${set} / ${pack}`;
@@ -99,6 +93,12 @@ async function putOnBench(id, { byVisitor = false, name = '', set = '', pack = '
     if (byVisitor) say.textContent = `${name} could not be loaded. The bench keeps its brush.`;
     if (!stage) benchFailed();
   }
+}
+/** Some brushes use an image that ships inside Procreate or in a seller's pack. It is not published, and the bench says so. */
+function showStandin(parts) {
+  const line = $('bench-standin');
+  line.hidden = !parts.length;
+  line.textContent = `The ${parts.join(' and the ')} of this brush ${parts.length > 1 ? 'are' : 'is'} not the owner's to publish, so a made one stands in here.`;
 }
 function benchFailed() {
   bench.classList.remove('is-live');
@@ -115,7 +115,7 @@ slider.addEventListener('input', () => {
 });
 bench.addEventListener('change', (e) => {
   if (!stage) return;
-  if (e.target.name === 'b-speed' && playing) stage.play({ speed: speed() });
+  if (e.target.name === 'b-speed' && playing) stage.play({ speed: speed(), force: true });
   if (e.target.name === 'b-tool') stage.setTool(e.target.value);
 });
 $('bench-clear').addEventListener('click', () => {
@@ -140,37 +140,40 @@ benchCanvas.addEventListener('pointermove', (e) => { if (e.pointerId === pen) st
 for (const end of ['pointerup', 'pointercancel']) benchCanvas.addEventListener(end, (e) => { if (e.pointerId === pen) { pen = null; stage.pointerUp(e); } });
 
 // ---- Live cards: a surface while the card is on screen, its picture otherwise ------------
-const awake = new Map(); // card element -> { li, surface, held }
+const awake = new Map(); // card element -> { li, surface, held, wait }
 /** What a card does when nobody is touching it: the loop, or the finished stroke. */
 function rest(c) {
   if (!c.surface) return;
-  if (paused) { c.surface.pause(); c.surface.seek(1); } else c.surface.play({ speed: 1 });
+  clearTimeout(c.wait);
+  if (paused) c.surface.seek(1); else c.surface.play({ speed: 1, force: true });
 }
 async function rouse(li) {
   if (awake.has(li)) return;
-  const c = { li, surface: null, held: false };
+  const c = { li, surface: null, held: false, wait: 0 };
   awake.set(li, c);
   try {
-    manifest ??= await manifestReady;
-    if (!hasBrush(manifest, li.dataset.id)) return;
-    const brush = await loadBrush(manifest, li.dataset.id, MEDIA);
+    const engine = await openEngine();
+    if (awake.get(li) !== c || !engine.has(li.dataset.id)) return;
+    const brush = await engine.brush(li.dataset.id, MEDIA);
     if (awake.get(li) !== c) return; // it left the screen while the brush was loading
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     const frame = li.querySelector('.b-live');
     frame.append(canvas);
-    c.surface = createSurface(canvas, { ink: INK, dprCap: 2, tall: false });
+    c.surface = engine.createSurface(canvas, { ink: INK, dprCap: 2 });
     c.surface.on('error', () => calmDown(li));
     c.surface.setBrush(brush);
-    c.surface.seek(1); // whole first, so a card that waits for its turn is never blank
+    c.surface.seek(1); // whole first, so a card is never blank when it comes on screen
     frame.classList.add('is-live');
-    rest(c);
+    // One after the other, so the strokes run over the sheet as a wave and not all in step.
+    if (!paused) c.wait = setTimeout(() => { if (!c.held) rest(c); }, WAVE * ([...li.parentElement.children].indexOf(li) % 12));
   } catch { /* the stroke picture stays */ }
 }
 function calmDown(li) {
   const c = awake.get(li);
   awake.delete(li);
   if (!c?.surface) return;
+  clearTimeout(c.wait);
   c.surface.destroy();
   c.surface = null;
   const frame = li.querySelector('.b-live');
@@ -188,7 +191,7 @@ function scrub(li) {
   const to = (e) => {
     const c = awake.get(li);
     if (!c?.surface) return;
-    if (!c.held) { c.held = true; c.surface.pause(); }
+    c.held = true;
     const box = frame.getBoundingClientRect();
     c.surface.seek((e.clientX - box.left) / box.width);
   };
@@ -204,7 +207,7 @@ function scrub(li) {
 }
 
 const live = $('b-live'), names = $('b-names');
-const liveCards = () => live.querySelectorAll('.b-card');
+const liveCards = () => live.querySelectorAll('.b-card:not(.is-picture)');
 live.addEventListener('click', (e) => {
   const li = e.target.closest('.b-put')?.closest('.b-card');
   if (!li || !index) return;
@@ -294,7 +297,7 @@ function draw({ settle = true } = {}) {
   status.textContent = found.length ? `${found.length} ${found.length === 1 ? 'brush' : 'brushes'}: ${line}.` : 'No brush matches.';
 
   const n = split(index, inEvery);
-  const each = { '': inEvery.length, ...n };
+  const each = { '': inEvery.length, own: n.own, procreate: n.procreate, seller: n.seller };
   for (const r of libraries) r.parentElement.querySelector('b').textContent = String(each[r.value]);
   const carry = tally(index, found);
   for (const c of chips) {
@@ -356,11 +359,17 @@ for (const nav of document.querySelectorAll('.b-pager')) nav.addEventListener('c
 
 // ---- Start -------------------------------------------------------------------------------
 showPause();
-putOnBench(bench.dataset.id);
+// The bench asks for the engine when it comes near the screen, not before.
+const benchNear = new IntersectionObserver((seen) => {
+  if (!seen.some((s) => s.isIntersecting)) return;
+  benchNear.disconnect();
+  if (!benchAsk) putOnBench(bench.dataset.id);
+}, { rootMargin: '200px 0px' });
+benchNear.observe(bench);
 fetch(indexUrl)
   .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
   .then((data) => {
-    index = prepare(data);
+    index = prepare(markStill(data, sheet.dataset.still.split(' ')));
     if (!benchCanvas.previousElementSibling?.matches('img')) {
       // A local build has no picture in its HTML; the bench falls back on this one if the engine fails.
       const img = new Image(index.preview.width, index.preview.height);

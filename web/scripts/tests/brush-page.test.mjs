@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { DATA, WEB, readJson } from '../lib/common.mjs';
-import { PER_PAGE, cardHtml, page, prepare, search, split, splitLine, tally } from '../../site/src/tools/brushes/search.js';
+import { PER_PAGE, cardHtml, markStill, page, prepare, search, split, splitLine, tally } from '../../site/src/tools/brushes/search.js';
 
 const SRC = join(WEB, 'site', 'src');
 const DIST = process.env.HUB_DIST || join(WEB, 'site', 'dist');
 const skip = existsSync(join(DIST, 'index.html')) ? false : 'the site is not built';
 const index = readJson(join(DATA, 'tools', 'brushes', 'index.json'));
+const engine = readJson(join(DATA, 'tools', 'brushes', 'engine.json'));
 const packOf = (b) => index.packs[index.sets[b.s].pack];
 const walk = (dir, want) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
@@ -28,7 +29,7 @@ test('brush data: the owner\'s packs are live, every other pack is shown by name
     assert.equal(p.pictures, p.kind === 'own', p.id);
   }
   for (const b of index.brushes) if (packOf(b).kind !== 'own') assert.equal(b.p, 0, b.i);
-  assert.deepEqual(split(index, index.brushes), { own: 353, procreate: 393, seller: 244 });
+  assert.deepEqual(split(index, index.brushes), { own: 353, live: 353, procreate: 393, seller: 244 });
 });
 
 test('brush search: live brushes first, with or without words', () => {
@@ -43,7 +44,7 @@ test('brush search: live brushes first, with or without words', () => {
   assert.equal(page(bundle, 99).at, Math.ceil(393 / PER_PAGE));
   const f = index.facets.findIndex((x) => x.word === 'stamp');
   assert.equal(tally(ix, search(ix, { facets: [f] }))[f], index.facets[f].count);
-  assert.equal(splitLine({ own: 2, procreate: 0, seller: 1 }), '2 live, 1 from sellers');
+  assert.equal(splitLine({ own: 2, live: 2, procreate: 0, seller: 1 }), '2 live, 1 from sellers');
 });
 
 test('brush cards: a brush shown by name has no frame and no picture, and names are made safe', () => {
@@ -58,6 +59,28 @@ test('brush cards: a brush shown by name has no frame and no picture, and names 
   const card = cardHtml(index, { ...own, n: '<b>"&' }, 1, 'https://media.test/x.webp');
   assert.match(card, /<img src="https:\/\/media\.test\/x\.webp"/);
   assert.ok(card.includes('&lt;b&gt;&quot;&amp;') && !card.includes('<b>"&'));
+});
+
+test('brush page: a brush the engine cannot draw shows its picture and is not counted as live', { skip }, () => {
+  const own = index.brushes.filter((b) => packOf(b).kind === 'own');
+  const without = own.filter((b) => !engine.brushes[b.i]).map((b) => b.i);
+  const n = own.length - without.length;
+  assert.equal(html.match(/id="b-sheet"[^>]*data-still="([^"]*)"/)[1], without.join(' '));
+  assert.match(html, new RegExp(`<dt>Live</dt><dd>${n}</dd>`));
+  assert.match(html, new RegExp(`${n} of them draw live in this page`));
+  assert.ok(readFileSync(join(DATA, 'tools', 'tools.json'), 'utf8').includes(`${n} of the ${own.length} brushes`));
+  const ix = markStill(structuredClone(index), [own[0].i]);
+  assert.equal(splitLine(split(ix, own.slice(0, 3).map((b) => ix.brushes.find((x) => x.i === b.i)))), '2 live, 1 as a picture');
+  const card = cardHtml(ix, ix.brushes.find((b) => b.i === own[0].i), 1, 'https://media.test/x.webp');
+  assert.match(card, /<img /);
+  assert.doesNotMatch(card, /Live brush|<button/);
+});
+
+test('brush page: the engine is fetched when it is needed, not with the page', { skip }, () => {
+  const door = readFileSync(join(SRC, 'tools', 'brushes', 'surface.js'), 'utf8');
+  assert.match(door, /import\('\.\/engine\/index\.js'\)/);
+  assert.doesNotMatch(door, /from '\.\/engine\//);
+  assert.doesNotMatch(html, /engine\.[\w-]+\.(?:js|json)/);
 });
 
 test('brush page: no built page points at a picture of a brush that is shown by name', { skip }, () => {
@@ -112,8 +135,9 @@ test('brush page: nothing plays or moves for a visitor who asked for less motion
 test('brush page: page code reaches the engine through surface.js only', () => {
   const engine = join(SRC, 'tools', 'brushes', 'engine') + sep;
   const door = join(SRC, 'tools', 'brushes', 'surface.js');
+  const lab = join(SRC, 'pages', 'lab', 'brush-engine.astro'); // the engine's own test page
   for (const p of walk(SRC, /\.(js|ts|astro)$/)) {
-    if (p.startsWith(engine) || p === door) continue;
+    if (p.startsWith(engine) || p === door || p === lab) continue;
     const text = readFileSync(p, 'utf8');
     assert.doesNotMatch(text, /(?:from|import)\s*\(?\s*['"][^'"]*(?:brushes|\.)\/engine\//, relative(SRC, p));
   }

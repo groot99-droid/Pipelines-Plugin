@@ -9,12 +9,15 @@ import { buildStamps, stampAt, strokeSetup } from './stamps.js';
 
 const WHOLE = { x: 0.5, y: 0.5, w: 1, h: 1 };
 
+/** The brush's diameter in a view `height` U tall: its own size, or less in a view that is lower than a stroke picture. */
+export const fittedDiameter = (model, height) => baseDiameter(model) * Math.min(1, height / VIEW_H);
+
 /** cfg: {height (of the view, in U), tall, seed, minStepU, extent (where the ink sits in the shape, 0 to 1)}. */
 export function planDemo(model, cfg = {}) {
   const height = cfg.height || VIEW_H;
   if (model.stamp) return planRow(model, height, cfg);
   const path = sCurve({ height, tall: cfg.tall, hand: DEMO_HAND });
-  const { stamps, D0, length } = buildStamps(model, path, cfg);
+  const { stamps, D0, length } = buildStamps(model, path, { ...cfg, diameter: fittedDiameter(model, height) });
   return { row: false, stamps, D0, length, lag: Math.min(0.32 * D0, 40), timing: timing(path), wet: model.wet };
 }
 

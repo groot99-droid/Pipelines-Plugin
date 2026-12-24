@@ -193,6 +193,7 @@
 .b-bench__brush strong { font-family: var(--display); font-stretch: 60%; font-weight: 800; text-transform: uppercase; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1; color: var(--fg); overflow-wrap: anywhere; }
 .b-bench__paper { aspect-ratio: 530 / 125; border: var(--rule-w) solid var(--line); background: var(--slip); isolation: isolate; }
 .b-bench__paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.b-bench.is-still .b-bench__board { display: none; }
 .b-bench.is-still canvas { display: none; }
 /* The stroke is drawn while the page opens, so its finished picture does not flash first. */
 @media (scripting: enabled) { .b-bench:not(.is-still) .b-bench__paper img { opacity: 0; } }
@@ -201,6 +202,7 @@
 .b-bench__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-4); }
 .b-bench__play { min-width: 6.4rem; }
 .b-bench__tip { align-self: center; padding-top: 1rem; font-size: var(--t-small); color: var(--fg-2); }
+#bench-fail, #bench-standin { padding-top: var(--s-3); max-width: none; }
 .b-bench__note { padding-top: var(--s-4); max-width: 96ch; }
 
 /* The slider: a ruled line and a square handle. */
@@ -279,6 +281,7 @@
 .b-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; }
 .b-card { position: relative; display: grid; align-content: start; min-width: 0; }
 .b-live { aspect-ratio: 530 / 162; outline: var(--hair-w) solid var(--hairline); background: var(--slip); isolation: isolate; touch-action: pan-y; cursor: ew-resize; }
+.b-card.is-picture .b-live { cursor: auto; }
 .b-live__word { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: var(--t-micro); color: var(--fg-2); }
 .b-live canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The canvas has the stroke now. The picture keeps its place and its words. */

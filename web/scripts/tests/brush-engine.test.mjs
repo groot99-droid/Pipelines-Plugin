@@ -180,9 +180,18 @@ test('brush engine: one frame loop, which stops when nothing moves', () => {
   assert.equal(run(), 0);
 });
 
-test('brush engine: the manifest holds only the owner\'s own brushes, and all of them', () => {
+test('brush engine: in a view lower than a stroke picture the brush is smaller, so the stroke still fits', () => {
+  const model = readModel({ fitDiameter: 226 }, false);
+  assert.equal(planDemo(model, { height: 324 }).D0, 226);
+  assert.equal(planDemo(model, { height: 600 }).D0, 226);
+  assert.equal(planDemo(model, { height: 162 }).D0, 113);
+});
+
+test('brush engine: the manifest holds only the owner\'s own brushes, and all but the ones named as a picture', () => {
   const own = index.brushes.filter((b) => index.packs[index.sets[b.s].pack].kind === 'own').map((b) => b.i);
-  assert.deepEqual(Object.keys(manifest.brushes).sort(), own.sort());
+  const named = readFileSync(SCRIPT, 'utf8').match(/const AS_PICTURE = new Set\(\[([\s\S]*?)\]\);/)[1].match(/b_[0-9a-f]{12}/g);
+  for (const id of named) assert.ok(own.includes(id), id);
+  assert.deepEqual(Object.keys(manifest.brushes).sort(), own.filter((id) => !named.includes(id)).sort());
   assert.equal(manifest.folder, 'brushes/engine');
   for (const [id, e] of Object.entries(manifest.brushes)) {
     assert.match(e.shape, /^[0-9a-f]{16}\.webp$/, id);

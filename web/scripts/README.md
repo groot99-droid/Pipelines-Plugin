@@ -104,7 +104,8 @@ same work and writes nothing. `--worst 40` lists the brushes that look least lik
 Only packs of kind `own` in the brush index are read. Any other pack is refused, by this script and again by
 `build-brush-engine.py`, which reads the brush files. Some of the owner's brushes use a shape or a grain that ships inside
 Procreate, or that a seller's pack holds too. Those images are not published: a made one stands in, and the
-manifest says so with `"standin"`. Upload the folder `brushes/engine` with the rest of the media before a publish.
+manifest says so with `"standin"`. A brush the engine cannot draw well enough is named in `AS_PICTURE`: it gets no
+entry, and the page shows its stroke picture and does not count it as live. Upload the folder `brushes/engine` with the rest of the media before a publish.
 
 Look at the engine on `/lab/brush-engine/`. Its tests are in `tests/brush-engine.test.mjs`.
 

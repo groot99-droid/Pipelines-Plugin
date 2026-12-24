@@ -1,13 +1,13 @@
 // One canvas a brush draws on: it plays the test stroke, can be scrubbed, and takes a visitor's own strokes.
 
-import { planDemo } from './demo.js';
+import { fittedDiameter, planDemo } from './demo.js';
 import { createFree } from './free.js';
 import { createLayers, dropScratch } from './paint.js';
 import { createPlayer } from './player.js';
 import { VIEW_W } from './path.js';
 import { scheduler } from './scheduler.js';
 
-const TIME = { draw: 2600, hold: 1000, erase: 1900, rest: 500 };     // milliseconds at speed 1
+const TIME = { draw: 2600, hold: 1500, erase: 1900, rest: 300 };     // milliseconds at speed 1
 const NEXT = { draw: 'hold', hold: 'erase', erase: 'rest', rest: 'draw' };
 let alive = 0;
 let seeds = 1;
@@ -172,7 +172,7 @@ export function createSurface(canvas, opts = {}) {
       rect = canvas.getBoundingClientRect();
       try { canvas.setPointerCapture?.(e.pointerId); } catch { /* the pointer is already gone */ }
       seeds += 1;
-      free = createFree(brush.model, { seed: seeds, minStepU: 0.45 / unit() });
+      free = createFree(brush.model, { seed: seeds, minStepU: 0.45 / unit(), diameter: fittedDiameter(brush.model, canvas.height / unit()) });
       free.tool = tool;
       free.pointer = e.pointerId;
       phase = tool;

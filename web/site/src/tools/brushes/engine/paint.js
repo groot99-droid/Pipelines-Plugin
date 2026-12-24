@@ -166,7 +166,7 @@ export function createLayers(canvas, ink) {
     halo(list) {
       if (!sprites.halo) return;
       const soft = { ...sprites, levels: [sprites.halo] };
-      paintStamps(live, brush, soft, list.map((st) => ({ ...st, d: st.d * 1.22 })), { k: k(), grain: false, alpha: (st) => 0.09 * brush.model.wet * st.alpha });
+      paintStamps(live, brush, soft, list.map((st) => ({ ...st, d: st.d * 1.22 })), { k: k(), grain: false, alpha: (st) => 0.05 * brush.model.wet * st.alpha });
     },
     erase(list) { paintStamps(live, brush, sprites, list, { k: k(), op: 'destination-out', alpha: ERASE }); },
     wipe(list) {
