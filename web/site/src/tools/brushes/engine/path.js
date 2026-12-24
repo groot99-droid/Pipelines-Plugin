@@ -43,8 +43,10 @@ function resample(points) {
 
 /** The S-curve of Procreate's stroke pictures (measured), centred in a view `height` U tall. A tall view gets a deeper curve. */
 export function sCurve({ height = VIEW_H, tall = false, hand = PICTURE_HAND } = {}) {
-  const amp = tall ? Math.max(28.8, height * 0.16) : 28.8;
-  const mid = height / 2 + (tall ? 0 : 17.2);
+  // In a view lower than a stroke picture the curve is flatter and lies in the middle, so the stroke keeps clear of the frame.
+  const low = height < VIEW_H;
+  const amp = tall ? Math.max(28.8, height * 0.16) : 28.8 * Math.min(1, height / VIEW_H);
+  const mid = height / 2 + (tall || low ? 0 : 17.2);
   const points = [];
   for (let x = 87; x <= 975; x += 2) points.push([x, mid + amp * Math.sin(2 * Math.PI * (x - 55) / 1050)]);
   const { xs, ys, n, length } = resample(points);

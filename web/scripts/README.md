@@ -93,13 +93,14 @@ colours and the three paper grounds are explained in `web/site/src/styles/tokens
 
 ```
 node web/scripts/build-brush-engine.mjs --media <media folder>
-node web/scripts/build-brush-engine.mjs --check
+node web/scripts/build-brush-engine.mjs --media <media folder> --check
 ```
 
 This makes `web/site/src/data/tools/brushes/engine.json` and `<media>/brushes/engine/<hash>.webp`, which the live brush
 (`web/site/src/tools/brushes/engine/`) draws with. It takes about four minutes: each brush is fitted to its own stroke
 picture (`lib/brush-raster.mjs`), which gives its diameter, its strength and the size of its grain. `--check` does the
-same work and writes nothing. `--worst 40` lists the brushes that look least like their picture, and `--pack <id>` works on one pack.
+same work and writes nothing; it also fails on an image that is damaged or that no brush uses. In a worktree always give
+`--media`: the default folder lies beside the worktree. `--worst 40` lists the brushes that look least like their picture, and `--pack <id>` works on one pack.
 
 Only packs of kind `own` in the brush index are read. Any other pack is refused, by this script and again by
 `build-brush-engine.py`, which reads the brush files. Some of the owner's brushes use a shape or a grain that ships inside
@@ -107,7 +108,10 @@ Procreate, or that a seller's pack holds too. Those images are not published: a 
 manifest says so with `"standin"`. A brush the engine cannot draw well enough is named in `AS_PICTURE`: it gets no
 entry, and the page shows its stroke picture and does not count it as live. Upload the folder `brushes/engine` with the rest of the media before a publish.
 
-Look at the engine on `/lab/brush-engine/`. Its tests are in `tests/brush-engine.test.mjs`.
+Look at the engine on `/lab/brush-engine/`. Its tests are in `tests/brush-engine.test.mjs`. What only a browser can show is in
+`check-brush-page.mjs`: cards let go of their canvases, the bench recovers after a failure, a sheet does not play in step
+after a pause, the filters work on a phone, and nothing moves under reduced motion. Build the site first, then run
+`node web/scripts/check-brush-page.mjs --media <media folder>`.
 
 ## Share cards
 

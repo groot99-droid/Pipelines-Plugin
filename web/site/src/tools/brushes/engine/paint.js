@@ -111,16 +111,17 @@ export function paintStamps(ctx, brush, sprites, list, opts) {
 // carried along with the stamp by the rest.
 function takeGrain(s, brush, c, k) {
   const g = brush.model.grain;
-  const base = brush.grain[0].width;
+  const grain = brush.grain.levelsAt(c.st.dry || 0);
+  const base = grain[0].width;
   const texel = g.tile * k / base;
   let l = 0;
-  while (l < brush.grain.length - 1 && texel * 2 ** (l + 1) <= 1.0001) l += 1;
-  const scale = texel * base / brush.grain[l].width;
+  while (l < grain.length - 1 && texel * 2 ** (l + 1) <= 1.0001) l += 1;
+  const scale = texel * base / grain[l].width;
   const tx = (1 - g.movement) * c.st.x * k - c.x + c.sx;
   const ty = (1 - g.movement) * c.st.y * k - c.y + c.sy;
   s.setTransform(scale, 0, 0, scale, tx, ty);
   s.globalCompositeOperation = 'destination-out';
-  s.fillStyle = s.createPattern(brush.grain[l], 'repeat');
+  s.fillStyle = s.createPattern(grain[l], 'repeat');
   s.fillRect((c.sx - tx) / scale, (c.sy - ty) / scale, c.w / scale, c.h / scale);
 }
 
@@ -166,7 +167,8 @@ export function createLayers(canvas, ink) {
     halo(list) {
       if (!sprites.halo) return;
       const soft = { ...sprites, levels: [sprites.halo] };
-      paintStamps(live, brush, soft, list.map((st) => ({ ...st, d: st.d * 1.22 })), { k: k(), grain: false, alpha: (st) => 0.05 * brush.model.wet * st.alpha });
+      const amount = 0.05 * brush.model.wet * sprites.soft;
+      paintStamps(live, brush, soft, list.map((st) => ({ ...st, d: st.d * 1.22 })), { k: k(), grain: false, alpha: (st) => amount * st.alpha * st.part });
     },
     erase(list) { paintStamps(live, brush, sprites, list, { k: k(), op: 'destination-out', alpha: ERASE }); },
     wipe(list) {

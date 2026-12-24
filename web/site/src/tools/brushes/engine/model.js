@@ -78,7 +78,7 @@ export function readModel(p = {}, stamp = false) {
  * How dry a stamp is, in DRY_STEPS steps: a brush with pressure bleed runs dry where the hand is light, and only the
  * strongest parts of its shape still mark. An approximation (a threshold on the shape), read off the pictures.
  */
-export const DRY_STEPS = 4;
+export const DRY_STEPS = 6;
 export const dryOf = (model, p) => (model.bleed > 0 ? Math.round(DRY_STEPS * model.bleed * (1 - clamp(p, 0, 1))) : 0);
 /** The coverage (0 to 255) of a shape at a dryness. */
 export const dried = (v, dry) => { const at = 200 * dry / DRY_STEPS; return v <= at ? 0 : Math.min(255, (v - at) * 255 / (255 - at)); };

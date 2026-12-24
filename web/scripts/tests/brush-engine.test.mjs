@@ -187,6 +187,20 @@ test('brush engine: in a view lower than a stroke picture the brush is smaller, 
   assert.equal(planDemo(model, { height: 162 }).D0, 113);
 });
 
+test('brush engine: a big stamp is laid in fine steps, a thin one is not, and a stamp brush never', () => {
+  const count = (params, stamp, fine) => planDemo(readModel({ plotSpacing: 0, fitDiameter: 226, ...params }, stamp), { fineStepU: fine }).stamps;
+  assert.ok(count({}, false, 1.5).length > 3 * count({}, false).length);
+  assert.equal(count({ fitAlpha: 0.1 }, false, 1.5).length, count({ fitAlpha: 0.1 }, false).length);
+  assert.deepEqual(count({}, true, 1.5), count({}, true));
+});
+
+test('brush engine: the stroke keeps clear of the frame of a low view', () => {
+  for (const height of [150, 204, 250]) {
+    const { stamps } = planDemo(readModel({ fitDiameter: 226 }), { height });
+    assert.ok(Math.min(...stamps.map((s) => s.y - s.d / 2)) > 5 && Math.max(...stamps.map((s) => s.y + s.d / 2)) < height - 5, `${height}`);
+  }
+});
+
 test('brush engine: the manifest holds only the owner\'s own brushes, and all but the ones named as a picture', () => {
   const own = index.brushes.filter((b) => index.packs[index.sets[b.s].pack].kind === 'own').map((b) => b.i);
   const named = readFileSync(SCRIPT, 'utf8').match(/const AS_PICTURE = new Set\(\[([\s\S]*?)\]\);/)[1].match(/b_[0-9a-f]{12}/g);
@@ -245,6 +259,14 @@ for pack, name in (('mine', 'One'), ('theirs', 'Two')):
     print(identity.brush_id(*container.identity_inputs(container.read_any(data, name)[0])))
 `;
 
+const TEXTURE = `
+import sys, zipfile
+sys.path.insert(0, sys.argv[2])
+sys.dont_write_bytecode = True
+import identity
+print(identity.texture_id(zipfile.ZipFile(sys.argv[1]).read('Grain.png')))
+`;
+
 test('brush assets: the script writes the own pack, once per image, and refuses any other', { skip }, async () => {
   const { default: sharp } = await import('sharp');
   const library = join(TMP, 'library');
@@ -259,7 +281,8 @@ test('brush assets: the script writes the own pack, once per image, and refuses 
   };
   const out = join(TMP, 'engine.json');
   const media = join(TMP, 'media');
-  const run = (indexFile, ...more) => spawnSync(process.execPath, [SCRIPT, '--library', library, '--index', indexFile, '--catalog', join(TMP, 'none.json'), '--out', out, '--media', media, ...more], { encoding: 'utf8' });
+  let guard = ['--no-catalog'];
+  const run = (indexFile, ...more) => spawnSync(process.execPath, [SCRIPT, '--library', library, '--index', indexFile, ...guard, '--out', out, '--media', media, ...more], { encoding: 'utf8' });
   const real = write('index.json', small);
 
   const refused = run(real, '--pack', 'theirs');
@@ -270,6 +293,14 @@ test('brush assets: the script writes the own pack, once per image, and refuses 
   assert.equal(lied.status, 1);
   assert.match(lied.stderr, /REFUSED/);
   assert.ok(!existsSync(out) && !existsSync(media), 'a refusal writes nothing');
+
+  // Without the catalogue nobody can tell which images others hold too: the script stops.
+  guard = ['--catalog', join(TMP, 'none.json')];
+  const blind = run(real);
+  assert.equal(blind.status, 1);
+  assert.match(blind.stderr, /none\.json is missing/);
+  assert.ok(!existsSync(out));
+  guard = ['--no-catalog'];
 
   const made = run(real);
   assert.equal(made.status, 0, made.stderr);
@@ -286,6 +317,24 @@ test('brush assets: the script writes the own pack, once per image, and refuses 
   assert.ok(shape.data[(128 * 256 + 128) * shape.info.channels] > 250 && shape.data[0] < 5, 'ink in the middle, none in the corner');
   assert.equal((await sharp(readFileSync(join(media, 'brushes', 'engine', e.grain))).metadata()).width, 64, 'a small image keeps its size');
   assert.equal(run(real, '--check').status, 0);
+  assert.match(run(real, '--check', '--pack', 'mine').stderr, /leave --pack out/);
+  const folder = join(media, 'brushes', 'engine');
+  writeFileSync(join(folder, 'stray.webp'), 'x');
+  assert.match(run(real, '--check').stderr, /belong to no brush/);
+  rmSync(join(folder, 'stray.webp'));
+  const whole = readFileSync(join(folder, e.shape));
+  writeFileSync(join(folder, e.shape), whole.subarray(0, 20));
+  assert.match(run(real, '--check').stderr, /damaged/);
+  writeFileSync(join(folder, e.shape), whole);
   writeFileSync(out, readFileSync(out, 'utf8').replace('0.25', '0.26'));
   assert.equal(run(real, '--check').status, 1);
+
+  // A grain that the other pack holds too is not published: a made one takes its place.
+  const texture = execFileSync(python, ['-I', '-c', TEXTURE, join(library, 'user', 'theirs', 'Two.brush'), join(WEB, '..', 'brushes', 'pipeline')], { encoding: 'utf8' }).trim();
+  guard = ['--catalog', write('catalog.json', { brushes: [{ id: ids[1], preview: { grain: `_Previews/textures/${texture}.png` } }] })];
+  assert.equal(run(real).status, 0);
+  const swapped = readJson(out).brushes[ids[0]];
+  assert.deepEqual(swapped.standin, ['grain']);
+  assert.notEqual(swapped.grain, e.grain);
+  assert.ok(!existsSync(join(folder, e.grain)), 'the shared grain leaves the media folder');
 });

@@ -38,10 +38,12 @@ export function createSurface(canvas, opts = {}) {
   const progress = () => (player ? player.t : 0);
   const tell = () => emit('progress', progress(), phase);
   const unit = () => canvas.width / VIEW_W;
+  // Two pixels, so a big stamp leaves a streak and not a row of teeth; but never more than some 700 stamps a stroke.
+  const steps = () => ({ minStepU: 0.45 / unit(), fineStepU: Math.max(2 / unit(), 1.3) });
 
   function replan() {
     if (!brush) return;
-    plan = planDemo(brush.model, { height: canvas.height / unit(), tall, seed, extent: brush.extent, minStepU: 0.45 / unit() });
+    plan = planDemo(brush.model, { height: canvas.height / unit(), tall, seed, extent: brush.extent, ...steps() });
     const at = progress();
     player = createPlayer(plan, layers);
     if (at > 0 && !ownInk) player.seek(at);
@@ -172,7 +174,7 @@ export function createSurface(canvas, opts = {}) {
       rect = canvas.getBoundingClientRect();
       try { canvas.setPointerCapture?.(e.pointerId); } catch { /* the pointer is already gone */ }
       seeds += 1;
-      free = createFree(brush.model, { seed: seeds, minStepU: 0.45 / unit(), diameter: fittedDiameter(brush.model, canvas.height / unit()) });
+      free = createFree(brush.model, { seed: seeds, ...steps(), diameter: fittedDiameter(brush.model, canvas.height / unit()) });
       free.tool = tool;
       free.pointer = e.pointerId;
       phase = tool;

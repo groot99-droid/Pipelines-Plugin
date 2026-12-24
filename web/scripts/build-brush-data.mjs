@@ -37,7 +37,7 @@ for (const p of sources.packs ?? []) {
   rule.set(p.id, p.kind === 'mine' ? { kind: 'own', seller: null } : { kind: 'seller', seller });
 }
 const CREDIT = {
-  procreate: { credit: 'Procreate', licence: 'CC0' },
+  procreate: { credit: 'Procreate', licence: null }, // sources.json records none
   own: { credit: "The owner's own pack", licence: 'CC0' },
   seller: { credit: null, licence: null },
 };
@@ -75,8 +75,8 @@ const GROUPS = [
   ['Grain', (w) => w.startsWith('grain-')],
   ['Pressure', (w) => w.startsWith('pressure-')],
   ['Taper', (w) => w.startsWith('taper-')],
-  ['Era', (w) => w.startsWith('era-')],
-  ['Blend', (w) => w.startsWith('blend-')],
+  ['File version', (w) => w.startsWith('era-') || w === 'no-thumbnail'],
+  ['Blend mode', (w) => w.startsWith('blend-')],
   ['Behaviour', () => true],
 ];
 const counts = new Map();

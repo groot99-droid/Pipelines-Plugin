@@ -60,8 +60,11 @@ const cells = Array.from({ length: 24 }, (_, i) => i);
     surface: createSurface(canvas, { ink, dprCap: 2 }), label: canvas.nextElementSibling as HTMLElement,
   }));
   let list: any = null;
-  let playing = true;
+  // Under reduced motion nothing starts by itself. A press on Play is the visitor's own wish.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !still;
   let page = 0;
+  let allPlay = !still;           // the 24 small ones
 
   const say = () => { $('play').textContent = playing ? 'Pause' : 'Play'; };
   const play = () => { playing = true; big.play({ speed: Number($('speed').value), force: true }); say(); };
@@ -72,7 +75,7 @@ const cells = Array.from({ length: 24 }, (_, i) => i);
     if (pick.value !== id) return;
     standin = brush.standin || [];
     big.setBrush(brush);
-    if (playing) play();
+    if (playing) play(); else big.seek(1);
   }
   let standin: string[] = [];
   big.on('ready', () => {
@@ -89,8 +92,8 @@ const cells = Array.from({ length: 24 }, (_, i) => i);
       const brush: any = await loadBrush(list, o.value, media);
       label.textContent = o.textContent;
       surface.setBrush(brush);
-      surface.seek((i % 8) / 8);
-      surface.play({ force: true });
+      surface.seek(still && !allPlay ? 1 : (i % 8) / 8);
+      if (!still || allPlay) surface.play({ force: true });
     }));
   }
 
@@ -107,7 +110,12 @@ const cells = Array.from({ length: 24 }, (_, i) => i);
   sheet.addEventListener('pointerdown', (e: PointerEvent) => { playing = false; say(); big.pointerDown(e); });
   sheet.addEventListener('pointermove', (e: PointerEvent) => big.pointerMove(e));
   for (const name of ['pointerup', 'pointercancel']) sheet.addEventListener(name, (e: PointerEvent) => big.pointerUp(e));
-  $('all').addEventListener('click', () => { if (scheduler.paused) scheduler.resumeAll(); else scheduler.pauseAll(); $('all').textContent = scheduler.paused ? 'Play all' : 'Pause all'; });
+  $('all').textContent = allPlay ? 'Pause all' : 'Play all';
+  $('all').addEventListener('click', () => {
+    allPlay = !allPlay;
+    if (allPlay) { scheduler.resumeAll(); for (const { surface } of small) surface.play({ force: true }); } else scheduler.pauseAll();
+    $('all').textContent = allPlay ? 'Pause all' : 'Play all';
+  });
   $('next').addEventListener('click', () => { page += 1; fill(); });
   $('max').addEventListener('input', (e: any) => scheduler.setMaxActive(Number(e.target.value) || 1));
 

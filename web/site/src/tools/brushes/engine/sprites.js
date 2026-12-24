@@ -85,7 +85,10 @@ export function shapeSprites({ data, w, h }, wet) {
   // Drier versions of the stamp, each made the first time it is asked for.
   const dry = [levels];
   const levelsAt = (step) => (dry[step] ||= levelsOf(masked(Uint8Array.from(clean, (v) => dried(v, step)), w, h), 6));
-  return { levels, levelsAt, solid: masked(solid, sw, sh), halo, fx: w / side, fy: h / side };
+  // How crisp the shape is: the share of its ink that is full ink. The soft edge of wet paint suits soft shapes only.
+  let inked = 0; let full = 0;
+  for (const v of clean) { if (v > 24) inked += 1; if (v > 200) full += 1; }
+  return { levels, levelsAt, solid: masked(solid, sw, sh), halo, soft: 1 - (inked ? full / inked : 0), fx: w / side, fy: h / side };
 }
 
 /**
@@ -94,5 +97,8 @@ export function shapeSprites({ data, w, h }, wet) {
  */
 export function grainSprites({ data, w, h }, inverted) {
   const gone = (v) => (v > 246 ? 255 : v);
-  return levelsOf(masked(Uint8Array.from(data, (v) => gone(inverted ? v : 255 - v)), w, h), 8);
+  const at = (step) => levelsOf(masked(Uint8Array.from(data, (v) => gone(255 - dried(inverted ? 255 - v : v, step))), w, h), 8);
+  const dry = [at(0)];
+  // A light hand marks only the high spots of the grain, so each dryness has its own, made when it is asked for.
+  return { levels: dry[0], levelsAt: (step) => (dry[step] ||= at(step)) };
 }

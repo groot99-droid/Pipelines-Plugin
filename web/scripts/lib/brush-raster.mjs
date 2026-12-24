@@ -72,8 +72,9 @@ export function raster(stamps, model, shape, grain, w, h) {
         if (a <= 0) continue;
         if (g) {
           const ix = Math.floor((x + 0.5) * gs + gx); const iy = Math.floor((y + 0.5) * gs + gy);
-          const t = g.data[(((iy % g.h) + g.h) % g.h) * g.w + (((ix % g.w) + g.w) % g.w)] / 255;
-          a *= model.grain.inverted ? 1 - t : t;
+          const t = g.data[(((iy % g.h) + g.h) % g.h) * g.w + (((ix % g.w) + g.w) % g.w)];
+          const kept = model.grain.inverted ? 255 - t : t;
+          a *= (st.dry ? dried(kept, st.dry) : kept) / 255;
         }
         const i = y * w + x;
         acc[i] += a * (1 - acc[i]);
@@ -130,6 +131,17 @@ export function likeness(a, b, w, h, cell = 10) {
   let pq = 0; let pp = 0; let qq = 0;
   for (let i = 0; i < p.length; i += 1) { pq += p[i] * q[i]; pp += p[i] ** 2; qq += q[i] ** 2; }
   return pp && qq ? pq / Math.sqrt(pp * qq) : 0;
+}
+
+/** How alike the two ends of a stroke are, the outer sixth of its width at each side, on a finer grid. */
+export function endLikeness(a, b, w, h) {
+  let left = w; let right = -1;
+  for (let x = 0; x < w; x += 1) for (let y = 0; y < h; y += 1) if (b[y * w + x] > INK) { left = Math.min(left, x); right = x; break; }
+  if (right < 0) return 0;
+  const cut = Math.round((right - left) / 6);
+  const part = (acc, from) => { const out = new Float32Array(2 * cut * h); for (let y = 0; y < h; y += 1) for (let x = 0; x < 2 * cut; x += 1) out[y * 2 * cut + x] = acc[y * w + Math.min(w - 1, Math.max(0, from + x))]; return out; };
+  // Each window reaches as far outside the stroke as inside it, so an end that is too long or too short counts too.
+  return [left - cut, right - cut].reduce((s, from) => s + likeness(part(a, from), part(b, from), 2 * cut, h, 6) / 2, 0);
 }
 
 // How an image resembles itself when moved by a few pixels, inside a mask: it says how big a pattern is, not where it lies.
@@ -190,14 +202,14 @@ export function grainSize(picture, w, h, grain, model) {
   return best.g;
 }
 
-/** Fit one brush to its picture. picture: Float32Array w*h, 0 to 1. Returns {fitDiameter, fitAlpha, fitGrain, like}. */
+/** Fit one brush to its picture. picture: Float32Array w*h, 0 to 1. Returns {fitDiameter, fitAlpha, fitGrain, like, ends}. */
 export function fitBrush(params, stamp, shape, grain, picture, w, h) {
   const target = measure(picture, w, h, stamp);
   const start = readModel(params, stamp);
   const plain = stamp ? C.UNIT * (start.minSize + (start.maxSize - start.minSize) * start.previewSize) : C.STROKE_K * Math.max(1e-4, start.maxSize) ** C.STROKE_EXP;
   const fit = { fitDiameter: plain, fitAlpha: 1, fitGrain: 1 };
   const look = (more = {}) => render({ ...params, ...fit, ...more }, stamp, shape, grain, w, h);
-  if (!(target.size > 0)) return { ...fit, like: 0 };
+  if (!(target.size > 0)) return { ...fit, like: 0, ends: 0 };
   const size = () => {
     if (target.clipped && stamp) return;
     for (let i = 0; i < 5; i += 1) {
@@ -221,13 +233,13 @@ export function fitBrush(params, stamp, shape, grain, picture, w, h) {
   if (grain && !stamp) fit.fitGrain = grainSize(picture, w, h, grain[0], start.grain);
   strength(); size(); strength();
   const round = (f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, Number(v.toPrecision(3))]));
-  const best = { ...round(fit), like: likeness(look(round(fit)), picture, w, h) };
+  const best = { ...round(fit), like: likeness(look(round(fit)), picture, w, h), ends: endLikeness(look(round(fit)), picture, w, h) };
   // A sparse pattern can lead the thickness astray. The plain rule for the diameter gets a chance too.
   if (best.like < 0.9) {
     fit.fitDiameter = plain;
     strength();
     const like = likeness(look(round(fit)), picture, w, h);
-    if (like > best.like + 0.03) return { ...round(fit), like };
+    if (like > best.like + 0.03) return { ...round(fit), like, ends: endLikeness(look(round(fit)), picture, w, h) };
   }
   return best;
 }

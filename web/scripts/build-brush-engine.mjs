@@ -6,7 +6,7 @@
 //   node web/scripts/build-brush-engine.mjs --pack monoliners    # look at one pack only; writes no engine.json
 //
 // Options: --media <folder> (or HUB_MEDIA_DIR, default ../hub-media-local), --library <brushes/library>, and for the
-// tests --index, --catalog and --out. It needs Python 3 for the brush files (build-brush-engine.py, standard
+// tests --index, --catalog, --no-catalog and --out. It needs Python 3 for the brush files (build-brush-engine.py, standard
 // library only); HUB_PYTHON names another one.
 //
 // ONLY packs of kind "own" in the brush index are read. The others are not the owner's to publish: a pack of any other
@@ -44,13 +44,25 @@ const OUT = a.out ? resolve(a.out) : join(DATA, 'tools', 'brushes', 'engine.json
 const index = readJson(a.index || join(DATA, 'tools', 'brushes', 'index.json'));
 const catalogFile = a.catalog || join(REPO, 'brushes', 'catalog', 'catalog.json');
 
-// Brushes the engine cannot draw so that anyone would know them. They get no entry, and the page shows their picture.
+// Brushes the engine cannot draw so that anyone would know them, judged by eye beside their pictures. They get no entry,
+// and the page shows their picture.
 const AS_PICTURE = new Set([
   'b_9b6b0e40d5a6', // Charcoal Light Smudged: a faint shape under a very dark grain, it comes out with a seventh of its ink
+  'b_28173b68bdc5', // Wet Filbert: its shape ships inside Procreate, and without it the bristles are gone
+  'b_a59c7d7b9b03', // Filbert: the same
+  'b_8b553f1a586f', // Dry Streaky: the same, a smooth smear with no streaks
+  'b_1818f529fc77', // Jackson Pollock: the same, a pale cloud and no splashes
+  'b_a48866ca1ece', // AN Splattering: the same, a few round spots
+  'b_096eec0fb3c5', // Dry Brush Smudge: a soft grey band where the picture has scratches
+  'b_ca664d8fe2e8', // Toner ink: a net of dots where the picture has a soft cloud
+  'b_fa6e22c05ed0', // AN Blunt Dry: a made grain, full of white holes
+  'b_29ae861995b6', // AN Japanese Watercolour: the same
+  'b_931bf575a88c', // Ink stamp: a made grain, an even grey where the picture is all blots
 ]);
 
 // ---- Whose brushes --------------------------------------------------------------------
 const kinds = new Map(index.packs.map((p) => [p.id, p.kind]));
+if (a.check === true && a.pack) fail(['--check looks at every pack: leave --pack out']);
 const wanted = a.pack ? String(a.pack).split(',') : index.packs.filter((p) => p.kind === 'own').map((p) => p.id);
 const refused = wanted.filter((id) => kinds.get(id) !== 'own');
 if (refused.length) fail(refused.map((id) => `REFUSED: ${id} is of kind "${kinds.get(id) ?? 'unknown'}". Only the owner's own packs may be read.`));
@@ -58,8 +70,10 @@ const packOf = new Map(index.brushes.map((b) => [b.i, index.packs[index.sets[b.s
 const names = new Map(index.brushes.map((b) => [b.i, b.n]));
 
 // The images that packs of another kind hold, by the catalogue's own image ids. No file of theirs is opened.
+// Without the catalogue nobody can tell, so nothing is built. A test that has none says so with --no-catalog.
 const theirs = new Set();
-if (existsSync(catalogFile)) {
+if (a['no-catalog'] !== true) {
+  if (!existsSync(catalogFile)) fail([`${catalogFile} is missing. It says which images packs of another kind hold, and those may not be published.`]);
   for (const b of readJson(catalogFile).brushes) {
     if (kinds.get(packOf.get(b.id)) === 'own') continue;
     for (const p of [b.preview?.shape, b.preview?.grain]) if (p) theirs.add(p.split('/').pop().split('.')[0]);
@@ -109,9 +123,12 @@ function madeShape(name) {
   if (/preset-oval/i.test(n)) return disc(SHAPE_MAX, 0.5, feather(0.12));
   return blotch();
 }
-function madeGrain() {
-  const n = noise(GRAIN_MAX, [64, 128, 256], 7);
-  return { w: GRAIN_MAX, h: GRAIN_MAX, data: Uint8Array.from(n, (v) => Math.round(255 * Math.min(1, Math.max(0, (v - 0.5) * 1.8 + 0.66)))) };
+function madeGrain(stamp) {
+  // Fine and faint: a strong one gives every brush that needs it the same blotches. On a stamp it is fainter still,
+  // because one press shows it as it is, where a stroke evens it out.
+  const [much, level] = stamp ? [0.25, 0.9] : [0.9, 0.78];
+  const n = noise(GRAIN_MAX, [128, 256], 7);
+  return { w: GRAIN_MAX, h: GRAIN_MAX, data: Uint8Array.from(n, (v) => Math.round(255 * Math.min(1, Math.max(0, (v - 0.5) * much + level)))) };
 }
 
 // ---- Images ---------------------------------------------------------------------------
@@ -154,7 +171,10 @@ const TAPER = ['StartLength', 'EndLength', 'Size', 'Opacity'];
 function tapers(raw) {
   const pen = Object.fromEntries(TAPER.map((t) => ['taper' + t, raw['pencilTaper' + t] ?? 0]));
   const both = TAPER.some((t) => typeof raw['pencilTaper' + t] === 'number') ? [settings({ ...raw, ...pen }), settings(raw)] : [settings(raw)];
-  return both.length > 1 && JSON.stringify(both[0]) === JSON.stringify(both[1]) ? both.slice(0, 1) : both;
+  // Some pictures end square although the file asks for a taper to nothing. So each taper is tried without its size, too.
+  for (const o of [...both]) if (o.taperSize > 0) both.push(Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'taperSize')));
+  const seen = new Set();
+  return both.filter((o) => { const t = JSON.stringify(o); return !seen.has(t) && seen.add(t); });
 }
 // Orientation 1 to 4 turns an image by nothing, a half, a quarter and three quarters (read off the pictures).
 const TURNS = { 2: 2, 3: 1, 4: 3 };
@@ -180,6 +200,7 @@ function stretched(alpha) {
 const work = mkdtempSync(join(tmpdir(), 'brush-engine-'));
 const entries = {};
 const scores = [];
+let blunt = 0;
 const standins = { shape: 0, grain: 0 };
 try {
   try {
@@ -208,7 +229,7 @@ try {
     let grain = null;
     if (mayUse(b.grain)) {
       grain = turn(await load(b.grain.file, GRAIN_MAX), TURNS[b.params.textureOrientation] || 0);
-    } else if (b.grain.source === 'bundled' || b.grain.file) { grain = madeGrain(); standin.push('grain'); }
+    } else if (b.grain.source === 'bundled' || b.grain.file) { grain = madeGrain(b.params.stamp === true); standin.push('grain'); }
     if (grain && flat(grain)) grain = null;
     if (!grain) for (const o of options) for (const k of Object.keys(o)) if (k.startsWith('texture')) delete o[k];
 
@@ -220,10 +241,13 @@ try {
       const picture = stretched(data);
       // The settings leave a choice or two open. The picture decides, the first one winning a near draw.
       for (const quarters of turned ? [turned, 0] : [0]) for (const params of options) {
-        const { like, ...fit } = fitBrush(params, stamp, mips(turn(shape, quarters)), grain && mips(grain), picture, FIT.w, FIT.h);
-        if (best.like !== null && like < best.like + 0.02) continue;
-        best = { like, turned: quarters, params: { ...params, ...Object.fromEntries(Object.entries(fit).filter(([k, v]) => v !== NEUTRAL[k])) } };
+        const { like, ends, ...fit } = fitBrush(params, stamp, mips(turn(shape, quarters)), grain && mips(grain), picture, FIT.w, FIT.h);
+        // The ends count as much as the whole: a point where the picture ends square makes it another brush.
+        const score = stamp ? like : (like + ends) / 2;
+        if (best.like !== null && score < best.score + 0.02) continue;
+        best = { like, score, turned: quarters, params: { ...params, ...Object.fromEntries(Object.entries(fit).filter(([k, v]) => v !== NEUTRAL[k])) } };
       }
+      if (!stamp && options.some((o) => o.taperSize > 0) && !(best.params.taperSize > 0)) blunt += 1;
       scores.push({ id, score: best.like, standin: standin.join('+'), pack: b.pack });
     }
     for (const s of standin) standins[s] += 1;
@@ -242,7 +266,15 @@ if (check) {
   const now = existsSync(OUT) ? readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') : '';
   if (now !== text) fail([`${OUT} is out of date: run node web/scripts/build-brush-engine.mjs`]);
   const gone = [...files.keys()].filter((f) => !existsSync(join(dir, f)));
-  if (gone.length) fail([`${gone.length} image(s) are not in ${dir}: run node web/scripts/build-brush-engine.mjs`]);
+  if (gone.length) fail([`${gone.length} image(s) are not in ${dir}: run node web/scripts/build-brush-engine.mjs with the right --media`]);
+  const extra = readdirSync(dir).filter((f) => !files.has(f));
+  if (extra.length) fail([`${extra.length} file(s) in ${dir} belong to no brush: ${extra.slice(0, 5).join(', ')}`]);
+  const broken = [];
+  for (const [f, { image }] of files) {
+    const ok = await sharp(join(dir, f)).raw().toBuffer({ resolveWithObject: true }).then(({ info }) => info.width === image.w && info.height === image.h, () => false);
+    if (!ok) broken.push(f);
+  }
+  if (broken.length) fail([`${broken.length} image(s) in ${dir} are damaged: ${broken.slice(0, 5).join(', ')}`]);
   console.log('engine.json and its images are up to date');
 } else {
   mkdirSync(dir, { recursive: true });
@@ -262,6 +294,7 @@ const shapes = new Set(Object.values(entries).map((e) => e.shape)).size;
 console.log(`brushes ${Object.keys(entries).length} from ${wanted.length} packs of the owner's own`);
 console.log(`images: ${shapes} shapes and ${files.size - shapes} grains, ${(bytes / 1048576).toFixed(1)} MB`);
 console.log(`made here in place of an image that is not published: ${standins.shape} shapes, ${standins.grain} grains`);
+console.log(`drawn without the size taper of their file, because their picture ends blunt: ${blunt}`);
 console.log(`engine.json: ${(Buffer.byteLength(text) / 1024).toFixed(0)} KB, ${(gzipSync(text).length / 1024).toFixed(0)} KB with gzip`);
 if (scores.length) {
   scores.sort((x, y) => x.score - y.score);

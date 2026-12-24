@@ -5,15 +5,16 @@
 import Base from '../../../layouts/Base.astro';
 import data from '../../../data/tools/brushes/index.json';
 import engine from '../../../data/tools/brushes/engine.json';
-import { PER_PAGE, markStill, chipLabel, cardHtml, split, splitLine } from '../../../tools/brushes/search.js';
+import { PER_PAGE, markMade, markStill, chipLabel, cardHtml, fromLine, split, splitLine } from '../../../tools/brushes/search.js';
 import { repoLink } from '../../../components/tools/tools';
 import '../../../styles/tools.css';
 
 // What the engine has no entry for shows its stroke picture, and is not counted as live.
 const live: Record<string, { standin?: string[] }> = engine.brushes;
 const still = data.brushes.filter((b) => data.packs[data.sets[b.s].pack].shown === 'live' && !live[b.i]).map((b) => b.i);
-const index = markStill(data, still);
-const standins = Object.values(live).filter((b) => b.standin).length;
+// A brush with a shape or a grain that is not the owner's to publish draws with a made one, and its card says so.
+const made = Object.entries(live).filter(([, b]) => b.standin).map(([id, b]) => `${id}:${b.standin!.join('+')}`);
+const index = markMade(markStill(data, still), made.join(' '));
 
 const MEDIA = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
 // The first page carries its pictures in the HTML when the media address is a full one.
@@ -48,6 +49,8 @@ const libraries = [
 ];
 const order = ['own', 'procreate', 'seller'];
 const packsSorted = [...index.packs].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.brushes - a.brushes);
+const stillIn = (p: { id: string }) => index.brushes.filter((b) => still.includes(b.i) && index.packs[index.sets[b.s].pack].id === p.id).length;
+const shownAs = (p: { id: string, shown: string, brushes: number }) => (p.shown !== 'live' ? 'By name' : [`${p.brushes - stillIn(p)} live`, stillIn(p) && `${stillIn(p)} as a picture`].filter(Boolean).join(', '));
 const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).length;
 ---
 <Base title="Brush library" description={`${line} No brush file can be downloaded here.`} section="Tools" scene="04/09" sig="sig-tools" current="tools">
@@ -55,6 +58,7 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
   <noscript slot="head"><style>.b-js { display: none !important; } .b-work { display: block !important; } noscript .b-part { margin-top: 1.5rem; }</style></noscript>
   <div class="pagehead b-head sig-tools">
     <p class="lbl"><a href="/tools/">Tools</a> / <a href="/tools/brushes/">Brushes</a> / Runs in your browser</p>
+    <p class="b-head__go b-js"><a class="t-link" href="#find">Find a brush</a></p>
     <h1 class="display"><span class="fx-squeeze" style="display:block">Brush library</span></h1>
     <div class="b-head__side">
       <p class="lede">{line}</p>
@@ -70,7 +74,8 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
   <section class="b-bench sig-tools" id="bench" tabindex="-1" aria-labelledby="bench-h" data-id={BENCH}>
     <div class="b-bench__cap">
       <h2 id="bench-h" class="lbl">On the bench</h2>
-      <p class="b-bench__brush"><strong id="bench-name">{bench.n}</strong> <span id="bench-from">{benchSet.title} / {index.packs[benchSet.pack].name}</span></p>
+      <p class="b-bench__brush"><strong id="bench-name">{bench.n}</strong> <span id="bench-from">{fromLine(benchSet, index.packs[benchSet.pack]).join(' / ')}</span></p>
+      <button type="button" class="b-clear b-bench__back" id="bench-back" hidden>Back to the sheet</button>
     </div>
     <p class="vh" role="status" aria-live="polite" id="b-say"></p>
     <div class="frame b-bench__paper">
@@ -99,21 +104,20 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
       </div>
     </div>
     <p class="note b-js" id="bench-standin" hidden></p>
-    <p class="note b-bench__note">This is a brush engine written for this site. It works from each brush's own shape, grain and settings. {standins} brushes use a shape or a grain that ships inside Procreate or in a seller's pack, and a made one stands in for it. It is close to Procreate, but it is not Procreate, and no brush file is offered here.</p>
   </section>
 
-  <section class="b-find sig-tools" aria-labelledby="find-h">
+  <section class="b-find sig-tools" id="find" aria-labelledby="find-h">
     <h2 id="find-h" class="vh">Find a brush</h2>
     <noscript><p class="b-off"><strong>Scripts are off.</strong> The live brushes and the search need scripts. Below are the first {PER_PAGE} brushes with their stroke pictures, the first {PER_PAGE} shown by name, and the list of packs.</p></noscript>
     <form id="b-form" class="b-bar b-js" role="search" aria-label="Brush library">
       <label for="b-q" class="b-bar__l">Search</label>
-      <input class="b-bar__q" id="b-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Name, set, facet" />
-      <p class="b-bar__n" aria-hidden="true"><b id="b-number">{c.brushes}</b> <span>found</span></p>
+      <input class="b-bar__q" id="b-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Name or set" />
+      <p class="b-bar__n" aria-hidden="true"><b id="b-number">{c.brushes}</b> <span id="b-in">found</span></p>
+      <button type="button" class="b-filter-button" id="b-filter-button" aria-expanded="false" aria-controls="b-rail">Filters<b data-n hidden></b></button>
       <button type="button" class="b-bar__pause" id="b-pause"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="b-bar__bars" d="M1 0h3v10H1zM6 0h3v10H6z" /><path class="b-bar__tri" d="M1 0l8 5-8 5z" /></svg><span data-word>Pause</span> <span class="b-bar__more">strokes</span></button>
     </form>
     <div class="b-work">
       <div class="b-side b-js">
-        <button type="button" class="b-filter-button" id="b-filter-button" aria-expanded="false" aria-controls="b-rail">Filters <span data-n>none chosen</span></button>
         <div class="b-rail" id="b-rail" role="group" aria-label="Filters">
           {main.map((g) => (
             <fieldset class="b-chipset">
@@ -130,11 +134,12 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
               </fieldset>
             ))}
           </details>
-          <p class="note b-rail__note">No brush is tagged yet. These are facets: words worked out by code from each brush's own settings, so they are measurements and name guesses, not descriptions.</p>
+          <p class="note b-rail__note">No brush is tagged yet. These are facets: words worked out by code from each brush's own settings, so they are measurements and name guesses, not descriptions. Two filters of one group give the brushes of either.</p>
+          <div class="b-rail__done"><button type="button" class="t-btn" id="b-show">Show {c.brushes} brushes</button><button type="button" class="b-clear" data-clear-all>Clear all</button></div>
         </div>
       </div>
 
-      <div class="b-sheet" id="b-sheet" data-media={MEDIA} data-still={still.join(' ')}>
+      <div class="b-sheet" id="b-sheet" data-media={MEDIA} data-still={still.join(' ')} data-made={made.join(' ')}>
         <fieldset class="b-seg b-library b-js">
           <legend>Library</legend>
           {libraries.map((l) => <label><input type="radio" name="b-library" value={l.key} checked={l.key === ''} autocomplete="off" /><span>{l.label} <b>{l.n}</b></span></label>)}
@@ -160,7 +165,9 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
           <ol class="b-rows"><Fragment set:html={byName.slice(0, PER_PAGE).map((b, i) => cardHtml(index, b, kinds.own + i + 1, '')).join('')} /></ol>
         </noscript>
         <div id="b-names-part" hidden>
-          <h3 class="b-part">By name only <span>Procreate's packs and seller packs</span></h3>
+          <h3 class="b-part">By name only</h3>
+          <p class="b-why" data-why="procreate">{packsOf('procreate')} older packs by Procreate. They are not the owner's to publish, so they are listed by name, with no picture and no live brush.</p>
+          <p class="b-why" data-why="seller">Sold by the sellers named. They are listed by name only.</p>
           <ol class="b-rows" id="b-names"></ol>
         </div>
         <div class="b-none" id="b-none" hidden><p>No brush matches. Take a word or a filter away.</p><button type="button" class="t-btn" data-clear-all>Clear all</button></div>
@@ -175,31 +182,35 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
 
   <section class="t-block sig-tools b-end" aria-labelledby="get-h">
     <div>
+      <h2 class="t-h">The live brush <span class="lbl">Written for this site</span></h2>
+      <p class="t-text">This is a brush engine written for this site. It works from each brush's own shape, grain and settings. {made.length} brushes use a shape or a grain that ships inside Procreate or in a seller's pack, and a made one stands in for it. It is close to Procreate, but it is not Procreate, and no brush file is offered here.</p>
+    </div>
+    <div>
       <h2 id="get-h" class="t-h">Getting a brush <span class="lbl">No downloads here</span></h2>
       <p class="t-text">
-        The live brushes are the owner's own. They are in the{' '}
+        The live brushes are from the owner's own packs. They are in the{' '}
         <a class="t-link" href={repoLink('brushes')}>public repository</a>. The seller packs are sold by the sellers named below and are listed here by name only.
       </p>
     </div>
     <div>
       <h2 class="t-h">The Procreate bundle <span class="lbl">{packsOf('procreate')} packs / {kinds.procreate} brushes</span></h2>
-      <p class="t-text">These are Procreate's own packs, and they ship with Procreate. They are listed here by name only, with no picture and no live brush.</p>
+      <p class="t-text">These are Procreate's own older packs. Procreate offers them for download on its help pages. They are listed here by name only, with no picture and no live brush.</p>
     </div>
   </section>
 
   <section class="t-block sig-tools" aria-labelledby="packs-h">
-    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} live / {c.packsByNameOnly} by name only</span></h2>
+    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} of the owner's own / {c.packsByNameOnly} by name only</span></h2>
     <table class="sheet t-stack b-packs">
       <caption>{c.packs} packs</caption>
       <thead><tr><th scope="col">Pack</th><th scope="col">Brushes</th><th scope="col">Sets</th><th scope="col">Credit</th><th scope="col">Shown as</th></tr></thead>
       <tbody>
         {packsSorted.map((p) => (
           <tr>
-            <th scope="row">{p.name}</th>
+            <th scope="row" data-pack={index.packs.indexOf(p)}>{p.name}</th>
             <td data-l="Brushes">{p.brushes}</td>
             <td data-l="Sets">{p.sets}</td>
             <td data-l="Credit">{p.credit}{p.licence ? `. ${p.licence}` : ''}</td>
-            <td data-l="Shown as">{p.shown === 'live' ? 'Live brush' : 'By name'}</td>
+            <td data-l="Shown as">{shownAs(p)}</td>
           </tr>
         ))}
       </tbody>

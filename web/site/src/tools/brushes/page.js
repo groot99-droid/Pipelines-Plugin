@@ -1,13 +1,15 @@
 // The brush page: the bench, the search with its filters, and the sheet of live cards.
 // The page itself is pages/tools/brushes/search.astro. The engine is reached through surface.js only, and late.
 import indexUrl from '../../data/tools/brushes/index.json?url';
-import { markStill, prepare, search, page, tally, split, splitLine, chipLabel, cardHtml } from './search.js';
+import { markMade, markStill, prepare, search, page, chipCounts, split, splitLine, chipLabel, cardHtml, fromLine } from './search.js';
 import { openEngine } from './surface.js';
 
 const $ = (id) => document.getElementById(id);
 const less = window.matchMedia('(prefers-reduced-motion: reduce)');
 const INK = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
-const WAVE = 170; // milliseconds between one card and the next when a sheet starts to play
+// When a card starts, in twelfths of one loop. Neighbours, beside and below, are far apart, so a row is never blank at once.
+const LOOP = 6300;
+const waitOf = (li) => LOOP * (([...li.parentElement.children].indexOf(li) * 5) % 12) / 12;
 
 const sheet = $('b-sheet'), bench = $('bench'), status = $('b-status'), say = $('b-say');
 const MEDIA = sheet.dataset.media;
@@ -29,7 +31,7 @@ function setPaused(on, keep = true) {
   if (keep) try { sessionStorage.setItem(KEY, on ? 'paused' : 'playing'); } catch { /* storage is off */ }
   // Every surface is stopped by itself, and the engine's frame loop ends when none is left. So Play on the bench
   // still works while the sheet stands still.
-  for (const c of awake.values()) rest(c);
+  for (const c of awake.values()) start(c);
   if (on) stopBench(); else if (stage && !drawn) playBench();
   showPause();
 }
@@ -48,6 +50,7 @@ function showSlider(t) {
   const v = String(Math.round(t * 200) / 2);
   if (slider.value !== v) slider.value = v;
 }
+slider.addEventListener('focus', () => readSlider());
 const readSlider = () => slider.setAttribute('aria-valuetext', `${Math.round(Number(slider.value))}% drawn`);
 function showPlay() { playButton.textContent = playing ? 'Pause' : 'Play'; }
 function playBench() {
@@ -64,7 +67,7 @@ function stopBench() {
   readSlider();
   showPlay();
 }
-async function putOnBench(id, { byVisitor = false, name = '', set = '', pack = '' } = {}) {
+async function putOnBench(id, { byVisitor = false, name = '', from = '' } = {}) {
   const ask = ++benchAsk;
   try {
     const engine = await openEngine();
@@ -80,11 +83,12 @@ async function putOnBench(id, { byVisitor = false, name = '', set = '', pack = '
     stage.setBrush(brush);
     drawn = false;
     bench.classList.remove('is-still');
+    $('bench-fail').hidden = true;
     bench.classList.add('is-live');
     showStandin(brush.standin);
     if (byVisitor) {
       $('bench-name').textContent = name;
-      $('bench-from').textContent = `${set} / ${pack}`;
+      $('bench-from').textContent = from;
       say.textContent = `${name} is on the bench.`;
     }
     if (paused) { stage.seek(1); stopBench(); } else playBench();
@@ -147,6 +151,13 @@ function rest(c) {
   clearTimeout(c.wait);
   if (paused) c.surface.seek(1); else c.surface.play({ speed: 1, force: true });
 }
+/** Sets a card going in its turn. Until then it shows the whole stroke. */
+function start(c) {
+  if (!c.surface) return;
+  clearTimeout(c.wait);
+  c.surface.seek(1);
+  if (!paused) c.wait = setTimeout(() => { if (!c.held) rest(c); }, waitOf(c.li));
+}
 async function rouse(li) {
   if (awake.has(li)) return;
   const c = { li, surface: null, held: false, wait: 0 };
@@ -163,10 +174,8 @@ async function rouse(li) {
     c.surface = engine.createSurface(canvas, { ink: INK, dprCap: 2 });
     c.surface.on('error', () => calmDown(li));
     c.surface.setBrush(brush);
-    c.surface.seek(1); // whole first, so a card is never blank when it comes on screen
     frame.classList.add('is-live');
-    // One after the other, so the strokes run over the sheet as a wave and not all in step.
-    if (!paused) c.wait = setTimeout(() => { if (!c.held) rest(c); }, WAVE * ([...li.parentElement.children].indexOf(li) % 12));
+    start(c);
   } catch { /* the stroke picture stays */ }
 }
 function calmDown(li) {
@@ -210,12 +219,30 @@ const live = $('b-live'), names = $('b-names');
 const liveCards = () => live.querySelectorAll('.b-card:not(.is-picture)');
 live.addEventListener('click', (e) => {
   const li = e.target.closest('.b-put')?.closest('.b-card');
-  if (!li || !index) return;
-  const b = index.brushes.find((x) => x.i === li.dataset.id);
-  const set = index.sets[b.s];
-  putOnBench(b.i, { byVisitor: true, name: b.n, set: set.title, pack: index.packs[set.pack].name });
+  if (!li) return;
+  // Read off the card, so it works without the index too.
+  const text = (part) => li.querySelector(part).textContent;
+  let from = text('.b-card__meta strong');
+  if (index) { const set = index.sets[index.brushes.find((x) => x.i === li.dataset.id).s]; from = fromLine(set, index.packs[set.pack]).join(' / '); }
+  putOnBench(li.dataset.id, { byVisitor: true, name: text('.b-card__name'), from });
+  cameFrom = li.dataset.id;
+  $('bench-back').hidden = false;
   bench.focus({ preventScroll: true });
   bench.scrollIntoView({ block: 'start', behavior: less.matches ? 'auto' : 'smooth' });
+});
+
+// The way back: to the card the brush came from, or to the top of the sheet when that card is gone.
+let cameFrom = '';
+$('bench-back').addEventListener('click', () => {
+  const li = [...liveCards()].find((x) => x.dataset.id === cameFrom);
+  const behavior = less.matches ? 'auto' : 'smooth';
+  if (li) {
+    li.querySelector('.b-put').focus({ preventScroll: true });
+    li.scrollIntoView({ block: 'center', behavior });
+  } else {
+    input.focus({ preventScroll: true });
+    sheet.scrollIntoView({ block: 'start', behavior });
+  }
 });
 
 // ---- Search and filters ------------------------------------------------------------------
@@ -223,7 +250,8 @@ const form = $('b-form'), input = $('b-q'), chosen = $('b-chosen'), number = $('
 const filterButton = $('b-filter-button'), rail = $('b-rail');
 const chips = [...rail.querySelectorAll('.b-chip')];
 const libraries = [...document.querySelectorAll('input[name="b-library"]')];
-const state = { q: '', facets: new Set(), kind: '', page: 1 };
+const state = { q: '', facets: new Set(), kind: '', pack: null, page: 1 };
+const KINDS = { own: 'Own brushes', procreate: 'Procreate bundle', seller: 'Seller packs' };
 
 let ticking = 0;
 /** The count runs to its new number in a few steps. */
@@ -242,6 +270,8 @@ function count(to) {
 function showChosen() {
   const parts = [];
   if (state.q.trim()) parts.push(['q', `Words: ${state.q.trim()}`]);
+  if (state.kind) parts.push(['kind', `Library: ${KINDS[state.kind]}`]);
+  if (state.pack !== null) parts.push(['pack', `Pack: ${index.packs[state.pack].name}`]);
   for (const f of state.facets) parts.push([String(f), `${index.facets[f].group}: ${chipLabel(index.facets[f])}`]);
   chosen.hidden = !parts.length;
   chosen.querySelector('ul').replaceChildren(...parts.map(([key, text]) => {
@@ -253,7 +283,11 @@ function showChosen() {
     li.append(b);
     return li;
   }));
-  filterButton.querySelector('[data-n]').textContent = state.facets.size ? `${state.facets.size} chosen` : 'none chosen';
+  const n = parts.length - (state.q.trim() ? 1 : 0);
+  const badge = filterButton.querySelector('[data-n]');
+  badge.hidden = !n;
+  badge.innerHTML = `${n}<span class="vh"> chosen</span>`;
+  $('b-in').textContent = state.kind ? `in ${KINDS[state.kind]}` : 'found';
 }
 
 /** Brings the top of the results under the search bar when it has gone above it. */
@@ -263,21 +297,25 @@ function toTop(smooth) {
 
 function draw({ settle = true } = {}) {
   if (!index) return;
-  const found = search(index, { q: state.q, facets: [...state.facets], kind: state.kind });
-  const inEvery = state.kind ? search(index, { q: state.q, facets: [...state.facets] }) : found;
+  const asked = { q: state.q, facets: [...state.facets], kind: state.kind, pack: state.pack };
+  const found = search(index, asked);
+  const inEvery = state.kind ? search(index, { ...asked, kind: '' }) : found;
   const pg = page(found, state.page);
   state.page = pg.at;
 
   for (const li of liveCards()) { onScreen.unobserve(li); calmDown(li); }
   const html = { live: '', name: '' };
+  const named = new Set();
   pg.items.forEach((b, i) => {
-    const shown = index.packs[index.sets[b.s].pack].shown;
+    const { shown, kind } = index.packs[index.sets[b.s].pack];
+    if (shown === 'name') named.add(kind);
     html[shown] += cardHtml(index, b, pg.first + i, b.p ? pictureOf(b.i) : '');
   });
   live.innerHTML = html.live;
   names.innerHTML = html.name;
   $('b-live-part').hidden = !html.live;
   $('b-names-part').hidden = !html.name;
+  for (const p of document.querySelectorAll('[data-why]')) p.hidden = !named.has(p.dataset.why);
   if (settle && !less.matches) [...live.children, ...names.children].forEach((li, i) => { li.classList.add('b-settle'); li.style.setProperty('--i', String(Math.min(i, 14))); });
   wireCards();
 
@@ -299,13 +337,14 @@ function draw({ settle = true } = {}) {
   const n = split(index, inEvery);
   const each = { '': inEvery.length, own: n.own, procreate: n.procreate, seller: n.seller };
   for (const r of libraries) r.parentElement.querySelector('b').textContent = String(each[r.value]);
-  const carry = tally(index, found);
+  const carry = chipCounts(index, asked, found);
   for (const c of chips) {
     const f = Number(c.dataset.f);
     c.setAttribute('aria-pressed', String(state.facets.has(f)));
     c.querySelector('b').textContent = String(carry[f]);
     c.classList.toggle('is-empty', !carry[f]);
   }
+  $('b-show').textContent = found.length === 1 ? 'Show 1 brush' : `Show ${found.length} brushes`;
   showChosen();
 }
 function wireCards() {
@@ -324,13 +363,15 @@ rail.addEventListener('click', (e) => {
   if (!state.facets.delete(f)) state.facets.add(f);
   change();
 });
-for (const r of libraries) r.addEventListener('change', () => { state.kind = r.value; change(); });
+for (const r of libraries) r.addEventListener('change', () => { state.kind = r.value; state.pack = null; change(); });
 function clearAll() {
   clearTimeout(timer);
   state.q = input.value = '';
   state.kind = '';
+  state.pack = null;
   state.facets.clear();
   libraries[0].checked = true;
+  openFilters(false);
   change();
   input.focus({ preventScroll: true });
 }
@@ -339,16 +380,49 @@ chosen.addEventListener('click', (e) => {
   const b = e.target.closest('[data-off]');
   if (!b) return;
   const at = [...chosen.querySelectorAll('[data-off]')].indexOf(b);
-  if (b.dataset.off === 'q') state.q = input.value = ''; else state.facets.delete(Number(b.dataset.off));
+  const off = b.dataset.off;
+  if (off === 'q') state.q = input.value = '';
+  else if (off === 'kind') { state.kind = ''; libraries[0].checked = true; }
+  else if (off === 'pack') state.pack = null;
+  else state.facets.delete(Number(off));
   change();
   const left = chosen.querySelectorAll('[data-off]');
   (left[Math.min(at, left.length - 1)] ?? input).focus({ preventScroll: true });
 });
-filterButton.addEventListener('click', () => {
-  const open = filterButton.getAttribute('aria-expanded') !== 'true';
+// On a narrow screen the filters open under the search bar, over the sheet, and scroll by themselves.
+function openFilters(open) {
   filterButton.setAttribute('aria-expanded', String(open));
   rail.classList.toggle('is-open', open);
+  if (open && form.getBoundingClientRect().top > 0) $('find').scrollIntoView({ block: 'start', behavior: 'auto' });
+}
+filterButton.addEventListener('click', () => openFilters(filterButton.getAttribute('aria-expanded') !== 'true'));
+$('b-show').addEventListener('click', () => {
+  openFilters(false);
+  sheet.scrollIntoView({ block: 'start', behavior: 'auto' });
+  filterButton.focus({ preventScroll: true });
 });
+rail.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !rail.classList.contains('is-open')) return;
+  openFilters(false);
+  filterButton.focus({ preventScroll: true });
+});
+/** The pack names in the table at the end of the page each show their pack. */
+function wirePacks() {
+  for (const th of document.querySelectorAll('th[data-pack]')) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'b-pack t-link';
+    b.innerHTML = '<span class="vh">Show the brushes of </span>';
+    b.append(th.textContent);
+    b.addEventListener('click', () => {
+      clearAll();
+      state.pack = Number(th.dataset.pack);
+      change();
+      sheet.scrollIntoView({ block: 'start', behavior: less.matches ? 'auto' : 'smooth' });
+    });
+    th.replaceChildren(b);
+  }
+}
 for (const nav of document.querySelectorAll('.b-pager')) nav.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -369,7 +443,7 @@ benchNear.observe(bench);
 fetch(indexUrl)
   .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
   .then((data) => {
-    index = prepare(markStill(data, sheet.dataset.still.split(' ')));
+    index = prepare(markMade(markStill(data, sheet.dataset.still.split(' ')), sheet.dataset.made));
     if (!benchCanvas.previousElementSibling?.matches('img')) {
       // A local build has no picture in its HTML; the bench falls back on this one if the engine fails.
       const img = new Image(index.preview.width, index.preview.height);
@@ -383,5 +457,6 @@ fetch(indexUrl)
     else if (input.value) state.q = input.value; // the browser kept it from an earlier look
     libraries.find((r) => r.value === state.kind).checked = true;
     draw({ settle: false });
+    wirePacks();
   })
   .catch(() => { status.textContent = 'The search could not load its index. The first page of brushes is shown.'; wireCards(); });

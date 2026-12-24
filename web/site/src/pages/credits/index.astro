@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import filmSets from '../../data/film-sets.json';
 import brushIndex from '../../data/tools/brushes/index.json';
+import brushEngine from '../../data/tools/brushes/engine.json';
 import uiNotice from '../../data/licences/ui-design-NOTICE.txt?raw';
 import uiLicence from '../../data/licences/ui-design-LICENSE.txt?raw';
 import { fontLicences, packageLicence } from '../../components/tools/licences';
@@ -27,6 +28,9 @@ const order = ['own', 'procreate', 'seller'];
 const packs = [...brushIndex.packs].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.brushes - a.brushes);
 const ownPacks = packs.filter((p) => p.shown === 'live');
 const procreatePacks = packs.filter((p) => p.kind === 'procreate');
+const liveBrushes: { standin?: string[] }[] = Object.values(brushEngine.brushes);
+const madeBrushes = liveBrushes.filter((b) => b.standin).length;
+const ownBrushes = ownPacks.reduce((n, p) => n + p.brushes, 0);
 const sellerPacks = packs.filter((p) => p.kind === 'seller');
 
 const toc = [
@@ -138,8 +142,8 @@ const toc = [
     <h2 id="brushes-h" class="t-h">Brush packs <span class="lbl">06 / {packs.length} packs</span></h2>
     <p class="t-text">
       The <a class="t-link" href="/tools/brushes/search/">brush library</a> lists {brushIndex.counts.brushes} Procreate brushes.
-      {' '}{ownPacks.length} packs are the owner's own and are CC0. Their brushes draw live there, from their own shape and grain pictures.
-      {' '}{procreatePacks.length} packs are Procreate's own and are CC0. They are shown by name only, with no picture and no live brush.
+      {' '}{ownPacks.length} packs are the owner's own and are CC0. {liveBrushes.length} of their {ownBrushes} brushes draw live there. {madeBrushes} of those use a made shape or grain, because the real one is not the owner's to publish.
+      {' '}{procreatePacks.length} packs are Procreate's own. The brush library records no licence for them. They are shown by name only, with no picture and no live brush.
       {' '}{sellerPacks.length} packs were bought from the sellers named here. They are shown by name only, with no picture. No brush file can be downloaded from this site.
     </p>
     <table class="sheet c-sheet t-stack" style="margin-top: var(--s-4)">
@@ -151,7 +155,7 @@ const toc = [
             <th scope="row">{p.name}</th>
             <td data-l="From">{p.kind === 'procreate' ? 'Procreate' : p.kind === 'own' ? 'The owner' : (p.seller ?? 'Seller not recorded')}</td>
             <td data-l="Brushes">{p.brushes}</td>
-            <td data-l="Terms on this site">{p.shown === 'live' ? 'CC0. Live brush' : p.licence ? `${p.licence}. Shown by name only` : 'Shown by name only'}</td>
+            <td data-l="Terms on this site">{p.shown === 'live' ? `${p.licence}. Live brushes` : 'Shown by name only'}</td>
           </tr>
         ))}
       </tbody>

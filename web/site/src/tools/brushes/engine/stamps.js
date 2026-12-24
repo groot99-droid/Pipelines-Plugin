@@ -15,6 +15,7 @@ import { STAMP_DRAWS, stampRandoms } from './rng.js';
 export const R = { SIZE: 0, OPACITY: 1, JITTER_ANGLE: 2, JITTER_RADIUS: 3, SCATTER: 4, RANDOMISE: 5, FLIP_X: 6, FLIP_Y: 7 };
 export const MAX_STAMPS = 6000;
 const MIN_STEP = 0.025;      // a step is never finer than this many diameters: the flow rule keeps the density
+const STRONG = 0.3;          // ... unless a stamp of this strength or more is big enough for its steps to show
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const rnd = new Float64Array(STAMP_DRAWS);
 
@@ -52,6 +53,8 @@ export function strokeSetup(model, L, cfg = {}) {
   return {
     D0, L, taper: model.taper, Lref: Math.min(L, C.TAPER_LEN_K * D0),
     seed: cfg.seed ?? 1, minStep: Math.max(C.MIN_STEP_U, cfg.minStepU || 0),
+    // A thin stamp keeps the coarse step: cut any finer, its ink would be lost in the rounding of the canvas.
+    fineStep: cfg.fineStepU && !model.stamp && strengthen(model.flow, model.fitAlpha) >= STRONG ? cfg.fineStepU : Infinity,
   };
 }
 
@@ -67,7 +70,8 @@ export function stampAt(model, setup, q, s, index) {
   const opacity = dynamicsFactor(model.pressureOpacity, model.opacityCurve.at(q.p)) * speedFactor(model.speedOpacity, q.v)
     * (1 - model.tiltOpacity * q.tilt) * (1 - model.jitterOpacity * rnd[R.OPACITY])
     * taperFactor(s, L, Lref, taper, taper.opacity) * Math.max(0, 1 - model.falloff * s / (C.FALLOFF_LEN * Math.max(D0, 1)));
-  const step = Math.max(setup.minStep, MIN_STEP * nominal, C.SPACING_K * model.spacing * nominal);
+  const plain = Math.max(setup.minStep, MIN_STEP * nominal, C.SPACING_K * model.spacing * nominal);
+  const step = Math.max(setup.minStep, Math.min(setup.fineStep, MIN_STEP * nominal), C.SPACING_K * model.spacing * nominal);
   if (!(d > 0.05) || !(opacity > 0)) return { stamp: null, step };
 
   let angle = model.shapeAngle;
@@ -81,6 +85,7 @@ export function stampAt(model, setup, q, s, index) {
   return {
     step,
     stamp: {
+      part: step / plain,      // the share of a plain step, so the soft edge does not add up to more
       x: q.x + radius * Math.cos(around), y: q.y + radius * Math.sin(around), d, angle, s,
       alpha: base >= 1 || keep >= 1 ? base : 1 - Math.pow(1 - base, keep),
       dry: dryOf(model, q.p), sy: model.roundness, fx: model.flipX && rnd[R.FLIP_X] < 0.5, fy: model.flipY && rnd[R.FLIP_Y] < 0.5,
@@ -88,7 +93,7 @@ export function stampAt(model, setup, q, s, index) {
   };
 }
 
-/** Every stamp of a finished path. cfg: {seed, minStepU, diameter}. */
+/** Every stamp of a finished path. cfg: {seed, minStepU, fineStepU (how far apart big stamps may lie, in U), diameter}. */
 export function buildStamps(model, path, cfg = {}) {
   const L = path.length;
   const setup = strokeSetup(model, L, cfg);

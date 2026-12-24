@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { DATA, WEB, readJson } from '../lib/common.mjs';
-import { PER_PAGE, cardHtml, markStill, page, prepare, search, split, splitLine, tally } from '../../site/src/tools/brushes/search.js';
+import { PER_PAGE, cardHtml, chipCounts, chipLabel, fromLine, markMade, markStill, page, prepare, search, split, splitLine, tally } from '../../site/src/tools/brushes/search.js';
 
 const SRC = join(WEB, 'site', 'src');
 const DIST = process.env.HUB_DIST || join(WEB, 'site', 'dist');
@@ -45,6 +45,47 @@ test('brush search: live brushes first, with or without words', () => {
   const f = index.facets.findIndex((x) => x.word === 'stamp');
   assert.equal(tally(ix, search(ix, { facets: [f] }))[f], index.facets[f].count);
   assert.equal(splitLine({ own: 2, live: 2, procreate: 0, seller: 1 }), '2 live, 1 from sellers');
+});
+
+test('brush search: two filters of one group give either, and filters of two groups give both', () => {
+  const ix = prepare(structuredClone(index));
+  const f = (word) => index.facets.findIndex((x) => x.word === word);
+  const has = (b, word) => b.f.includes(f(word));
+  const either = search(ix, { facets: [f('size-fine'), f('size-medium')] });
+  assert.deepEqual(new Set(either.map((b) => b.i)), new Set(ix.brushes.filter((b) => has(b, 'size-fine') || has(b, 'size-medium')).map((b) => b.i)));
+  const both = search(ix, { facets: [f('size-fine'), f('tilt')] });
+  assert.ok(both.length > 0 && both.every((b) => has(b, 'size-fine') && has(b, 'tilt')));
+  // The number on a chip of the same group is what that chip alone would give.
+  const n = chipCounts(ix, { facets: [f('size-fine')] });
+  assert.equal(n[f('size-medium')], index.facets[f('size-medium')].count);
+  assert.equal(n[f('tilt')], both.length);
+  const one = index.packs.findIndex((p) => p.kind === 'procreate');
+  assert.equal(search(ix, { pack: one }).length, index.packs[one].brushes);
+  for (const x of index.facets) assert.doesNotMatch(chipLabel(x), /azimuth|thumbnail|^era|^blend/);
+});
+
+test('brush data: Procreate\'s packs carry no licence, because the library records none', () => {
+  const sources = readJson(join(WEB, '..', 'brushes', 'library', 'sources.json'));
+  for (const p of sources.official.packs) assert.match(p.licence_note, /^none recorded/, p.id);
+  for (const p of index.packs) assert.equal(p.licence, p.kind === 'own' ? 'CC0' : null, p.id);
+});
+
+test('brush cards: a made shape or grain is named on the card, and a pack that repeats its set is left out', () => {
+  const [id, e] = Object.entries(engine.brushes).find(([, x]) => x.standin);
+  const ix = markMade(structuredClone(index), `${id}:${e.standin.join('+')}`);
+  assert.match(cardHtml(ix, ix.brushes.find((b) => b.i === id), 1, ''), new RegExp(`Live brush, made ${e.standin.join(' and ')}<`));
+  assert.match(cardHtml(ix, ix.brushes.find((b) => b.p && b.i !== id), 1, ''), />Live brush</);
+  assert.deepEqual(fromLine({ title: "Sargent's Oils" }, { name: 'Sargent\u2019s Oils Procreate Brushes' }), ["Sargent's Oils"]);
+  assert.deepEqual(fromLine({ title: 'Ink' }, { name: 'Starter Kit' }), ['Ink', 'Starter Kit']);
+});
+
+test('credits page: it says how many brushes are live and how many use a made part', { skip }, () => {
+  const text = readFileSync(join(DIST, 'credits', 'index.html'), 'utf8').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replaceAll('&#39;', "'");
+  const live = Object.values(engine.brushes);
+  assert.ok(text.includes(`${live.length} of their 353 brushes draw live there. ${live.filter((b) => b.standin).length} of those use a made shape or grain`));
+  assert.ok(html.match(/data-made="([^"]*)"/)[1].split(' ').length === live.filter((b) => b.standin).length);
+  assert.doesNotMatch(text, /Procreate's own and are CC0/);
+  assert.doesNotMatch(html, /ship with Procreate/);
 });
 
 test('brush cards: a brush shown by name has no frame and no picture, and names are made safe', () => {
@@ -107,7 +148,7 @@ test('brush page: the bench, its slider, the pause button and the library switch
 
 test('brush page: with scripts off it has brushes and rows, and shows no control', { skip }, () => {
   assert.match(html, /<noscript><style>\.b-js \{ display: none !important; \}/);
-  assert.equal(html.match(/<li class="b-card"/g).length, PER_PAGE);
+  assert.equal(html.match(/<li class="b-card(?: is-picture)?"/g).length, PER_PAGE);
   assert.equal(html.match(/<li class="b-name"/g).length, PER_PAGE);
   // Every control outside the site's own header lies in something that is hidden with scripts off.
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
