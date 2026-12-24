@@ -60,7 +60,7 @@ const INKED = [
   '::selection', '.skip', // the "skip to content" button
   '.esc-tag--2d', '.works-kind--play', '.works-kind--download', '.t-level--error', // tags
   '.door__knob', '.t-list li::before', '.os-marks .is-here .os-mark__tag::before', // small marks and rules
-  '.t-radios input:checked', ".t-btn[aria-pressed='true']", ".b-chip[aria-pressed='true']", '.ts-rows input:checked + label', ".ts-morebtn[aria-expanded='true']", // chosen
+  '.t-radios input:checked', ".t-btn[aria-pressed='true']", ".b-chip[aria-pressed='true']", '.ts-rows input:checked + label', '.b-seg input:checked + span', ".ts-morebtn[aria-expanded='true']", // chosen
 ];
 // Clapper stripes, ink and paper in turn, a few pixels high; and the small arrow of a select list.
 const STRIPED = ['.slate__sticks', '.sc-slate::before', '.card__sticks', '.ts-stackpick select'];

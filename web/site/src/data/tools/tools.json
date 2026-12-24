@@ -219,7 +219,7 @@
       "name": "Brushes",
       "line": "A searchable library of 990 Procreate brushes in 65 sets, and a brush designer that reads the brush file format.",
       "form": "browser",
-      "formNote": "The library search runs here in the page. The designer is a local app and is still being built.",
+      "formNote": "The library search and the live brushes run here in the page. The designer is a local app and is still being built.",
       "status": "in production",
       "version": "None yet",
       "licence": "No licence file in its folder: all rights reserved. The brush packs have their own terms, listed on the credits page.",
@@ -231,15 +231,16 @@
         "code": ["git clone https://github.com/groot99-droid/Pipelines-Plugin.git"]
       },
       "jobs": [
-        { "what": "Search the library in the browser", "text": "Use the search on this site: name, set and 71 computed facets." },
+        { "what": "Search the library in the browser", "text": "Use the search on this site: name, set and 71 computed facets. The 353 brushes of the owner's own packs also draw there, and you can draw with them." },
         { "what": "Look inside one brush file", "code": "python brushes/pipeline/brush_file.py inspect <file.brush>" },
         { "what": "Rebuild the catalogue from the brush files", "code": "python brushes/pipeline/ingest.py build" }
       ],
-      "out": "A catalogue with one record per brush and per set, stroke previews, and one note per set. The designer opens a brush, edits it and exports it.",
+      "out": "A catalogue with one record per brush and per set, stroke previews on your own machine, and one note per set. The designer opens a brush, edits it and exports it.",
       "video": "A search narrowed by facets, then one brush opened in the designer.",
       "notes": [
         "Under construction. No file the designer has exported has yet been opened in Procreate.",
-        "No brush is tagged yet. The search uses facets worked out from each brush's settings."
+        "No brush is tagged yet. The search uses facets worked out from each brush's settings.",
+        "On this site, Procreate's own packs and the packs bought from sellers are listed by name only, with no picture."
       ]
     },
     {

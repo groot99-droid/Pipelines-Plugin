@@ -19,14 +19,16 @@ export function prepare(index) {
 /**
  * Brushes that match every word of the query and carry every chosen facet.
  *   options: { q, facets: [facet index], kind: '' | 'procreate' | 'own' | 'seller' }
- * Best match first: a name that starts with a word, then a name that holds it,
- * then the set, the pack and the facet words. Ties keep the index order.
+ * The live brushes come first, then the brushes shown by name. In each of the two the best match
+ * leads: a name that starts with a word, then a name that holds it, then the set, the pack and the
+ * facet words. Ties keep the index order.
  */
 export function search(index, { q = '', facets = [], kind = '' } = {}) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const out = [];
   index.brushes.forEach((b, at) => {
-    if (kind && index.packs[index.sets[b.s].pack].kind !== kind) return;
+    const pack = index.packs[index.sets[b.s].pack];
+    if (kind && pack.kind !== kind) return;
     for (const f of facets) if (!b.f.includes(f)) return;
     let score = 0;
     for (const w of words) {
@@ -40,9 +42,9 @@ export function search(index, { q = '', facets = [], kind = '' } = {}) {
       if (!s) return;
       score += s;
     }
-    out.push({ b, score, at });
+    out.push({ b, score, at, live: pack.shown === 'live' ? 1 : 0 });
   });
-  out.sort((x, y) => y.score - x.score || x.at - y.at);
+  out.sort((x, y) => y.live - x.live || y.score - x.score || x.at - y.at);
   return out.map((r) => r.b);
 }
 
@@ -53,13 +55,57 @@ export function page(list, n) {
   return { at, pages, items: list.slice((at - 1) * PER_PAGE, at * PER_PAGE), first: (at - 1) * PER_PAGE + 1 };
 }
 
-/** What a card says under the name. */
-export function creditLine(pack) {
-  return pack.kind === 'seller' ? `${pack.credit}. Shown by name only.` : `${pack.credit}. ${pack.licence}.`;
+/** How many brushes of a list carry each facet, in the order of index.facets. */
+export function tally(index, list) {
+  const out = index.facets.map(() => 0);
+  for (const b of list) for (const f of b.f) out[f] += 1;
+  return out;
 }
-export const KIND_LABEL = { procreate: 'Procreate', own: "Owner's pack", seller: 'Seller pack' };
+
+/** How many brushes of a list each library holds: { own, procreate, seller }. */
+export function split(index, list) {
+  const out = { own: 0, procreate: 0, seller: 0 };
+  for (const b of list) out[index.packs[index.sets[b.s].pack].kind] += 1;
+  return out;
+}
+
+/** The three parts of a result in words: "353 live, 393 Procreate, 244 from sellers". Empty parts are left out. */
+export function splitLine(n) {
+  return [n.own && `${n.own} live`, n.procreate && `${n.procreate} Procreate`, n.seller && `${n.seller} from sellers`].filter(Boolean).join(', ');
+}
+
+/** Who a brush is from, and its licence. */
+export function creditLine(pack) {
+  return pack.licence ? `${pack.credit}. ${pack.licence}.` : `${pack.credit}.`;
+}
+
 /** A facet word without its group, for a chip: "spacing-tight" in the group Spacing reads "tight". */
 export function chipLabel(facet) {
   const head = facet.group.toLowerCase() + '-';
   return (facet.word.startsWith(head) ? facet.word.slice(head.length) : facet.word).replaceAll('-', ' ');
+}
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const no = (n) => String(n).padStart(2, '0');
+
+/**
+ * One brush as HTML. The page is built with this and the script uses it too, so both make the same card.
+ *   picture: the address of the stroke picture, or '' when the page may not link it
+ * A brush shown by name is a row with no frame: nothing in it looks like a missing picture.
+ */
+export function cardHtml(index, b, n, picture) {
+  const set = index.sets[b.s];
+  const pack = index.packs[set.pack];
+  if (pack.shown !== 'live') {
+    return `<li class="b-name"><b class="b-name__no">${no(n)}</b><h4 class="b-name__name">${esc(b.n)}</h4><span class="b-name__set">${esc(set.title)}</span><span class="b-name__pack">${esc(pack.name)}</span><span class="b-name__from">${esc(creditLine(pack))}</span></li>`;
+  }
+  const { width, height } = index.preview;
+  const still = !b.p ? '<span class="b-live__word">No stroke picture in the brush file.</span>'
+    : picture ? `<img src="${esc(picture)}" width="${width}" height="${height}" alt="Stroke of ${esc(b.n)}" loading="lazy" decoding="async" />`
+      : '<span class="b-live__word">The stroke picture loads with scripts.</span>';
+  return `<li class="b-card" data-id="${esc(b.i)}"><div class="frame b-live">${still}</div>`
+    + `<div class="b-card__edge"><b>${no(n)}</b><span>Live brush</span></div>`
+    + `<h4 class="b-card__name">${esc(b.n)}</h4>`
+    + `<p class="b-card__meta"><strong>${esc(set.title)}</strong> / ${esc(pack.name)}<br />${esc(creditLine(pack))}</p>`
+    + `<button type="button" class="b-put b-js">On the bench<span class="vh">: ${esc(b.n)}</span></button></li>`;
 }

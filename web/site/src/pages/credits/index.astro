@@ -23,10 +23,11 @@ const three = packageLicence('three');
 const bvh = packageLicence('three-mesh-bvh');
 const astro = packageLicence('astro');
 
-const order = ['procreate', 'own', 'seller'];
+const order = ['own', 'procreate', 'seller'];
 const packs = [...brushIndex.packs].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.brushes - a.brushes);
-const cc0Packs = packs.filter((p) => p.pictures);
-const sellerPacks = packs.filter((p) => !p.pictures);
+const ownPacks = packs.filter((p) => p.shown === 'live');
+const procreatePacks = packs.filter((p) => p.kind === 'procreate');
+const sellerPacks = packs.filter((p) => p.kind === 'seller');
 
 const toc = [
   ['#general', 'General'],
@@ -137,7 +138,8 @@ const toc = [
     <h2 id="brushes-h" class="t-h">Brush packs <span class="lbl">06 / {packs.length} packs</span></h2>
     <p class="t-text">
       The <a class="t-link" href="/tools/brushes/search/">brush library</a> lists {brushIndex.counts.brushes} Procreate brushes.
-      {' '}{cc0Packs.length} packs are shown with a stroke picture and are CC0: the {packs.filter((p) => p.kind === 'procreate').length} packs from Procreate and the {packs.filter((p) => p.kind === 'own').length} packs of the owner's own.
+      {' '}{ownPacks.length} packs are the owner's own and are CC0. Their brushes draw live there, from their own shape and grain pictures.
+      {' '}{procreatePacks.length} packs are Procreate's own and are CC0. They are shown by name only, with no picture and no live brush.
       {' '}{sellerPacks.length} packs were bought from the sellers named here. They are shown by name only, with no picture. No brush file can be downloaded from this site.
     </p>
     <table class="sheet c-sheet t-stack" style="margin-top: var(--s-4)">
@@ -149,7 +151,7 @@ const toc = [
             <th scope="row">{p.name}</th>
             <td data-l="From">{p.kind === 'procreate' ? 'Procreate' : p.kind === 'own' ? 'The owner' : (p.seller ?? 'Seller not recorded')}</td>
             <td data-l="Brushes">{p.brushes}</td>
-            <td data-l="Terms on this site">{p.pictures ? 'CC0' : 'Shown by name only'}</td>
+            <td data-l="Terms on this site">{p.shown === 'live' ? 'CC0. Live brush' : p.licence ? `${p.licence}. Shown by name only` : 'Shown by name only'}</td>
           </tr>
         ))}
       </tbody>

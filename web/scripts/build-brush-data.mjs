@@ -9,10 +9,10 @@
 // and, with --previews, <media>/brushes/previews/<brush id>.webp (the media folder is
 // --media, HUB_MEDIA_DIR or ../hub-media-local, never inside git). It never writes into brushes/.
 //
-// Which packs may show a picture is worked out here from sources.json, never from a typed list:
-//   - a pack under "official" is Procreate's own: picture shown;
-//   - a pack under "packs" of kind "mine" is the owner's own: picture shown;
-//   - any other pack under "packs" is a seller's: name, set, pack and seller only, and
+// How a pack is shown ("shown" in the index) is worked out here from sources.json, never from a typed list:
+//   - a pack under "packs" of kind "mine" is the owner's own: "live", a live brush and its stroke picture;
+//   - a pack under "official" is Procreate's own: "name", so name, set and pack only, and no picture;
+//   - any other pack under "packs" is a seller's: "name" too, with the seller, or
 //     "Seller not recorded" where it names none.
 // A pack the catalogue holds but sources.json does not is treated as a seller's pack with no
 // name, so nothing is shown by mistake.
@@ -53,7 +53,8 @@ const packs = catalog.packs.map((p) => {
     seller: r.seller,
     credit: r.kind === 'seller' ? (r.seller ? `Sold by ${r.seller}` : 'Seller not recorded') : CREDIT[r.kind].credit,
     licence: CREDIT[r.kind].licence,
-    pictures: r.kind !== 'seller',
+    shown: r.kind === 'own' ? 'live' : 'name',
+    pictures: r.kind === 'own',
     brushes: 0,
     sets: 0,
   };
@@ -102,14 +103,18 @@ const states = { image: 0, missing: 0, pointer: 0, other: 0 };
 const toMake = [];
 const brushes = [];
 const order = new Map(catalog.sets.map((s, i) => [s.set_slug, i]));
-// Packs that may show a picture come first, so the first page of the search has pictures.
-// Within a kind the largest pack leads.
+// The live brushes come first, so the first page of the search draws. They open with four packs
+// picked by eye for their strokes; the others follow from small to large, so the 162 stamps come
+// last. Packs shown by name follow, Procreate's before the sellers', the largest first.
 const size = new Map(catalog.packs.map((p) => [p.id, p.counts?.brushes ?? 0]));
-const KIND_ORDER = { procreate: 0, own: 1, seller: 2 };
+const KIND_ORDER = { own: 0, procreate: 1, seller: 2 };
+const LEAD = ['sargents-oils', 'starter-kit', 'urban-sketching', 'painterly-pack'];
+const lead = (p) => (LEAD.includes(p.id) ? LEAD.indexOf(p.id) : LEAD.length);
+const bySize = (p, q) => (p.kind === 'own' ? lead(p) - lead(q) || size.get(p.id) - size.get(q.id) : size.get(q.id) - size.get(p.id));
 const packOf = (b) => packs[packIndex.get(catalog.sets[order.get(b.home_set)].pack)];
 const sorted = [...catalog.brushes].sort((x, y) =>
   KIND_ORDER[packOf(x).kind] - KIND_ORDER[packOf(y).kind]
-  || size.get(packOf(y).id) - size.get(packOf(x).id)
+  || bySize(packOf(x), packOf(y))
   || packIndex.get(packOf(x).id) - packIndex.get(packOf(y).id)
   || order.get(x.home_set) - order.get(y.home_set) || x.position - y.position);
 for (const b of sorted) {

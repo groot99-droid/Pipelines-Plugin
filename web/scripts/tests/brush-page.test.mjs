@@ -1,0 +1,121 @@
+// The brush library: what its data says, what the built page holds, and the one door to the engine.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { DATA, WEB, readJson } from '../lib/common.mjs';
+import { PER_PAGE, cardHtml, page, prepare, search, split, splitLine, tally } from '../../site/src/tools/brushes/search.js';
+
+const SRC = join(WEB, 'site', 'src');
+const DIST = process.env.HUB_DIST || join(WEB, 'site', 'dist');
+const skip = existsSync(join(DIST, 'index.html')) ? false : 'the site is not built';
+const index = readJson(join(DATA, 'tools', 'brushes', 'index.json'));
+const packOf = (b) => index.packs[index.sets[b.s].pack];
+const walk = (dir, want) => readdirSync(dir).flatMap((n) => {
+  const p = join(dir, n);
+  return statSync(p).isDirectory() ? walk(p, want) : want.test(n) ? [p] : [];
+});
+const html = skip ? '' : readFileSync(join(DIST, 'tools', 'brushes', 'search', 'index.html'), 'utf8');
+const css = readFileSync(join(SRC, 'styles', 'tools.css'), 'utf8').replace(/\r\n/g, '\n');
+
+test('brush data: the owner\'s packs are live, every other pack is shown by name', () => {
+  assert.equal(index.counts.withPicture, 353);
+  assert.equal(index.counts.packsWithPictures, 9);
+  assert.equal(index.counts.packsByNameOnly, 18);
+  assert.equal(index.brushes.filter((b) => b.p).length, 353);
+  for (const p of index.packs) {
+    assert.equal(p.shown, p.kind === 'own' ? 'live' : 'name', p.id);
+    assert.equal(p.pictures, p.kind === 'own', p.id);
+  }
+  for (const b of index.brushes) if (packOf(b).kind !== 'own') assert.equal(b.p, 0, b.i);
+  assert.deepEqual(split(index, index.brushes), { own: 353, procreate: 393, seller: 244 });
+});
+
+test('brush search: live brushes first, with or without words', () => {
+  const ix = prepare(structuredClone(index));
+  for (const q of ['', 'charcoal', 'ink', 'stamp']) {
+    const kinds = search(ix, { q }).map((b) => (packOf(b).shown === 'live' ? 0 : 1));
+    assert.ok(kinds.length > 0, q);
+    assert.deepEqual(kinds, [...kinds].sort(), `"${q}"`);
+  }
+  const bundle = search(ix, { kind: 'procreate' });
+  assert.equal(bundle.length, 393);
+  assert.equal(page(bundle, 99).at, Math.ceil(393 / PER_PAGE));
+  const f = index.facets.findIndex((x) => x.word === 'stamp');
+  assert.equal(tally(ix, search(ix, { facets: [f] }))[f], index.facets[f].count);
+  assert.equal(splitLine({ own: 2, procreate: 0, seller: 1 }), '2 live, 1 from sellers');
+});
+
+test('brush cards: a brush shown by name has no frame and no picture, and names are made safe', () => {
+  for (const kind of ['procreate', 'seller']) {
+    const b = index.brushes.find((x) => packOf(x).kind === kind);
+    const card = cardHtml(index, b, 1, 'https://media.test/x.webp');
+    assert.match(card, /class="b-name"/);
+    assert.doesNotMatch(card, /<img|frame|<button|canvas|https:/);
+    assert.ok(!card.includes(b.i));
+  }
+  const own = index.brushes.find((x) => x.p);
+  const card = cardHtml(index, { ...own, n: '<b>"&' }, 1, 'https://media.test/x.webp');
+  assert.match(card, /<img src="https:\/\/media\.test\/x\.webp"/);
+  assert.ok(card.includes('&lt;b&gt;&quot;&amp;') && !card.includes('<b>"&'));
+});
+
+test('brush page: no built page points at a picture of a brush that is shown by name', { skip }, () => {
+  const byName = new Set(index.brushes.filter((b) => packOf(b).kind !== 'own').map((b) => b.i));
+  for (const p of walk(DIST, /\.html$/)) {
+    const text = readFileSync(p, 'utf8');
+    for (const [, id] of text.matchAll(/brushes\/(?:previews|engine)\/(b_[0-9a-f]+)/g)) assert.ok(!byName.has(id), `${relative(DIST, p)}: ${id}`);
+  }
+  for (const id of byName) assert.ok(!html.includes(id), id);
+});
+
+test('brush page: the bench, its slider, the pause button and the library switch are there', { skip }, () => {
+  const id = html.match(/id="bench"[^>]*data-id="([^"]+)"/)[1];
+  assert.equal(packOf(index.brushes.find((b) => b.i === id)).shown, 'live');
+  assert.match(html, /<label for="bench-t"[^>]*>Draw \/ erase<\/label>/);
+  assert.match(html, /<input type="range" id="bench-t"/);
+  assert.match(html, /id="b-pause"[\s\S]{0,400}Pause<\/span>[\s\S]{0,60}strokes/);
+  assert.match(html, /role="status" aria-live="polite" id="b-say"/);
+  for (const v of ['own', 'procreate', 'seller']) assert.match(html, new RegExp(`name="b-library" value="${v}"`));
+  assert.equal(html.match(/<nav class="b-pager/g).length, 2);
+  assert.match(html, /<span class="fx-squeeze"[^>]*>Brush library<\/span>/);
+  assert.match(html, /close to Procreate, but it is not Procreate, and no brush file is offered here/);
+});
+
+test('brush page: with scripts off it has brushes and rows, and shows no control', { skip }, () => {
+  assert.match(html, /<noscript><style>\.b-js \{ display: none !important; \}/);
+  assert.equal(html.match(/<li class="b-card"/g).length, PER_PAGE);
+  assert.equal(html.match(/<li class="b-name"/g).length, PER_PAGE);
+  // Every control outside the site's own header lies in something that is hidden with scripts off.
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  const open = [];
+  for (const [, close, tag, attrs] of main.matchAll(/<(\/?)([a-z][a-z0-9]*)\b([^>]*)>/g)) {
+    if (['input', 'img', 'br', 'path'].includes(tag) && !close) {
+      if (tag === 'input') assert.ok(open.some((o) => o.js), attrs);
+      continue;
+    }
+    if (close) { while (open.length && open.pop().tag !== tag); continue; }
+    open.push({ tag, js: /class="[^"]*\bb-js\b/.test(attrs) || /\shidden\b/.test(attrs) });
+    if (tag === 'button') assert.ok(open.some((o) => o.js), attrs);
+  }
+});
+
+test('brush page: nothing plays or moves for a visitor who asked for less motion', () => {
+  const at = css.indexOf('@keyframes b-settle');
+  const block = css.lastIndexOf('@media (prefers-reduced-motion: no-preference) {', at);
+  assert.ok(block > 0 && !css.slice(block, at).includes('\n}\n'), 'b-settle lies in the no-preference block');
+  const code = readFileSync(join(SRC, 'tools', 'brushes', 'page.js'), 'utf8');
+  assert.match(code, /let paused = kept \? kept === 'paused' : less\.matches;/);
+  assert.match(code, /settle && !less\.matches/);
+});
+
+test('brush page: page code reaches the engine through surface.js only', () => {
+  const engine = join(SRC, 'tools', 'brushes', 'engine') + sep;
+  const door = join(SRC, 'tools', 'brushes', 'surface.js');
+  for (const p of walk(SRC, /\.(js|ts|astro)$/)) {
+    if (p.startsWith(engine) || p === door) continue;
+    const text = readFileSync(p, 'utf8');
+    assert.doesNotMatch(text, /(?:from|import)\s*\(?\s*['"][^'"]*(?:brushes|\.)\/engine\//, relative(SRC, p));
+  }
+  assert.match(readFileSync(join(SRC, 'tools', 'brushes', 'page.js'), 'utf8'), /from '\.\/surface\.js'/);
+});
