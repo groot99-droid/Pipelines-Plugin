@@ -5,15 +5,15 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { DATA, WEB, readJson, room3dDir } from '../lib/common.mjs';
+import { DATA, WEB, mediaDir, readJson, room3dDir } from '../lib/common.mjs';
 import { ofHeldProject } from '../lib/assets.mjs';
-import { PER_PAGE, cardText, emptyState, forms, fromQuery, openIndex, packIndex, page, picture, search, toQuery } from '../../site/src/components/scenes/library.js';
+import { PER_PAGE, cardText, emptyState, forms, frameClass, fromQuery, openIndex, packIndex, page, picture, search, toQuery } from '../../site/src/components/scenes/library.js';
 
 const DIST = process.env.HUB_DIST || join(WEB, 'site', 'dist');
 const PAGE = join(DIST, 'scenes', 'library', 'index.html');
 const skip = existsSync(PAGE) ? false : 'no built site: run "npm run build" in web/site first';
 const { assets } = readJson(join(DATA, 'assets.snapshot.json'));
-const sizes = readJson(join(DATA, 'asset-sizes.json')).stills;
+const { stills: sizes, cutouts } = readJson(join(DATA, 'asset-sizes.json'));
 
 const own = (id, title, more = {}) => ({ kind: 'model', id, title, project: 'Who-Did-It', group: 'kit', licence: "owner's own", ...more });
 const made = openIndex(JSON.parse(JSON.stringify(packIndex([
@@ -95,6 +95,37 @@ test('library cards: ids, links, sizes and the link to the models page survive t
   assert.deepEqual(picture(at('oak_door'), '/media'), { src: '/media/asset-stills/model/oak_door-320.webp', srcset: '/media/asset-stills/model/oak_door-320.webp 320w, /media/asset-stills/model/oak_door-640.webp 640w', width: 320, height: 320, whole: false });
 });
 
+test('library cards: a cutout is marked, and a still on its own ground, an HDRI and a slate are not', () => {
+  const thing = (kind, id) => ({ kind, id, title: id, project: 'P', group: 'g', licence: "owner's own" });
+  const sq = [[320, 320, 1], [640, 640, 2]], tall = [[320, 533, 1], [640, 1067, 2]];
+  const few = openIndex(JSON.parse(JSON.stringify(packIndex(
+    [thing('model', 'a'), thing('model', 'tall'), thing('model', 'print'), thing('model', 'tallprint'), thing('model', 'none'), thing('hdri', 'a')],
+    { 'model/a': sq, 'model/tall': tall, 'model/print': sq, 'model/tallprint': tall, 'hdri/a': sq }, new Map(), ['model/a', 'model/tall', 'model/none']))));
+  assert.deepEqual(few.items.map(frameClass), ['frame a-cut', 'frame a-cut', 'frame', 'frame a-whole', 'frame frame--slate', 'frame'], 'by kind and id');
+  // The card in the HTML and the card of the script ask the same function.
+  for (const f of ['components/scenes/AssetCard.astro', 'pages/scenes/library/index.astro']) assert.match(readFileSync(join(WEB, 'site', 'src', f), 'utf8'), /frameClass\(it\)/, f);
+  const css = readFileSync(join(WEB, 'site', 'src', 'styles', 'library.css'), 'utf8');
+  assert.match(css, /\.a-cut \{ background: var\(--slip\); \}/);
+  assert.doesNotMatch(css, /box-shadow|drop-shadow/, 'the shadow is in the picture');
+});
+
+test('library stills: the files of every asset with a cutout are cutouts, and no HDRI is one', () => {
+  assert.deepEqual([...cutouts].sort(), assets.filter((e) => e.cutout).map((e) => `${e.kind}/${e.id}`).sort());
+  assert.ok(cutouts.length > 2000 && !cutouts.some((k) => k.startsWith('hdri/')));
+  const open = openIndex(packIndex(assets, sizes, new Map(), cutouts));
+  open.items.forEach((it, i) => assert.equal(it.cut, !!assets[i].cutout, it.id));
+});
+
+const media = mediaDir();
+test('library stills: a cutout in the media folder still has its see-through ground', { skip: existsSync(join(media, 'asset-stills')) ? false : 'no media folder here: give HUB_MEDIA_DIR' }, async () => {
+  const { default: sharp } = await import('sharp');
+  const some = cutouts.filter((_, i) => i % 97 === 0);
+  for (const k of some) for (const w of [320, 640]) {
+    const { isOpaque, channels } = await sharp(join(media, 'asset-stills', ...`${k}-${w}.webp`.split('/'))).stats();
+    assert.ok(!isOpaque && channels[3].min === 0, `${k} at ${w} px`);
+  }
+});
+
 test('library pages: 48 to a page, and never past the last', () => {
   const all = Array.from({ length: 100 }, (_, i) => i);
   assert.equal(PER_PAGE, 48);
@@ -136,6 +167,7 @@ test('built library: the first 48 cards, true counts, and a rule for scripts off
   assert.match(text, /Scripts are off\./);
   assert.match(text, /Nothing here is offered for download\./);
   assert.ok(Buffer.byteLength(html) < 400 * 1024, `the page is ${Buffer.byteLength(html)} bytes`);
+  assert.match(text, /Models and textures are shown cut out on the page, and skies are shown as they are\./);
   // With a media address the pictures are in the HTML; without one no card links into a folder that is not there.
   const pics = [...html.matchAll(/<img src="([^"]*asset-stills[^"]*)"[^>]*>/g)];
   assert.ok(pics.length === 48 || pics.length === 0, `${pics.length} pictures`);
@@ -148,6 +180,8 @@ test('built library: the index holds every asset, is small, and only this page a
   assert.deepEqual(open.items.map((it) => it.id), assets.map((e) => e.id));
   assert.deepEqual(open.items.map((it) => it.link), assets.map((e) => e.link ?? ''));
   assert.ok(gzipSync(raw, { level: 9 }).length < 250 * 1000);
+  const cut = new Set(cutouts);
+  for (const it of open.items) assert.equal(it.cut, cut.has(`${['model', 'hdri', 'texture'][it.kind]}/${it.id}`), it.id);
   assert.deepEqual(files.filter((f) => f.text.includes('library/index.json')).map((f) => f.p), ['scenes/library/index.html']);
 });
 
@@ -183,6 +217,12 @@ test('built site: no id, title or reason of a hidden asset, and nothing of the h
   const every = (list) => new RegExp(`(?<![\\w/-])(?:${list.map(esc).join('|')})(?![\\w/-])`);
   look(all, every([...off, ...held].map((e) => e.id)), 'an id');
   look(all, every([...off, ...held].map((e) => e.path)), 'a file name');
+  // Whatever the reason an entry is not shown, the address of its cutout is nowhere.
+  const kept = new Set(assets.map((e) => `${e.kind} ${e.still}`));
+  const gone = real.filter((e) => e.cutout && !kept.has(`${e.kind} ${e.still}`)).map((e) => e.cutout);
+  assert.ok(gone.length > 0);
+  const listed = new Set(all.flatMap((f) => f.text.match(/https:\/\/raw\.githubusercontent\.com\/[\w./-]+/g) ?? []));
+  wrong.push(...gone.filter((u) => listed.has(u)));
   look(all, new RegExp(real.filter((e) => e.hide_reason || e.flag).flatMap((e) => [e.hide_reason, e.flag]).filter(Boolean).map((s) => esc(s.includes(': ') ? s.slice(s.indexOf(': ') + 2) : s)).join('|')), 'a reason');
   const shown = new Set(assets.map((e) => e.title));
   const titles = off.map((e) => e.title).filter((t) => !shown.has(t)).flatMap((t) => [t, t.replaceAll("'", '&#39;')]);

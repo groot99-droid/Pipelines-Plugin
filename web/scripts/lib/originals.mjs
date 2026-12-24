@@ -1,4 +1,4 @@
-// Downloaded originals of scene stills: <media>/_originals/<key>.jpg, and beside them a list of the
+// Downloaded originals of scene stills: <media>/_originals/<key>.jpg (or .webp, see endOf), and beside them a list of the
 // address each one came from. A scene that is rendered again keeps its key but gets a new address, so
 // a file is used again only while its address is the one asked for.
 import { existsSync, readdirSync, rmSync, statSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
@@ -11,15 +11,16 @@ import { onStillsHost, readJson, writeJson } from './common.mjs';
  * @param {Map<string, number>} [o.bytesOf]  byte counts the delivery states, by address
  * @param {typeof fetch} [o.fetchImpl]       for tests
  * @param {string} [o.list]     file name of the list of addresses: a script that may run beside another one keeps its own
+ * @param {(key: string) => string} [o.endOf]  what the file name of a key ends in, when it is not .jpg
  */
-export function originals({ media, bytesOf = new Map(), fetchImpl = fetch, list = '_addresses.json' }) {
+export function originals({ media, bytesOf = new Map(), fetchImpl = fetch, list = '_addresses.json', endOf = () => '.jpg' }) {
   const root = join(media, '_originals');
   const LIST = join(root, list);
   let from = {};
   if (existsSync(LIST)) { try { from = readJson(LIST).from || {}; } catch { from = {}; } }
   let dirty = false;
   const stat = { fetched: 0, again: 0, refused: 0, sizeOff: [] };
-  const fileOf = (key) => join(root, ...`${key}.jpg`.split('/'));
+  const fileOf = (key) => join(root, ...`${key}${endOf(key)}`.split('/'));
 
   // Is the file on disk the one at this address?
   function current(key, url) {
@@ -73,7 +74,7 @@ export function originals({ media, bytesOf = new Map(), fetchImpl = fetch, list 
       for (const d of readdirSync(dir, { withFileTypes: true })) {
         const p = join(dir, d.name);
         if (d.isDirectory()) walk(p);
-        else if (d.isFile() && !keep.has(p) && /\.jpg(\.tmp)?$/.test(d.name)) { rmSync(p); n++; }
+        else if (d.isFile() && !keep.has(p) && /\.(jpg|webp)(\.tmp)?$/.test(d.name)) { rmSync(p); n++; }
       }
     })(join(root, folder));
     return n;

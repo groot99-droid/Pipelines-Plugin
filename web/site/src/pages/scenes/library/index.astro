@@ -115,7 +115,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
   <section class="a-note sig-scenes" aria-labelledby="note-h">
     <h2 id="note-h" class="lbl sc-h">About this library</h2>
     <div>
-      <p>It lists the models, HDRIs and textures kept for the scenes on this site, with one still each. An HDRI is a picture of a whole sky or room that lights a scene.</p>
+      <p>It lists the models, HDRIs and textures kept for the scenes on this site, with one still each. Models and textures are shown cut out on the page, and skies are shown as they are. An HDRI is a picture of a whole sky or room that lights a scene.</p>
       <p>The {figure(FROM.polyhaven)} Poly Haven assets were made by the authors named on their cards and released as CC0. {FROM.smithsonian > 0 && `${FROM.smithsonian} models are from Smithsonian Open Access, also CC0. `}The <a href="/credits/#asset-library">credits page</a> names everyone.</p>
       <p>A size marked "as stored" is the size in the model's own file. It may not be the size of the real thing.</p>
       {ON_MODELS_PAGE > 0 && <p>{ON_MODELS_PAGE} of the film-set models are also on the <a href="/scenes/models/">models page</a>.</p>}
@@ -125,7 +125,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
 </Base>
 
 <script>
-  import { FILTERS, SIZES, SOURCES, cardText, emptyState, figure, fromQuery, openIndex, page, picture, search, toQuery } from '../../../components/scenes/library.js';
+  import { FILTERS, SIZES, SOURCES, cardText, emptyState, figure, frameClass, fromQuery, openIndex, page, picture, search, toQuery } from '../../../components/scenes/library.js';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const form = $<HTMLFormElement>('a-form'), input = $<HTMLInputElement>('a-q'), list = $<HTMLOListElement>('a-list');
@@ -158,7 +158,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
     const t = cardText(it), pic = picture(it, media);
     const li = el('li', 'a-card');
     li.style.setProperty('--i', String(Math.min(n, 20)));
-    const frame = el('div', pic ? `frame${pic.whole ? ' a-whole' : ''}` : 'frame frame--slate');
+    const frame = el('div', frameClass(it));
     if (pic) {
       const img = document.createElement('img');
       img.width = pic.width; img.height = pic.height; img.alt = t.alt;

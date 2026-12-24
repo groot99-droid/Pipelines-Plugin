@@ -5,7 +5,8 @@
 // Run it again when the index changes, then resize-assets.mjs --fetch.
 // The index is REFUSED (reasons printed, exit 1, the last good snapshot left as it is) when:
 //   - it is not valid JSON, has no list of assets, or has fewer than 1,000;
-//   - a still is not a plain https address in one of the two public repositories (STILLS_HOSTS);
+//   - a still, or a cutout (the still with a see-through background), is not a plain https address in one of the two
+//     public repositories (STILLS_HOSTS);
 //   - a link is not the page of an asset on polyhaven.com;
 //   - a kind is not model, hdri or texture, a licence is not one the page knows, or an id could not be a file name;
 //   - an id comes twice within a kind. Two cases across shelves ("source") are not a mistake: the same Poly Haven asset
@@ -64,6 +65,7 @@ if (reasons.length) refuse(reasons);
 const n = (test) => rows.filter(test).length;
 console.log(`ACCEPTED: ${doc.assets.length} entries, index of ${generated}${stated ? '' : ' (the date of the file: the index states none)'}`);
 console.log(`  shown ${rows.length}: ${KINDS.map((k) => `${n((r) => r.kind === k)} ${k}`).join(', ')}`);
+console.log(`  with a cutout ${n((r) => r.cutout)}: ${KINDS.map((k) => `${n((r) => r.cutout && r.kind === k)} ${k}`).join(', ')}`);
 console.log(`  by licence: ${LICENCES.map((l) => `${n((r) => r.licence === l)} ${l}`).join('; ')}`);
 const out = Object.values(left).reduce((t, l) => t + l.first, 0);
 console.log(`  LEFT OUT ${out}, each counted under its first reason:`);

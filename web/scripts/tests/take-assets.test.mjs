@@ -49,6 +49,17 @@ test('take-assets accepts a good index, keeps only what the page needs, and writ
   assert.equal(c.text, null);
 });
 
+const CUT = `${STILLS_HOSTS[1]}/assets-7/assets/1/cut/prop/x.webp`;
+test('take-assets keeps a cutout and its size beside the still, and nothing for an entry without one', () => {
+  const r = take(list(entry('x', { cutout: CUT, cutout_bytes: 7 }), poly('sky', { kind: 'hdri' })));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /with a cutout 1: 1 model, 0 hdri, 0 texture/);
+  const of = Object.fromEntries(JSON.parse(r.text).assets.map((e) => [e.id, e]));
+  assert.deepEqual([of.x.cutout, of.x.cutout_bytes], [CUT, 7]);
+  assert.match(of.x.still, /x\.jpg$/);
+  assert.ok(!('cutout' in of.sky) && !('cutout_bytes' in of.sky));
+});
+
 const BS = String.fromCharCode(92);
 const REFUSED = {
   'not JSON': ['{"assets": [', /not valid JSON/],
@@ -59,6 +70,13 @@ const REFUSED = {
   'a still in another repository': [list(entry('x', { still: `${STILLS_HOSTS[1]}-evil/x.jpg` })), /not a plain https address/],
   'a still that climbs out of the repository': [list(entry('x', { still: `${STILLS_HOSTS[0]}/../other/x.jpg` })), /not a plain https address/],
   'a still that is not named at all': [list(entry('x', { still: undefined })), /not a plain https address/],
+  'a cutout over http': [list(entry('x', { cutout: CUT.replace('https', 'http') })), /x: the cutout is not a plain https address/],
+  'a cutout on another host': [list(entry('x', { cutout: 'https://example.com/x.webp' })), /the cutout is not a plain https address/],
+  'a cutout in another repository': [list(entry('x', { cutout: `${STILLS_HOSTS[1]}-evil/x.webp` })), /the cutout is not a plain https address/],
+  'a cutout that climbs out of the repository': [list(entry('x', { cutout: `${STILLS_HOSTS[0]}/../other/x.webp` })), /the cutout is not a plain https address/],
+  'an empty cutout': [list(entry('x', { cutout: '' })), /the cutout is not a plain https address/],
+  'a bad cutout on a hidden entry': [list(entry('x', { hide: true, cutout: 'https://example.com/x.webp' })), /the cutout is not a plain https address/],
+  'a cutout size that is no size': [list(entry('x', { cutout: CUT, cutout_bytes: -1 })), /cutout_bytes is not a whole number/],
   'an id twice within a kind': [list(entry('x'), entry('x')), /listed twice: model\/x/],
   'an id twice, on two shelves, with other triangles': [list(poly('x'), poly('x', { source: 'prop', triangles: 13 })), /listed twice: model\/x/],
   'two ids that differ only in capitals': [list(entry('Door'), entry('door')), /only in capitals/],
@@ -103,6 +121,8 @@ const LEFT_OUT = {
   'a reason to hide without the mark': [entry('gone', { title: 'Gone thing', hide_reason: 'odd lump' }), /marked "hide": 1/],
   'an empty flag': [entry('gone', { title: 'Gone thing', flag: '' }), /carries a "flag": 1/],
   'plan.jpg': [entry('gone', { title: 'Gone thing', path: 'prop/gone/plan.jpg' }), /never lists: 1/],
+  'a hidden entry with a cutout': [entry('gone', { title: 'Gone thing', hide: true, cutout: CUT.replace('x.webp', 'gone.webp'), cutout_bytes: 7 }), /marked "hide": 1/],
+  'a cutout with a name the site never lists': [entry('gone', { title: 'Gone thing', cutout: CUT.replace('x.webp', 'gone_n7_windigo.webp') }), /never lists: 1/],
   'n7_windigo': [entry('gone_n7_windigo', { title: 'Gone thing' }), /never lists: 1/],
 };
 for (const [what, [e, says]] of Object.entries(LEFT_OUT)) {
@@ -188,12 +208,13 @@ test('the snapshot: every still is in a public stills repository, every key is o
   const keys = new Set(), pages = new Set();
   for (const e of assets) {
     assert.ok(onStillsHost(e.still), e.id);
+    assert.ok(e.cutout === undefined ? !('cutout_bytes' in e) : onStillsHost(e.cutout) && e.cutout !== e.still && e.kind !== 'hdri', `${e.id}: cutout`);
     assert.ok(KINDS.includes(e.kind) && LICENCES.includes(e.licence), e.id);
     const key = `${e.kind}/${e.id}`.toLowerCase();
     assert.ok(!keys.has(key), `twice: ${key}`);
     keys.add(key);
     if (e.link) { assert.ok(!pages.has(`${e.kind} ${e.link}`), `shown twice: ${e.link}`); pages.add(`${e.kind} ${e.link}`); }
-    assert.ok(!ofHeldProject(e) && !neverListed(e.still), e.id);
+    assert.ok(!ofHeldProject(e) && !neverListed(e.still) && !neverListed(e.cutout ?? ''), e.id);
     for (const k of ['hide', 'hide_reason', 'nsfw', 'flag', 'path']) assert.ok(!(k in e), `${e.id}: ${k}`);
     if (e.licence === 'CC0 1.0') { assert.match(e.link, /^https:\/\/polyhaven\.com\/a\/[\w-]+$/); assert.ok(e.authors?.length, `${e.id}: no author`); }
   }

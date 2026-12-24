@@ -1,6 +1,6 @@
 ---
 // One asset on the library sheet, as the HTML has it. The script on the page draws the same card for a search.
-import { SIZES, cardText, picture } from './library.js';
+import { SIZES, cardText, frameClass, picture } from './library.js';
 interface Props { item: any; media: string; /** The media address is a full one. */ shows: boolean }
 const { item: it, media, shows } = Astro.props;
 const t = cardText(it);
@@ -8,7 +8,7 @@ const pic = picture(it, media);
 ---
 <li class="a-card">
   {pic && shows
-    ? <div class:list={['frame', pic.whole && 'a-whole']}><img src={pic.src} srcset={pic.srcset} sizes={SIZES} width={pic.width} height={pic.height} alt={t.alt} loading="lazy" decoding="async" /></div>
+    ? <div class={frameClass(it)}><img src={pic.src} srcset={pic.srcset} sizes={SIZES} width={pic.width} height={pic.height} alt={t.alt} loading="lazy" decoding="async" /></div>
     : <div class="frame frame--slate"><span>{pic ? 'The picture loads with scripts.' : 'No picture yet.'}</span></div>}
   <p class="a-card__kind">{t.kind} / {t.from}</p>
   <h3 class="a-card__name">{it.title}</h3>

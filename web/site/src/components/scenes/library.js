@@ -22,12 +22,14 @@ const idOf = (title) => title.toLowerCase().replaceAll(' ', '_');
 /**
  * The snapshot as columns, with every repeated word as a number into a list.
  *   sizes   asset-sizes.json: kind/id -> [[width, height, bytes], ...]
+ *   cutouts asset-sizes.json: the kind/id of every asset whose picture is a cutout
  *   models  the slugs of the models page, by the id the snapshot gives them
  */
-export function packIndex(assets, sizes = {}, models = new Map()) {
+export function packIndex(assets, sizes = {}, models = new Map(), cutouts = []) {
+  const cut = new Set(cutouts);
   const list = () => { const at = new Map(); return { of: (v) => { if (!at.has(v)) at.set(v, at.size); return at.get(v); }, all: () => [...at.keys()] }; };
   const projects = list(), licences = list(), authors = list(), tags = list(), groups = list();
-  const x = { v: 1, title: [], id: [], group: [], licence: [], author: [], tag: [], link: [], tri: [], size: [], basis: [], pic: [], model: {} };
+  const x = { v: 1, title: [], id: [], group: [], licence: [], author: [], tag: [], link: [], tri: [], size: [], basis: [], pic: [], cut: [], model: {} };
   assets.forEach((e, i) => {
     x.title.push(e.title);
     x.id.push(e.id === idOf(e.title) ? 0 : e.id);
@@ -42,6 +44,7 @@ export function packIndex(assets, sizes = {}, models = new Map()) {
     x.basis.push(e.size_m ? Math.max(0, BASIS.indexOf(e.size_basis)) : 0);
     // The height of the picture at its smallest width, or 0 when there is none.
     x.pic.push(sizes[`${e.kind}/${e.id}`]?.[0]?.[1] ?? 0);
+    x.cut.push(cut.has(`${e.kind}/${e.id}`) ? 1 : 0);
     // Only the film-set models are the ones on the models page; an asset of another project may share a name.
     const slug = e.project === 'SCP-049 sets' && models.get(e.listed ?? e.id);
     if (slug) x.model[i] = slug;
@@ -64,7 +67,7 @@ export function openIndex(x) {
     return {
       id, title, kind, group: g, groupName: group, project, projectName: x.projects[project], licence: x.licence[i], licenceName: licence,
       source: sourceOf({ link, licence }), link, authors: x.author[i].map((n) => x.authors[n]), triangles: x.tri[i], size: x.size[i] || null, basis: BASIS[x.basis[i]],
-      pic: x.pic[i], model: x.model[i] ?? '',
+      pic: x.pic[i], cut: !!x.cut[i], model: x.model[i] ?? '',
       // What stands in brackets says where a thing is from, so it counts for less than its name.
       _t: ` ${fold(title.split(' (')[0])} `, _n: ` ${fold(title)}`, _g: ` ${groupText[g]} `, _k: x.tag[i].map((n) => ` ${tagText[n]} `).join(','), _p: ` ${projectText[project]} ${fold(id)}`, _a: x.author[i].map((n) => ` ${authorText[n]}`).join(','),
     };
@@ -188,4 +191,6 @@ export function picture(it, media) {
   const base = `${media}/asset-stills/${KINDS[it.kind].key}/${it.id}`;
   return { src: `${base}-320.webp`, srcset: WIDTHS.map((w) => `${base}-${w}.webp ${w}w`).join(', '), width: 320, height: it.pic, whole: it.pic !== 320 };
 }
+/** The class of a card's frame: a cutout lies on plain paper, any other still on its mount, and a slate has no picture. */
+export const frameClass = (it) => (!it.pic ? 'frame frame--slate' : it.cut ? 'frame a-cut' : it.pic !== 320 ? 'frame a-whole' : 'frame');
 export const SIZES = '(max-width: 720px) 46vw, (max-width: 1100px) 24vw, 19vw';

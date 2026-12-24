@@ -5,7 +5,7 @@ import { MODELS } from './models';
 import { KINDS, SOURCES, emptyState, openIndex, packIndex, search } from './library.js';
 
 const models = new Map((MODELS as unknown as { id: string; slug: string }[]).map((m) => [m.id, m.slug]));
-export const PACKED = packIndex(snapshot.assets, sizesFile.stills as Record<string, number[][]>, models);
+export const PACKED = packIndex(snapshot.assets, sizesFile.stills as unknown as Record<string, number[][]>, models, sizesFile.cutouts);
 export const LIBRARY = openIndex(PACKED);
 export const TOTAL = LIBRARY.items.length;
 export const COUNTS = search(LIBRARY, emptyState()).counts;

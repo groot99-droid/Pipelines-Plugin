@@ -1,5 +1,5 @@
 /* The asset library: a search bar that stays, a rail of filters and the sheet. Uses the shared tokens and parts.
-   The stills come as they were rendered, on a dark or a light ground, so nothing here counts on their colour. */
+   Models and textures come as cutouts with a see-through ground, HDRIs as they were rendered. */
 .a-title { font-size: clamp(2.5rem, 9vw, 7.5rem); }
 .a-date { line-height: 1.7; }
 .a-date a { display: inline-block; padding-block: 5px; color: var(--fg); }
@@ -90,11 +90,13 @@
 
 .a-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; padding-top: var(--s-3); }
 .a-card { min-width: 0; font-size: var(--t-micro); line-height: 1.5; color: var(--fg-2); overflow-wrap: break-word; }
-/* Every still is a print on the same paper mount, inside a thin ink rule. A square one fills the mount; one of another
-   shape is shown whole on it. */
+/* Every frame has one size and a thin ink rule. A cutout lies straight on plain paper, and the shadow in the picture is
+   the only shadow. Any other still (an HDRI) is a print on a darker mount: a square one fills it, one of another shape
+   is shown whole. */
 .a-card .frame { aspect-ratio: 1; padding: 9px; border: var(--hair-w) solid var(--line); }
 .a-card .frame--slate { background: var(--slip); }
-.a-card .a-whole img { object-fit: contain; }
+.a-card .a-cut { background: var(--slip); }
+.a-card .a-cut img, .a-card .a-whole img { object-fit: contain; }
 .a-card__kind { padding-top: 5px; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.3; color: var(--fg); }
 .a-card__name { padding: 3px 0 4px; font-family: var(--display); font-stretch: 60%; font-weight: 800; text-transform: uppercase; font-size: 1.25rem; line-height: 1; color: var(--fg); overflow-wrap: anywhere; }
 .a-card__where { color: var(--fg); }
