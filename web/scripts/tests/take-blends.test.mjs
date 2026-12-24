@@ -134,7 +134,7 @@ test('take-blends leaves out held scenes, the hold list, stale rows and rows wit
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(offered(r).map((s) => s.id), ['wdi/bakery']);
   assert.match(r.out, /held by the site[^:]*: 15:/);
-  assert.match(r.out, /blends-hold\.json: 3:/);
+  assert.match(r.out, new RegExp(`blends-hold\\.json: ${hold.hold.length}:`));
   assert.match(r.out, /marked stale: 2:/);
   assert.match(r.out, /no file: 1:/);
   for (const id of [...manEater, ...hold.hold.map((h) => h.id)]) assert.ok(!r.text.includes(`/${id}/`), id);

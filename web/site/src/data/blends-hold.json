@@ -1,9 +1,34 @@
 {
- "version": 1,
- "note": "Scenes whose Blender file is not offered, with the reason. Read by web/scripts/take-blends.mjs and by the scene pages.",
- "hold": [
-  { "id": "wdi/pal_gallows", "reason": "a font packed in the file needs the owner's decision" },
-  { "id": "wdi/pal_guild", "reason": "a font packed in the file needs the owner's decision" },
-  { "id": "wdi/pal_abbey", "reason": "a font packed in the file needs the owner's decision" }
- ]
+  "version": 1,
+  "note": "Scenes whose Blender file is not offered, with the reason. Read by web/scripts/take-blends.mjs and by the scene pages.",
+  "hold": [
+    {
+      "id": "wdi/pal_gallows",
+      "reason": "a font packed in the file needs the owner's decision"
+    },
+    {
+      "id": "wdi/pal_guild",
+      "reason": "a font packed in the file needs the owner's decision"
+    },
+    {
+      "id": "wdi/pal_abbey",
+      "reason": "a font packed in the file needs the owner's decision"
+    },
+    {
+      "id": "lot/rdwe_waiting_room",
+      "reason": "the owner has not yet looked at the figures that may be in the file"
+    },
+    {
+      "id": "lot/rdwe_motel_room",
+      "reason": "the owner has not yet looked at the figures that may be in the file"
+    },
+    {
+      "id": "lot/rdwe_dining",
+      "reason": "the owner has not yet looked at the figures that may be in the file"
+    },
+    {
+      "id": "itn/S1_C_WaitingRoom",
+      "reason": "the owner has not yet looked at the figures that may be in the file"
+    }
+  ]
 }

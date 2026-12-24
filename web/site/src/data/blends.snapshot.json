@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "2026-12-24T07:18:38Z",
- "taken": "2026-12-24T15:27:05Z",
+ "taken": "2026-12-24T15:36:06Z",
  "scenes": [
   {"id":"lot/store_l1","name":"lot_store_l1.blend","bytes":158853217,"sha256":"06ce40d510fe8edd65e1582736000880e7d154f7a7eac5e9b3cc81625d12f234","urls":["https://raw.githubusercontent.com/groot99-droid/blender-scenes-2/night2-67587792-1798076027788-000/night2/67587792/out/lot/store_l1/refined.blend.part000","https://raw.githubusercontent.com/groot99-droid/blender-scenes-2/night2-67587792-1798076027788-000/night2/67587792/out/lot/store_l1/refined.blend.part001"],"piece_bytes":[94371840,64481377],"complete":true},
   {"id":"lot/store_exterior","name":"lot_store_exterior.blend","bytes":276721167,"sha256":"06aebf5260d089ff0840fb8f73ede563c194ec05aed98c46eca67385e0365826","urls":["https://raw.githubusercontent.com/groot99-droid/blender-scenes/night2-67385443-1798025497356-000/night2/67385443/out/lot/store_exterior/refined.blend.part000","https://raw.githubusercontent.com/groot99-droid/blender-scenes/night2-67385443-1798025497356-000/night2/67385443/out/lot/store_exterior/refined.blend.part001","https://raw.githubusercontent.com/groot99-droid/blender-scenes/night2-67385443-1798025497356-000/night2/67385443/out/lot/store_exterior/refined.blend.part002"],"piece_bytes":[94371840,94371840,87977487],"complete":true},

@@ -1,9 +1,4 @@
 {
   "note": "Scenes whose stills are held: each shows as a title slate with no page, no stills and no Blender file. The owner decides when one comes off this list.",
-  "scenes": [
-    { "id": "lot/rdwe_waiting_room", "why": "a figure in the stills looks like a real person" },
-    { "id": "lot/rdwe_motel_room", "why": "a figure in the stills looks like a real person" },
-    { "id": "lot/rdwe_dining", "why": "a figure in the stills looks like a real person" },
-    { "id": "itn/S1_C_WaitingRoom", "why": "a figure in the stills looks like a real person" }
-  ]
+  "scenes": []
 }
