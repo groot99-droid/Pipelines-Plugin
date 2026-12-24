@@ -48,7 +48,7 @@ test('catalogue: 407 scenes, unique keys and numbers, no local path', () => {
 });
 
 test('committed data holds no path from a machine and no held file', () => {
-  for (const f of ['scenes.json', 'delivery.snapshot.json', 'delivery.standin.json', 'film-sets.json', 'models.json', 'still-sizes.json', 'overnight-ok.json', 'clip-sizes.json']) {
+  for (const f of ['scenes.json', 'delivery.snapshot.json', 'delivery.standin.json', 'film-sets.json', 'models.json', 'still-sizes.json', 'overnight-ok.json', 'clip-sizes.json', 'blends.snapshot.json', 'blends-hold.json']) {
     const doc = readJson(join(DATA, f));
     const text = JSON.stringify(doc);
     assert.ok(!hasLocalPath(doc), `${f}: local path`);

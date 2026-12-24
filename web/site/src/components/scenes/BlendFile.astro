@@ -1,0 +1,89 @@
+---
+// The scene's Blender file: what it is, a button that joins and saves it, and the plain links for when
+// scripts are off or the browser cannot join a file this big. Nothing is asked of GitHub before a click.
+import CallSheet from '../CallSheet.astro';
+import { SITE } from '../site';
+import { missingFrom } from './blends';
+import type { Blend } from './blends';
+import { LIMIT, checkCommands, joinCommands, pieceName, sizeText } from './blend-join.js';
+
+interface Props { blend: Blend; number: string; sig?: string }
+const { blend: b, number, sig = 'sig-scenes' } = Astro.props;
+const pieces = b.urls.map(pieceName);
+const several = pieces.length > 1;
+const lack = missingFrom(b);
+const join = joinCommands(pieces, b.name);
+const check = checkCommands(b.name);
+const rows: (string | number)[][] = [
+  ['Saves as', b.name],
+  ['Size', sizeText(b.bytes)],
+  ['Pieces', pieces.length],
+  ...(lack ? [['Textures', lack.fact]] : b.complete === true ? [['Textures', 'In the file, by its build record']] : []),
+  ['Version', 'Saved by Blender 5.2; an older Blender may not open it'],
+];
+---
+<section
+  class:list={['sc-two sc-blend', sig]}
+  aria-labelledby="blend-h"
+  data-name={b.name}
+  data-sha={b.sha256}
+  data-sizes={b.piece_bytes.join(' ')}
+  data-big={b.bytes > LIMIT ? 'yes' : undefined}
+>
+  <div class="sc-two__a">
+    <h2 id="blend-h" class="lbl sc-h">Blender file</h2>
+    <CallSheet caption={`${number} / Blender file`} rows={rows} />
+    <div class="sc-blend__sum">
+      <code><b>sha256</b><span data-sum>{b.sha256}</span></code>
+      <button type="button" class="sc-box__btn" data-copy aria-label="Copy the sha256">Copy</button>
+      <span class="vh" role="status" data-copied></span>
+    </div>
+  </div>
+  <div class="sc-two__b">
+    {lack && <p class="sc-blend__lack">{lack.line}</p>}
+    <button type="button" class="sc-box__btn" data-save disabled autocomplete="off">Save the Blender file</button>
+    <button type="button" class="sc-box__btn" data-cancel hidden>Cancel</button>
+    <div class="sc-blend__bar" data-bar hidden>
+      <progress max={b.bytes} value="0" aria-label="Downloaded"></progress>
+      <span data-count></span>
+    </div>
+    <p class="sc-blend__say" role="status" data-say></p>
+    {several && b.bytes > LIMIT && (
+      <p data-toobig hidden>This browser cannot join a file of this size. Save the {pieces.length} pieces below, then join them with one command.</p>
+    )}
+    {!several && (
+      <p class="sc-blend__plain">The <a href={b.urls[0]} rel="noopener" data-piece>direct link</a> saves the file under the name {pieces[0]}.</p>
+    )}
+    <details open>
+      <summary>{several ? 'The pieces, and the commands to join and check them' : 'The command to check the file'}</summary>
+      {several && (
+        <>
+          <p>Save the {pieces.length} pieces into an empty folder: every scene uses the same names. One piece alone does not open in Blender.</p>
+          <ol>
+            {b.urls.map((u, i) => <li><a href={u} rel="noopener" data-piece>{pieces[i]}</a> {sizeText(b.piece_bytes[i])}</li>)}
+          </ol>
+          <p class="sc-blend__cmd">Join, on Windows in Command Prompt <code>{join.windows}</code></p>
+          <p class="sc-blend__cmd">Join, on Mac and Linux <code>{join.unix}</code></p>
+        </>
+      )}
+      <p>To check the file, run the command below. It prints the sha256, which should be the one on this page.{!several && ` For a file saved by the direct link, write ${pieces[0]} instead.`}</p>
+      <p class="sc-blend__cmd">Check, on Windows <code>{check.windows}</code></p>
+      <p class="sc-blend__cmd">Check, on Mac and Linux <code>{check.unix}</code></p>
+    </details>
+    <p class="sc-blend__foot">Served from GitHub, which is not a download service. If it fails, try later. {SITE.licence} Assets from Poly Haven are <a href="/credits/#poly-haven">CC0</a>.</p>
+  </div>
+</section>
+<script is:inline>
+  // Before the first paint: with scripts on the commands fold away, unless this browser has no other way to get the file.
+  (() => {
+    const box = document.currentScript.previousElementSibling;
+    if (box.dataset.big && !('showSaveFilePicker' in window)) {
+      box.querySelector('[data-save]').hidden = true;
+      box.querySelector('[data-toobig]').hidden = false;
+    } else box.querySelector('details').open = false;
+  })();
+</script>
+<script>
+  import { start } from './blend-save.js';
+  for (const box of document.querySelectorAll<HTMLElement>('.sc-blend')) start(box);
+</script>

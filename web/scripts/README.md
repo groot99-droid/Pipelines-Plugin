@@ -21,6 +21,7 @@ Each one says more in the comment at its top.
 | `build-catalogue.mjs` | Makes the list of every scene, with frozen numbers |
 | `make-standin-delivery.mjs` | Makes a stand-in delivery file until a real one arrives |
 | `take-delivery.mjs` | Checks a delivery file and makes it the snapshot the site uses |
+| `take-blends.mjs` | Checks the list of Blender files and makes it the snapshot the scene pages offer downloads from |
 | `build-film-sets.mjs` | Makes the data for the film sets and the model library |
 | `build-scenes.mjs` | Joins catalogue, delivery, overnight check and sizes into what pages read |
 | `resize-stills.mjs` | Makes the WebP stills and thumbnails |
@@ -45,6 +46,7 @@ Each one says more in the comment at its top.
 | `measure-first-view.mjs` | Weighs a page's first view in a real browser, media included |
 | `check-push.mjs` | Checks everything a push would add |
 | `tests/ui-design-page-check.mjs` | Checks the catalogue search in a real browser. Run by hand |
+| `tests/blend-save-check.mjs` | Checks the button that saves a Blender file in a real browser, against made-up pieces. Run by hand |
 
 The media folder can always be given with an option (`--media`, or `--out` for `pack-set.mjs`). Its setting is
 `HUB_MEDIA_DIR` for the data scripts and `build-share-cards.mjs`, and `HUB_MEDIA_LOCAL` for `build-esc.mjs`,
@@ -128,6 +130,33 @@ again; nothing needs deleting by hand. If the new address cannot be had, the run
 `build-scenes.mjs --require-media` before a publish: a still with no resized file drops out, and a
 scene whose cover drops out becomes a title slate.
 
+## Taking the list of Blender files
+
+Run it after every delivery, once `scenes.json` is made again: it reads there which scenes have a page.
+
+```
+node web/scripts/take-blends.mjs <path to blends.json>
+```
+
+It prints `ACCEPTED` with the counts, or `REFUSED` with the reasons and exit code 1, and then the site keeps the last
+good snapshot. `--check` writes nothing. It refuses a list where an address is not a plain https address in one of the
+two public repositories (`STILLS_HOSTS`), an address does not end in `out/<id>/refined.blend` (for several pieces with
+`.part000`, `.part001` and so on, in order), a piece is over 100 MB or there are more than 50, piece sizes do not add up to the size of the file,
+pieces, addresses and sizes disagree in number, a sha256 is not 64 hex characters, an id is not in the catalogue or
+comes twice, two files would be saved under one name, or any text holds a path from a machine.
+
+This script and `build-scenes.mjs` print a `WARNING` when the list is older than the delivery the site shows. Scenes made
+again since then would offer their old file, so take a new list before a publish.
+
+It leaves out, and counts: scenes the site holds (title slates, scenes with no page), scenes named in
+`web/site/src/data/blends-hold.json`, rows marked stale, and rows with no file. To hold a file back, add its id and the
+reason to `blends-hold.json` and run the script again. To offer it, take the entry out and run it again.
+
+The page side is `components/scenes/BlendFile.astro`. Addresses are read at build time, so each page has those of its
+own file and no script has the list. The browser joins the pieces (`blend-join.js`) and saves one file
+(`blend-save.js`); after a change to either, build and run `node --test web/scripts/tests/blend-save-check.mjs`.
+The addresses work only while their branches exist. `check-links.mjs` asks for every piece as well, by HEAD.
+
 ## The files in web/site/src/data
 
 | File | Made by | What it is |
@@ -135,6 +164,8 @@ scene whose cover drops out becomes a title slate.
 | `scene-catalogue.json` | `build-catalogue.mjs` | id, key, slug, project, family, tier, title, call-sheet number. Numbers already given never change |
 | `delivery.standin.json` | `make-standin-delivery.mjs` | a delivery file made from the stills index of 21 December; every scene needs work |
 | `delivery.snapshot.json` | `take-delivery.mjs` | the last accepted delivery file, normalised |
+| `blends.snapshot.json` | `take-blends.mjs` | the Blender file of each scene that offers one: name, size, sha256, pieces in order |
+| `blends-hold.json` | by hand | scenes whose Blender file is not offered, with the reason |
 | `overnight-ok.json` | `build-scenes.mjs --overnight` | which stills the overnight check rated ok, frozen |
 | `scenes.json` | `build-scenes.mjs` | catalogue + snapshot + overnight check + sizes. This is what pages read |
 | `film-sets.json`, `models.json` | `build-film-sets.mjs` | the ten film sets and the model library |

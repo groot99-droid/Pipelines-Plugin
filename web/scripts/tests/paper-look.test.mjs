@@ -164,7 +164,8 @@ const WORDS_ON_TAPE = {
   "#stops button[aria-current='true']": ['#stops button'], // the two lab pages of the set
 };
 // Strips and marks of tape that hold no words. A ::before or ::after with an empty content is one too.
-const BARE_TAPE = ['.slate__tape', '.os-mark__dot', '.sc-board__tape', '.card__tape', '.t-form--browser::before'];
+const BARE_TAPE = ['.slate__tape', '.os-mark__dot', '.sc-board__tape', '.card__tape', '.t-form--browser::before',
+  '.sc-blend__bar progress::-webkit-progress-value', '.sc-blend__bar progress::-moz-progress-bar'];
 
 /** What is wrong with the words on the tapes of these rules, and which grounds were met. */
 function tapes(all) {
