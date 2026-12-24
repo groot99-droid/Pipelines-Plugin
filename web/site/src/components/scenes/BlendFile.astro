@@ -52,7 +52,7 @@ const rows: (string | number)[][] = [
       <p data-toobig hidden>This browser cannot join a file of this size. Save the {pieces.length} pieces below, then join them with one command.</p>
     )}
     {!several && (
-      <p class="sc-blend__plain">Or use the <a href={b.urls[0]} rel="noopener" data-piece>direct link</a>. It saves under the name {pieces[0]}.</p>
+      <p class="sc-blend__plain">Plain way: the <a href={b.urls[0]} rel="noopener" data-piece>direct link</a>. It saves under the name {pieces[0]}.</p>
     )}
     <details open>
       <summary>{several ? 'The pieces, and the commands to join and check them' : 'The command to check the file'}</summary>

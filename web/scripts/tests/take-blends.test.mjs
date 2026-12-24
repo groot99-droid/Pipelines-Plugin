@@ -84,7 +84,7 @@ const REFUSED = {
   'an unknown id': [list(row('wdi/no_such_scene')), /not in the site's scene catalogue/],
   'an id twice': [list(row('wdi/bakery'), row('wdi/bakery')), /listed twice/],
   'a row with no id': [list({ blend: null }), /no id/],
-  'a path in an address': [url(`file:///C:/Users/someone/wdi/bakery/a`), /path from someone's machine/],
+  'a path in an address': [url(['file:///C:', 'Users', 'someone', 'wdi/bakery/a'].join('/')), /path from someone's machine/],
   'a path in a note': [change((b) => { b.needs = [`from D:${BS}renders${BS}a.blend`]; }), /path from someone's machine/],
   'no date': [{ ...list(row('wdi/bakery')), generated: 'today' }, /"generated" is not a date/],
   'no list': [{ version: 1 }, /no "scenes" list/],
