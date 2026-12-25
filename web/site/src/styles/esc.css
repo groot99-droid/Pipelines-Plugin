@@ -17,10 +17,9 @@
 }
 .esc-pick__go::after { content: ''; position: absolute; inset: 0; }
 .esc-pick:hover .esc-pick__go, .esc-pick__go:focus-visible { background: var(--slip); }
-@supports selector(:has(a)) {
-  .esc-pick__go:focus-visible { outline: none; }
-  .esc-pick:has(.esc-pick__go:focus-visible) { outline: 3px solid var(--fg); outline-offset: -3px; }
-}
+/* As on the home page: the ring runs over the picture too, paper inside the ink. */
+.esc-pick__go:focus-visible { outline: none; }
+.esc-pick__go:focus-visible::after { outline: 3px solid var(--fg); outline-offset: -3px; box-shadow: inset 0 0 0 5px var(--slip); }
 
 /* ---------- What a prototype is, in words and in a table ---------- */
 .esc-top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-bottom: var(--rule-w) solid var(--line); }

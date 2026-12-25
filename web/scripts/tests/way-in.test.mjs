@@ -105,7 +105,10 @@ test('home: the clip of a phone is fetched by the script alone, and never agains
   assert.ok(!/autoplay/.test(video));
   assert.match(read('index.html'), /<button type="button" class="os-back" id="set-film-go" hidden>/);
   const home = source('components/home/HomeSetLive.astro');
-  assert.ok(home.includes('if (!asked()) playFilm();'), 'reduced motion, data saver and a slow line keep the still');
+  const start = part(home, 'function startFilm()', 'function playFilm()');
+  assert.ok(start.includes('if (asked()) paused = true;'), 'reduced motion, data saver and a slow line keep the still');
+  assert.ok(start.includes('if (!paused && inView) playFilm();'), 'nor is it fetched while it is off the screen, or played again once it was paused');
+  assert.ok(start.includes('if (lost ||'), 'a file that is not to be had is not offered twice');
   // The screens the script calls a phone are the ones the stylesheet gives an upright plate.
   const phone = home.match(/const PHONE = '([^']+)'/)[1];
   assert.ok(source('styles/home.css').includes(`@media ${phone} {\n  .os-live .os-plate`));

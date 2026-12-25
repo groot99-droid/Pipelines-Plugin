@@ -103,7 +103,9 @@
 .os-card__go { margin-top: auto; padding-top: var(--s-2); }
 .os-card:hover { background: var(--bg-2); }
 .os-card:hover h3 { color: var(--sig-text); }
-@supports selector(:has(a)) { .os-card:has(.os-card__go:focus-visible) { outline: 3px solid var(--fg); outline-offset: -3px; } }
+/* The ring lies on the part of the link that covers the card, so it runs over the picture too: paper inside the ink. */
+.os-card__go:focus-visible { outline: none; }
+.os-card__go:focus-visible::after { outline: 3px solid var(--fg); outline-offset: -3px; box-shadow: inset 0 0 0 5px var(--slip); }
 @media (max-width: 620px) {
   /* The three choices together on one screen of a phone: the picture beside its words. */
   .os-start__row { grid-template-columns: 1fr; }

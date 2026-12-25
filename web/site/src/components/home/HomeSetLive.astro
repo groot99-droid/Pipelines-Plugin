@@ -243,14 +243,17 @@ const PICTURES: Record<string, { src: string; srcset?: string; width: number; he
     if (wantMeter) meter();
 
     // ---------- The clip, on a phone ----------
-    let paused = false; // by the visitor: it then stays so
-    let inView = true;
+    let paused = false; // by the visitor, or by the visitor's settings: it then stays so, also when the phone is turned
+    let lost = false; // the file is not to be had: the still for good
+    let inView = false; // the observer below says so, as soon as the page is laid out
     const filmOn = () => !film.hidden && !film.paused;
-    /** Fetches the clip and plays it. With "reduce motion", data saver or a slow line it only offers it. */
+    /** Offers the clip, and plays it if it is on the screen. With "reduce motion", data saver or a slow line it only offers it. */
     function startFilm() {
-      if (!phone.matches || !filmGo.hidden) return;
+      if (lost || !phone.matches || !filmGo.hidden) return;
       filmGo.hidden = false;
-      if (!asked()) playFilm();
+      if (asked()) paused = true;
+      sayFilm();
+      if (!paused && inView) playFilm();
     }
     function playFilm() {
       paused = false;
@@ -276,19 +279,19 @@ const PICTURES: Record<string, { src: string; srcset?: string; width: number; he
       home.film = '';
     }
     film.addEventListener('playing', () => { film.classList.add('is-on'); sayFilm(); }); // it fades in over its own first frame
-    film.addEventListener('error', noFilm);
+    film.addEventListener('error', () => { lost = true; noFilm(); });
     filmGo.addEventListener('click', () => {
       if (!filmOn()) { playFilm(); return; }
       paused = true;
       film.pause();
       sayFilm();
     });
-    // It rests while it is off the screen.
+    // It rests while it is off the screen, and is not fetched before it comes on.
     new IntersectionObserver(([e]) => {
       inView = e.isIntersecting;
-      if (film.hidden || paused) return;
+      if (filmGo.hidden || paused) return;
       if (!inView) film.pause();
-      else if (film.paused) playFilm();
+      else if (!filmOn()) playFilm();
     }).observe(stage);
     reduce.addEventListener('change', () => { if (reduce.matches && filmOn()) { paused = true; film.pause(); sayFilm(); } });
     phone.addEventListener('change', () => { if (!phone.matches) noFilm(); else startFilm(); });
