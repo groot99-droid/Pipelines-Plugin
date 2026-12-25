@@ -304,6 +304,8 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-model__facts dt { color: var(--fg-2); }
 .sc-model__facts dd { margin: 0; color: var(--fg); overflow-wrap: anywhere; }
 .sc-model__facts a { color: var(--fg); }
+/* Two rows with a link follow each other: the links are 25px high, the lines are not. */
+.sc-model__facts div:has(a) { padding-block: 5px; }
 
 /* ---------- Set page: the models made for it ---------- */
 .sc-mods { padding: var(--s-5) var(--margin); border-bottom: var(--rule-w) solid var(--line); }
