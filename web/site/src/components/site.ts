@@ -10,17 +10,28 @@ import hub from '../data/hub.json';
 /** The colour of the paper, for the browser's own bar. The same as --paper in styles/tokens.css. */
 export const PAPER = '#efeadd';
 
-/** Titles of the linked works in some registry sections, in the order the pages list them. */
-const titlesIn = (sections: string[]): string[] =>
+/** The linked works in some registry sections, in the order the pages list them. */
+const entriesIn = (sections: string[]) =>
   hub.entries
     .filter((e) => sections.includes(e.section) && (e as { enabled?: boolean }).enabled !== false)
-    .sort((a, b) => sections.indexOf(a.section) - sections.indexOf(b.section) || a.order - b.order)
-    .map((e) => e.entry.title);
-const GAME_TITLES = titlesIn(['games']);
-const WORK_TITLES = titlesIn(['strategy', 'world-building', 'other-work']);
+    .sort((a, b) => sections.indexOf(a.section) - sections.indexOf(b.section) || a.order - b.order);
+const GAMES = entriesIn(['games']);
+const WORKS = entriesIn(['strategy', 'world-building', 'other-work']);
+const GAME_TITLES = GAMES.map((e) => e.entry.title);
+const WORK_TITLES = WORKS.map((e) => e.entry.title);
+
+/** "3 live, 1 prototype": what a list of linked works comes to. The Games and Work pages say it, and so do their stamps on the home page. */
+export const tallyOf = (statuses: string[]): string =>
+  ['live', 'prototype', 'in production']
+    .map((s) => [statuses.filter((x) => x === s).length, s] as const)
+    .filter(([n]) => n > 0)
+    .map(([n, s]) => `${n} ${s}`)
+    .join(', ');
 
 export const COUNTS = {
   scenes: scenesFile.scenes.length,
+  /** Scenes with their stills; the rest are title slates. */
+  scenesReady: scenesFile.scenes.filter((s) => s.state === 'ready').length,
   projects: new Set(scenesFile.scenes.map((s) => s.project)).size,
   sets: setsFile.sets.length,
   /** Sets the data calls finished; the rest are still being made. */
@@ -52,10 +63,17 @@ const filmSets =
 
 export const SITE = {
   title: 'ROSW',
+  /** What the four letters stand for. In the foot of every page and at the head of the home page's introduction. */
+  name: 'Resonant Origins Studio Works',
   line: 'Film sets, games and the tools that made them.',
-  about: `All the work in one place. ${inProjects}, each built in code, and ${filmSets}. ${c.games} games in design, and ${c.prototypes} playable prototypes. The ${c.tools} tools that made them, ${c.liveTools} of which ${plural(c.liveTools, 'runs', 'run')} in your browser.`,
+  /** Follows the name in a page's description, and "The studio" under the name on the home page. One plain sentence, then three figures and no more. */
+  makes: 'makes film sets, games and the tools behind them.',
+  figures: `There are ${c.sets} film sets and ${c.scenes} scenes to look at, and ${c.prototypes} playable prototypes.`,
   licence: 'All rights reserved, except where a page says otherwise.',
 };
+
+/** The introduction in one line, for a page's description. */
+export const ABOUT = `${SITE.name} ${SITE.makes} ${SITE.figures}`;
 
 export type Status = 'ready' | 'in production' | 'prototype';
 
@@ -72,6 +90,8 @@ export interface Section {
   what: string;
   action: string;
   status: Status;
+  /** What the stamp says, where the section's own page says more than one word. */
+  stamp?: string;
 }
 
 export const SECTIONS: Section[] = [
@@ -86,7 +106,8 @@ export const SECTIONS: Section[] = [
     slug: 'INT. and EXT. / day and night',
     what: `${inProjects}. ${capital(filmSets)}. ${c.models} models.`,
     action: 'See the scenes',
-    status: 'in production',
+    status: 'ready',
+    stamp: `${c.scenesReady} ready`,
   },
   {
     no: '02',
@@ -112,7 +133,8 @@ export const SECTIONS: Section[] = [
     slug: `${capital(inWords(c.titles))} ${plural(c.titles, 'title', 'titles')}`,
     what: `${list(GAME_TITLES)}.`,
     action: 'Open the games',
-    status: 'in production',
+    status: 'ready',
+    stamp: tallyOf(GAMES.map((e) => e.entry.status)),
   },
   {
     no: '04',
@@ -125,7 +147,8 @@ export const SECTIONS: Section[] = [
     slug: 'Workshop',
     what: `${c.tools} tools. ${c.liveTools} ${plural(c.liveTools, 'runs', 'run')} in the browser, with no account and no cost.`,
     action: 'Use the tools',
-    status: 'in production',
+    status: 'ready',
+    stamp: `${toolsFile.tools.filter((t) => t.status === 'ready').length} ready`,
   },
   {
     no: '05',
@@ -138,7 +161,8 @@ export const SECTIONS: Section[] = [
     slug: 'Second unit',
     what: `${list(WORK_TITLES)}.`,
     action: 'Read the work',
-    status: 'in production',
+    status: 'ready',
+    stamp: tallyOf(WORKS.map((e) => e.entry.status)),
   },
 ];
 

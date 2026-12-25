@@ -27,7 +27,8 @@ Each one says more in the comment at its top.
 | `build-scenes.mjs` | Joins catalogue, delivery, overnight check and sizes into what pages read |
 | `resize-stills.mjs` | Makes the WebP stills and thumbnails |
 | `resize-assets.mjs` | Makes the WebP stills of the asset library |
-| `encode-clips.mjs` | Makes web-sized copies of the film-set clips (needs ffmpeg) |
+| `encode-clips.mjs` | Makes web-sized copies of the film-set clips, and a lighter one of each for phones (needs ffmpeg) |
+| `cut-models.py` | Cuts the film-set models out of their dark pictures, for paper (needs Python with opencv) |
 | `make-contact-sheets.mjs` | Puts the covers on sheets for a person to look at |
 | `build-esc.mjs` | Makes the public copy of the ESC-zine99 prototypes, their key art and their data |
 | `build-covers.mjs` | Fetches and crops a cover for each linked work |
@@ -43,8 +44,8 @@ Each one says more in the comment at its top.
 | `shoot-home.mjs` | Pictures and frame times of the home page |
 | `shoot-set.mjs` | Pictures and measurements of a packed set |
 | `check-hub.mjs` | Checks `web/hub.json` |
-| `check-output.mjs` | Checks a folder before it is published: denied words, local paths, dead links, page weight |
-| `check-links.mjs` | Asks every outside address in the built site whether it answers |
+| `check-output.mjs` | Checks a folder before it is published: denied words, local paths, dead links, page weight, and with `--site` the address the pages name |
+| `check-links.mjs` | Asks every outside address in the built site whether it answers, clips included, and whether the preview picture is a picture |
 | `check-model-thumbs.mjs` | Asks the media address for every model thumbnail the data names |
 | `measure-first-view.mjs` | Weighs a page's first view in a real browser, media included |
 | `check-push.mjs` | Checks everything a push would add |
@@ -87,7 +88,8 @@ node --test "web/scripts/tests/*.test.mjs"
 ```
 
 `site-output.test.mjs` reads the built site: the counts on the home page, the share cards, the head tags, robots.txt and
-the sitemap. Build first, or it is skipped. `paper-look.test.mjs` reads the built site and the stylesheets: the site is ink on
+the sitemap. `way-in.test.mjs` reads it too: the studio's name and the three things to start with on the home page, the foot
+of every page, and the order of Games, Work and ESC-zine99. Build first, or both are skipped. `paper-look.test.mjs` reads the built site and the stylesheets: the site is ink on
 paper everywhere, and it fails when a dark theme, a dark browser bar or a dark fill bigger than a button comes back,
 or when a bright tape colour is used for a word, a ring or an edge on paper. After a change to the header, run
 `node shoot-home.mjs --header`: it measures the header against the heights written in `home.css`. The
@@ -232,6 +234,10 @@ fetched once by that page alone. The search, the words on a card and the address
 | File | Made by | What it is |
 |---|---|---|
 | `scene-catalogue.json` | `build-catalogue.mjs` | id, key, slug, project, family, tier, title, call-sheet number. Numbers already given never change |
+| `scene-names.json` | by hand | plain titles, and a small line under some, that `build-catalogue.mjs` puts on the scenes. Set `on` to false and run `build-catalogue.mjs` and `build-scenes.mjs` to have the old titles back |
+| `stills-keep.json` | by hand | the stills each scene shows, in order, with their captions. The first is the cover. A scene that is not listed shows its first five |
+| `sets-keep.json` | by hand | the same for each film set, in the order of a visit |
+| `scene-leads.json` | by hand | the best six scenes of each project, for the Scenes front |
 | `delivery.standin.json` | `make-standin-delivery.mjs` | a delivery file made from the stills index of 21 December; every scene needs work |
 | `delivery.snapshot.json` | `take-delivery.mjs` | the last accepted delivery file, normalised |
 | `blends.snapshot.json` | `take-blends.mjs` | the Blender file of each scene that offers one: name, size, sha256, pieces in order |
@@ -243,7 +249,8 @@ fetched once by that page alone. The search, the words on a card and the address
 | `scenes.json` | `build-scenes.mjs` | catalogue + snapshot + overnight check + sizes. This is what pages read |
 | `film-sets.json`, `models.json` | `build-film-sets.mjs` | the ten film sets and the model library |
 | `still-sizes.json` | `resize-stills.mjs` | width, height and bytes of every resized file |
-| `clip-sizes.json` | `encode-clips.mjs` | size and length of every web-sized clip |
+| `clip-sizes.json` | `encode-clips.mjs` | size and length of every web-sized clip, and of its phone copy |
+| `model-cuts.json` | `cut-models.py` | the cut-out picture of every film-set model |
 
 `src/content.config.ts` exposes `scenes`, `filmSets`, `models` and `works` (from `web/hub.json`) as
 content collections. `getCollection` does not keep the file's order: sort scenes by `n` inside a
@@ -286,3 +293,15 @@ stills). They are working files and are not for upload.
 `slug` is the scene name in lower case with `/` turned into `--`; it is unique inside a project.
 `key` is `<project>--<slug>` and is unique on the whole site. `id` is the id the delivery file uses
 (`wdi/bakery`, `esc/heartstream/raft`).
+
+## The upright clip of the home page
+
+`<media>/home/ten-bells-tall-1.mp4` is what a phone gets in place of the live set: 720 x 1280, 12.9 s, no sound, under 1.5 MB.
+It is an upright window cut from `sets-clips/pub.mp4` that moves from the bar to the beer pumps as the camera goes in, and then
+the same way back, so the loop has no cut. Its first frame is the still under it (`site/src/assets/home/ten-bells-tall-*.webp`):
+change the two together. A new cut gets a new number in its name, because the media host lets a browser keep a file for long.
+
+```
+ffmpeg -i pub.mp4 -an -vf "scale=3840:2160:flags=lanczos,crop=w=1216:h=2160:x='3840*(0.735-0.565*(0.5-0.5*cos(PI*min(t/5.958\,1))))-608':y=0,scale=720:1280:flags=lanczos,unsharp=5:5:0.35:5:5:0" -c:v libx264 -qp 6 -pix_fmt yuv420p there.mkv
+ffmpeg -i there.mkv -filter_complex "[0]split[a][b];[b]reverse,trim=start_frame=1:end_frame=143,setpts=PTS-STARTPTS[r];[a]tpad=stop_mode=clone:stop_duration=0.6[f];[f][r]concat=n=2:v=1,tpad=stop_mode=clone:stop_duration=0.4,format=yuv420p[v]" -map "[v]" -an -r 24 -c:v libx264 -preset veryslow -b:v 900k -maxrate 2200k -bufsize 4400k -profile:v high -movflags +faststart ten-bells-tall-1.mp4   (in two passes)
+```

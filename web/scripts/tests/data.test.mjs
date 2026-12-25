@@ -184,9 +184,12 @@ test('names: slugs, tidy titles, camera labels, never-listed files', () => {
   assert.equal(slugOf('heartstream/Raft'), 'heartstream--raft');
   assert.equal(tidyTitle('corridors_a'), 'Corridors a');
   assert.equal(tidyTitle('gbi_B1_2'), 'Gbi B1 2');
-  assert.equal(cameraLabel('RF_Cam_Story_05_silhouette'), 'Story 05 silhouette');
+  // A camera name that no list captions is cleaned of its codes; when nothing but codes is left, there is no label.
+  assert.equal(cameraLabel('RF_Cam_Story_05_silhouette'), '');
+  assert.equal(cameraLabel('RF_Cam_Wide'), '');
+  for (const code of ['RF_Cam_Fix_03', 'HM_StillCam', 'WDI_Cam_02']) assert.doesNotMatch(cameraLabel(code), /\b(RF|HM|WDI|Cam|Fix)\b|\d/i, code);
   assert.equal(cameraLabel('n6_back_office'), 'Back office');
-  assert.equal(cameraLabel('1_arrival'), 'Arrival');
+  assert.equal(cameraLabel('1_arrival'), '', 'a word for a kind of shot says nothing to a visitor');
   assert.ok(neverListed('https://example.com/x/plan.jpg'));
   assert.ok(neverListed('n7_windigo'));
   assert.ok(!neverListed('https://example.com/x/floor_plan_room.jpg'));

@@ -33,7 +33,7 @@ const { stills, fx = true } = Astro.props;
           {(stills[s.key] ?? [{}]).map((f) => <Frame img={f.img} alt={f.alt} no={f.no} slate={f.slate} />)}
         </div>
         <div class="row__end">
-          <Stamp status={s.status} />
+          <Stamp status={s.status} words={s.stamp} />
           <a class="row__go" href={s.href}>{s.action} <span aria-hidden="true">&rarr;</span></a>
         </div>
       </li>

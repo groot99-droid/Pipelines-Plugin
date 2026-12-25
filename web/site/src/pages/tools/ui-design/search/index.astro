@@ -4,11 +4,15 @@
 import Base from '../../../../layouts/Base.astro';
 import Stamp from '../../../../components/Stamp.astro';
 import '../../../../styles/tool-search.css';
+import { TOOLS } from '../../../../components/tools/tools';
 import manifest from '../../../../data/tools/ui-design/manifest.json';
 import { DOMAINS, DOMAIN_KEYS, STACKS, STACK_LABELS } from '../../../../tools/ui-design/config.js';
 
-// Where the tool itself is described. Point this at the tool's own page once it exists.
+// Where the tool itself is described.
 const TOOL_PAGE = '/tools/ui-design/';
+
+// The page is a part of the tool, so it carries the tool's own stamp.
+const tool = TOOLS.find((x) => x.slug === 'ui-design')!;
 
 const num = (n: number) => n.toLocaleString('en-GB');
 const kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024));
@@ -40,14 +44,14 @@ const exampleList = (e: { domain: string; stack?: string }) =>
 
 const description = `Search ${num(t.domainRows)} rows of interface styles, colours, fonts, icons and rules, and ${num(t.stackRows)} guidelines for ${t.stacks} stacks. It runs in your browser.`;
 ---
-<Base title="Catalogue search" description={description} section="Tools" scene="04" sig="sig-tools" current="tools">
+<Base title="Catalogue search" description={description} section="Tools" scene="04/01" sig="sig-tools" current="tools">
   <noscript slot="head"><style>.ts-app { display: none; }</style></noscript>
 
   <div class="pagehead sig-tools ts-head">
-    <p class="lbl"><a href="/tools/">Tools</a> / ui-design</p>
+    <p class="lbl"><a href="/tools/">Tools</a> / <a href={TOOL_PAGE}>UI design</a> / Runs in your browser</p>
     <h1 class="display"><span class="fx-pull" style="display:block">Catalogue search</span></h1>
     <div class="pagehead__meta">
-      <Stamp status="prototype" />
+      <Stamp status={tool.status} />
       <p class="lede">
         {num(t.domainRows)} rows of interface styles, colours, fonts, icons, charts and rules, and {num(t.stackRows)} guidelines for {t.stacks} stacks.
         The search runs in your browser. Nothing you type is sent anywhere.
@@ -58,7 +62,7 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
   <noscript>
     <div class="block ts-noscript">
       <p class="lede">This search needs scripts. It runs inside your browser, so with scripts off there is nothing to run it.</p>
-      <p class="note">The catalogue and the command-line tool it comes from are described on <a href={TOOL_PAGE}>the tools page</a>.</p>
+      <p class="note">The catalogue and the command-line tool it comes from are described on <a href={TOOL_PAGE}>the tool's own page</a>.</p>
     </div>
   </noscript>
 
@@ -117,7 +121,7 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
 
     <p id="ts-old" class="ts-old" hidden>
       The search could not start in this browser. It needs a current Chrome, Edge or Firefox, or Safari 16.4 or later.
-      The catalogue itself is described on <a href={TOOL_PAGE}>the tools page</a>.
+      The catalogue itself is described on <a href={TOOL_PAGE}>the tool's own page</a>.
     </p>
     <p id="ts-status" class="ts-status" role="status" aria-live="polite"></p>
 
@@ -157,7 +161,7 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
         </tr>
         <tr>
           <th scope="row">No confident match</th>
-          <td>Some lists have a floor. If the best row scores at or under it, or too few of your words appear in the list at all, the tool gives no result rather than a weak one. It then offers near words from the list, where it has any, which helps with a misspelling.</td>
+          <td>Some lists have a floor. If the best row scores at or under it, or too few of your words appear in the list at all, the tool gives no result rather than a weak one. This page then shows the nearest rows apart, each marked Weak, and names other lists that hold your words. It also offers near words from the list, where it has any, which helps with a misspelling.</td>
         </tr>
         <tr>
           <th scope="row">Searched as</th>
@@ -179,6 +183,7 @@ const description = `Search ${num(t.domainRows)} rows of interface styles, colou
       <p>
         <span class="lbl">What loads</span>
         A list is fetched the first time you search in it: {sizes['google-fonts']} KB for the fonts, between {Math.min(...Object.values(sizes))} and {Math.max(...Object.entries(sizes).filter(([k]) => k !== 'google-fonts').map(([, v]) => v))} KB for each of the others.
+        When a list has no confident match, the page fetches the others too, all but the fonts, to see where your words do turn up.
       </p>
       <p>
         <span class="lbl">Licences</span>

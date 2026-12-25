@@ -2,9 +2,9 @@
 // it is first needed, runs the search in this browser and draws the result table.
 // The only requests it makes are for the catalogue lists (same site, no cookies);
 // the query never leaves the page.
-import { DOMAINS, DOMAIN_KEYS, STACKS, STACK_LABELS, STACK_COLS, SEARCH_THRESHOLDS, STACK_THRESHOLD } from './config.js';
+import { DOMAINS, DOMAIN_KEYS, STACKS, STACK_LABELS, STACK_COLS } from './config.js';
 import { makeTable } from './table.js';
-import { searchDomain, searchStack } from './search.js';
+import { goodElsewhere, searchDomain, searchStack, weakMatches } from './search.js';
 
 // Addresses of the data files, worked out at build time. Nothing is fetched here.
 const FILES = import.meta.glob('../../data/tools/ui-design/*.json', { query: '?url', import: 'default', eager: true });
@@ -12,6 +12,8 @@ const fileUrl = (name) => FILES[`../../data/tools/ui-design/${name}.json`];
 
 const DEFAULTS = { q: '', domain: 'style', stack: 'react', n: 10 };
 const ROW_CHOICES = [3, 10, 20];
+const WEAK_ROWS = 3;
+const LOOK_WAIT = 700; // ms after an unanswered search before the other lists are fetched: not while someone types
 
 const $ = (id) => document.getElementById(id);
 const form = $('ts-form');
@@ -32,6 +34,7 @@ function start() {
   let state = { ...DEFAULTS };
   let run = 0;
   let timer = 0;
+  let looking = 0;
 
   // ---- the address ----
   // The search is kept after the "#" of the address (#q=...&domain=...). Browsers never send
@@ -120,6 +123,7 @@ function start() {
 
   async function search() {
     const mine = ++run;
+    clearTimeout(looking);
     const s = { ...state };
     form.dataset.state = 'busy';
     if (!s.q.trim()) {
@@ -150,6 +154,33 @@ function start() {
     draw(result, table, s);
     form.dataset.state = result.count ? 'results' : 'none';
     form.dataset.shown = `${name}|${s.q}`; // what the answer on screen belongs to
+    delete form.dataset.looked;
+    if (!result.count) looking = setTimeout(() => lookElsewhere(s, mine), LOOK_WAIT);
+  }
+
+  /** This list has no confident match. Does another one? The font list is large, so it is asked only if it is here. */
+  async function lookElsewhere(s, mine) {
+    const others = DOMAIN_KEYS.filter((d) => d !== s.domain && (d !== 'google-fonts' || tables.has(d)));
+    const lists = await Promise.all(others.map((d) => load(d).catch(() => null)));
+    const place = $('ts-elsewhere');
+    if (mine !== run || !place) return;
+    const those = (pick) => others.map((d, i) => [d, lists[i], lists[i] && pick(lists[i], d)]).filter(([, , id]) => id !== null && id !== undefined);
+    const good = those((table, d) => goodElsewhere(table, s.q, d));
+    // Several lists name their rows after the same products, so a weak match is offered once by name, from the first list that has it.
+    const named = new Set();
+    const once = ([d, table, id]) => { const name = table.cell(id, DOMAINS[d].show[0]).toLowerCase(); return !named.has(name) && named.add(name); };
+    const found = good.length ? good : those((table, d) => weakMatches(table, s.q, d, null, 1)[0]?.id).filter(once).slice(0, 4);
+    if (found.length) {
+      const list = el('ul', { class: 'ts-near' });
+      for (const [d, table, id] of found) {
+        list.append(el('li', null, el('a', { href: addressFor({ ...s, domain: d }), 'data-ts-link': 'true' },
+          el('strong', { text: DOMAINS[d].label }), el('span', { text: `: ${table.cell(id, DOMAINS[d].show[0])}` }))));
+      }
+      const title = good.length ? 'These lists do have a match' : 'Weak matches in other lists';
+      place.append(el('p', { class: 'lbl', text: title }), list);
+      status.textContent += ` ${title}: ${found.map(([d]) => DOMAINS[d].label).join(', ')}.`;
+    }
+    form.dataset.looked = String(found.length);
   }
 
   // ---- drawing ----
@@ -200,8 +231,9 @@ function start() {
     }
 
     if (!result.count) {
-      parts.push(none(result, s, label));
-      status.textContent = `No confident match in ${label}.`;
+      const weak = result.reason === 'low-confidence' ? weakMatches(table, s.q, s.domain, s.stack, WEAK_ROWS) : [];
+      parts.push(none(result, s, label, weak, table, cfg));
+      status.textContent = `No confident match in ${label}.${weak.length ? ` ${weak.length} weak ${weak.length === 1 ? 'match' : 'matches'} shown.` : ''}`;
       out.replaceChildren(...parts);
       return;
     }
@@ -258,11 +290,10 @@ function start() {
   }
 
   /** The state where the tool gives no answer, with the reason in plain words. */
-  function none(result, s, label) {
+  function none(result, s, label, weak, table, cfg) {
     const box = el('div', { class: 'ts-abstain' });
     box.append(el('p', { class: 'stamp stamp--prototype ts-abstain__stamp', text: 'No confident match' }));
     const say = (t) => box.append(el('p', { class: 'ts-abstain__why', text: t }));
-    const floor = s.domain === 'stack' ? STACK_THRESHOLD : SEARCH_THRESHOLDS[s.domain];
 
     if (result.reason === 'cross-domain-redirect' && result.redirect) {
       const target = result.redirect.domain;
@@ -277,11 +308,11 @@ function start() {
       say('The query asks for an older version of this stack, and the catalogue holds no rows for it.');
     } else if (result.topScore <= 0) {
       say(`None of the words in the query appear in the ${label} list.`);
-    } else if (result.coverage < floor.minCoverage) {
-      say(`Only ${Math.round(result.coverage * 100)}% of the query's words appear in the ${label} list. The tool wants at least ${Math.round(floor.minCoverage * 100)}% before it names a match.`);
     } else {
-      say(`The best row scored ${score(result.topScore)}. In this list the tool wants more than ${floor.minScore.toFixed(1)} before it names a match, so it holds back rather than guess.`);
+      say(`Nothing in the ${label} list is close enough to call a match.`);
     }
+    if (weak.length) box.append(weakTable(weak, label, table, cfg));
+    if (['low-confidence', 'empty-data'].includes(result.reason)) box.append(el('div', { class: 'ts-near__wrap', id: 'ts-elsewhere' }));
     if (result.suggestions && result.suggestions.length) {
       const list = el('ul', { class: 'ts-near' });
       for (const word of result.suggestions) {
@@ -292,6 +323,19 @@ function start() {
     }
     say('Try fewer or plainer words, or pick another list.');
     return box;
+  }
+
+  /** The nearest rows, kept apart from real results: no rank, and the word Weak on every one. */
+  function weakTable(weak, label, table, cfg) {
+    const tableEl = el('table', { class: 'sheet ts-table ts-weak' },
+      el('caption', { text: `Weak matches in ${label} / the tool does not count these as results` }),
+      el('thead', null, el('tr', null,
+        el('th', { scope: 'col' }, el('span', { class: 'vh', text: 'Match' })),
+        ...cfg.show.map((c) => el('th', { scope: 'col', text: columnLabel(c) })))));
+    tableEl.append(el('tbody', null, ...weak.map((r) => el('tr', { class: 'ts-weak__row' },
+      el('th', { scope: 'row', class: 'ts-no' }, el('span', { class: 'ts-weak__tag', text: 'Weak' }), el('span', { class: 'ts-no__row', text: `row ${r.id + 1}` })),
+      ...cfg.show.map((c, i) => el('td', { 'data-label': columnLabel(c), class: i === 0 ? 'ts-lead' : null }, value(c, table.cell(r.id, c))))))));
+    return el('div', { class: 'ts-scroll ts-weak__wrap' }, tableEl);
   }
 
   // ---- events ----

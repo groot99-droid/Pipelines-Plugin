@@ -19,7 +19,7 @@ export default defineConfig({
         !/\/lab\//.test(page) &&
         !/\/404\/?$/.test(page) &&
         // Short addresses that only forward to a place on the Scenes front.
-        !/\/scenes\/(esc|lot|wdi|itn|sets)\/?$/.test(page),
+        !/\/scenes\/sets\/?$/.test(page),
     }),
   ],
   vite: {

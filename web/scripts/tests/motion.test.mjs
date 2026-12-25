@@ -69,11 +69,24 @@ test('motion: a timeline is in a ":root ..." rule of its own, apart from the ani
   }
 });
 
-test('motion: only what costs no layout moves, and nothing gets too faint to read', () => {
-  const MAY = ['transform', 'opacity', 'filter', 'font-weight', 'font-stretch', '--fx-s', '--fx-e'];
+test('motion: only what costs no layout moves, and nothing can rest blurred or faint', () => {
+  const MAY = ['transform', 'font-weight', 'font-stretch', '--fx-s', '--fx-e'];
   for (const b of frames) for (const p of props(b)) assert.ok(MAY.includes(p), `${b.within.at(-1)} moves ${p}`);
-  for (const m of css.matchAll(/opacity:\s*([\d.]+)/g)) assert.ok(Number(m[1]) >= 0.6, m[0]);
-  assert.match(css, /opacity: calc\(1 - 0\.4 \* var\(--fx-k\)\)/);
+  // The page rests wherever the visitor stops, so a blur or a fade that follows the page would rest there too.
+  for (const b of all) for (const p of props(b)) assert.ok(!/filter|opacity/.test(p), `${b.head}: ${p}`);
+  for (const p of walk(SRC, /\.astro$/)) assert.doesNotMatch(readFileSync(p, 'utf8'), /--rack/, `${p}: the blur it set is gone`);
+});
+
+test('motion: headings and names slide, by a quarter of their height and never past the margin of the page', () => {
+  const far = 'min(max(0.25em, 10px), var(--margin))';
+  const come = rules.filter((b) => b.head.includes('.fx-rack-in') && props(b).includes('transform'));
+  assert.equal(come.length, 1);
+  for (const c of ['.fx-rack,', '.fx-rack-in,', '.t-block > .t-h', '.b-end .t-h']) assert.ok(come[0].head.includes(c), c);
+  assert.ok(come[0].body.includes(`translateX(calc(var(--fx-k) * ${far}))`), come[0].body);
+  const go = frames.find((b) => b.within.at(-1) === '@keyframes fx-rack-out');
+  assert.ok(go.body.includes(`translateX(${far})`), go.body);
+  // A line that fills a phone's screen must not make the page wider while it is on its way.
+  assert.ok(rules.some((b) => b.head === 'main' && /overflow-x:\s*clip/.test(b.body)));
 });
 
 test('motion: titles start from the finished title', () => {
@@ -94,12 +107,12 @@ test('motion: the number and the name of a row share the timeline of the row', (
   for (const c of ['works-row__no', 'works-row__name', 'esc-row__no', 'esc-row__name']) assert.ok(users[0].head.includes(`.${c}`), c);
 });
 
-test('motion: the skip link lands on a sharp title, and a title that comes in soft has room for the blur', () => {
+test('motion: the skip link lands on a title in its place, and a title that clips has room for the slide', () => {
   assert.ok(rules.some((b) => b.head.includes(':target .fx-rack-out') && /animation:\s*none/.test(b.body)));
   assert.ok(rules.some((b) => b.head === '.fx-late' && props(b).includes('overflow-clip-margin')));
 });
 
-test('motion: every section heading of the brush page comes into focus, and its bench, bar, filters and cards do not move', () => {
+test('motion: every section heading of the brush page slides in, and its bench, bar, filters and cards do not move', () => {
   const page = readFileSync(join(SRC, 'pages', 'tools', 'brushes', 'search.astro'), 'utf8');
   // The headings stand in the sections that fx.css names, in each of the rules that make the move.
   for (const m of page.matchAll(/<section class="([^"]*)"[^>]*>([\s\S]*?)<\/section>/g)) {
@@ -107,7 +120,7 @@ test('motion: every section heading of the brush page comes into focus, and its 
     if (/<div>\s*<h2[^>]*class="t-h"/.test(m[2])) assert.match(m[1], /\bb-end\b/);
   }
   const heads = rules.filter((b) => b.head.includes('.t-block > .t-h'));
-  assert.equal(heads.length, 4);
+  assert.equal(heads.length, 3);
   for (const b of heads) assert.ok(b.head.includes('.b-end .t-h'), b.head);
   // One movement class on the page, on the title; and no rule of fx.css reaches another part of the page.
   assert.deepEqual([...page.matchAll(/(?<![\w-])fx-[a-z-]+/g)].map((m) => m[0]), ['fx-pull']);
@@ -140,7 +153,7 @@ test('motion: the build keeps the timelines, and the pages carry the moves', { s
     'scenes/sets/ten-bells/index.html': ['fx-rack-out', 'fx-late', 'fx-push'],
     'esc-zine99/index.html': ['fx-pan', 'fx-rack-in', 'fx-cut'],
     'games/index.html': ['fx-jump', 'fx-rack-in', 'fx-cut'],
-    'work/index.html': ['fx-pan', 'fx-rack-out', 'fx-rack-in', 'fx-cut'],
+    'work/index.html': ['fx-pan', 'fx-rack-in', 'fx-cut'],
     'tools/index.html': ['fx-pull', 'fx-rack-in'],
     'tools/brushes/search/index.html': ['fx-pull', 'b-end', 't-h'],
     '404.html': ['fx-pull'],

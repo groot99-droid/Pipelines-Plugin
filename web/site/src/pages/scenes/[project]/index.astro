@@ -1,8 +1,9 @@
 ---
-// A project has no page of its own: its scenes are on the scenes front.
-// This address sends the visitor there, with or without scripts.
+// One project with every scene it has, family by family. With scripts off the whole list is there and the family
+// links work; a small script adds the find field.
 import '../../../styles/scenes.css';
 import Base from '../../../layouts/Base.astro';
+import SceneCell from '../../../components/scenes/SceneCell.astro';
 import { PROJECTS } from '../../../components/scenes/data';
 import type { ProjectGroup } from '../../../components/scenes/data';
 
@@ -11,18 +12,97 @@ export function getStaticPaths() {
 }
 interface Props { project: ProjectGroup }
 const { project: p } = Astro.props;
-const to = `/scenes/#${p.code}`;
+const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
+const slates = p.count.slate;
+const lede = [
+  `${many(p.count.total, 'scene', 'scenes')} in ${many(p.families.length, 'family', 'families')}.`,
+  slates > 0 ? `${p.count.ready} ${p.count.ready === 1 ? 'is' : 'are'} ready. ${slates} ${slates === 1 ? 'is a title slate' : 'are title slates'}: in production, with no picture yet.` : p.count.ready === p.count.total ? 'All of them are ready.' : `${p.count.ready} are ready.`,
+].join(' ');
 ---
-<Base title={p.name} description={`The scenes of ${p.name} are on the scenes page.`} section="Scenes" scene="01" sig={p.sig} current="scenes" noindex>
-  <meta slot="head" http-equiv="refresh" content={`0; url=${to}`} />
-  <div class:list={['pagehead', p.sig]}>
+<Base title={`${p.name} scenes`} description={`Every scene of ${p.name}. ${lede}`} section="Scenes" scene="01" sig={p.sig} current="scenes">
+  <div class:list={['pagehead sc-head', p.sig]}>
     <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><span>{p.name}</span></p>
-    <h1 class="display sc-title">{p.name}</h1>
+    <h1 class="display sc-title"><span class="fx-squeeze" style="display:block">{p.name}</span></h1>
     <div class="pagehead__meta">
-      <p class="lede">
-        {p.count.total} scenes. {p.count.ready} ready, {p.count.production} in production.
-        They are listed on the scenes page: <a href={to}>go to {p.name}</a>.
-      </p>
+      <p class="lede">{lede}</p>
     </div>
+    <form class="sc-find" role="search" hidden data-find-form>
+      <label for="find" class="lbl">Find a scene</label>
+      <input id="find" type="search" autocomplete="off" spellcheck="false" />
+      <button type="reset" class="sc-box__btn">Clear</button>
+      <p class="sc-find__say" role="status"></p>
+    </form>
   </div>
+
+  <nav class:list={['sc-bar', p.sig]} aria-label={`Families of ${p.name}`}>
+    <ul>
+      {p.families.map((f) => <li><a href={`#${f.id}`}>{f.name}{' '}<span data-count>{f.count.total}</span></a></li>)}
+    </ul>
+  </nav>
+
+  <div class:list={['sc-all', p.sig]}>
+    {p.families.map((f) => (
+      <section class="sc-fam" id={f.id} aria-labelledby={`${f.id}-h`}>
+        <div class="sc-fam__head">
+          <h2 id={`${f.id}-h`}><span class="fx-rack-in">{f.name}</span></h2>
+          <span class="lbl" data-count>{many(f.count.total, 'scene', 'scenes')}{f.count.slate > 0 && f.count.ready > 0 && `, ${f.count.ready} ready`}</span>
+          {f.held && <span class="lbl">Held back. Title slates only.</span>}
+        </div>
+        <ol class="sc-fam__grid">
+          {f.scenes.map((s) => <SceneCell scene={s} />)}
+        </ol>
+      </section>
+    ))}
+  </div>
+
+  <nav class:list={['sc-pn', p.sig]} aria-label="Other projects">
+    {[PROJECTS[PROJECTS.indexOf(p) - 1], null, PROJECTS[PROJECTS.indexOf(p) + 1]].map((o, i) =>
+      i === 1 ? <a href="/scenes/"><span class="lbl">Back to</span><strong>Scenes</strong></a>
+      : o ? <a href={o.href} rel={i === 0 ? 'prev' : 'next'}><span class="lbl">{i === 0 ? 'Previous' : 'Next'} project</span><strong>{o.name}</strong></a>
+      : <span><span class="lbl">{i === 0 ? 'First' : 'Last'} project</span></span>)}
+  </nav>
 </Base>
+
+<script>
+  // The find field: every word typed must be in the scene's title, number, family or setting.
+  // What was typed is kept with this visit, so Back from a scene leads to the same short list.
+  import { finds } from '../../../components/scenes/find.js';
+  const form = document.querySelector<HTMLFormElement>('[data-find-form]');
+  const input = form?.querySelector<HTMLInputElement>('input');
+  const say = form?.querySelector<HTMLElement>('[role="status"]');
+  if (form && input && say) {
+    const cells = [...document.querySelectorAll<HTMLElement>('.sc-cell')];
+    const fams = [...document.querySelectorAll<HTMLElement>('.sc-fam')];
+    const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.sc-bar a')].map((a) => [a.hash.slice(1), a.parentElement!]));
+    // The counts in the bar and beside a family's name follow the search, and come back when it is cleared.
+    const whole = new Map([...document.querySelectorAll<HTMLElement>('[data-count]')].map((el) => [el, el.textContent ?? '']));
+    const count = (el: HTMLElement | null | undefined, words: string) => { if (el) el.textContent = words || whole.get(el)!; };
+    const run = () => {
+      const typed = input.value.trim();
+      let shown = 0;
+      for (const c of cells) {
+        c.hidden = !finds(c.dataset.find ?? '', typed);
+        if (!c.hidden) shown += 1;
+      }
+      for (const f of fams) {
+        const [here, all] = [f.querySelectorAll('.sc-cell:not([hidden])').length, f.querySelectorAll('.sc-cell').length];
+        f.hidden = !here;
+        const li = links.get(f.id);
+        if (li) li.hidden = f.hidden;
+        count(li?.querySelector<HTMLElement>('[data-count]'), here < all ? String(here) : '');
+        count(f.querySelector<HTMLElement>('[data-count]'), here < all ? `${here} of ${all} scenes` : '');
+      }
+      say.textContent = typed ? (shown ? `${shown} of ${cells.length} scenes` : 'No scene matches that.') : '';
+      history.replaceState({ ...history.state, find: typed }, '');
+    };
+    form.hidden = false;
+    input.addEventListener('input', run);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('reset', () => { input.value = ''; run(); input.focus(); });
+    window.addEventListener('hashchange', run); // a family link is a new step in the history, so the words go with it
+    input.value ||= history.state?.find ?? '';
+    if (input.value) run();
+  }
+  // The form above appears after the browser has gone to a family from another page, so it goes there again.
+  if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+</script>

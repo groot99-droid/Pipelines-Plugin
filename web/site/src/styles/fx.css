@@ -3,6 +3,9 @@
    scroll timelines, or a visitor who asked for less motion, sees plain type.
    So does a printer.
 
+   A movement follows the page, so it rests wherever the visitor stops. Every place it can rest at must be sharp
+   and full strength: nothing in this file may use "filter" or "opacity".
+
    The timeline sits in its own rule (":root .fx-...") on purpose: the build's
    minifier folds animation-timeline into the animation shorthand when they
    share a rule, and browsers then drop the whole declaration.
@@ -12,8 +15,7 @@
                  with; the move is what the first screen of scrolling does to it. One move per page family.
      on entry    fx-rack, fx-rack-in, fx-cut. Names, headings and numbers, as they come up from the foot of the screen.
      pictures    fx-push, and the doors of the tools page.
-   A racked line keeps a filter of blur(0px) once it is sharp: with the blur worked out from --fx-k there is no
-   way back to none. No page was slower for it.
+   The fx-rack names are from the time when these lines came out of a blur. They slide now.
    web/mockups/motion-check.mjs looks at one page of each kind in the built site. */
 
 /* How far, in hundredths of the screen's height, the page has moved (s) and the element has come in (e),
@@ -51,25 +53,24 @@
       to { transform: scaleX(1.55); }
     }
 
-    /* Rack out: the headline loses focus as the page leaves it, so the eye
-       goes to what comes in. In a low window the range is kept in lengths, not in parts of the screen: the header
-       above a title does not get lower with the window, and the title must not go soft before it is near the top. */
+    /* Slide out: the headline moves to the right as the page leaves it. Not to the left: it would come to rest against
+       the edge of the screen. */
     .fx-rack-out {
       animation: fx-rack-out linear both;
     }
     :root .fx-rack-out {
       animation-timeline: scroll(root);
-      animation-range: max(10vh, 5rem) max(44vh, 22rem);
+      animation-range: 0 34vh;
     }
-    /* A title below a picture: it goes soft near the top of the screen, wherever on the page it stands.
-       It also comes in soft, and the h1 clips: the margin leaves room for the blur, or it would end in a straight edge. */
+    /* A title below a picture: it goes when it is near the top of the screen, wherever on the page it stands.
+       It also slides in, and the h1 clips: the margin leaves room for the slide. */
     .fx-late { overflow-clip-margin: 0.4em; }
     :root .fx-rack-out.fx-late {
       animation-timeline: view();
       animation-range: cover 72% cover 100%;
     }
     @keyframes fx-rack-out {
-      to { filter: blur(0.07em); opacity: 0.6; }
+      to { transform: translateX(min(max(0.25em, 10px), var(--margin))); }
     }
 
     /* Pan: a line slides sideways as the page moves, like a camera crossing
@@ -131,17 +132,25 @@
       animation-timeline: scroll(root), --fx-row;
       animation-range: 0 30vh, cover 0% cover 30vh;
     }
+    /* On a narrow screen the cover of a work comes before its words, so there the words wait for themselves. */
+    @media (max-width: 900px) {
+      :root .works-row :is(.works-row__no, .works-row__name) {
+        animation-timeline: scroll(root), view();
+        animation-range: 0 30vh, cover 0% cover 30vh;
+      }
+    }
     @keyframes fx-s { from { --fx-s: 0; } to { --fx-s: 30; } }
     @keyframes fx-e { from { --fx-e: 0; } to { --fx-e: 30; } }
 
-    /* Rack focus: a line comes into focus as it enters the frame. It is sharp
-       well before it reaches the middle of the screen. --rack: how soft it starts. */
+    /* Slide in: a line comes in from the right and is in its place well before it reaches the middle of the screen.
+       A quarter of a letter's height is as far as a name may go: at more it rests against the rule of the next column.
+       Small type moves 10px, or nobody would see it. None goes further than the margin of the page, so on a phone a name
+       that fills its line stays on the screen. */
     :root :is(.fx-rack, .fx-rack-in, .t-block > .t-h, .b-end .t-h) {
-      filter: blur(calc(var(--fx-k) * var(--rack, 0.11em)));
-      opacity: calc(1 - 0.4 * var(--fx-k));
+      transform: translateX(calc(var(--fx-k) * min(max(0.25em, 10px), var(--margin))));
     }
-    /* These headings carry a small label, which must not turn into a smear. */
-    :root :is(.t-block > .t-h, .b-end .t-h) { --rack: 0.07em; }
+    /* On a narrow screen a name may fill its line, and the slide must not make the page wider. */
+    main { overflow-x: clip; }
     /* fx-rack puts on weight too. Only for lines that wrap the same way thin and heavy;
        fx-rack-in is for the rest. */
     :root .fx-rack { font-weight: calc(800 - 500 * var(--fx-k)); }
@@ -157,7 +166,7 @@
       transform-origin: var(--cut-from, left top);
     }
 
-    /* What a jump link or the keyboard has reached is sharp at once. */
+    /* What a jump link or the keyboard has reached is in its place at once. */
     :root :is(:target, li:focus-within, section:focus-within, a:focus-visible) :is(.fx-rack, .fx-rack-in, .fx-cut, .t-h),
     :root :is(.fx-rack, .fx-rack-in, .fx-cut, .t-h):is(:target, :focus, :focus-within),
     /* The skip link goes to main, with the title at the top of the screen. */
@@ -178,6 +187,13 @@
       animation-range: 0 60vh;
     }
     @media (max-width: 620px) { :root .fx-push { animation-range: 0 40vh; } }
+    /* The three pictures to start with on the home page lie further down: theirs runs while their card crosses the screen.
+       The card has the timeline, for the frame round the picture clips, and would be taken for the thing that scrolls. */
+    :root .os-card { view-timeline-name: --fx-card; }
+    :root .os-card .fx-push {
+      animation-timeline: --fx-card;
+      animation-range: cover 0% cover 100%;
+    }
     @keyframes fx-push {
       to { transform: scale(1.07); }
     }

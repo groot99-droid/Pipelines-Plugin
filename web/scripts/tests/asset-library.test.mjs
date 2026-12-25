@@ -39,6 +39,16 @@ test('library search: words are looked for in name, tag and group, and the best 
   assert.equal(ids({ q: '   ' }).length, 8);
 });
 
+test('library search: colour and color are one word, and so are grey and gray', () => {
+  const few = openIndex(packIndex([own('a', 'Colour Chart'), own('b', 'Rack', { tags: ['color'] }), own('c', 'Coloured Glass'), own('d', 'Grey Door'), own('e', 'Wall', { tags: ['gray'] }), own('f', 'Colonnade')]));
+  const found = (q) => search(few, { ...emptyState(), q }).found.map((it) => it.id).sort();
+  for (const [a, b] of [['colour', 'color'], ['grey', 'gray'], ['coloured', 'colored']]) assert.deepEqual(found(a), found(b), a);
+  assert.deepEqual(found('colour'), ['a', 'b', 'c']);
+  assert.deepEqual(found('grey'), ['d', 'e']);
+  assert.deepEqual(found('colou'), found('colo'), 'while the word is typed');
+  assert.equal(few.items.find((it) => it.id === 'a').title, 'Colour Chart', 'the card keeps its own spelling');
+});
+
 test('library search: many of a thing finds the thing, and a whole word comes before the start of one', () => {
   for (const [many, one] of [['chairs', 'chair'], ['lamps', 'lamp'], ['doors', 'door'], ['shelves', 'shelf'], ['knives', 'knife'], ['boxes', 'box'], ['benches', 'bench'], ['bodies', 'body'], ['trees', 'tree'], ['sky', 'skies']]) assert.ok(forms(many).includes(one), many);
   for (const w of ['glass', 'cactus', 'bus', 'gas']) assert.deepEqual(forms(w), [w]);
@@ -88,7 +98,7 @@ test('library cards: ids, links, sizes and the link to the models page survive t
   assert.deepEqual(cardText(at('oak_door')).facts, ['1,200 triangles', '0.90 × 0.0061 × 2.00 m, as stored']);
   assert.equal(cardText(at('clock')).by, 'By Gabriel Radić');
   assert.deepEqual([cardText(at('clock')).from, cardText(at('clock')).licence], ['Poly Haven', 'CC0 1.0']);
-  assert.deepEqual([cardText(at('oak_door')).from, cardText(at('oak_door')).licence], ["Owner's own", '']);
+  assert.deepEqual([cardText(at('oak_door')).from, cardText(at('oak_door')).licence], ['Made by the studio', '']);
   assert.equal(cardText(at('old_hall')).alt, 'Old Hall, an HDRI.');
   assert.equal(picture(at('clock'), '/media'), null);
   assert.equal(picture(at('bust'), '/media').whole, true);
@@ -160,7 +170,7 @@ test('built library: the first 48 cards, true counts, and a rule for scripts off
   const text = plain(html);
   const n = (test) => assets.filter(test).length.toLocaleString('en-GB');
   assert.ok(text.includes(`${n(() => true)} assets behind the scenes: ${n((e) => e.kind === 'model')} models, ${n((e) => e.kind === 'hdri')} HDRIs and ${n((e) => e.kind === 'texture')} textures.`));
-  assert.ok(text.includes(`${n((e) => e.licence === "owner's own")} are the owner's own. ${n((e) => e.link)} come from Poly Haven: those are CC0 and not the owner's work. ${n((e) => /Smithsonian/.test(e.licence))} are from Smithsonian Open Access, also CC0.`));
+  assert.ok(text.includes(`${n((e) => e.licence === "owner's own")} were made by the studio. ${n((e) => e.link)} come from Poly Haven: those are CC0 and not the studio's work. ${n((e) => /Smithsonian/.test(e.licence))} are from Smithsonian Open Access, also CC0.`));
   const kindsShown = new Set([...html.matchAll(/class="a-card__kind">(\w+) \//g)].map((m) => m[1]));
   assert.deepEqual([...kindsShown].sort(), ['HDRI', 'Model', 'Texture'], 'the first page shows every kind');
   assert.match(html, /<noscript><style>[^<]*\.a-bar, \.a-rail, \.a-kinds, \.a-pager \{ display: none !important; \}/);

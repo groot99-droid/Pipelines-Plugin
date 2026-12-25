@@ -30,6 +30,7 @@
   --mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
   --t-micro: 0.6875rem;
   --t-small: 0.75rem;
+  --t-name: var(--t-micro);   /* the name of a scene, a film set or a model under its picture */
   --t-body: 0.875rem;
   --t-lead: 1rem;
   --t-row: clamp(2.5rem, 5.4vw, 5.25rem);
@@ -56,6 +57,9 @@
   --s-7: 4rem;
   --s-8: 6.5rem;
 }
+
+/* On a phone those names are read at arm's length. The numbers, labels and stamps around them keep their size. */
+@media (max-width: 900px) { :root { --t-name: 0.8125rem; } }
 
 /* One look: ink on paper, with a grain. There is no dark theme, and no dark colour here for a background to use.
    Three grounds carry the grain. Each is a whole "background" value (a colour and a picture), so write

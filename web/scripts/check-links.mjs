@@ -4,7 +4,7 @@
 //                        [--timeout <seconds>] [--at-once <n>] [--json <file>] [--quiet]
 //
 // It reads every HTML file in the folder (default web/site/dist), collects the
-// addresses in href, src, poster and srcset that start with http or https, and
+// addresses in href, src, data-src (the clip a script starts), poster and srcset that start with http or https, and
 // asks each one once: HEAD first, then GET if HEAD does not answer 200. Each
 // request gives up after 8 seconds, at most 8 run at once, and the whole run
 // stops at the time limit (default 600 seconds) and says what it did not reach.
@@ -12,6 +12,9 @@
 // Media is told apart from other links by the media base: --media-base, or the
 // PUBLIC_MEDIA_BASE setting. A site built with no media base refers to media as
 // /media/...; give --media-base and those are checked against it as well.
+//
+// The picture a shared link shows (og:image) must also answer as a picture: a parking page answers 200 too.
+// A site built with no SITE_URL names this machine there, and those are not asked.
 //
 // It prints the addresses that do not answer 200, media first, each with one
 // page that uses it. Exit code: 0 all answered, 1 some did not, 2 bad usage,
@@ -51,14 +54,14 @@ const pages = [];
   }
 })(root);
 
-const ATTR = /\s(href|src|poster|srcset)=(?:"([^"]*)"|'([^']*)')/gi;
+const ATTR = /\s(href|src|data-src|poster|srcset)=(?:"([^"]*)"|'([^']*)')/gi;
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&#38;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'");
 const found = new Map(); // address -> { kind, page }
 let localMedia = 0;
 let skippedLocal = 0;
 const LOCAL_HOST = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i;
 
-function note(raw, page) {
+function note(raw, page, picture = false) {
   let url = unescape(raw.trim());
   if (!url) return;
   if (url.startsWith('/media/')) {
@@ -69,9 +72,9 @@ function note(raw, page) {
   if (!/^https?:\/\//i.test(url)) return;
   if (LOCAL_HOST.test(url)) { skippedLocal++; return; }
   url = url.split('#')[0];
-  if (found.has(url)) return;
+  if (found.has(url)) { if (picture) found.get(url).picture = true; return; }
   const kind = mediaBase && (url === mediaBase || url.startsWith(mediaBase + '/')) ? 'media' : 'outside';
-  found.set(url, { kind, page });
+  found.set(url, { kind, page, picture });
 }
 
 for (const p of pages) {
@@ -83,6 +86,7 @@ for (const p of pages) {
       for (const part of value.split(',')) note(part.trim().split(/\s+/)[0] || '', page);
     } else note(value, page);
   }
+  for (const m of html.matchAll(/<meta property="og:image" content="([^"]*)"/g)) note(m[1], page, true);
 }
 
 // ---------- Ask ----------
@@ -93,7 +97,7 @@ async function ask(url, method) {
     const res = await fetch(url, { method, redirect: 'follow', signal: ctl.signal, headers: { 'user-agent': AGENT, accept: '*/*' } });
     // The body is not needed; drop it so the connection is freed.
     try { await res.body?.cancel(); } catch { /* nothing to cancel */ }
-    return { status: res.status };
+    return { status: res.status, type: res.headers.get('content-type') || '' };
   } catch (e) {
     return { status: 0, error: e?.name === 'AbortError' ? `no answer in ${TIMEOUT_MS / 1000} s` : String(e?.cause?.code || e?.message || e) };
   } finally {
@@ -102,10 +106,13 @@ async function ask(url, method) {
 }
 
 async function check(url) {
+  const good = (r, by) => (found.get(url).picture && !/^image\//i.test(r.type)
+    ? { ok: false, status: 200, error: `the preview picture answers as ${r.type || 'no type'}, not as a picture: is SITE_URL right?` }
+    : { ok: true, status: 200, by });
   const head = await ask(url, 'HEAD');
-  if (head.status === 200) return { ok: true, status: 200, by: 'HEAD' };
+  if (head.status === 200) return good(head, 'HEAD');
   const get = await ask(url, 'GET');
-  if (get.status === 200) return { ok: true, status: 200, by: 'GET' };
+  if (get.status === 200) return good(get, 'GET');
   return { ok: false, status: get.status || head.status, error: get.error || head.error || '' };
 }
 
@@ -146,7 +153,7 @@ function report() {
   for (const kind of ['media', 'outside']) {
     const list = bad.filter((r) => r.kind === kind);
     if (!list.length) continue;
-    console.log(`\n${kind === 'media' ? 'MEDIA' : 'OTHER LINKS'} that do not answer 200: ${list.length}`);
+    console.log(`\n${kind === 'media' ? 'MEDIA' : 'OTHER LINKS'} that do not answer as they should: ${list.length}`);
     for (const r of list) console.log(`  ${r.status || '---'}  ${r.url}${r.error ? `  (${r.error})` : ''}  on ${r.page}`);
   }
   if (unreached.length) console.log(`\nSTOPPED at the time limit of ${LIMIT_MS / 1000} s: ${unreached.length} addresses were not asked.`);

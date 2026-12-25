@@ -71,10 +71,25 @@ const split = (rows, key) => { const m = new Map(); for (const r of rows) m.set(
  */
 function mix(rows) {
   const sorted = [...rows].sort((a, b) => LICENCES.indexOf(a.licence) - LICENCES.indexOf(b.licence) || by(a.project, b.project) || by(a.group.toLowerCase(), b.group.toLowerCase()) || by(a.title.toLowerCase(), b.title.toLowerCase()) || by(a.id, b.id));
-  const spare = (r) => SPARE.test(r.title) || SPARE.test(r.group);
+  const spare = (r) => r.spare || SPARE.test(r.group);
   const lane = (kind) => turns(split(sorted.filter((r) => r.kind === kind && !spare(r)), (r) => r.project).map((p) => turns(split(p, (r) => r.group))));
   const models = lane('model');
   return [...turns([models.filter((_, i) => i % 2 === 0), lane('hdri'), models.filter((_, i) => i % 2 === 1), lane('texture')]), ...sorted.filter(spare)];
+}
+
+/** The three creatures nobody has named yet. */
+const PLAIN = { lot_entity_tripod: 'Tripod creature', lot_entity_crouched_beast: 'Long-armed beast', lot_entity_hunched_biped: 'Hunched creature' };
+/** A bracket that says how a thing was made or stored, not what it is. */
+const NOTE = / \((?:Meshy|Higgsfield|procedural toon look)\b[^)]*\)$/i;
+/** The title as a visitor reads it: no build note, and a capital in front ("the Baker (procedural toon look)" -> "The Baker"). */
+export function plainTitle(id, t) {
+  const s = PLAIN[id] ?? t.replace(NOTE, '').trim();
+  return s[0].toUpperCase() + s.slice(1);
+}
+/** The program a model was made with, where its title, its id or a tag says so. It is shown as a line of its own. */
+export function madeWith(e) {
+  if (/\(Meshy\b/i.test(e.title) || /_meshy_/i.test(e.id) || (e.tags ?? []).some((t) => /^meshy$/i.test(t))) return 'Meshy';
+  return /\(Higgsfield\b/i.test(e.title) ? 'Higgsfield' : '';
 }
 
 /** A title made from a file name keeps the code of its shelf in front ("Esc bear bin", "HY 00 Hypnos Lamp"). It goes. */
@@ -195,15 +210,15 @@ export function checkAssets(doc, { hold = [] } = {}) {
       authors = credit.get(`${e.kind} ${e.link}`) ?? [];
       if (authors.length) notes.credited++; else notes.uncredited.push(e.id);
     }
-    const id = ids.get(e), name = title(e);
+    const id = ids.get(e), name = title(e), made = madeWith(e);
     if (name !== e.title.trim()) notes.retitled++;
     rows.push({
-      kind: e.kind, id, ...(id !== e.id && { listed: e.id }), title: name, project: e.project, group: e.group, licence: e.licence,
-      ...(authors.length && { authors }), ...(e.tags.length && { tags: e.tags }), ...(e.link && { link: e.link }),
+      kind: e.kind, id, ...(id !== e.id && { listed: e.id }), title: plainTitle(e.id, name), ...(SPARE.test(name) && { spare: true }), project: e.project, group: e.group, licence: e.licence,
+      ...(made && { made_with: made }), ...(authors.length && { authors }), ...(e.tags.length && { tags: e.tags }), ...(e.link && { link: e.link }),
       ...(e.triangles && { triangles: e.triangles }), ...(e.size_m && { size_m: e.size_m, size_basis: e.size_basis ?? 'as stored' }),
       still: e.still, width: e.width, height: e.height, ...(e.bytes && { bytes: e.bytes }),
       ...(has(e.cutout) && { cutout: e.cutout, ...(e.cutout_bytes && { cutout_bytes: e.cutout_bytes }) }),
     });
   }
-  return { reasons, rows: mix(rows), left, notes };
+  return { reasons, rows: mix(rows).map(({ spare, ...r }) => r), left, notes };
 }

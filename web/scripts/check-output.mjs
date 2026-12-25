@@ -1,12 +1,14 @@
 // Guards a folder before it is published: the built site, the media folder, or a prototype copy.
 //
-//   node check-output.mjs <folder> [--budget <html file> <bytes>] [--no-links]
+//   node check-output.mjs <folder> [--budget <html file> <bytes>] [--site <address>] [--no-links]
 //
 // It fails (exit 1) when it finds:
 //   - a word from the deny list, in a file name or in text;
 //   - a path from someone's own machine (drive letter, user folder);
 //   - a link to a code-hosting profile instead of to one repository;
-//   - an internal link that leads nowhere (HTML folders only).
+//   - an internal link that leads nowhere (HTML folders only);
+//   - with --site, a page whose canonical link or share picture names another address (SITE_URL was not set, or is
+//     an old one). Give it for every build that will be published.
 //
 // The deny list is never kept in this repo. It is read from the HUB_DENY variable
 // (words separated by commas) or from the untracked file web/.deny.local (one word
@@ -20,10 +22,15 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const root = args[0] ? resolve(args[0]) : null;
 if (!root || !existsSync(root)) {
-  console.error('usage: node check-output.mjs <folder> [--budget <html file> <bytes>] [--no-links]');
+  console.error('usage: node check-output.mjs <folder> [--budget <html file> <bytes>] [--site <address>] [--no-links]');
   process.exit(2);
 }
 const checkLinks = !args.includes('--no-links');
+let site = null;
+if (args.includes('--site')) {
+  try { site = new URL(args[args.indexOf('--site') + 1]).origin; }
+  catch { console.error('--site needs a full address, such as https://example.com'); process.exit(2); }
+}
 const budgets = [];
 for (let i = 1; i < args.length; i++) {
   if (args[i] === '--budget') budgets.push({ page: args[i + 1], bytes: Number(args[i + 2]) });
@@ -123,6 +130,24 @@ if (checkLinks) {
       if (!exists(abs)) problems.push(`${rel(p)}: link leads nowhere: ${url}`);
     }
   }
+}
+
+// The address the build gives itself, in the head of every page and in robots.txt.
+if (site) {
+  const wrong = new Map();
+  let named = 0;
+  const own = (url, where) => {
+    named++;
+    const { origin } = new URL(url);
+    if (origin !== site && !wrong.has(origin)) wrong.set(origin, where);
+  };
+  for (const { p } of htmlFiles) {
+    for (const m of readFileSync(p, 'utf8').matchAll(/(?:rel="canonical" href|property="og:(?:url|image)" content)="([^"]+)"/g)) own(m[1], rel(p));
+  }
+  const robots = join(root, 'robots.txt');
+  if (existsSync(robots)) for (const m of readFileSync(robots, 'utf8').matchAll(/^Sitemap: (\S+)/gm)) own(m[1], 'robots.txt');
+  for (const [origin, where] of wrong) problems.push(`${where}: names ${origin} as the address of the site, not ${site}. Set SITE_URL and build again`);
+  if (!named) problems.push('no page names an address of its own');
 }
 
 // First view = the page itself plus every same-site file it asks for without waiting

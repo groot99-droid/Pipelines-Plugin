@@ -3,11 +3,13 @@ import { SITE, SECTIONS, PAGES } from './site';
 ---
 <footer class="foot">
   <div class="foot__row">
-    <p>{SITE.title}. {SITE.line}</p>
+    <p><strong>{SITE.name}</strong> {SITE.line}</p>
     <nav aria-label="All pages">
       <ul>
         {SECTIONS.map((s) => <li><a href={s.href}>{s.nav}</a></li>)}
         {PAGES.map((p) => <li><a href={p.href}>{p.title}</a></li>)}
+        {/* The address and the number stand on that page and nowhere else. */}
+        <li><a href="/privacy/#contact">Contact</a></li>
       </ul>
     </nav>
     <p>{SITE.licence}</p>

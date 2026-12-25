@@ -2,7 +2,6 @@
 // Games: the four you can open today, from the registry (web/hub.json).
 import '../../styles/works.css';
 import Base from '../../layouts/Base.astro';
-import CallSheet from '../../components/CallSheet.astro';
 import Door from '../../components/Door.astro';
 import WorkRow from '../../components/works/WorkRow.astro';
 import { worksIn, statusLine } from '../../components/works/works';
@@ -10,7 +9,6 @@ import { SECTIONS, COUNTS } from '../../components/site';
 
 const works = worksIn(['games']);
 const SIG: Record<string, string> = { 'look-over-there': 'sig-lot', 'who-did-it': 'sig-wdi', 'the-intern': 'sig-intern' };
-const count = (s: string) => works.filter((w) => w.status === s).length;
 const others = SECTIONS.filter((s) => s.key !== 'games');
 const line = `${works.length} games you can open in a browser: ${works.map((w) => w.title).join(', ')}.`;
 ---
@@ -22,32 +20,10 @@ const line = `${works.length} games you can open in a browser: ${works.map((w) =
     </div>
   </div>
 
-  <div class="works-top">
-    <div class="works-top__say">
-      <p class="lede">Each game lives on its own page. A link here leaves this site and opens the game.</p>
-      <p class="note">
-        The {COUNTS.games} games still in design, and their {COUNTS.prototypes} playable prototypes, are under{' '}
-        <a href="/esc-zine99/">ESC-zine99</a>.
-      </p>
-    </div>
-    <div class="works-top__facts">
-      <CallSheet
-        caption="Games / general"
-        head={['What', 'Count', 'Note']}
-        big
-        rows={[
-          ['Games', works.length, 'Played in the browser'],
-          ['Live', count('live'), 'Open to play'],
-          ['Prototype', count('prototype'), 'Playable, not finished'],
-        ]}
-      />
-    </div>
-  </div>
-
   <section aria-labelledby="list-h">
     <div class="works-bar">
-      <h2 id="list-h" class="lbl">Call sheet / {works.length} games</h2>
-      <span class="lbl">Links open the game's own page</span>
+      <h2 id="list-h" class="lbl">Call sheet</h2>
+      <span class="lbl">Links leave this site and open the game</span>
     </div>
     <div class="works-rows">
       <div class="works-rows__head" aria-hidden="true">
@@ -59,6 +35,12 @@ const line = `${works.length} games you can open in a browser: ${works.map((w) =
       <ol>
         {works.map((w, i) => <WorkRow work={w} no={String(i + 1).padStart(2, '0')} sig={SIG[w.id] ?? 'sig-none'} eager={i === 0} />)}
       </ol>
+    </div>
+    <div class="works-notes">
+      <p class="note">
+        The {COUNTS.games} games still in design, and their {COUNTS.prototypes} playable prototypes, are under{' '}
+        <a href="/esc-zine99/">ESC-zine99</a>.
+      </p>
     </div>
   </section>
 

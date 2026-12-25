@@ -43,6 +43,8 @@ const scenes = defineCollection({
     scene: z.string(),
     tier: z.number().int().min(0).max(3),
     title: z.string().min(1),
+    // A small line under the title.
+    sub: z.string().min(1).optional(),
     titled: z.enum(['inventory', 'name']),
     setting: z.enum(['interior', 'exterior', 'cave']).optional(),
     number: z.string().regex(/^(ESC|LOT|WDI|ITN) \d{3}$/),
@@ -86,6 +88,13 @@ const filmSets = defineCollection({
         width: z.number().int().positive(),
         height: z.number().int().positive(),
         seconds: z.number().positive(),
+        bytes: z.number().int().positive(),
+      }).optional(),
+      // The lighter copy, for screens up to 620 px.
+      phone: z.object({
+        media: z.string().regex(/^sets-clips\/[A-Za-z0-9_.-]+-phone\.mp4$/),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
         bytes: z.number().int().positive(),
       }).optional(),
       poster: z.object({ src: z.string(), ...picture }).optional(),

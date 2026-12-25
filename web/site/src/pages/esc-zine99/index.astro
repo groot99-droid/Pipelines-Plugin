@@ -1,5 +1,5 @@
 ---
-// ESC-zine99: eleven games in design and the prototypes you can play today.
+// ESC-zine99: the key art, two prototypes to start with, the count, and a call sheet of every game.
 // Everything on this page comes from data/esc.json, written by web/scripts/build-esc.mjs.
 import '../../styles/esc.css';
 import Base from '../../layouts/Base.astro';
@@ -8,7 +8,8 @@ import Stamp from '../../components/Stamp.astro';
 import Door from '../../components/Door.astro';
 import EscFrame from '../../components/esc/EscFrame.astro';
 import GameRow from '../../components/esc/GameRow.astro';
-import { ESC, mediaUrl } from '../../components/esc/esc';
+import StartRow from '../../components/esc/StartRow.astro';
+import { BY_LIGHT, ESC, mediaUrl } from '../../components/esc/esc';
 import { SECTIONS } from '../../components/site';
 
 const c = ESC.counts;
@@ -23,16 +24,32 @@ const line = `${c.games} games in design. No game is finished. What you can play
     <h1 class="display"><span class="fx-pan" style="display:block; --pan: 28vw">ESC-zine99</span></h1>
     <div class="pagehead__meta">
       <Stamp status="prototype" />
-      <p class="lede">A zine of games. {c.games} are in design and no game is finished.</p>
+      <p class="lede">A zine of games. {c.games} are in design and none is finished. {c.prototypes} prototypes play here today, rough edges and all.</p>
     </div>
   </div>
 
+  <figure class="contact esc-index sig-esc">
+    <figcaption class="contact__head">
+      <span class="lbl">Roll 02 / <strong>ESC-zine99 key art</strong></span>
+      <span class="lbl">{c.games} frames / pick one to jump to its row</span>
+    </figcaption>
+    <ol class="contact__strip">
+      {BY_LIGHT(ESC.games).map((g, i) => (
+        <li class="contact__frame">
+          <a class="esc-jump" href={`#${g.slug}`}>
+            <EscFrame art={g.art} sizes={stripSizes} eager={i < 6} slate={g.held ? 'Held' : 'Slate only'} />
+            <div class="contact__edge"><b>{g.no}</b><span>{g.title}</span></div>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </figure>
+
+  <StartRow />
+
   <div class="esc-top">
     <div class="esc-top__say">
-      <p class="lede">
-        What you can play here are prototypes: {c.prototypes} of them, cut from {c.playable} of the {c.games} designs.
-        Each one is a short piece of a game, made to test one idea. Expect rough edges.
-      </p>
+      <p class="lede">Each prototype is a short piece of a game, made to test one idea. They are cut from {c.playable} of the {c.games} designs.</p>
       <a class="esc-go" href={mediaUrl(ESC.play)}>Open the menu of all prototypes <span aria-hidden="true">&rarr;</span></a>
       <ul class="esc-key" aria-label="Key to the tags">
         <li><span class="esc-tag esc-tag--2d">2D</span><span>A space you cross.</span></li>
@@ -59,27 +76,10 @@ const line = `${c.games} games in design. No game is finished. What you can play
     </div>
   </div>
 
-  <figure class="contact esc-index sig-esc">
-    <figcaption class="contact__head">
-      <span class="lbl">Roll 02 / <strong>ESC-zine99 key art</strong></span>
-      <span class="lbl">{c.games} frames / pick one to jump to its row</span>
-    </figcaption>
-    <ol class="contact__strip">
-      {ESC.games.map((g, i) => (
-        <li class="contact__frame">
-          <a class="esc-jump" href={`#${g.slug}`}>
-            <EscFrame art={g.art} sizes={stripSizes} eager={i < 6} slate={g.held ? 'Held' : 'Slate only'} />
-            <div class="contact__edge"><b>{g.no}</b><span>{g.title}</span></div>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </figure>
-
   <section aria-labelledby="games-h">
     <div class="esc-bar">
       <h2 id="games-h" class="lbl">Call sheet / {c.games} games</h2>
-      <span class="lbl">{c.prototypes} play links</span>
+      <span class="lbl">The 1D puzzles are folded</span>
     </div>
     <div class="esc-rows sig-esc">
       <div class="esc-rows__head" aria-hidden="true">

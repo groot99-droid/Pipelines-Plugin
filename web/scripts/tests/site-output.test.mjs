@@ -31,6 +31,12 @@ const N = {
   tools: tools.length,
   live: tools.filter((t) => t.form === 'browser').length,
   titles: hub.filter((e) => e.section === 'games').length,
+  // On the stamps of the shot list: "392 ready", "9 ready", "3 live, 1 prototype", "4 live".
+  scenesReady: scenes.filter((s) => s.stills.length > 0).length,
+  toolsReady: tools.filter((t) => t.status === 'ready').length,
+  gamesLive: hub.filter((e) => e.section === 'games' && e.entry.status === 'live').length,
+  gamesPrototype: hub.filter((e) => e.section === 'games' && e.entry.status === 'prototype').length,
+  worksLive: hub.filter((e) => ['strategy', 'world-building', 'other-work'].includes(e.section) && e.entry.status === 'live').length,
 };
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const value = (t) => (/^\d+$/.test(t) ? Number(t) : WORDS.indexOf(t.toLowerCase()));
@@ -52,10 +58,12 @@ const CLAIMS = [
 test('home page: every count agrees with the data', { skip }, () => {
   const html = read('index.html');
   const description = html.match(/<meta name="description" content="([^"]*)"/)[1];
+  // The introduction, which is also the description, gives three figures. The rest stand in the rows of the shot list.
+  const inIntro = ['scenes', 'film sets', 'playable prototypes'];
   for (const [where, text] of [['page', textOf(html)], ['description', description]]) {
     for (const [what, want, pattern] of CLAIMS) {
       const found = [...text.matchAll(new RegExp(`\\b${pattern}`, 'gi'))].map((m) => m[1]);
-      if (what !== 'models' || where === 'page') assert.ok(found.length, `${where}: says how many ${what}`);
+      if (where === 'page' || inIntro.includes(what)) assert.ok(found.length, `${where}: says how many ${what}`);
       for (const f of found) assert.equal(value(f), want, `${where}: "${f}" for ${what}, the data says ${want}`);
     }
   }
@@ -196,6 +204,67 @@ test('headers: the host sets them, and no list of them is served as a page', { s
   assert.match(caddy, /X-Content-Type-Options "nosniff"/);
   assert.match(caddy, /Referrer-Policy "strict-origin-when-cross-origin"/);
   assert.ok(!existsSync(join(DIST, '_headers')));
+});
+
+test('headers: files whose names change are kept for a year, pages are asked for again each time', { skip }, () => {
+  const caddy = readFileSync(join(WEB, 'site', 'Caddyfile'), 'utf8');
+  const code = caddy.replace(/^\s*#.*$/gm, '');
+  // The long rule reaches /_astro/ alone, and only a file that is there: a missing one gets the 404 page.
+  assert.match(code, /@hashed \{\s*path \/_astro\/\*\s*file \{path\}\s*\}/);
+  const kept = [...code.matchAll(/^\s*header (\S+ )?Cache-Control "([^"]+)"$/gm)].map((m) => [m[1]?.trim() ?? '', m[2]]);
+  assert.deepEqual(kept, [['', 'no-cache'], ['@hashed', 'public, max-age=31536000, immutable']]);
+  assert.match(code, /route \{\s*header Cache-Control[^\n]+\s*header @hashed[^\n]+\s*\}/, 'inside "route" the later rule wins');
+  // Every file there carries a hash of its content in its name.
+  const files = readdirSync(join(DIST, '_astro'), { recursive: true }).map(String).filter((f) => statSync(join(DIST, '_astro', f)).isFile());
+  assert.ok(files.length > 0);
+  for (const f of files) assert.match(f, /[.-][\w-]{8,}\.\w+$/, `_astro/${f} has no hash in its name`);
+});
+
+test('site address: every full link of the site to itself starts with SITE_URL, and nothing else names an address', { skip }, () => {
+  const origins = new Map();
+  const add = (link, where) => { const o = new URL(link).origin; if (!origins.has(o)) origins.set(o, where); };
+  for (const p of pages) {
+    const html = read(p);
+    for (const m of html.matchAll(/(?:rel="canonical" href|property="og:(?:url|image)" content|name="twitter:image" content)="([^"]+)"/g)) add(m[1], p);
+  }
+  for (const f of ['sitemap-index.xml', 'sitemap-0.xml']) for (const m of read(f).matchAll(/<loc>([^<]+)<\/loc>/g)) add(m[1], f);
+  for (const m of read('robots.txt').matchAll(/^Sitemap: (\S+)$/gm)) add(m[1], 'robots.txt');
+  assert.equal(origins.size, 1, JSON.stringify([...origins]));
+  if (process.env.SITE_URL) assert.equal([...origins.keys()][0], new URL(process.env.SITE_URL).origin);
+  // The one place it is read, and the places that use it.
+  const config = readFileSync(join(WEB, 'site', 'astro.config.mjs'), 'utf8');
+  assert.match(config, /const site = process\.env\.SITE_URL \|\| 'http:\/\/localhost:4321'/);
+  for (const s of [...sources.map(([, code]) => code), config]) {
+    assert.doesNotMatch(s, /https?:\/\/(?:www\.)?(?:rosw\.org|[\w.-]+\.up\.railway\.app)/);
+  }
+});
+
+test('links to the repository: none opens a folder with files of Procreate or of a seller', { skip }, () => {
+  const packs = JSON.parse(readFileSync(join(SRC, 'data', 'tools', 'brushes', 'index.json'), 'utf8')).packs;
+  const own = packs.filter((p) => p.kind === 'own').map((p) => `brushes/library/user/${p.id}`);
+  const seen = new Set();
+  for (const p of pages) for (const m of read(p).matchAll(/href="https:\/\/github\.com\/[^/"]+\/[^/"]+\/(?:tree|blob)\/[^/"]+\/(brushes[^"#?]*)"/g)) {
+    const at = m[1].replace(/\/$/, '');
+    assert.ok(own.includes(at) || at === 'brushes/pipeline', `${p}: ${at}`);
+    if (p === 'tools/brushes/search/index.html') seen.add(at);
+  }
+  assert.deepEqual([...seen].sort(), own.sort(), 'the brush page links each of the studio\'s own packs');
+});
+
+test('the brush pages say "the studio", as the rest of the site does', { skip }, () => {
+  for (const p of ['tools/brushes/index.html', 'tools/brushes/search/index.html']) assert.doesNotMatch(read(p), /\bowner(?:'|&#39;|’)s\b/, p);
+  // The page writes some of its lines itself. Comments may say what they like.
+  assert.doesNotMatch(readFileSync(join(SRC, 'tools', 'brushes', 'page.js'), 'utf8').replace(/^\s*(?:\/\/|\/?\*).*$/gm, ''), /owner's/);
+});
+
+test('names of scenes, film sets and models are 13px on a phone, and the small type around them stays', () => {
+  const css = (f) => readFileSync(join(SRC, 'styles', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css('tokens.css'), /@media \(max-width: 900px\) \{ :root \{ --t-name: 0\.8125rem; \} \}/);
+  assert.match(css('tokens.css'), /--t-micro: 0\.6875rem;\s*--t-small: 0\.75rem;/);
+  for (const head of ['.sc-cell__edge span', '.sc-set .contact__edge span', '.sc-model .contact__edge h4']) {
+    const rule = css('scenes.css').split(`\n${head} {`)[1];
+    assert.match(rule?.split('}')[0] ?? '', /font-size: var\(--t-name\)/, head);
+  }
 });
 
 test('site icon: the pages link the rose, and the files are in the build', { skip }, () => {

@@ -158,6 +158,7 @@ const WORDS_ON_TAPE = {
   '.t-go': ['.t-go'],
   '.ts-go': ['.ts-go'],
   '.t-btn--go': ['.t-btn'],
+  '.esc-pick__go': ['.esc-pick__go'],
   '.t-drop.is-over': ['.t-drop.is-over, .t-drop.is-over :is(.t-lab, .t-hint)'],
   '.os-next:hover, .os-back:hover': ['.os-next', '.os-back'],
   '.os-marks .is-here .os-mark__tag': ['.os-marks .is-here .os-mark__tag', '.os-marks .is-here .os-mark__tag b'],
@@ -227,8 +228,8 @@ test('paper look: a focus ring shows on what is chosen or inked', () => {
 test('paper look: a clip waits without the black fade of the browser, and still plays with scripts off', { skip }, () => {
   const page = readFileSync(join(SRC, 'pages', 'scenes', 'sets', '[slug].astro'), 'utf8');
   assert.match(page, /video\.controls = false;/);
-  assert.match(page, /const start = [\s\S]*video\.controls = true;/);
-  const clips = pages.flatMap((p) => [...readFileSync(p, 'utf8').matchAll(/<figure class="sc-clip"[\s\S]*?<video([^>]*)>/g)].map((m) => [rel(DIST, p), m[1]]));
+  assert.match(page, /const fail = [^\n]*video\.controls = true;/, 'the controls come back when a clip fails');
+  const clips = pages.flatMap((p) => [...readFileSync(p, 'utf8').matchAll(/<figure class="sc-clip[\s\S]*?<video([^>]*)>/g)].map((m) => [rel(DIST, p), m[1]]));
   assert.ok(clips.length > 0);
   for (const [p, attrs] of clips) assert.match(attrs, /\scontrols\b/, p);
 });

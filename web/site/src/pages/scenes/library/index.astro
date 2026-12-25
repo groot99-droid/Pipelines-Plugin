@@ -14,8 +14,8 @@ import { KINDS, PER_PAGE, SOURCES, figure } from '../../../components/scenes/lib
 const picturesInHtml = /^https?:\/\//.test(MEDIA_BASE);
 const pages = Math.ceil(TOTAL / PER_PAGE);
 const kinds = `${KIND_LINE.slice(0, -1).join(', ')} and ${KIND_LINE.at(-1)}`;
-const lede = `${figure(TOTAL)} assets behind the scenes: ${kinds}. ${figure(FROM.own)} are the owner's own. ${figure(FROM.polyhaven)} come from Poly Haven: those are CC0 and not the owner's work.${FROM.smithsonian > 0 ? ` ${figure(FROM.smithsonian)} are from Smithsonian Open Access, also CC0.` : ''}`;
-// Projects by name, with Poly Haven after the owner's.
+const lede = `${figure(TOTAL)} assets behind the scenes: ${kinds}. ${figure(FROM.own)} were made by the studio. ${figure(FROM.polyhaven)} come from Poly Haven: those are CC0 and not the studio's work.${FROM.smithsonian > 0 ? ` ${figure(FROM.smithsonian)} are from Smithsonian Open Access, also CC0.` : ''}`;
+// Projects by name, with Poly Haven after the studio's.
 const byProject = (a: number, b: number) => Number(LIBRARY.projects[a] === 'Poly Haven') - Number(LIBRARY.projects[b] === 'Poly Haven') || LIBRARY.projects[a].localeCompare(LIBRARY.projects[b], 'en');
 // Groups, by kind and then by project, so the long list reads at a glance.
 const groups = LIBRARY.groups.map(([kind, project, name]: [number, number, string], i: number) => ({ i, kind, project, name, n: COUNTS.group[i] }))
@@ -25,7 +25,7 @@ const groupParts = KINDS.flatMap((k, ki) => {
   const projects = [...new Set(mine.map((g) => g.project))].sort(byProject);
   return projects.map((p) => ({ kind: ki, title: projects.length > 1 ? `${k.more} / ${LIBRARY.projects[p]}` : k.more, groups: mine.filter((g) => g.project === p) }));
 });
-const licenceName = (l: string) => (l === "owner's own" ? "Owner's own" : l);
+const licenceName = (l: string) => (l === "owner's own" ? 'Made by the studio' : l);
 const simple = [
   { key: 'source', title: 'Source', options: SOURCES.map((s, i) => ({ i, name: s.name, n: COUNTS.source[i] })) },
   { key: 'project', title: 'Project', options: LIBRARY.projects.map((name: string, i: number) => ({ i, name, n: COUNTS.project[i] })).sort((a: { i: number }, b: { i: number }) => byProject(a.i, b.i)) },
@@ -113,7 +113,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
   </div>
 
   <section class="a-note sig-scenes" aria-labelledby="note-h">
-    <h2 id="note-h" class="lbl sc-h fx-rack-in" style="--rack: 0.3em">About this library</h2>
+    <h2 id="note-h" class="lbl sc-h fx-rack-in">About this library</h2>
     <div>
       <p>It lists the models, HDRIs and textures kept for the scenes on this site, with one still each. Models and textures are shown cut out on the page, and skies are shown as they are. An HDRI is a picture of a whole sky or room that lights a scene.</p>
       <p>The {figure(FROM.polyhaven)} Poly Haven assets were made by the authors named on their cards and released as CC0. {FROM.smithsonian > 0 && `${FROM.smithsonian} models are from Smithsonian Open Access, also CC0. `}The <a href="/credits/#asset-library">credits page</a> names everyone.</p>
@@ -168,6 +168,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
     } else frame.append(el('span', '', 'No picture yet.'));
     li.append(frame, el('p', 'a-card__kind', `${t.kind} / ${t.from}`), el('h3', 'a-card__name', it.title), el('p', 'a-card__where', t.where));
     for (const f of t.facts) li.append(el('p', '', f));
+    if (t.made) li.append(el('p', '', t.made));
     if (t.licence) li.append(el('p', 'a-card__by', t.licence + (t.by && `. ${t.by}`)));
     if (it.link) li.append(link(it.link, 'On Poly Haven', it.title));
     if (it.model) li.append(link(`/scenes/models/#${it.model}`, 'On the models page', it.title));
@@ -191,7 +192,7 @@ const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: lice
   }
 
   const nameOf = (f: string, v: number): string =>
-    f === 'source' ? SOURCES[v].name : f === 'project' ? index.projects[v] : f === 'group' ? index.groups[v][2] : index.licences[v] === "owner's own" ? "Owner's own" : index.licences[v];
+    f === 'source' ? SOURCES[v].name : f === 'project' ? index.projects[v] : f === 'group' ? index.groups[v][2] : index.licences[v] === "owner's own" ? SOURCES[0].name : index.licences[v];
 
   function drawFilters(counts: any) {
     for (const b of kinds) {

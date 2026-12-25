@@ -3,6 +3,8 @@
 // Nothing is sent anywhere: the page has no address to send to.
 import Base from '../../../layouts/Base.astro';
 import { RULES, INK_LIMIT, MIN_TEXT_PT, MIN_STROKE_PT } from '../../../tools/preflight/check.js';
+import { CHECKS } from '../../../tools/preflight/report.js';
+import { EXAMPLE_NOTE } from '../../../tools/preflight/example.js';
 import '../../../styles/tools.css';
 
 const line = 'Describe a print layout and see which print rules it breaks. Nothing you type or drop leaves this page.';
@@ -33,6 +35,7 @@ const rules = [
 
   <section class="t-block sig-tools" aria-labelledby="form-h">
     <h2 id="form-h" class="t-h">The layout <span class="lbl">Fill in what you know</span></h2>
+    <p class="t-text">For the moment before you send a poster, a card or a zine to a printer.</p>
     <p class="t-text" style="padding-bottom: var(--s-4)">
       This form checks a description of the layout. It does not open your artwork or your PDF, so the result is only as true as what you type.
       A value you leave empty is shown as not checked. It is never counted as a pass.
@@ -40,6 +43,11 @@ const rules = [
     <noscript><p class="t-verdict" style="margin-bottom: var(--s-4); border-bottom: var(--rule-w) solid var(--line)"><strong>Scripts are off</strong> The form needs scripts to run. The rules it applies are listed further down this page.</p></noscript>
 
     <form id="pf-form" novalidate>
+      <div class="pf-try">
+        <button type="button" class="t-btn t-btn--go" id="pf-example">Try an example</button>
+        <p>No print job at hand? This fills the form with a made-up A3 poster that has six faults in it, and runs the checks.</p>
+      </div>
+      <p class="pf-note" id="pf-example-note" hidden>{EXAMPLE_NOTE}</p>
       <div class="t-fields">
         <fieldset class="t-first" style="--span: 4">
           <legend>Kind of print</legend>
@@ -52,11 +60,11 @@ const rules = [
         <fieldset style="--span: 4">
           <legend>Trim size, in mm</legend>
           <div class="t-pair">
-            <span><label class="vh" for="pf-trim-w">Trim width in millimetres</label><input class="t-in" id="pf-trim-w" name="trimW" inputmode="decimal" autocomplete="off" placeholder="210" /></span>
+            <span><label class="vh" for="pf-trim-w">Trim width in millimetres</label><input class="t-in" id="pf-trim-w" name="trimW" inputmode="decimal" autocomplete="off" /></span>
             <span class="t-unit" aria-hidden="true">by</span>
-            <span><label class="vh" for="pf-trim-h">Trim height in millimetres</label><input class="t-in" id="pf-trim-h" name="trimH" inputmode="decimal" autocomplete="off" placeholder="297" /></span>
+            <span><label class="vh" for="pf-trim-h">Trim height in millimetres</label><input class="t-in" id="pf-trim-h" name="trimH" inputmode="decimal" autocomplete="off" /></span>
           </div>
-          <span class="t-hint">Kept on the sheet for your record. No rule tests it.</span>
+          <span class="t-hint">A4 is 210 by 297. This is for your record: no rule tests it.</span>
         </fieldset>
         <div class="t-field" style="--span: 2">
           <label for="pf-bleed">Bleed, in mm</label>
@@ -101,7 +109,7 @@ const rules = [
         <div class="t-field" style="--span: 5">
           <label for="pf-font-names">Fonts that are not embedded</label>
           <input class="t-in" id="pf-font-names" name="fontNames" autocomplete="off" aria-describedby="pf-font-h" />
-          <span class="t-hint" id="pf-font-h">Names, with a comma between them. Only read when the answer on the left is no.</span>
+          <span class="t-hint" id="pf-font-h">Names, with a comma between them. Only read when the answer about fonts is no.</span>
         </div>
         <div class="t-field" style="--span: 4">
           <label for="pf-pdf">PDF/X or not</label>
@@ -126,6 +134,12 @@ const rules = [
           <button type="button" class="t-btn" id="pf-add">Add an image by hand</button>
           <p class="t-hint" id="pf-img-status" role="status" aria-live="polite"></p>
         </fieldset>
+      </div>
+      <div class="pf-state">
+        <p class="lbl" id="pf-state-l">Nine checks <span id="pf-state-n">/ none set yet</span></p>
+        <ul aria-labelledby="pf-state-l">
+          {CHECKS.map((c) => <li data-check={c.key}><span>{c.name}</span> <b>Not set</b></li>)}
+        </ul>
       </div>
       <div class="t-actions">
         <button type="submit" class="t-btn t-btn--go">Run the checks</button>
@@ -177,7 +191,8 @@ const rules = [
 </Base>
 
 <script>
-  import { buildSpec, report, verdict, LEVEL_WORDS } from '../../../tools/preflight/report.js';
+  import { buildSpec, report, verdict, LEVEL_WORDS, CHECKS } from '../../../tools/preflight/report.js';
+  import { EXAMPLE } from '../../../tools/preflight/example.js';
 
   const form = document.getElementById('pf-form') as HTMLFormElement;
   const list = document.getElementById('pf-images')!;
@@ -281,6 +296,39 @@ const rules = [
     return el;
   };
 
+  // Before a run, each check says whether it has a value to work on. Nothing here is a result.
+  const stateCells = Array.from(document.querySelectorAll<HTMLElement>('[data-check]'));
+  function showState() {
+    const spec = buildSpec(values());
+    let set = 0;
+    for (const li of stateCells) {
+      const on = Object.prototype.hasOwnProperty.call(spec, li.dataset.check!);
+      if (on) set += 1;
+      li.classList.toggle('is-set', on);
+      li.querySelector('b')!.textContent = on ? 'Set' : 'Not set';
+    }
+    document.getElementById('pf-state-n')!.textContent = `/ ${set ? `${set} of ${CHECKS.length} set` : 'none set yet'}`;
+  }
+  form.addEventListener('input', showState);
+  form.addEventListener('change', showState);
+  new MutationObserver(showState).observe(list, { childList: true });
+  showState(); // the browser may have kept values from an earlier look
+
+  // The example is said to be one for as long as any of it can be in the form: until the form is cleared.
+  const exampleNote = document.getElementById('pf-example-note')!;
+  document.getElementById('pf-example')!.addEventListener('click', () => {
+    form.reset();
+    const { images, ...fields } = EXAMPLE as Record<string, any>;
+    for (const [name, v] of Object.entries(fields)) {
+      const field = form.elements.namedItem(name) as HTMLInputElement | RadioNodeList;
+      field.value = v;
+    }
+    for (const im of images) addRow(im);
+    exampleNote.hidden = false;
+    showState();
+    form.requestSubmit();
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const result = report(buildSpec(values()));
@@ -288,7 +336,7 @@ const rules = [
     const head = document.createElement('strong');
     head.textContent = v.head;
     document.getElementById('pf-verdict')!.replaceChildren(head, document.createTextNode(' ' + v.text));
-    document.getElementById('pf-count')!.textContent = `${result.ran} of 9 checks ran`;
+    document.getElementById('pf-count')!.textContent = `${exampleNote.hidden ? '' : 'Example / '}${result.ran} of 9 checks ran`;
     tbody.replaceChildren(...result.rows.map((r) => {
       const tr = document.createElement('tr');
       tr.append(cell('th', r.check, { scope: 'row' }));
@@ -306,6 +354,8 @@ const rules = [
   form.addEventListener('reset', () => {
     list.replaceChildren();
     block.hidden = true;
+    exampleNote.hidden = true;
     status.textContent = '';
+    setTimeout(showState); // the fields are emptied after this event
   });
 </script>

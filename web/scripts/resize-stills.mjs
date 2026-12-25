@@ -77,7 +77,8 @@ const sceneSource = (st) => {
   if (want && existsSync(p) && statSync(p).size !== want) { older++; return null; }
   return p;
 };
-const scenes = joinScenes(inputs);
+// Every still of the delivery is resized, also the ones the keep list leaves out, so a change of that list needs no new files.
+const scenes = joinScenes({ ...inputs, keep: null });
 if (what !== 'sets' && what !== 'models') {
   for (const sc of scenes) {
     const list = sc.state === 'ready' && what !== 'covers' ? sc.stills : sc.cover ? [sc.cover] : [];
@@ -88,7 +89,7 @@ if (what !== 'sets' && what !== 'models') {
 const setKeys = new Set();
 if (exists(FILES.filmSets)) {
   for (const set of readJson(FILES.filmSets).sets) {
-    const list = [...set.images, ...set.clips.map((c) => c.poster).filter(Boolean)];
+    const list = [...set.images, ...(set.unshown || []), ...set.clips.map((c) => c.poster).filter(Boolean)];
     for (const im of list) {
       setKeys.add(im.media);
       if (what !== 'all' && what !== 'sets') continue;

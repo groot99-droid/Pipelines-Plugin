@@ -40,6 +40,25 @@
 .t-code + .t-code { border-top: 0; }
 .t-code:focus-visible { outline-offset: -3px; }
 
+/* A command with its copy button. The whole command shows: it wraps, it does not run out of its box. */
+.t-cmd { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.t-cmd + .t-cmd { margin-top: 6px; }
+.t-cmd .t-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.t-cmd code span { display: inline-block; max-width: 100%; }
+.t-cmd__copy {
+  min-width: 5.6rem; margin: 0; padding: 0 10px; border: var(--hair-w) solid var(--line); border-left: 0; border-radius: 0; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: var(--t-micro); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
+}
+.t-cmd__copy[hidden] { display: none; }
+.t-cmd__copy:hover { background: var(--bg-2); }
+.t-cmd__copy:focus-visible { outline-offset: -4px; }
+
+/* A true example: the command and, under it, what it printed. */
+.t-example__say { padding-bottom: var(--s-3); }
+.t-out { border-top: 0; background: var(--slip); font-size: var(--t-micro); white-space: pre-wrap; overflow-wrap: anywhere; }
+.t-example__pic { display: block; width: 100%; max-width: 46rem; height: auto; border: var(--rule-w) solid var(--line); }
+.t-example__link { padding-top: var(--s-3); }
+
 /* ---------- The tool call sheet (index) ---------- */
 .tsheet td, .tsheet th { vertical-align: top; }
 .tsheet tbody th.tsheet__no {
@@ -54,13 +73,19 @@
 }
 .tsheet__name a:hover, .tsheet__name a:focus-visible { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--sig-text); text-underline-offset: 0.12em; }
 .tsheet__what { font-size: var(--t-body); }
-.tsheet__form { width: 17%; white-space: nowrap; }
+.tsheet__form { width: 21%; }
+.tsheet__needs { display: block; padding-top: 5px; line-height: 1.45; }
+.sheet.tsheet tbody .tsheet__group th {
+  width: auto; padding: 16px 10px 8px; border-top: var(--rule-w) solid var(--line); border-bottom-width: var(--rule-w); background: var(--bg-2); color: var(--fg);
+  font-size: var(--t-small); font-weight: 700; letter-spacing: 0.09em;
+}
 .tsheet__status { width: 12rem; }
-.tsheet tbody tr:hover { background: var(--bg-2); }
+.tsheet__tool:hover { background: var(--bg-2); }
 .t-form { display: inline-flex; align-items: center; gap: 0.6em; font-size: var(--t-micro); font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; }
 /* The form is told by a mark as well as by words: a filled square runs here. */
 .t-form::before { content: ''; width: 0.8em; height: 0.8em; border: 2px solid var(--fg); flex: none; }
 .t-form--browser::before { background: var(--tape); }
+.t-form--elsewhere::before { content: ''; background: var(--tape); }
 .t-form--docs::before { border-style: dashed; }
 .tsheet__live { display: block; padding-block: 6px; margin-bottom: -6px; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
 
@@ -72,7 +97,8 @@
 .tool__main { grid-column: span 8; min-width: 0; }
 .tool__side .sheet tbody th { width: 34%; }
 .tool__side .sheet td { overflow-wrap: anywhere; }
-.tool__live { display: grid; gap: var(--s-3); margin-bottom: var(--s-5); justify-items: start; }
+.tool__live { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; padding-top: var(--s-4); }
+.tool__away { font-size: var(--t-small); color: var(--fg-2); }
 .tool__notes { margin-top: var(--s-5); }
 /* Fixed columns: a long command scrolls in its own box and cannot push the table past the window. */
 .t-jobs { table-layout: fixed; }
@@ -141,7 +167,25 @@
 .t-drop.is-over, .t-drop.is-over :is(.t-lab, .t-hint) { color: var(--ink); }
 .t-drop.is-over { background: var(--tape); }
 .t-drop input[type='file'] { font: inherit; font-size: var(--t-small); max-width: 100%; }
+.t-drop ::file-selector-button {
+  min-height: 2.6rem; margin: 0 1em 0 0; padding: 0.6em 1em 0.55em; border: var(--rule-w) solid var(--ink); border-radius: 0;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
+}
+.t-drop ::file-selector-button:hover { background: var(--bg-2); }
 .t-drop input[type='file']:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+
+/* The example, and what each check has to work on before a run. */
+.pf-try { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; padding-bottom: var(--s-4); }
+.pf-try p { flex: 1 1 16rem; max-width: 62ch; font-size: var(--t-small); }
+.pf-note { margin-bottom: var(--s-4); padding: 10px 12px; border: var(--rule-w) dashed var(--line); background: var(--bg-2); }
+.pf-note[hidden] { display: none; }
+.pf-state { padding-top: var(--s-4); }
+.pf-state ul { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin-top: 6px; border: var(--hair-w) solid var(--line); border-width: var(--hair-w) 0 0 var(--hair-w); }
+.pf-state li { padding: 7px 8px; border: solid var(--line); border-width: 0 var(--hair-w) var(--hair-w) 0; font-size: var(--t-micro); line-height: 1.35; color: var(--fg-2); }
+.pf-state li span { display: block; }
+.pf-state li b { font-weight: 400; }
+.pf-state li.is-set { background: var(--slip); color: var(--fg); }
+.pf-state li.is-set b { font-weight: 700; }
 
 /* Results: check, finding, fix. The level is told by the form of its mark. */
 .t-results td, .t-results th { vertical-align: top; }
@@ -271,6 +315,12 @@
 .b-more[open] summary { margin-bottom: var(--s-2); }
 
 .b-sheet { min-width: 0; min-height: 70vh; padding: var(--s-4) var(--margin) var(--s-5) var(--s-4); background: var(--panel); color: var(--fg); }
+/* A first step: a medium to search for, or a pack to open. */
+.b-begin { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-3) var(--s-5); padding-bottom: var(--s-4); }
+.b-begin__l { display: block; padding: 0 0 6px; font-size: var(--t-micro); line-height: 1.2; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--fg); }
+.b-start .b-chip { min-height: 2.6rem; padding-inline: 1em; font-size: var(--t-small); font-weight: 700; }
+.b-pick { flex: 0 1 22rem; min-width: 0; }
+.b-pick .t-sel { font-size: var(--t-body); }
 .b-library b { font-size: var(--t-micro); }
 .b-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s-3); padding-top: var(--s-3); }
 .b-chosen[hidden] { display: none; }
@@ -320,6 +370,12 @@
 .b-pager .t-btn:disabled { cursor: default; background: none; color: var(--ink-2); border-style: dashed; border-color: var(--ink-2); }
 .b-none { padding: var(--s-6) 0; display: grid; justify-items: start; gap: var(--s-4); font-size: var(--t-lead); color: var(--fg); }
 .b-none[hidden] { display: none; }
+.b-own { display: flex; flex-wrap: wrap; gap: 8px 1.4em; margin-top: var(--s-2); }
+/* The table of the packs lies folded: it is long, and the pack picker above does its work. */
+.b-fold > summary { padding: 12px; border: var(--rule-w) solid var(--line); background: var(--bg-2); font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; cursor: pointer; }
+.b-fold > summary:hover { background: var(--slip); }
+.b-fold > summary:focus-visible { outline-offset: 3px; }
+.b-fold[open] > summary { border-bottom: 0; }
 .b-end { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
 
 /* Movement: chips press, and new results settle in. Both are finished and readable without it. */
@@ -345,7 +401,7 @@
 @media (max-width: 900px) {
   .tool__side, .tool__main { grid-column: span 12; }
   .tool__side { border-right: 0; border-bottom: var(--rule-w) solid var(--line); padding-right: var(--margin); }
-  .t-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .t-stages, .pf-state ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .t-stages li:nth-child(4) { border-left: 0; }
   .t-stages li:nth-child(n + 4) { border-top: var(--hair-w) solid var(--line); }
   .t-fields > fieldset, .t-fields > .t-field { grid-column: span 6; }
@@ -382,17 +438,40 @@
   .t-stack th, .t-stack td { border: 0; padding: 3px 10px; white-space: normal; }
   .t-stack td[data-l]::before { content: attr(data-l); display: block; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.09em; color: var(--fg-2); padding-bottom: 2px; }
   .t-stack td { padding-top: 6px; }
-  .tsheet tbody th.tsheet__no { font-size: 2rem; padding-bottom: 0; }
+  /* A tool is a slip of a few lines: number, name and stamp; what it does; its form and what it needs.
+     The labels are there for a screen reader. The whole slip is the link; a link to the live tool lies above it. */
+  .tsheet tr.tsheet__tool { position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; padding: 9px 0 10px; border-bottom-width: var(--hair-w); }
+  .tsheet tbody th.tsheet__no { padding: 0 0 0 10px; font-size: 1.5rem; line-height: 1; }
+  .tsheet td.tsheet__name { padding: 0 8px; }
+  .tsheet__name a { font-size: 1.5rem; }
+  .tsheet__name a::after { content: ''; position: absolute; inset: 0; }
+  .tsheet__name a:focus-visible { outline: none; }
+  .tsheet__name a:focus-visible::after { outline: 3px solid var(--fg); outline-offset: -4px; }
+  .tsheet td.tsheet__status { grid-column: 3; grid-row: 1; padding: 0 10px 0 0; font-size: 0.85em; }
+  .tsheet td.tsheet__what, .tsheet td.tsheet__form { grid-column: 1 / -1; padding: 5px 10px 0; font-size: var(--t-small); line-height: 1.4; }
+  .tsheet td[data-l]::before { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .tsheet td.tsheet__form::before { content: none; }
+  .tsheet__needs::before { content: 'You need: '; color: var(--fg); }
+  .tsheet__form .t-form { margin-right: 0.8em; }
+  .tsheet__needs { display: inline; padding: 0; color: var(--fg-2); font-size: var(--t-micro); }
+  .tsheet__live { position: relative; z-index: 1; width: fit-content; padding-block: 12px 8px; margin-bottom: 0; }
+  /* The copy button lies under its command, which then has the whole width. */
+  .t-cmd { grid-template-columns: minmax(0, 1fr); }
+  .t-cmd__copy { min-height: 2.6rem; border: var(--hair-w) solid var(--line); border-top: 0; }
+  .sheet.tsheet .tsheet__group { padding: 0; }
+  .sheet.tsheet tbody .tsheet__group th { padding: 12px 10px 9px; border: 0; }
   .t-rowline--img { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .t-rowline--img > :first-child { grid-column: span 2; }
   .t-rowline--font { grid-template-columns: minmax(0, 1fr); }
   .b-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .b-bench__paper { aspect-ratio: 530 / 230; }
   .b-end { grid-template-columns: minmax(0, 1fr); }
-  /* 27 packs: the short cells of a slip share one line. */
-  .b-packs.t-stack tr { display: grid; grid-template-columns: 1fr 1fr 1.6fr; }
-  .b-packs.t-stack th, .b-packs.t-stack td:nth-of-type(3) { grid-column: 1 / -1; }
-  .b-packs.t-stack td:nth-of-type(3) { grid-row: 3; }
+  /* A pack is one line, its name and its number of brushes, with the credit in small type under it. */
+  .b-packs.t-stack tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 6px 0; border-bottom-width: var(--hair-w); }
+  .b-packs.t-stack td { padding: 0 10px; }
+  .b-packs.t-stack td:nth-of-type(3) { grid-column: 1 / -1; font-size: var(--t-micro); color: var(--fg-2); }
+  .b-packs.t-stack td:nth-of-type(1) { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .b-packs.t-stack td:nth-of-type(2), .b-packs.t-stack td:nth-of-type(4), .b-packs.t-stack td[data-l]::before { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .b-name { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 2px var(--s-2); padding: 9px 0 8px; }
   .b-name > :nth-child(n + 3) { grid-column: 2; }
   .doorway--3 { grid-template-columns: minmax(0, 1fr); }
@@ -402,6 +481,8 @@
 @media (max-width: 520px) {
   .t-fields > fieldset, .t-fields > .t-field { grid-column: span 12; border-left: 0; }
   .b-grid { grid-template-columns: minmax(0, 1fr); }
+  .b-pick { flex-basis: 100%; }
+  .b-start .b-chip { padding-inline: 0.75em; }
   /* On a phone the button stands beside the words, not under them. */
   .b-card { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); }
   .b-card > * { grid-column: 1; }
@@ -429,6 +510,9 @@
   .t-stages li:nth-child(odd) { border-left: 0; }
   .t-stages li:nth-child(n + 3) { border-top: var(--hair-w) solid var(--line); }
 }
+
+/* A phone gets 12 cards a page (page.js). The HTML holds 24, for a visitor with scripts off. */
+@media (max-width: 520px) and (scripting: enabled) { #b-live > .b-card:nth-child(n + 13) { display: none; } }
 
 /* Long tool names wrap instead of running off a narrow screen. */
 .pagehead h1.t-title { font-size: clamp(2.5rem, 8.4vw, 8.5rem); overflow: visible; overflow-wrap: anywhere; }

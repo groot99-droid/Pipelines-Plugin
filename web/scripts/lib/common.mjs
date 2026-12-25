@@ -113,11 +113,36 @@ export function tidyTitle(scene) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-// "RF_Cam_Story_05_silhouette" -> "Story 05 silhouette"; "n6_back_office" -> "Back office"; "s3_summit_night" -> "Summit night"; "1_arrival" -> "Arrival".
+// Words that name a kind of shot and nothing in the picture. A camera with nothing else in its name has no caption.
+const SHOT = new Set(('establishing establish entrance low insert high reveal ots leading dutch silhouette reflection wide detail group arrival '
+  + 'approach reverse flat across hero flank close closeup overview still cam camera shot set beat front back down north south east west').split(' '));
+const NAMES = new Map(['Vane', 'Selene', 'Rome', 'Samurai', 'Harlowe', 'Intern'].map((n) => [n.toLowerCase(), n]));
+
+// The words a camera's name says about the picture, in sentence case, or '' when it only says what kind of shot it is.
+// "RF_Cam_Fix_SouthEave" -> "South eave"; "WDI_Cam_last_lantern" -> "Last lantern"; "RF_Cam_03_TheCriticSChair" -> "The critic's chair";
+// "n6_back_office" -> "Back office"; "RF_Cam_Story_05_silhouette" and "RF_Cam_Wide" -> "" (the page prints the frame number alone).
+// The codes in front (RF, WDI, HM, DV and the like, Fix, Close, shot numbers) never reach a page.
 export function cameraLabel(camera) {
-  let s = camera.replace(/^RF_Cam_/, '').replace(/^HM_/, '').replace(/^[a-z]\d*[_-]/, '').replace(/^\d+_/, '');
-  s = s.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
-  if (!s) s = camera;
+  let s = String(camera)
+    .replace(/^(?:[A-Z][A-Z0-9]*|Shot|HM_Still)_?Cam(?:_|$)/, '')
+    .replace(/^HM_/, '')
+    .replace(/^(?:ce|se)_/, '')
+    .replace(/^(?:[a-z]\d*|co|ep|end)[_-]/, '')
+    .replace(/^(?:Fix|Close|Beat|Set)_/, '')
+    .replace(/^Story_/, '')
+    .replace(/^\d+(?:_+|$)/, '')
+    .replace(/_c\d+$/, '');
+  s = s.replace(/[_-]+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
+    .replace(/([a-z]{3})(\d)/g, '$1 $2')
+    .replace(/(\d)([A-Z])/g, '$1 $2')
+    .replace(/\s+/g, ' ').trim()
+    .toLowerCase()
+    .replace(/([a-z]) s(?= |$)/g, "$1's");
+  const words = s.split(' ').filter(Boolean);
+  if (words.every((x) => SHOT.has(x) || /^\d+$/.test(x) || x.length < 2)) return '';
+  s = words.map((x) => { const [, stem, end] = /^(.*?)('s)?$/.exec(x); return NAMES.has(stem) ? NAMES.get(stem) + (end || '') : x; }).join(' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

@@ -102,7 +102,7 @@ test('built site: nothing on a scene page asks GitHub before a click', { skip },
 test('Scenes front: the count of Blender files is true', { skip }, () => {
   const text = plain(readFileSync(join(DIST, 'scenes', 'index.html'), 'utf8'));
   const ready = blends.filter((b) => scenes.find((s) => s.id === b.id).state === 'ready').length;
-  assert.equal(Number(text.match(/(\d+) offer their Blender file there/)[1]), ready);
+  assert.equal(Number(text.match(/(\d+) scenes offer their Blender file on their pages/)[1]), ready);
 });
 
 // ---------- The joiner ----------

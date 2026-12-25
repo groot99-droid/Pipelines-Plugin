@@ -5,14 +5,14 @@
 import Base from '../../../layouts/Base.astro';
 import data from '../../../data/tools/brushes/index.json';
 import engine from '../../../data/tools/brushes/engine.json';
-import { CODED_GROUPS, PER_PAGE, cardsHead, markMade, markStill, chipLabel, cardHtml, fromLine, split, splitLine } from '../../../tools/brushes/search.js';
+import { CODED_GROUPS, PER_PAGE, START_WITH, cardsHead, markMade, markStill, chipLabel, cardHtml, fromLine, split, splitLine } from '../../../tools/brushes/search.js';
 import { repoLink } from '../../../components/tools/tools';
 import '../../../styles/tools.css';
 
 // What the engine has no entry for shows its stroke picture, and is not counted as live.
 const live: Record<string, { standin?: string[] }> = engine.brushes;
 const still = data.brushes.filter((b) => data.packs[data.sets[b.s].pack].shown === 'live' && !live[b.i]).map((b) => b.i);
-// A brush with a shape or a grain that is not the owner's to publish draws with a made one, and its card says so.
+// A brush with a shape or a grain that is not the studio's to publish draws with a made one, and its card says so.
 const made = Object.entries(live).filter(([, b]) => b.standin).map(([id, b]) => `${id}:${b.standin!.join('+')}`);
 const index = markMade(markStill(data, still), made.join(' '));
 
@@ -51,9 +51,14 @@ const libraries = [
 ];
 const order = ['own', 'procreate', 'seller'];
 const packsSorted = [...index.packs].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.brushes - a.brushes);
+// The pack picker: the studio's own packs first. Procreate's packs are one bundle there, as everywhere on this page.
+const pick = (kind: string) => packsSorted.filter((p) => p.kind === kind).map((p) => ({ value: index.packs.indexOf(p), text: `${p.name} (${p.brushes})` }));
 const stillIn = (p: { id: string }) => index.brushes.filter((b) => still.includes(b.i) && index.packs[index.sets[b.s].pack].id === p.id).length;
 const shownAs = (p: { id: string, shown: string, brushes: number }) => (p.shown !== 'live' ? 'By name' : [`${p.brushes - stillIn(p)} live`, stillIn(p) && `${stillIn(p)} as a picture`].filter(Boolean).join(', '));
 const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).length;
+// The repository links on this page go to the folders of the studio's own packs and to no other: the folders beside them
+// hold files of Procreate and of the sellers. A pack's id is the name of its folder.
+const ownPacks = packsSorted.filter((p) => p.kind === 'own').map((p) => ({ name: p.name, href: repoLink(`brushes/library/user/${p.id}`) }));
 ---
 <Base title="Brush library" description={`${line} No brush file can be downloaded here.`} section="Tools" scene="04/09" sig="sig-tools" current="tools">
   {/* With scripts off nothing here can move or search, so no control is shown. */}
@@ -142,6 +147,23 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
       </div>
 
       <div class="b-sheet" id="b-sheet" data-media={MEDIA} data-still={still.join(' ')} data-made={made.join(' ')}>
+        <div class="b-begin b-js">
+          <div class="b-start" role="group" aria-labelledby="b-start-l">
+            <span class="b-begin__l" id="b-start-l">Start with</span>
+            <div class="b-chips">{START_WITH.map((w) => <button type="button" class="b-chip" data-start={w} aria-pressed="false">{w}</button>)}</div>
+          </div>
+          <div class="b-pick">
+            <label class="b-begin__l" for="b-pack">Pack</label>
+            <select id="b-pack" class="t-sel" autocomplete="off">
+              <option value="">All packs</option>
+              <optgroup label="The studio's own packs">{pick('own').map((o) => <option value={o.value}>{o.text}</option>)}</optgroup>
+              <optgroup label="By name only">
+                <option value="procreate">Procreate bundle ({kinds.procreate})</option>
+                {pick('seller').map((o) => <option value={o.value}>{o.text}</option>)}
+              </optgroup>
+            </select>
+          </div>
+        </div>
         <fieldset class="b-seg b-library b-js">
           <legend>Library</legend>
           {libraries.map((l) => <label><input type="radio" name="b-library" value={l.key} checked={l.key === ''} autocomplete="off" /><span>{l.label} <b>{l.n}</b></span></label>)}
@@ -160,7 +182,7 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
         </div>
         <div id="b-live-part">
           <h3 class="b-part b-js"><b data-title>{title}</b> <span data-hint>{hint}</span></h3>
-          <noscript><h3 class="b-part">Stroke pictures <span>The owner's own brushes</span></h3></noscript>
+          <noscript><h3 class="b-part">Stroke pictures <span>The studio's own brushes</span></h3></noscript>
           <ol class="b-grid" id="b-live"><Fragment set:html={first.map((b, i) => cardHtml(index, b, i + 1, b.p ? pictureOf(b.i) : '')).join('')} /></ol>
         </div>
         <noscript>
@@ -169,7 +191,7 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
         </noscript>
         <div id="b-names-part" hidden>
           <h3 class="b-part">By name only</h3>
-          <p class="b-why" data-why="procreate">{packsOf('procreate')} older packs by Procreate. They are not the owner's to publish, so they are listed by name, with no picture and no live brush.</p>
+          <p class="b-why" data-why="procreate">{packsOf('procreate')} older packs by Procreate. They are not the studio's to publish, so they are listed by name, with no picture and no live brush.</p>
           <p class="b-why" data-why="seller">Sold by the sellers named. They are listed by name only.</p>
           <ol class="b-rows" id="b-names"></ol>
         </div>
@@ -191,9 +213,11 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
     <div>
       <h2 id="get-h" class="t-h">Getting a brush <span class="lbl">No downloads here</span></h2>
       <p class="t-text">
-        The live brushes are from the owner's own packs. They are in the{' '}
-        <a class="t-link" href={repoLink('brushes')}>public repository</a>. The seller packs are sold by the sellers named below and are listed here by name only.
+        The live brushes are from the studio's own packs. Each pack is a folder in the public repository. The seller packs are sold by the sellers named below and are listed here by name only.
       </p>
+      <ul class="b-own" aria-label="The studio's own packs in the public repository">
+        {ownPacks.map((p) => <li><a class="t-link" href={p.href}>{p.name}</a></li>)}
+      </ul>
     </div>
     <div>
       <h2 class="t-h">The Procreate bundle <span class="lbl">{packsOf('procreate')} packs / {kinds.procreate} brushes</span></h2>
@@ -202,7 +226,9 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
   </section>
 
   <section class="t-block sig-tools" aria-labelledby="packs-h">
-    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} of the owner's own / {c.packsByNameOnly} by name only</span></h2>
+    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} of the studio's own / {c.packsByNameOnly} by name only</span></h2>
+    <details class="b-fold">
+    <summary>The {c.packs} packs and their credits</summary>
     <table class="sheet t-stack b-packs">
       <caption>{c.packs} packs</caption>
       <thead><tr><th scope="col">Pack</th><th scope="col">Brushes</th><th scope="col">Sets</th><th scope="col">Credit</th><th scope="col">Shown as</th></tr></thead>
@@ -218,6 +244,7 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
         ))}
       </tbody>
     </table>
+    </details>
     <p class="note" style="padding-top: var(--s-4)">Full licence notes are on the <a class="t-link" href="/credits/#brushes">credits page</a>.</p>
   </section>
 </Base>

@@ -11,6 +11,7 @@ export const FILES = {
   standin: join(DATA, 'delivery.standin.json'),
   overnight: join(DATA, 'overnight-ok.json'),
   sizes: join(DATA, 'still-sizes.json'),
+  keep: join(DATA, 'stills-keep.json'),
   scenes: join(DATA, 'scenes.json'),
   filmSets: join(DATA, 'film-sets.json'),
   models: join(DATA, 'models.json'),
@@ -42,8 +43,26 @@ function shown(cat, st) {
   return o;
 }
 
+// The stills a ready scene shows. The keep list names cameras in order, each with its caption; the first is the cover.
+// A camera the delivery no longer lists drops out and is reported. A scene the list does not know, or one that has
+// lost every camera it named, shows its first five. Without a list at all, every still is carried.
+export const FALLBACK = 5;
+function chosen(cat, mine, keep, warn) {
+  if (!keep) return mine.map((st) => shown(cat, st));
+  const list = keep.scenes?.[cat.id];
+  const out = [];
+  for (const [camera, caption] of list || []) {
+    const st = mine.find((x) => x.camera === camera);
+    if (st) out.push({ ...shown(cat, st), label: caption });
+    else warn(`${cat.id}: the kept camera ${camera} is not in the delivery any more, so it drops out`);
+  }
+  if (out.length) return out;
+  warn(`${cat.id}: ${list ? 'no kept camera is left' : 'not in the keep list'}, so it shows its first ${Math.min(FALLBACK, mine.length)}`);
+  return mine.slice(0, FALLBACK).map((st) => shown(cat, st));
+}
+
 // Every scene with its state and the stills it wants shown. Sizes are not applied yet.
-export function joinScenes({ catalogue, snapshot, standin, overnight }) {
+export function joinScenes({ catalogue, snapshot, standin, overnight, keep = null, warn = () => {} }) {
   const delivered = new Map(snapshot.scenes.map((s) => [s.id, s]));
   const earlier = new Map((standin?.scenes || []).map((s) => [s.id, s]));
   const ok = overnight?.scenes || {};
@@ -68,7 +87,7 @@ export function joinScenes({ catalogue, snapshot, standin, overnight }) {
       const mine = clean(d.stills);
       if (d.status === 'ready' && mine.length) {
         out.state = 'ready';
-        out.stills = mine.map((st) => shown(cat, st));
+        out.stills = chosen(cat, mine, keep, warn);
         out.cover = out.stills[0];
         for (const k of ['clip', 'walk']) if (d[k]) out[k] = d[k];
       } else if (d.status !== 'ready') {
@@ -160,16 +179,21 @@ export function loadInputs() {
     standin: exists(FILES.standin) ? readJson(FILES.standin) : null,
     overnight: exists(FILES.overnight) ? readJson(FILES.overnight) : null,
     sizes: exists(FILES.sizes) ? readJson(FILES.sizes) : null,
+    keep: exists(FILES.keep) ? readJson(FILES.keep) : null,
   };
 }
 
 // Writes scenes.json and prints the counts. Returns the scenes written.
 export function writeScenes(inputs, { requireMedia = false, quiet = false } = {}) {
-  const joined = joinScenes(inputs);
+  const warnings = [];
+  const joined = joinScenes({ ...inputs, warn: (w) => warnings.push(w) });
+  const known = new Set(joined.map((s) => s.id));
+  for (const id of Object.keys(inputs.keep?.scenes || {})) if (!known.has(id)) warnings.push(`${id}: in the keep list but not in the catalogue`);
   const { scenes, note } = applySizes(joined, inputs.sizes, { requireMedia });
   const counts = countStates(scenes);
   const stillsShown = scenes.reduce((n, s) => n + (s.state === 'ready' ? s.stills.length : s.cover ? 1 : 0), 0);
   writeRows(FILES.scenes, { version: 1, generated: inputs.snapshot.generated, taken: inputs.snapshot.taken, counts }, 'scenes', scenes);
+  for (const w of warnings) console.log(`WARNING: ${w}`);
   if (!quiet) {
     const line = (name, c) => `  ${name.padEnd(5)} ready ${String(c.ready).padStart(3)}   in production with a cover ${String(c['in-production-cover']).padStart(3)}   title slate ${String(c['in-production-slate']).padStart(3)}   of ${c.total}`;
     console.log(`scenes.json: ${scenes.length} scenes, ${stillsShown} stills shown`);

@@ -14,6 +14,7 @@ const pic = picture(it, media);
   <h3 class="a-card__name">{it.title}</h3>
   <p class="a-card__where">{t.where}</p>
   {t.facts.map((f: string) => <p>{f}</p>)}
+  {t.made && <p>{t.made}</p>}
   {t.licence && <p class="a-card__by">{t.licence}{t.by && `. ${t.by}`}</p>}
   {it.link && <p><a href={it.link} rel="noopener">On Poly Haven<span class="vh">: {it.title}</span></a></p>}
   {it.model && <p><a href={`/scenes/models/#${it.model}`}>On the models page<span class="vh">: {it.title}</span></a></p>}
