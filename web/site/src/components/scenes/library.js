@@ -53,8 +53,11 @@ export function packIndex(assets, sizes = {}, models = new Map(), cutouts = []) 
   return { ...x, projects: projects.all(), licences: licences.all(), authors: authors.all(), tags: tags.all(), groups: groups.all().map((g) => JSON.parse(g)) };
 }
 
-/** Lower case, without accents, and with every sign (brackets, quotes, - and _) read as a space. */
-export const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/**
+ * Lower case, without accents, and with every sign (brackets, quotes, - and _) read as a space. Colour and color are one
+ * word here, and so are grey and gray, as in the brush search. Titles and tags keep their own spelling on the card.
+ */
+export const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/colour/g, 'color').replace(/grey/g, 'gray').trim();
 
 /** The packed index as one object per asset, with the text the search reads. */
 export function openIndex(x) {
@@ -112,7 +115,7 @@ export const emptyState = () => ({ q: '', kind: -1, source: new Set(), project: 
  * filters as they are.
  */
 export function search(index, state) {
-  const words = fold(state.q ?? '').split(/\s+/).filter(Boolean).map(forms);
+  const words = fold(state.q ?? '').split(/\s+/).filter(Boolean).map((w) => forms(w.replace(/colou$/, 'colo'))); // still being typed
   const counts = { kind: KINDS.map(() => 0), any: 0, source: SOURCES.map(() => 0), project: index.projects.map(() => 0), group: index.groups.map(() => 0), licence: index.licences.map(() => 0) };
   const out = [];
   index.items.forEach((it, at) => {

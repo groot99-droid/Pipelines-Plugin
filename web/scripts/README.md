@@ -44,8 +44,8 @@ Each one says more in the comment at its top.
 | `shoot-home.mjs` | Pictures and frame times of the home page |
 | `shoot-set.mjs` | Pictures and measurements of a packed set |
 | `check-hub.mjs` | Checks `web/hub.json` |
-| `check-output.mjs` | Checks a folder before it is published: denied words, local paths, dead links, page weight |
-| `check-links.mjs` | Asks every outside address in the built site whether it answers |
+| `check-output.mjs` | Checks a folder before it is published: denied words, local paths, dead links, page weight, and with `--site` the address the pages name |
+| `check-links.mjs` | Asks every outside address in the built site whether it answers, clips included, and whether the preview picture is a picture |
 | `check-model-thumbs.mjs` | Asks the media address for every model thumbnail the data names |
 | `measure-first-view.mjs` | Weighs a page's first view in a real browser, media included |
 | `check-push.mjs` | Checks everything a push would add |

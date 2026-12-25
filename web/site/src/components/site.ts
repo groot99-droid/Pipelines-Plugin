@@ -66,7 +66,7 @@ export const SITE = {
   /** What the four letters stand for. In the foot of every page and at the head of the home page's introduction. */
   name: 'Resonant Origins Studio Works',
   line: 'Film sets, games and the tools that made them.',
-  /** Follows the name: "Resonant Origins Studio Works makes ...". One plain sentence, then three figures and no more. */
+  /** Follows the name in a page's description, and "The studio" under the name on the home page. One plain sentence, then three figures and no more. */
   makes: 'makes film sets, games and the tools behind them.',
   figures: `There are ${c.sets} film sets and ${c.scenes} scenes to look at, and ${c.prototypes} playable prototypes.`,
   licence: 'All rights reserved, except where a page says otherwise.',

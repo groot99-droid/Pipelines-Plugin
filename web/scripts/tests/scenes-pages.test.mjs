@@ -105,6 +105,7 @@ test('find field: accents and apostrophes do not matter, every word counts, in a
   const words = findKey("Don't look LOT 082 Right Door Wrong Exit interior");
   for (const q of ['dont look', "DON'T", 'don’t', 'exit 082', '  look ', '']) assert.ok(finds(words, q), q);
   for (const q of ['look over', 'attic']) assert.ok(!finds(words, q), q);
+  for (const q of ['colou', 'colour', 'color', 'coloured gray']) assert.ok(finds(findKey('The coloured rooms, grey'), q), q);
   assert.ok(finds(findKey('The Abbey of the Crust L\'Abbaye de la Croûte'), 'labbaye croute'));
 });
 
@@ -173,6 +174,8 @@ test('built: a project page holds every scene without scripts, its families, and
       assert.equal(cell.includes(`href="/scenes/${c}/${s.slug}/"`), s.state === 'ready', s.id);
     }
     for (const id of new Set(mine.map(famId))) assert.ok(html.includes(`href="#${id}"`) && html.includes(`id="${id}"`), id);
+    // Each family's count stands twice, in the bar and beside its name, and the script finds both.
+    assert.equal((html.match(/ data-count[ >]/g) || []).length, 2 * new Set(mine.map(famId)).size, c);
     assert.match(html, /<form class="sc-find" role="search" hidden/);
     for (const [, words] of html.matchAll(/data-find="([^"]*)"/g)) assert.doesNotMatch(words, /[A-Z'’é]|&#39;/, words);
   }

@@ -36,7 +36,7 @@ const lede = [
 
   <nav class:list={['sc-bar', p.sig]} aria-label={`Families of ${p.name}`}>
     <ul>
-      {p.families.map((f) => <li><a href={`#${f.id}`}>{f.name}{' '}<span>{f.count.total}</span></a></li>)}
+      {p.families.map((f) => <li><a href={`#${f.id}`}>{f.name}{' '}<span data-count>{f.count.total}</span></a></li>)}
     </ul>
   </nav>
 
@@ -45,7 +45,7 @@ const lede = [
       <section class="sc-fam" id={f.id} aria-labelledby={`${f.id}-h`}>
         <div class="sc-fam__head">
           <h2 id={`${f.id}-h`}><span class="fx-rack-in">{f.name}</span></h2>
-          <span class="lbl">{many(f.count.total, 'scene', 'scenes')}{f.count.slate > 0 && f.count.ready > 0 && `, ${f.count.ready} ready`}</span>
+          <span class="lbl" data-count>{many(f.count.total, 'scene', 'scenes')}{f.count.slate > 0 && f.count.ready > 0 && `, ${f.count.ready} ready`}</span>
           {f.held && <span class="lbl">Held back. Title slates only.</span>}
         </div>
         <ol class="sc-fam__grid">
@@ -74,6 +74,9 @@ const lede = [
     const cells = [...document.querySelectorAll<HTMLElement>('.sc-cell')];
     const fams = [...document.querySelectorAll<HTMLElement>('.sc-fam')];
     const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.sc-bar a')].map((a) => [a.hash.slice(1), a.parentElement!]));
+    // The counts in the bar and beside a family's name follow the search, and come back when it is cleared.
+    const whole = new Map([...document.querySelectorAll<HTMLElement>('[data-count]')].map((el) => [el, el.textContent ?? '']));
+    const count = (el: HTMLElement | null | undefined, words: string) => { if (el) el.textContent = words || whole.get(el)!; };
     const run = () => {
       const typed = input.value.trim();
       let shown = 0;
@@ -82,9 +85,12 @@ const lede = [
         if (!c.hidden) shown += 1;
       }
       for (const f of fams) {
-        f.hidden = !f.querySelector('.sc-cell:not([hidden])');
+        const [here, all] = [f.querySelectorAll('.sc-cell:not([hidden])').length, f.querySelectorAll('.sc-cell').length];
+        f.hidden = !here;
         const li = links.get(f.id);
         if (li) li.hidden = f.hidden;
+        count(li?.querySelector<HTMLElement>('[data-count]'), here < all ? String(here) : '');
+        count(f.querySelector<HTMLElement>('[data-count]'), here < all ? `${here} of ${all} scenes` : '');
       }
       say.textContent = typed ? (shown ? `${shown} of ${cells.length} scenes` : 'No scene matches that.') : '';
       history.replaceState({ ...history.state, find: typed }, '');

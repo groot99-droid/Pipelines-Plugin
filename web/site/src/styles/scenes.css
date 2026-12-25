@@ -383,7 +383,10 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
   .sc-index > div + div { border-left: 0; border-top: var(--hair-w) solid var(--line); }
   .sc-lib__what, .sc-lib__go { grid-column: span 12; padding-left: calc(var(--margin) + 7px); }
   .sc-lib__what { padding-bottom: 0; }
-  .sc-model__facts div { grid-template-columns: 1fr; gap: 0; padding-top: 3px; }
+  /* One line for a short fact: a heading above every figure made the page much longer. */
+  .sc-model__facts div { display: block; padding-top: 3px; }
+  .sc-model__facts dt, .sc-model__facts dd { display: inline; }
+  .sc-model__facts dt { margin-right: 0.8ch; }
   .sc-fam__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sc-best { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sc-cell--lead:nth-child(3n) { border-right: var(--hair-w) solid var(--hairline); }

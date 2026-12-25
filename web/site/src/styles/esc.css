@@ -153,6 +153,7 @@
   .esc-row__art, .esc-ep__art { grid-column: span 12; padding-right: var(--margin); }
   .esc-row__modes, .esc-ep__modes { grid-column: span 12; border-left: 0; padding-left: var(--margin); }
   .esc-ep__art { padding-top: 0; }
+  .esc-ep__art--same { display: none; }
   .esc-ep__modes { padding-top: 0; }
 }
 @media (max-width: 900px), (pointer: coarse) {

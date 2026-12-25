@@ -37,7 +37,8 @@ test('the foot of every page: the full name, and a way to the contact line', { s
     assert.match(foot, /<a href="\/privacy\/#contact">Contact<\/a>/, p);
   }
   assert.ok(seen > 400, `${seen} pages have a foot`);
-  assert.match(read('privacy/index.html'), /<section[^>]*\bid="contact"/);
+  // It lands on a heading with the word that was pressed.
+  assert.match(read('privacy/index.html'), /<section[^>]*\bid="contact"[^>]*>\s*<h2[^>]*>Contact\b/);
 });
 
 test('the address and the number stand on the privacy page and nowhere else', { skip }, () => {
@@ -54,7 +55,7 @@ test('the address and the number stand on the privacy page and nowhere else', { 
 
 test('home: the introduction opens with the name and has three figures at most', { skip }, () => {
   const who = textOf(part(read('index.html'), '<p class="os-who"', '</p>'));
-  assert.ok(who.startsWith(`${NAME} makes `), who);
+  assert.ok(who.startsWith(`${NAME} The studio makes `), who); // the name is a heading, so the line under it is a sentence of its own
   assert.ok((who.match(/\d+/g) || []).length <= 3, who);
 });
 
@@ -148,6 +149,15 @@ test('ESC-zine99: every prototype has its link, and the 1D puzzles are folded', 
   const folded = [...rows.matchAll(/<details class="esc-fold">([\s\S]*?)<\/details>/g)].map((m) => m[1]).join('');
   assert.equal((folded.match(/esc-tag--1d/g) || []).length, modes.filter((m) => m.layer === '1D').length);
   assert.equal((folded.match(/esc-tag--2d/g) || []).length, 0);
+});
+
+test('ESC-zine99: on a phone no picture stands twice in a row', { skip }, () => {
+  const games = readJson(join(DATA, 'esc.json')).games;
+  const twice = games.flatMap((g) => (g.episodes ?? []).filter((e) => e.art && e.art.tile.src === g.art?.tile.src));
+  assert.ok(twice.length > 0);
+  assert.equal((read('esc-zine99/index.html').match(/class="esc-ep__art esc-ep__art--same"/g) || []).length, twice.length);
+  const css = source('styles/esc.css');
+  assert.match(css.slice(css.indexOf('@media (max-width: 620px)')), /\.esc-ep__art--same \{ display: none; \}/);
 });
 
 test('credits: the studio speaks, not "the owner"', { skip }, () => {

@@ -39,6 +39,16 @@ test('library search: words are looked for in name, tag and group, and the best 
   assert.equal(ids({ q: '   ' }).length, 8);
 });
 
+test('library search: colour and color are one word, and so are grey and gray', () => {
+  const few = openIndex(packIndex([own('a', 'Colour Chart'), own('b', 'Rack', { tags: ['color'] }), own('c', 'Coloured Glass'), own('d', 'Grey Door'), own('e', 'Wall', { tags: ['gray'] }), own('f', 'Colonnade')]));
+  const found = (q) => search(few, { ...emptyState(), q }).found.map((it) => it.id).sort();
+  for (const [a, b] of [['colour', 'color'], ['grey', 'gray'], ['coloured', 'colored']]) assert.deepEqual(found(a), found(b), a);
+  assert.deepEqual(found('colour'), ['a', 'b', 'c']);
+  assert.deepEqual(found('grey'), ['d', 'e']);
+  assert.deepEqual(found('colou'), found('colo'), 'while the word is typed');
+  assert.equal(few.items.find((it) => it.id === 'a').title, 'Colour Chart', 'the card keeps its own spelling');
+});
+
 test('library search: many of a thing finds the thing, and a whole word comes before the start of one', () => {
   for (const [many, one] of [['chairs', 'chair'], ['lamps', 'lamp'], ['doors', 'door'], ['shelves', 'shelf'], ['knives', 'knife'], ['boxes', 'box'], ['benches', 'bench'], ['bodies', 'body'], ['trees', 'tree'], ['sky', 'skies']]) assert.ok(forms(many).includes(one), many);
   for (const w of ['glass', 'cactus', 'bus', 'gas']) assert.deepEqual(forms(w), [w]);

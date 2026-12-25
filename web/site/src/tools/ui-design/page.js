@@ -166,7 +166,10 @@ function start() {
     if (mine !== run || !place) return;
     const those = (pick) => others.map((d, i) => [d, lists[i], lists[i] && pick(lists[i], d)]).filter(([, , id]) => id !== null && id !== undefined);
     const good = those((table, d) => goodElsewhere(table, s.q, d));
-    const found = good.length ? good : those((table, d) => weakMatches(table, s.q, d, null, 1)[0]?.id).slice(0, 4);
+    // Several lists name their rows after the same products, so a weak match is offered once by name, from the first list that has it.
+    const named = new Set();
+    const once = ([d, table, id]) => { const name = table.cell(id, DOMAINS[d].show[0]).toLowerCase(); return !named.has(name) && named.add(name); };
+    const found = good.length ? good : those((table, d) => weakMatches(table, s.q, d, null, 1)[0]?.id).filter(once).slice(0, 4);
     if (found.length) {
       const list = el('ul', { class: 'ts-near' });
       for (const [d, table, id] of found) {
