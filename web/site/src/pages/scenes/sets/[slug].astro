@@ -96,7 +96,7 @@ const clips = set.clips.filter((c) => c.web && c.web.media);
       <Stamp status={set.stamp} />
       <p class="lede">{set.description}</p>
       {set.note && <p class="sc-note">{set.note}</p>}
-      {set.slug === LIVE && <p class="sc-live"><a href="/">Stand in the live set</a>{' '}<span>It is the home page.</span></p>}
+      {set.slug === LIVE && <p class="sc-live"><a href="/">See this set on the home page</a>{' '}<span>On a wide screen it runs live.</span></p>}
     </section>
     <section class="sc-two__b" aria-labelledby="facts-h">
       <h2 id="facts-h" class="lbl sc-h">Call sheet</h2>
@@ -184,7 +184,10 @@ const clips = set.clips.filter((c) => c.web && c.web.media);
     video.muted = true;
     label();
     for (const e of ['play', 'pause']) video.addEventListener(e, label);
-    video.addEventListener('error', fail);
+    // A file that does not load says so on its own line of the list, not on the video. The last one is the last hope.
+    const last = video.querySelector('source:last-of-type');
+    for (const el of [video, last]) el?.addEventListener('error', fail);
+    if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) fail();
     button.addEventListener('click', press);
     video.addEventListener('click', press);
     new IntersectionObserver(([e]) => {

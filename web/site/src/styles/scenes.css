@@ -78,6 +78,15 @@
 .sc-bar { --bar: 46px; position: sticky; top: 0; z-index: 4; background: var(--bg); border-block: var(--rule-w) solid var(--line); }
 .sc-bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--tape); pointer-events: none; }
 .sc-bar ul { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+/* A soft edge where the bar goes on: the paper parts lie at the two ends and scroll with the names, the shades stay. */
+.sc-bar ul {
+  --shade: var(--hair);
+  background:
+    linear-gradient(to right, var(--bg) 50%, transparent) left / 44px 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 50%, transparent) right / 44px 100% no-repeat local,
+    linear-gradient(to right, var(--shade), transparent) left / 18px 100% no-repeat scroll,
+    linear-gradient(to left, var(--shade), transparent) right / 18px 100% no-repeat scroll;
+}
 .sc-bar li { flex: none; border-left: var(--hair-w) solid var(--line); }
 .sc-bar li:first-child { border-left: 0; }
 .sc-bar li[hidden] { display: none; }
@@ -88,6 +97,8 @@
 .sc-bar span { color: var(--fg-2); font-variant-numeric: tabular-nums; }
 .sc-all { border-bottom: var(--rule-w) solid var(--line); }
 .sc-all .sc-fam { scroll-margin-top: 50px; }
+/* A frame reached with the keyboard is never under the bar. */
+.sc-all .sc-cell__a { scroll-margin-block: 60px 12px; }
 .sc-fam[hidden], .sc-cell[hidden] { display: none; }
 
 .sc-fam { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-bottom: var(--hair-w) solid var(--line); scroll-margin-top: 0.5rem; }
@@ -161,10 +172,10 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-clip figcaption strong { font-family: var(--display); font-stretch: 62%; font-weight: 800; font-size: clamp(1.5rem, 2.6vw, 2.5rem); line-height: 0.95; text-transform: uppercase; color: var(--fg); overflow-wrap: anywhere; }
 .sc-clip video:focus-visible { outline-offset: -4px; }
 .sc-clip__btn { min-height: 44px; min-width: 10.5rem; margin-top: var(--s-3); }
-.sc-noclip { padding: var(--s-4) var(--margin); border-block: var(--rule-w) solid var(--line); }
+.note.sc-noclip { max-width: none; padding: var(--s-4) var(--margin); border-bottom: var(--rule-w) solid var(--line); }
 .sc-two--about .stamp { margin-bottom: var(--s-4); }
 .sc-live { margin-top: var(--s-4); }
-.sc-live a { font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--sig-text); }
+.sc-live a { padding-block: 6px; font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--sig-text); }
 .sc-live span { color: var(--fg-2); }
 
 /* Every still on one sheet. A frame opens the large file. The part above ends in a rule, so the sheet brings none. */
