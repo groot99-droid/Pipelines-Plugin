@@ -65,6 +65,8 @@ const lede = [
 
 <script>
   // The find field: every word typed must be in the scene's title, number, family or setting.
+  // What was typed is kept with this visit, so Back from a scene leads to the same short list.
+  import { finds } from '../../../components/scenes/find.js';
   const form = document.querySelector<HTMLFormElement>('[data-find-form]');
   const input = form?.querySelector<HTMLInputElement>('input');
   const say = form?.querySelector<HTMLElement>('[role="status"]');
@@ -73,10 +75,10 @@ const lede = [
     const fams = [...document.querySelectorAll<HTMLElement>('.sc-fam')];
     const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.sc-bar a')].map((a) => [a.hash.slice(1), a.parentElement!]));
     const run = () => {
-      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const typed = input.value.trim();
       let shown = 0;
       for (const c of cells) {
-        c.hidden = !words.every((w) => (c.dataset.find ?? '').includes(w));
+        c.hidden = !finds(c.dataset.find ?? '', typed);
         if (!c.hidden) shown += 1;
       }
       for (const f of fams) {
@@ -84,12 +86,14 @@ const lede = [
         const li = links.get(f.id);
         if (li) li.hidden = f.hidden;
       }
-      say.textContent = words.length ? (shown ? `${shown} of ${cells.length} scenes` : 'No scene matches that.') : '';
+      say.textContent = typed ? (shown ? `${shown} of ${cells.length} scenes` : 'No scene matches that.') : '';
+      history.replaceState({ ...history.state, find: typed }, '');
     };
     form.hidden = false;
     input.addEventListener('input', run);
     form.addEventListener('submit', (e) => e.preventDefault());
     form.addEventListener('reset', () => { input.value = ''; run(); input.focus(); });
+    input.value ||= history.state?.find ?? '';
     if (input.value) run();
   }
   // The form above appears after the browser has gone to a family from another page, so it goes there again.

@@ -9,6 +9,7 @@ import { DATA, readJson, cameraLabel } from '../lib/common.mjs';
 import { FALLBACK, joinScenes } from '../lib/scenes.mjs';
 import { madeWith, plainTitle } from '../lib/assets.mjs';
 import { oldFamilyLink } from '../../site/src/components/scenes/old-links.js';
+import { findKey, finds } from '../../site/src/components/scenes/find.js';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST = join(WEB, 'site', 'dist');
@@ -98,6 +99,26 @@ test('library titles: no build note, a capital in front, and what made the model
   assert.ok(assets.filter((a) => a.made_with === 'Meshy').length > 20);
 });
 
+// ---------- The find field ----------
+
+test('find field: accents and apostrophes do not matter, every word counts, in any order', () => {
+  const words = findKey("Don't look LOT 082 Right Door Wrong Exit interior");
+  for (const q of ['dont look', "DON'T", 'don’t', 'exit 082', '  look ', '']) assert.ok(finds(words, q), q);
+  for (const q of ['look over', 'attic']) assert.ok(!finds(words, q), q);
+  assert.ok(finds(findKey('The Abbey of the Crust L\'Abbaye de la Croûte'), 'labbaye croute'));
+});
+
+test('captions keep to one spelling', () => {
+  const said = [...Object.values(keep), ...Object.values(readJson(join(DATA, 'sets-keep.json')).sets)].flat().map(([, caption]) => caption);
+  for (const c of said) assert.doesNotMatch(c, /\b(gray|checkered|checkerboard|color(ed)?|recital program)\b/i, c);
+});
+
+test('film sets: a clip that does not load gives the browser controls back', () => {
+  const page = readFileSync(join(DATA, '..', 'pages', 'scenes', 'sets', '[slug].astro'), 'utf8');
+  assert.match(page, /querySelector\('source:last-of-type'\)/, 'a failed source tells itself, not the video');
+  assert.match(page, /for \(const el of \[video, last\]\) el\?\.addEventListener\('error', fail\)/);
+});
+
 // ---------- Old links ----------
 
 test('old links: a family on the long page leads to its project, everything else stays', () => {
@@ -153,6 +174,7 @@ test('built: a project page holds every scene without scripts, its families, and
     }
     for (const id of new Set(mine.map(famId))) assert.ok(html.includes(`href="#${id}"`) && html.includes(`id="${id}"`), id);
     assert.match(html, /<form class="sc-find" role="search" hidden/);
+    for (const [, words] of html.matchAll(/data-find="([^"]*)"/g)) assert.doesNotMatch(words, /[A-Z'’é]|&#39;/, words);
   }
 });
 

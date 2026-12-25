@@ -4,11 +4,12 @@
 import Stamp from '../Stamp.astro';
 import LatePicture from './LatePicture.astro';
 import { pick, srcset } from './data';
+import { findKey } from './find.js';
 import type { Scene } from './data';
 interface Props { scene: Scene; /** One of the best few on the scenes front: a larger frame. */ lead?: boolean }
 const { scene: s, lead = false } = Astro.props;
 const img = s.cover ? pick(s.cover, lead ? 960 : 480) : null;
-const find = [s.title, s.sub, s.number, s.familyName, s.setting].filter(Boolean).join(' ').toLowerCase();
+const find = findKey([s.title, s.sub, s.number, s.familyName, s.setting].filter(Boolean).join(' '));
 ---
 <li class:list={['sc-cell', { 'sc-cell--lead': lead }]} data-find={lead ? undefined : find}>
   {img ? (
