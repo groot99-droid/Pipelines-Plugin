@@ -9,32 +9,54 @@
 // to its thing and offers the way in; the small arrow beside it always goes
 // straight to the page. Keys: 1 to 5, left and right arrows, Escape, Enter.
 //
+// A phone does not get the live set. It gets a short silent clip of the same room, cut upright, which fades in
+// over its own first frame, with a button to pause it. Nothing of the clip is fetched with "reduce motion" or data
+// saver set, or on a slow line: there the still stays, and the button offers the clip.
+//
 //   ?meter=1   a read-out of frame times, the file loaded and the renderer
 //   ?probe=speed  for testing: skip the graphics card check and leave only the speed test
 //   ?live=1    go live even with "reduce motion" or data saver set, as the "Show the live set"
 //              button does for those visitors (with "reduce motion", moves are cuts and the fire holds still)
 import '../../styles/home.css';
-import { SITE, SECTIONS } from '../site';
+import { SECTIONS } from '../site';
 import type { LiveSet } from '../sets';
 import { srcset } from '../sets';
 import Stamp from '../Stamp.astro';
 import LoadingMark from '../brand/loading/LoadingMark.astro';
+import StartHere from './StartHere.astro';
+import { FILM_SETS, pick, srcset as setSrcset } from '../scenes/data';
+import { ESC, mediaUrl } from '../esc/esc';
+import { worksIn } from '../works/works';
+import strokes from '../../assets/home/brush-strokes.webp';
+import tall480 from '../../assets/home/ten-bells-tall-480.webp';
+import tall720 from '../../assets/home/ten-bells-tall-720.webp';
 
 interface Props { set: LiveSet }
 const { set } = Astro.props;
 const main = set.images[1];
-const crop = main.src;
 const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
 // Screens that keep the still: upright ones and narrow ones. The marks are hidden there too (home.css).
 const NARROW = '(max-aspect-ratio: 1/1), (max-width: 760px)';
+// A phone held upright: the clip and its first frame. An upright tablet keeps the still, for the clip would be soft there.
+const PHONE = '(max-width: 620px) and (max-aspect-ratio: 3/4)';
 // The picture covers the set, and the set is the screen less the header (146 px: --head-h in home.css).
 const SIZES = 'max(100vw, calc(178vh - 260px))';
-// Background position that centres a mark in a crop enlarged 4.2 times.
-const clamp = (n: number) => Math.min(100, Math.max(0, n)).toFixed(1);
-const posX = (v: number) => clamp((((v / 100) * 4.2 - 0.5) / 3.2) * 100);
-// The crop is 4:3 and the still 16:9, so the picture is 3.15 crops tall.
-const posY = (v: number) => clamp((((v / 100) * 3.15 - 0.5) / 2.15) * 100);
 const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
+
+// Each row of the shot list shows its own section: a film set, key art, a game's cover, brush strokes, a work's cover.
+const castle = FILM_SETS.find((s) => s.slug === 'castle-exterior')?.hero;
+const art = ESC.games.find((g) => g.slug === 'endless-temple')?.art;
+const cover = (id: string) => worksIn(['games', 'world-building']).find((w) => w.id === id)?.cover;
+const lot = cover('look-over-there');
+const globe = cover('world-building');
+if (!castle || !art || !lot || !globe) throw new Error('a row of the shot list has no picture');
+const PICTURES: Record<string, { src: string; srcset?: string; width: number; height: number }> = {
+  scenes: { src: pick(castle, 960).src, srcset: setSrcset(castle, 960), width: 960, height: 540 },
+  esc: { src: mediaUrl(art.tile.src), srcset: `${mediaUrl(art.small.src)} ${art.small.width}w, ${mediaUrl(art.tile.src)} ${art.tile.width}w`, width: art.tile.width, height: art.tile.height },
+  games: { src: lot.large.src, srcset: `${lot.small.src} 600w, ${lot.large.src} 1200w`, width: 1200, height: 630 },
+  tools: { src: strokes.src, width: strokes.width, height: strokes.height },
+  work: { src: globe.large.src, srcset: `${globe.small.src} 600w, ${globe.large.src} 1200w`, width: 1200, height: 630 },
+};
 ---
 <section
   class="os-stage os-live"
@@ -45,10 +67,12 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
   data-opening={set.opening}
   data-bytes={JSON.stringify(set.bytes)}
   data-narrow={NARROW}
+  data-phone={PHONE}
 >
   <div class="os-plate">
     <div id="set-stage" class="set-stage" data-set={set.key}>
       <picture>
+        <source media={PHONE} srcset={`${tall480.src} 480w, ${tall720.src} 720w`} sizes="100vw" />
         <source media={NARROW} srcset={set.narrow.map((i) => `${i.src} ${i.width}w`).join(', ')} sizes={SIZES} />
         <img
           src={main.src}
@@ -61,9 +85,11 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
           decoding="async"
         />
       </picture>
+      {/* No address yet: the script gives it one, on a phone, once the still is there. */}
+      <video id="set-film" class="os-film" data-src={`${mediaBase}/home/ten-bells-tall-1.mp4`} width="720" height="1280" muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1" hidden></video>
     </div>
   </div>
-  {/* Over the still while the set loads, and under the marks. With scripts off, or no live set, it never shows. */}
+  {/* At the lower left, above the scene's tapes, while the set loads. It lies under the marks. With scripts off, or no live set, it never shows. */}
   <div class="os-wait"><LoadingMark kind="set" id="set-wait" hidden words="Loading the live set" /></div>
   <nav class="os-marks-nav" aria-label="Sections, in the picture">
     <ol class="os-marks">
@@ -91,38 +117,39 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
   <div class="os-low">
     <p class="os-slug">
       <span>{set.slug}</span>
-      <span id="set-state" data-still={`Still. ${set.note}.`}>Still. {set.note}.</span>
+      <span id="set-state" data-still={`Still. ${set.note}.`} data-film={`Clip. ${set.note}.`}>Still. {set.note}.</span>
       <button type="button" class="os-back" id="set-back" hidden>Back to the door <span aria-hidden="true">(Esc)</span></button>
       <button type="button" class="os-back" id="set-go" hidden>Show the live set</button>
+      <button type="button" class="os-back" id="set-film-go" hidden>Play the clip</button>
     </p>
     <div class="os-subs">
       <h1 class="os-sub os-head"><span>Film sets, games<br />and the tools that made them.</span></h1>
       <p class="os-sub os-cap" id="set-cap" hidden><span></span></p>
     </div>
-    <a class="os-next" href="#shot-list">Shot list <span aria-hidden="true">&darr;</span></a>
+    <a class="os-next" href="#start">Start here <span aria-hidden="true">&darr;</span></a>
   </div>
   <p class="vh" id="set-live" aria-live="polite"></p>
 </section>
 
+<StartHere />
+
 <section id="shot-list" aria-labelledby="shots-h">
-  <div class="os-intro">
-    <h2 id="shots-h">Shot list / five set-ups</h2>
-    <p class="lede">{SITE.about}</p>
-  </div>
+  <h2 id="shots-h" class="os-start__h">Shot list / five set-ups</h2>
   <ol class="os-shots">
-    {SECTIONS.map((s, i) => (
+    {SECTIONS.map((s) => (
       <li class:list={['os-shot', s.sig]}>
         <span class="os-shot__no fx-cut" aria-hidden="true">{s.no}</span>
         <h3 class="os-shot__name display fx-rack">
           {s.lines.length > 1 ? s.lines.map((l) => <small>{l}</small>) : s.title}
         </h3>
         <div class="os-shot__what">
-          <span class="lbl">In the room: {thing(s.key)}</span>
           <p>{s.what}</p>
-          <Stamp status={s.status} />
+          <Stamp status={s.status} words={s.stamp} />
           <a class="os-shot__go" href={s.href}>{s.action} <span aria-hidden="true">&rarr;</span></a>
         </div>
-        <div class="os-shot__crop" aria-hidden="true" style={`background-image:url(${crop});background-position:${posX(set.marks[i].x)}% ${posY(set.marks[i].y)}%`}></div>
+        <div class:list={['os-shot__pic', `os-shot__pic--${s.key}`]}>
+          <img {...PICTURES[s.key]} sizes="(max-width: 760px) 40vw, 25vw" alt="" loading="lazy" decoding="async" />
+        </div>
       </li>
     ))}
   </ol>
@@ -145,6 +172,8 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     const liveEl = document.getElementById('set-live')!;
     const backEl = document.getElementById('set-back') as HTMLButtonElement;
     const goEl = document.getElementById('set-go') as HTMLButtonElement;
+    const film = document.getElementById('set-film') as HTMLVideoElement;
+    const filmGo = document.getElementById('set-film-go') as HTMLButtonElement;
     const wait = setWait(document.getElementById('set-wait')!); // what the wait for the set looks like
     const opening = stage.dataset.opening!;
     const items = [...stage.querySelectorAll<HTMLElement>('.os-marks li')].map((li) => ({
@@ -168,18 +197,26 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
     let force = q.get('live') === '1';
     const speedOnly = q.get('probe') === 'speed';
     const narrow = matchMedia(stage.dataset.narrow!);
+    const phone = matchMedia(stage.dataset.phone!);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let set: any = null;
     let letLogoGo = () => {}; // ends this page's own wish that the logo in the header holds still
     let at = opening;
 
+    /** What the visitor's own settings, or the line, ask of a page that moves. '' for nothing. */
+    function asked(): string {
+      const line = (navigator as any).connection;
+      if (reduce.matches) return 'reduce motion is set';
+      if (line && line.saveData) return 'data saver is on';
+      if (line && /(^|-)[23]g$/.test(line.effectiveType || '')) return 'slow connection';
+      return '';
+    }
+
     /** Why this visitor keeps the still, or '' to go live. */
     function verdict(): string {
       if (narrow.matches) return 'narrow screen';
-      if (!force && reduce.matches) return 'reduce motion is set';
+      if (!force && asked()) return asked();
       const nav = navigator as any;
-      if (!force && nav.connection && nav.connection.saveData) return 'data saver is on';
-      if (!force && nav.connection && /(^|-)[23]g$/.test(nav.connection.effectiveType || '')) return 'slow connection';
       if (!force && nav.deviceMemory && nav.deviceMemory <= 2) return 'little memory';
       const card = graphicsCard();
       home.renderer = card.renderer;
@@ -196,15 +233,69 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
         stage.dataset.live = 'no';
         // Kept still by the visitor's own settings, not by the machine: the live set is theirs to ask for.
         goEl.hidden = !/reduce motion|data saver|slow connection/.test(why);
+        if (narrow.matches) startFilm();
         return;
       }
       // The still is on screen. Only now fetch anything of the live set.
       if ('requestIdleCallback' in window) requestIdleCallback(() => goLive(), { timeout: 1500 });
       else setTimeout(goLive, 200);
     };
+    if (wantMeter) meter();
+
+    // ---------- The clip, on a phone ----------
+    let paused = false; // by the visitor: it then stays so
+    let inView = true;
+    const filmOn = () => !film.hidden && !film.paused;
+    /** Fetches the clip and plays it. With "reduce motion", data saver or a slow line it only offers it. */
+    function startFilm() {
+      if (!phone.matches || !filmGo.hidden) return;
+      filmGo.hidden = false;
+      if (!asked()) playFilm();
+    }
+    function playFilm() {
+      paused = false;
+      film.hidden = false;
+      film.muted = true; // the attribute alone does not count for every browser
+      if (!film.src) film.src = film.dataset.src!;
+      sayFilm();
+      // Refused (a phone saving its battery does that): the still stays, and the button offers the clip.
+      film.play().catch((e) => { if (e.name === 'NotAllowedError') { paused = true; sayFilm(); } });
+    }
+    function sayFilm() {
+      filmGo.textContent = paused ? 'Play the clip' : 'Pause the clip';
+      stateEl.textContent = film.classList.contains('is-on') ? stateEl.dataset.film! : stateEl.dataset.still!;
+      home.film = paused ? 'paused' : 'plays';
+    }
+    /** The still again, as when the clip is not to be had. */
+    function noFilm() {
+      film.pause();
+      film.hidden = true;
+      film.classList.remove('is-on');
+      filmGo.hidden = true;
+      stateEl.textContent = stateEl.dataset.still!;
+      home.film = '';
+    }
+    film.addEventListener('playing', () => { film.classList.add('is-on'); sayFilm(); }); // it fades in over its own first frame
+    film.addEventListener('error', noFilm);
+    filmGo.addEventListener('click', () => {
+      if (!filmOn()) { playFilm(); return; }
+      paused = true;
+      film.pause();
+      sayFilm();
+    });
+    // It rests while it is off the screen.
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      if (film.hidden || paused) return;
+      if (!inView) film.pause();
+      else if (film.paused) playFilm();
+    }).observe(stage);
+    reduce.addEventListener('change', () => { if (reduce.matches && filmOn()) { paused = true; film.pause(); sayFilm(); } });
+    phone.addEventListener('change', () => { if (!phone.matches) noFilm(); else startFilm(); });
+
+    // Last, for it may start either of the two at once.
     if (img.complete && img.naturalWidth) shown();
     else { img.addEventListener('load', shown, { once: true }); img.addEventListener('error', shown, { once: true }); }
-    if (wantMeter) meter();
 
     async function goLive() {
       home.t.liveStart = Math.round(performance.now());
@@ -268,7 +359,7 @@ const thing = (key: string) => set.stops.find((s) => s.id === key)?.thing || '';
       wait.hide();
       letLogoGo(); // the viewer keeps it still a little longer, until its speed test is over
       stage.dataset.live = 'yes';
-      stateEl.textContent = 'Live set. Press 1 to 5.';
+      stateEl.textContent = 'Live set. Click a mark to go there.';
       for (const it of items) it.skip.hidden = false;
       track(r.stops);
       window.addEventListener('keydown', onKey);

@@ -3,7 +3,7 @@
 import StatusStamp from './StatusStamp.astro';
 import { KIND_WORD, type Work } from './works';
 interface Props { work: Work; no: string; sig?: string; eager?: boolean; cardLines?: [string, string] }
-const { work: w, no, sig = 'sig-none', eager = false, cardLines = ['No picture', ''] } = Astro.props;
+const { work: w, no, sig = 'sig-none', eager = false, cardLines = ['', ''] } = Astro.props;
 const sizes = '(max-width: 620px) 94vw, (max-width: 900px) 48vw, 32vw';
 ---
 <li class:list={['works-row', sig]} id={w.id}>

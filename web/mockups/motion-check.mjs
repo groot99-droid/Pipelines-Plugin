@@ -159,6 +159,8 @@ for (const [wide, high] of sizes) {
       const context = await browser.newContext({ viewport: { width: wide, height: high }, reducedMotion: motion ? 'no-preference' : 'reduce' });
       await noCover(context);
       await context.addInitScript(shifts);
+      // A phone's home page plays a clip over its first frame. Without it both modes show that frame, and the question here is the scroll styles.
+      if (kind === 'home') await context.route(/\/home\/[^/]+\.mp4$/, (r) => r.abort());
       const strokes = kind === STROKES.kind;
       if (strokes) await context.addInitScript((key) => { try { sessionStorage.setItem(key, 'paused'); } catch { /* about:blank stores nothing */ } }, STROKES.key);
       const page = await context.newPage();

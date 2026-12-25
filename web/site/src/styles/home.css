@@ -45,8 +45,8 @@
   position: relative; height: var(--stage-h); overflow: hidden; background: var(--well);
 }
 @media (max-width: 900px), (pointer: coarse) { .os-stage { --head-h: 156px; } }
-@media (max-width: 620px) { .os-stage { --head-h: 179px; } }
-@media (max-width: 359px) { .os-stage { --head-h: 173px; } }
+@media (max-width: 620px) { .os-stage { --head-h: 134px; } }
+@media (max-width: 359px) { .os-stage { --head-h: 127px; } }
 /* The plate keeps the picture's shape and covers the screen. */
 .os-plate { position: absolute; left: 50%; top: 50%; width: var(--plate-w); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
 .os-plate .set-stage { position: absolute; inset: 0; }
@@ -85,10 +85,40 @@
 .os-intro h2 { grid-column: 1 / span 5; font-size: var(--t-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
 .os-intro p { grid-column: 6 / span 6; }
 
+/* ---------- Start here: who made this, then one film set, one game and one prototype ---------- */
+/* The name runs across the sheet on one line, whatever the width; the sentence goes on under it. */
+.os-who { padding: var(--s-6) var(--margin) var(--s-5); }
+.os-who strong { display: block; font-size: 8.6vw; line-height: 0.88; white-space: nowrap; }
+.os-who .lede { display: block; max-width: 62ch; padding-top: var(--s-4); }
+.os-start__h { padding: 0 var(--margin) var(--s-2); font-size: var(--t-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
+#shot-list > .os-start__h { padding-top: var(--s-6); }
+.os-start__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: var(--rule-w) solid var(--line); }
+.os-card { position: relative; display: flex; flex-direction: column; border-left: var(--hair-w) solid var(--line); padding-top: 7px; min-width: 0; }
+.os-card:first-child { border-left: 0; }
+.os-card::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 7px; background: var(--tape); }
+.os-card__pic { border-bottom: var(--hair-w) solid var(--line); }
+.os-card__say { flex: 1; display: flex; flex-direction: column; gap: var(--s-2); align-items: flex-start; padding: var(--s-3) var(--margin) var(--s-4); }
+.os-card__say .lbl { color: var(--fg-2); }
+.os-card__say h3 { font-size: clamp(1.6rem, 3vw, 3rem); line-height: 0.9; }
+.os-card__go { margin-top: auto; padding-top: var(--s-2); }
+.os-card:hover { background: var(--bg-2); }
+.os-card:hover h3 { color: var(--sig-text); }
+@supports selector(:has(a)) { .os-card:has(.os-card__go:focus-visible) { outline: 3px solid var(--fg); outline-offset: -3px; } }
+@media (max-width: 620px) {
+  /* The three choices together on one screen of a phone: the picture beside its words. */
+  .os-start__row { grid-template-columns: 1fr; }
+  .os-card { display: grid; grid-template-columns: 44% minmax(0, 1fr); padding: 0 0 0 7px; border-left: 0; border-top: var(--hair-w) solid var(--line); }
+  .os-card:first-child { border-top: 0; }
+  .os-card::before { right: auto; bottom: 0; width: 7px; height: auto; }
+  .os-card__pic { aspect-ratio: auto; min-height: 9rem; border-bottom: 0; border-right: var(--hair-w) solid var(--line); }
+  .os-card__pic img { position: absolute; inset: 0; }
+  .os-card__say { padding: var(--s-3); }
+}
+
 .os-shots { border-top: var(--hair-w) solid var(--hairline); }
 .os-shot { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; border-bottom: var(--hair-w) solid var(--hairline); padding: var(--s-3) var(--margin); min-height: 10.5rem; }
 .os-shot__no { grid-column: span 1; font-size: var(--t-small); letter-spacing: 0.08em; color: var(--sig-text); align-self: start; padding-top: var(--s-2); font-variant-numeric: tabular-nums; --cut-to: 400; --cut-size: 3; justify-self: start; }
-.os-shot__name { grid-column: span 6; font-size: clamp(3rem, 10.4vw, 10.5rem); line-height: 0.8; }
+.os-shot__name { grid-column: span 5; font-size: clamp(3rem, 10.4vw, 10.5rem); line-height: 0.8; }
 .os-shot__name small { display: block; font: inherit; font-size: 0.42em; line-height: 0.86; }
 .os-shot__what { grid-column: span 3; display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; padding-right: var(--s-4); }
 .os-shot__what .lbl { color: var(--fg-2); }
@@ -100,7 +130,10 @@
 }
 .os-shot:hover { background: var(--bg-2); }
 .os-shot:hover .os-shot__name { color: var(--sig-text); }
-/* A detail of the set at the section's mark: the same still, moved and enlarged. */
+/* The section's own picture. The brush strokes are ink with nothing behind them: they lie on plain paper. */
+.os-shot__pic { grid-column: span 3; aspect-ratio: 16 / 9; overflow: hidden; background: var(--slip); outline: 1px solid var(--hairline); }
+.os-shot__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* On a mock-up page in the lab: a detail of the set at the section's mark, the same still, moved and enlarged. */
 .os-shot__crop { grid-column: span 2; aspect-ratio: 4 / 3; background-color: var(--paper-3); background-repeat: no-repeat; background-size: 420% auto; outline: 1px solid var(--hairline); }
 .os-exits { padding: var(--s-7) var(--margin) 0; }
 .os-exits h2 { font-size: var(--t-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; padding-bottom: var(--s-3); }
@@ -117,15 +150,22 @@
   .os-shot { min-height: 0; row-gap: var(--s-3); padding-block: var(--s-4); }
   .os-shot__no { grid-column: span 12; padding: 0; --cut-size: 2; --cut-from: left bottom; }
   .os-shot__name { grid-column: span 12; font-size: 21vw; }
-  .os-shot__what { grid-column: span 8; }
-  .os-shot__crop { grid-column: span 4; }
+  .os-shot__what { grid-column: span 7; }
+  .os-shot__pic { grid-column: span 5; }
+  .os-shot__crop { grid-column: span 5; }
 }
 
 /* ---------- On set, live: the home page ---------- */
 .os-live .set-stage picture, .os-live .set-stage img { display: block; width: 100%; height: 100%; }
 .os-live .set-stage img { object-fit: cover; }
-/* Where the loading mark lies: in the middle of the picture. The marks come after it, so they lie on top. */
-.os-wait { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+/* Where the loading mark lies: at the lower left, above the scene's tapes, so that the picture stays clear.
+   The marks come after it, so they lie on top. */
+.os-wait { position: absolute; inset: auto auto calc(var(--s-5) + 3.75rem) var(--margin); pointer-events: none; }
+/* Small enough to stay under the lowest mark on the left. */
+.os-wait .lmark { width: clamp(100px, min(11vw, 17vh), 220px); }
+@media (max-width: 1000px) { .os-wait { bottom: calc(var(--s-5) + 6.25rem); } }
+/* On a low window there is room for the words alone. */
+@media (max-height: 650px) { .os-wait .lmark { width: auto; } .os-wait .lmark figure { display: none; } .os-wait .lmark__words { padding-top: 0; } }
 /* A pin holds a mark and, when the set is live, the small arrow that goes straight to the page. */
 .os-pin { position: absolute; left: 0; top: 0; display: flex; align-items: center; transform: translate(-9px, -50%); }
 .os-pin .os-mark { position: static; transform: none; }
@@ -161,6 +201,17 @@
 .os-meter { position: fixed; right: 8px; top: 8px; z-index: 20; max-width: 34rem; padding: 8px 10px; background: var(--slip); color: var(--fg); border: var(--rule-w) solid var(--line); font-size: var(--t-micro); line-height: 1.5; pointer-events: none; }
 .os-meter p { margin: 0; overflow-wrap: anywhere; }
 .os-meter b { font-weight: 600; color: var(--fg-2); }
+
+/* On a phone held upright the plate is the screen: the clip is upright too, and so is its first frame under it.
+   The same words as PHONE in HomeSetLive.astro. */
+.os-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s linear; }
+.os-film.is-on { opacity: 1; }
+@media (max-width: 620px) and (max-aspect-ratio: 3/4) {
+  .os-live .os-plate { inset: 0; width: 100%; aspect-ratio: auto; transform: none; }
+  .os-live .set-stage img, .os-film { object-position: 50% 30%; }
+  .os-live .os-back { min-height: 44px; padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .os-film { transition: none; } }
 
 @media (pointer: coarse) {
   .os-mark__skip { min-width: 44px; height: 44px; }

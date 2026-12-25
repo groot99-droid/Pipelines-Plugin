@@ -2,7 +2,7 @@
 // Home page, answer 1: "Call sheet". Production paper leads; the set is a
 // framed monitor on the sheet; sections are rows with scene numbers.
 import '../../styles/home.css';
-import { SITE, COUNTS } from '../site';
+import { ABOUT, SITE, COUNTS } from '../site';
 import type { HomeSet } from '../sets';
 import SetStage from '../SetStage.astro';
 import CallSheet from '../CallSheet.astro';
@@ -68,7 +68,7 @@ const loopSrc = `${media}/home/ten-bells-loop.mp4`;
 
 <div class="grid cs-main">
   <div class="cs-info" style="--span: 5">
-    <p class="lede">{SITE.about}</p>
+    <p class="lede">{ABOUT}</p>
     <CallSheet
       caption="General"
       head={['What', 'Count', 'Note']}

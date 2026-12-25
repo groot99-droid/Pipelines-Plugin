@@ -1,11 +1,6 @@
 /* Games and Work pages: one call-sheet row per linked work, with a cover, one sentence,
    a status stamp and its links. Built on the shared tokens and parts. Square corners. */
 
-.works-top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-bottom: var(--rule-w) solid var(--line); }
-.works-top__say { grid-column: span 7; padding: var(--s-5) var(--s-5) var(--s-5) var(--margin); display: flex; flex-direction: column; gap: var(--s-4); }
-.works-top__say .lede { max-width: 54ch; }
-.works-top__facts { grid-column: span 5; padding: var(--s-5) var(--margin) var(--s-5) var(--s-4); border-left: var(--hair-w) solid var(--line); }
-
 .works-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 2rem; padding: var(--s-5) var(--margin) var(--s-2); }
 .works-rows { border-top: var(--rule-w) solid var(--line); border-bottom: var(--rule-w) solid var(--line); }
 .works-rows__head, .works-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -65,15 +60,16 @@
 .works-notes { padding: var(--s-5) var(--margin); display: flex; flex-direction: column; gap: var(--s-2); }
 
 @media (max-width: 900px) {
-  .works-top__say, .works-top__facts { grid-column: span 12; }
-  .works-top__facts { border-left: 0; padding-left: var(--margin); padding-top: 0; }
   .works-rows__head { display: none; }
+  /* The cover comes first: the picture beside its number, then the words beside the links. */
   .works-row__no { grid-column: span 2; }
-  .works-row__text { grid-column: span 10; }
-  .works-row__cover { grid-column: span 6; order: 3; border-left: 0; padding-left: var(--margin); border-top: var(--hair-w) solid var(--hairline); }
-  .works-row__end { grid-column: span 6; order: 4; border-top: var(--hair-w) solid var(--hairline); }
+  .works-row__cover { grid-column: span 10; }
+  .works-row__text { grid-column: span 7; border-left: 0; padding-left: var(--margin); border-top: var(--hair-w) solid var(--hairline); }
+  .works-row__end { grid-column: span 5; border-top: var(--hair-w) solid var(--hairline); }
 }
 @media (max-width: 620px) {
-  .works-row__cover { grid-column: span 12; padding-right: var(--margin); }
+  .works-row__cover { grid-column: span 12; order: -1; border-left: 0; padding-left: var(--margin); padding-right: var(--margin); }
+  .works-row__no { border-top: var(--hair-w) solid var(--hairline); }
+  .works-row__text { grid-column: span 10; border-left: var(--hair-w) solid var(--line); padding-left: 10px; }
   .works-row__end { grid-column: span 12; border-left: 0; padding-left: var(--margin); }
 }

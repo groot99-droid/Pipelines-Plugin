@@ -5,8 +5,8 @@
 import Base from '../../layouts/Base.astro';
 import HomeCallSheet from '../../components/home/HomeCallSheet.astro';
 import { SETS, HOME_SET } from '../../components/sets';
-import { SITE } from '../../components/site';
+import { ABOUT } from '../../components/site';
 ---
-<Base title="Fallback home page" description={`${SITE.line} ${SITE.about}`} section="Home" scene="00" noindex>
+<Base title="Fallback home page" description={ABOUT} section="Home" scene="00" noindex>
   <HomeCallSheet set={SETS[HOME_SET]} loop />
 </Base>

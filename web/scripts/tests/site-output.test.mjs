@@ -31,6 +31,11 @@ const N = {
   tools: tools.length,
   live: tools.filter((t) => t.form === 'browser').length,
   titles: hub.filter((e) => e.section === 'games').length,
+  // On the stamps of the shot list: "9 ready", "3 live, 1 prototype", "4 live".
+  toolsReady: tools.filter((t) => t.status === 'ready').length,
+  gamesLive: hub.filter((e) => e.section === 'games' && e.entry.status === 'live').length,
+  gamesPrototype: hub.filter((e) => e.section === 'games' && e.entry.status === 'prototype').length,
+  worksLive: hub.filter((e) => ['strategy', 'world-building', 'other-work'].includes(e.section) && e.entry.status === 'live').length,
 };
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const value = (t) => (/^\d+$/.test(t) ? Number(t) : WORDS.indexOf(t.toLowerCase()));
@@ -52,10 +57,12 @@ const CLAIMS = [
 test('home page: every count agrees with the data', { skip }, () => {
   const html = read('index.html');
   const description = html.match(/<meta name="description" content="([^"]*)"/)[1];
+  // The introduction, which is also the description, gives three figures. The rest stand in the rows of the shot list.
+  const inIntro = ['scenes', 'film sets', 'playable prototypes'];
   for (const [where, text] of [['page', textOf(html)], ['description', description]]) {
     for (const [what, want, pattern] of CLAIMS) {
       const found = [...text.matchAll(new RegExp(`\\b${pattern}`, 'gi'))].map((m) => m[1]);
-      if (what !== 'models' || where === 'page') assert.ok(found.length, `${where}: says how many ${what}`);
+      if (where === 'page' || inIntro.includes(what)) assert.ok(found.length, `${where}: says how many ${what}`);
       for (const f of found) assert.equal(value(f), want, `${where}: "${f}" for ${what}, the data says ${want}`);
     }
   }

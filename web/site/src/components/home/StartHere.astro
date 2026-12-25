@@ -1,0 +1,50 @@
+---
+// Under the set: who made this, in one sentence, and three things to open first. One film set, one game, one prototype.
+import { SITE } from '../site';
+import { FILM_SETS, pick, srcset as setSrcset } from '../scenes/data';
+import { worksIn } from '../works/works';
+import { START } from '../esc/start';
+
+const set = FILM_SETS.find((s) => s.slug === 'castle-laboratory');
+const game = worksIn(['games']).find((w) => w.id === 'who-did-it');
+if (!set?.hero || !game?.cover) throw new Error('the home page starts with the Castle laboratory and Who-Did-It: one of them has no picture');
+const proto = START[0];
+const hero = pick(set.hero, 960);
+
+const cards = [
+  {
+    sig: 'sig-scenes', kind: `Film set / ${set.story}`, name: set.name, href: set.href, go: 'See the set',
+    say: 'A round stone tower, an operating table on chains, and lightning.',
+    img: { src: hero.src, srcset: setSrcset(set.hero, 960), width: hero.w, height: hero.h },
+  },
+  {
+    sig: 'sig-wdi', kind: 'Game', name: game.title, href: game.links.find((l) => l.kind === 'play')!.href, go: 'Play the game',
+    say: 'A hidden-role game for four to ten players.',
+    img: { src: game.cover.large.src, srcset: `${game.cover.small.src} 600w, ${game.cover.large.src} 1200w`, width: 1200, height: 630 },
+  },
+  {
+    sig: 'sig-esc', kind: 'Prototype', name: proto.name, href: proto.href, go: 'Play the prototype',
+    say: proto.say,
+    img: { src: proto.pictures[1].src, srcset: proto.pictures.map((p) => `${p.src} ${p.width}w`).join(', '), width: 960, height: 540 },
+  },
+];
+---
+<section id="start" class="os-start" aria-labelledby="start-h">
+  <p class="os-who"><strong class="display">{SITE.name}</strong>{' '}<span class="lede">{SITE.makes} {SITE.figures}</span></p>
+  <h2 id="start-h" class="os-start__h">Start here</h2>
+  <ul class="os-start__row">
+    {cards.map((c) => (
+      <li class:list={['os-card', c.sig]}>
+        <div class="frame os-card__pic">
+          <img class="fx-push" src={c.img.src} srcset={c.img.srcset} sizes="(max-width: 620px) 42vw, 33vw" width={c.img.width} height={c.img.height} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="os-card__say">
+          <span class="lbl">{c.kind}</span>
+          <h3 class="display fx-rack-in">{c.name}</h3>
+          <p>{c.say}</p>
+          <a class="os-shot__go os-card__go" href={c.href}>{c.go}<span class="vh">: {c.name}</span> <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
