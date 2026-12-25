@@ -21,7 +21,7 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
 import { noCover } from '../lib/no-cover.mjs';
 import { makeTable } from '../../site/src/tools/ui-design/table.js';
-import { searchDomain, searchStack } from '../../site/src/tools/ui-design/search.js';
+import { searchDomain, searchStack, weakMatches } from '../../site/src/tools/ui-design/search.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '..', '..', '..');
@@ -156,6 +156,24 @@ try {
   ok((await page.locator('#ts-form').getAttribute('data-state')) === 'none', 'a nonsense query ends in the "none" state');
   ok((await page.locator('.ts-abstain__stamp').textContent()) === 'No confident match', 'a query the tool will not answer shows "No confident match"');
   ok((await page.locator('#ts-status').textContent()).includes('No confident match'), 'the status line says so too, for screen readers');
+  ok(await page.locator('.ts-weak').count() === 0, 'and no weak match, since no word of it is in the list');
+
+  // weak matches, and the other lists
+  await ask(page, 'style', 'portfolio');
+  const weakRows = await page.locator('#ts-out .ts-weak__row .ts-no__row').allTextContents();
+  ok(JSON.stringify(weakRows) === JSON.stringify(weakMatches(tableOf('style'), 'portfolio', 'style', null, 3).map((r) => `row ${r.id + 1}`)) && weakRows.length > 0,
+    `the nearest rows are shown (${weakRows.join(', ')})`);
+  ok((await page.locator('.ts-weak__tag').allTextContents()).every((t) => t === 'Weak') && await page.locator('#ts-out .ts-row').count() === 0, 'each is marked Weak, and none is drawn as a result');
+  await page.waitForSelector('#ts-form[data-looked]');
+  const lists = await page.locator('#ts-elsewhere a strong').allTextContents();
+  ok(lists.includes('Landing pages') && (await page.locator('#ts-status').textContent()).includes('Landing pages'), `other lists that do match are offered (${lists.join(', ')})`);
+  ok(!/\d%|\d\.\d/.test(await page.locator('.ts-abstain__why').first().textContent()), 'the message quotes no score');
+  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, 'search-1440-weak.png') });
+  await page.locator('#ts-elsewhere a', { hasText: 'Landing pages' }).click();
+  await page.waitForFunction(() => document.getElementById('ts-form').dataset.shown === 'landing|portfolio');
+  ok(await page.locator('#ts-out .ts-row').count() > 0, 'choosing one searches that list for the same words');
+  await page.locator('label[for="ts-d-style"]').click();
   await ask(page, 'style', 'glasmorphism');
   const near = await page.locator('.ts-near a').allTextContents();
   ok(JSON.stringify(near) === JSON.stringify(searchDomain(tableOf('style'), 'glasmorphism', 'style', 10).suggestions) && near.includes('glassmorphism'),
@@ -262,7 +280,7 @@ try {
   await off.goto(base + PAGE, { waitUntil: 'load', timeout: NAV });
   ok(!(await off.locator('#ts-form').isVisible()), 'with scripts off the dead form is not shown');
   ok(await off.locator('.ts-noscript').isVisible() && (await off.locator('.ts-noscript').textContent()).includes('needs scripts'), 'with scripts off the page says the search needs scripts');
-  ok(await off.locator('.ts-noscript a[href="/tools/"]').count() === 1, 'and it links on to the tools page');
+  ok(await off.locator('.ts-noscript a[href="/tools/ui-design/"]').count() === 1, 'and it links on to the tool\'s own page');
   ok(await off.locator('.ts-read').isVisible(), 'the notes stay readable');
   await shot(off, 'search-1440-scripts-off.png');
   await offContext.close();
