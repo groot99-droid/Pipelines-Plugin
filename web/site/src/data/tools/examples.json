@@ -1,0 +1,204 @@
+{
+ "ui-design": {
+  "title": "A search of the UX rules",
+  "code": "python plugins/ui-design/catalog/scripts/search.py \"keyboard focus modal\" --domain ux",
+  "out": [
+   "## UI Pro Max Search Results",
+   "**Domain:** ux | **Query:** keyboard focus modal",
+   "**Source:** ux-guidelines.csv | **Found:** 3 results",
+   "",
+   "### Result 1",
+   "- **Category:** Interaction",
+   "- **Issue:** Focus States",
+   "- **Platform:** All",
+   "- **Description:** Keyboard focus, including controls inside a modal, needs a visible indicator",
+   "- **Do:** Use a visible focus ring on every interactive control, including modal controls",
+   "- **Don't:** Remove focus outline without replacement",
+   "- **Code Example Good:** focus:ring-2 focus:ring-blue-500",
+   "- **Code Example Bad:** outline-none without alternative",
+   "- **Severity:** High",
+   "[...]"
+  ]
+ },
+ "graphic-design": {
+  "title": "The size of a business card",
+  "code": "python plugins/graphic-design/catalog/scripts/search.py \"business card\" --domain print",
+  "out": [
+   "domain: print",
+   "",
+   "[business-card-eu] score 5.72",
+   "  Name: Business card (EU)",
+   "  Trim: 85 x 55 mm",
+   "  Bleed: 3 mm",
+   "  Safe margin: 3 mm",
+   "  Resolution: 300-600 ppi at final size",
+   "  Colour: CMYK",
+   "  Keywords: business card eu small",
+   "  Notes: Common European size.",
+   "",
+   "[business-card-us] score 5.15",
+   "  Name: Business card (US)",
+   "  Trim: 3.5 x 2 in",
+   "  Bleed: 0.125 in",
+   "  Safe margin: 0.125 in",
+   "  Resolution: 300-600 ppi at final size",
+   "  Colour: CMYK",
+   "  Keywords: business card us small",
+   "  Notes: Keep text 0.125 in inside the trim.",
+   "[...]"
+  ]
+ },
+ "udgt": {
+  "title": "The brief before a chapter",
+  "note": "From the small made-up game that the tool is tested on.",
+  "code": "python plugins/udgt/engine/udgt.py brief 1 --profile <folder>/profile.json",
+  "out": [
+   "Stage 1 — World",
+   "In scope: 1 doc, 1 open, 2 plan, 2 question, 2 scene, 3 section",
+   "[...]",
+   "Gaps the scan found:",
+   "  [open] open:A3: Open: what replaces it.",
+   "  [unresolved] oq:2: Hosting?"
+  ]
+ },
+ "video-editor": {
+  "title": "The first question it asks",
+  "code": "python plugins/video-editor/bin/ve.py ask --schema",
+  "out": [
+   "[",
+   "  {",
+   "    \"key\": \"deliverable\",",
+   "    \"prompt\": \"What should the output be?\",",
+   "    \"choices\": [",
+   "      \"vertical\",",
+   "      \"landscape\",",
+   "      \"square\"",
+   "    ],",
+   "    \"default\": \"landscape\",",
+   "    \"help\": {",
+   "      \"vertical\": \"9:16 for TikTok/Reels/Shorts\",",
+   "      \"landscape\": \"16:9 for YouTube/desktop\",",
+   "      \"square\": \"1:1 feed\"",
+   "    }",
+   "  },",
+   "[...]"
+  ]
+ },
+ "audio": {
+  "title": "A short song, written and measured",
+  "code": "python plugins/audio/bin/au.py compose -o song",
+  "out": [
+   "au compose: untitled — pop, A minor, 100 bpm, seed 1, 17 bars, 43.8 s",
+   "  sections: intro 4 (drums, chords)  main 8 (drums, bass, chords, lead)  outro 4 (bass, chords)  end 1 (bass, chords)",
+   "  progression: i VI III VII",
+   "  stems:",
+   "    drums    169 notes  peak -8.4 dB  rms -25.7 dB",
+   "    bass      49 notes  peak -12.6 dB  rms -20.6 dB",
+   "    chords    99 notes  peak -5.8 dB  rms -21.0 dB",
+   "    lead      36 notes  peak -10.2 dB  rms -22.5 dB",
+   "  mix: peak -1.0 dB, -13.6 LUFS, L/R correlation 0.882",
+   "  null test (mix minus the stems): -89.3 dB ok",
+   "  lead pitch (tracked from the stem): 100% on A minor's notes, median 2.9 c off them; resembles A minor (r=0.633)",
+   "  notes outside the key (approach notes, borrowed chords): bass 3",
+   "[...]"
+  ]
+ },
+ "blender": {
+  "title": "A film set built with it",
+  "picture": "ten-bells-set",
+  "alt": "The bar room of the Ten Bells film set: tables and chairs on a wooden floor, a fire, and bottles behind the bar.",
+  "note": "The Ten Bells, one of the film sets on this site.",
+  "href": "/scenes/sets/ten-bells/",
+  "label": "See this set"
+ },
+ "vast": {
+  "title": "The self-test, with no account",
+  "code": "python plugins/vast/server/server.py --selftest",
+  "out": [
+   "{",
+   "  \"server\": {",
+   "    \"name\": \"vast\",",
+   "    \"title\": \"Vast.ai GPU\",",
+   "    \"version\": \"0.1.3\"",
+   "  },",
+   "  \"protocol\": \"2025-06-18\",",
+   "  \"tools\": [",
+   "    \"account\",",
+   "    \"list_recipes\",",
+   "    \"search_offers\",",
+   "    \"quote\",",
+   "    \"rent\",",
+   "    \"instances\",",
+   "    \"wait_ready\",",
+   "    \"upload\",",
+   "    \"download\",",
+   "    \"run_recipe\",",
+   "[...]"
+  ]
+ },
+ "brushes": {
+  "title": "Inside one brush set",
+  "code": "python brushes/pipeline/brush_file.py inspect brushes/library/user/sargents-oils/Sargent_s_Oils.brushset",
+  "out": [
+   "file  brushes/library/user/sargents-oils/Sargent_s_Oils.brushset  52,648,869 bytes  sha256 e15893cd88fd3161",
+   "brushset \"Sargent’s Oils\"  14 brushes  plist keys: brushes, name",
+   "  brush 1/14  \"Wet Flat\"  6F940179-0009-4F24-93F6-01A30AE12D5E  b_b012a5dbeb05",
+   "    era E3 (legacy, 88 keys)  fidelity byte  profile ios_legacy  rebuild exact",
+   "    shape  embedded  Shape.png  2000x2000  t_1b03fb7a13aa",
+   "    grain  embedded  Grain.png  2048x2048  t_55cc3a71ec74",
+   "    thumbnail 1060x324",
+   "[...]"
+  ]
+ },
+ "sound-library": {
+  "title": "A search for a boat horn",
+  "code": "python sound-library/library.py search \"boat horn\"",
+  "out": [
+   "boats/deep-boat-horn                            3.4s             Deep Boat Horn",
+   "boats/deep-far-boat-horn                        3.4s             Deep Far Boat Horn",
+   "boats/far-boat-horn                             2.5s             Far Boat Horn",
+   "boats/long-boat-horn                            3.4s             Long Boat Horn",
+   "boats/big-ship-horn                             6.2s             Big Ship Horn",
+   "boats/ship-horn                                 4.5s             Ship Horn",
+   "[...]"
+  ]
+ },
+ "creative-writing": {
+  "title": "The empty table of beats",
+  "note": "What the outline stage starts from. Each beat must name the earlier beat it comes from.",
+  "code": "python creative-writing/pipeline/plot_logic.py template --register cosmic",
+  "out": [
+   "## Causal ledger",
+   "Register: cosmic",
+   "",
+   "| # | Link | Because | Beat | Response | Knows | Changes |",
+   "|---|---|---|---|---|---|---|",
+   "| 1 | open | - |  |  |  |  |",
+   "| 2 | B | 1 \"phrase from #1's Changes\" |  |  |  |  |",
+   "",
+   "Ending:"
+  ]
+ },
+ "writing-museum": {
+  "title": "The hall",
+  "picture": "writing-museum-hall",
+  "alt": "A long pale hall with a marble floor, lit from the ceiling, with doors on both sides.",
+  "note": "A view from inside the museum."
+ },
+ "studio": {
+  "title": "A model measured against its budget",
+  "note": "The room of the Miller's Court film set, from this site.",
+  "code": "python studio/pipeline/glb_inspect.py millers_court-orig.glb --budget tris=400000,mb=20,tex=4096",
+  "out": [
+   "file       millers_court-orig.glb  (16.47 MB, Khronos glTF Blender I/O v5.2.40)",
+   "triangles  361058 drawn, in 8 mesh(es), 8 instance(s)",
+   "  mesh     L_solid_00: 44577 tris, 46516 verts",
+   "[...]",
+   "rig        0 skin(s); animations: none",
+   "requires   EXT_texture_webp",
+   "pass       tris: 361058 triangles, budget 400000",
+   "pass       mb: 16.47 MB, budget 20",
+   "pass       tex: largest texture 4096px, budget 4096"
+  ]
+ }
+}

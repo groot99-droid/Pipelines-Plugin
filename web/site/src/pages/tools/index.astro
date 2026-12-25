@@ -1,5 +1,5 @@
 ---
-// The tools hub: three doors to the tools that run here, then the call sheet of all 14.
+// The tools hub: three doors to the tools that run here, then the call sheet of all 14, in groups.
 import Base from '../../layouts/Base.astro';
 import Door from '../../components/Door.astro';
 import ToolSheet from '../../components/tools/ToolSheet.astro';
@@ -26,10 +26,11 @@ const line = `${TOOLS.length} tools made for this work. ${live.length} run in yo
   </section>
 
   <section class="t-block sig-tools" aria-labelledby="sheet-h">
-    <h2 id="sheet-h" class="t-h">All tools <span class="lbl">{count('browser')} in the browser / {count('install')} to install / {count('docs')} docs only</span></h2>
+    <h2 id="sheet-h" class="t-h">All tools <span class="lbl">{count('browser')} in the browser / {count('elsewhere')} on another site / {count('install')} to install / {count('docs')} docs only</span></h2>
+    <p class="t-text" style="padding-bottom: var(--s-4)">Grouped by what you want to do. Most of them add to Claude Code, the coding assistant from Anthropic, so each row says what you need.</p>
     <ToolSheet />
     <p class="note" style="padding-top: var(--s-4)">
-      {FORMS.browser}: a part of the tool works on this site. {FORMS.install}: it runs on your own machine. {FORMS.docs}: it is described here and its code is in the repository.
+      {FORMS.browser}: a part of the tool works on this site. {FORMS.elsewhere}: it runs in your browser too, at another address. {FORMS.install}: it runs on your own machine. {FORMS.docs}: it is described here and its code is in the repository.
     </p>
   </section>
 </Base>

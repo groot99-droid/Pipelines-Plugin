@@ -1,0 +1,28 @@
+---
+// A true example of a tool at work: a command and what it printed, or a picture of what it made.
+import Command from './Command.astro';
+import type { Example } from './tools';
+
+interface Props { example: Example }
+const { example: e } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>(['../../assets/tools/*.webp', '../../assets/home/ten-bells-set-*.webp'], { eager: true });
+const sizes = Object.entries(files)
+  .filter(([path]) => e.picture && new RegExp(`/${e.picture}-\\d+\\.webp$`).test(path))
+  .map(([, file]) => file.default)
+  .sort((a, b) => a.width - b.width);
+if (e.picture && !sizes.length) throw new Error(`No picture ${e.picture} in src/assets`);
+const big = sizes[sizes.length - 1];
+---
+<div class="t-example">
+  <p class="t-text t-example__say"><strong>{e.title}.</strong> {e.note}</p>
+  {e.code && <Command code={e.code} />}
+  {e.out && (
+    <pre class="t-code t-out" tabindex="0" role="region" aria-label={`What it printed: ${e.title}`}><code>{e.out.join('\n')}</code></pre>
+  )}
+  {e.out?.includes('[...]') && <p class="t-hint">Real output. It is cut where it says [...].</p>}
+  {big && (
+    <img class="t-example__pic" src={sizes[0].src} srcset={sizes.map((s) => `${s.src} ${s.width}w`).join(', ')}
+      sizes="(max-width: 900px) 100vw, 46rem" width={big.width} height={big.height} alt={e.alt} loading="lazy" decoding="async" />
+  )}
+  {e.href && <p class="t-example__link"><a class="t-link" href={e.href}>{e.label}</a></p>}
+</div>

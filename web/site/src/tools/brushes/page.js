@@ -1,11 +1,13 @@
 // The brush page: the bench, the search with its filters, and the sheet of live cards.
 // The page itself is pages/tools/brushes/search.astro. The engine is reached through surface.js only, and late.
 import indexUrl from '../../data/tools/brushes/index.json?url';
-import { markMade, markStill, prepare, search, page, chipCounts, split, splitLine, chipLabel, cardHtml, cardsHead, fromLine } from './search.js';
+import { PER_PAGE, PER_PAGE_PHONE, markMade, markStill, prepare, search, page, chipCounts, split, splitLine, chipLabel, cardHtml, cardsHead, fromLine } from './search.js';
 import { openEngine } from './surface.js';
 
 const $ = (id) => document.getElementById(id);
 const less = window.matchMedia('(prefers-reduced-motion: reduce)');
+const phone = window.matchMedia('(max-width: 520px)'); // the same width as in tools.css, where a page is cut to 12 cards
+const perPage = () => (phone.matches ? PER_PAGE_PHONE : PER_PAGE);
 const INK = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
 // When a card starts, in twelfths of one loop. Neighbours, beside and below, are far apart, so a row is never blank at once.
 const LOOP = 6300;
@@ -249,6 +251,8 @@ $('bench-back').addEventListener('click', () => {
 const form = $('b-form'), input = $('b-q'), chosen = $('b-chosen'), number = $('b-number');
 const filterButton = $('b-filter-button'), rail = $('b-rail');
 const chips = [...rail.querySelectorAll('.b-chip')];
+const starts = [...document.querySelectorAll('.b-chip[data-start]')];
+const packPick = $('b-pack');
 const libraries = [...document.querySelectorAll('input[name="b-library"]')];
 const state = { q: '', facets: new Set(), kind: '', pack: null, page: 1 };
 const KINDS = { own: 'Own brushes', procreate: 'Procreate bundle', seller: 'Seller packs' };
@@ -300,7 +304,7 @@ function draw({ settle = true } = {}) {
   const asked = { q: state.q, facets: [...state.facets], kind: state.kind, pack: state.pack };
   const found = search(index, asked);
   const inEvery = state.kind ? search(index, { ...asked, kind: '' }) : found;
-  const pg = page(found, state.page);
+  const pg = page(found, state.page, perPage());
   state.page = pg.at;
 
   for (const li of liveCards()) { onScreen.unobserve(li); calmDown(li); }
@@ -347,6 +351,9 @@ function draw({ settle = true } = {}) {
     c.querySelector('b').textContent = String(carry[f]);
     c.classList.toggle('is-empty', !carry[f]);
   }
+  for (const b of starts) b.setAttribute('aria-pressed', String(state.q.trim().toLowerCase() === b.dataset.start.toLowerCase()));
+  const packKind = state.pack === null ? state.kind : index.packs[state.pack].kind;
+  packPick.value = packKind === 'procreate' ? 'procreate' : String(state.pack ?? '');
   $('b-show').textContent = found.length === 1 ? 'Show 1 brush' : `Show ${found.length} brushes`;
   showChosen();
 }
@@ -367,15 +374,30 @@ rail.addEventListener('click', (e) => {
   change();
 });
 for (const r of libraries) r.addEventListener('change', () => { state.kind = r.value; state.pack = null; change(); });
-function clearAll() {
+/** Sets a new search: these words, this library or this pack, and nothing that was chosen before. */
+function begin({ q = '', kind = '', pack = null } = {}) {
   clearTimeout(timer);
-  state.q = input.value = '';
-  state.kind = '';
-  state.pack = null;
+  state.q = input.value = q;
+  state.kind = kind;
+  state.pack = pack;
   state.facets.clear();
-  libraries[0].checked = true;
+  libraries.find((r) => r.value === kind).checked = true;
   openFilters(false);
   change();
+}
+for (const b of starts) b.addEventListener('click', () => { if (index) begin({ q: b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.start }); });
+packPick.addEventListener('change', () => {
+  if (!index) return;
+  const v = packPick.value;
+  begin(v === 'procreate' ? { kind: v } : { pack: v === '' ? null : Number(v) });
+});
+phone.addEventListener('change', () => {
+  // The same brush stays at the top of the page.
+  state.page = Math.floor(((state.page - 1) * (phone.matches ? PER_PAGE : PER_PAGE_PHONE)) / perPage()) + 1;
+  draw({ settle: false });
+});
+function clearAll() {
+  begin();
   input.focus({ preventScroll: true });
 }
 for (const b of document.querySelectorAll('[data-clear-all]')) b.addEventListener('click', clearAll);
@@ -418,9 +440,7 @@ function wirePacks() {
     b.innerHTML = '<span class="vh">Show the brushes of </span>';
     b.append(th.textContent);
     b.addEventListener('click', () => {
-      clearAll();
-      state.pack = Number(th.dataset.pack);
-      change();
+      begin({ pack: Number(th.dataset.pack) });
       sheet.scrollIntoView({ block: 'start', behavior: less.matches ? 'auto' : 'smooth' });
     });
     th.replaceChildren(b);

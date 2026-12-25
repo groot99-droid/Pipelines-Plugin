@@ -462,3 +462,33 @@ export function searchStack(table, query, stack, maxResults = MAX_RESULTS) {
   if (!out.count) out.suggestions = suggestTerms(found.index || null, query, threshold);
   return out;
 }
+
+// ---- for this page only ----
+// The command-line tool gives no rows when its best one is under the floor. This page shows the nearest ones too,
+// apart from the results and labelled as weak. These two functions add to the answers above and change none of them.
+
+/** The nearest rows of a search that found no confident match: [{ id, score }], none when no word of it is in the list. */
+export function weakMatches(table, query, domain, stack, maxResults = MAX_RESULTS) {
+  query = String(query);
+  if (domain === 'stack') {
+    const [rowFilter, variant] = stackRowFilter(table, query, stack);
+    return searchDetailed(table, STACK_COLS.searchCols, query, maxResults, NO_THRESHOLD, null, rowFilter, variant).results;
+  }
+  const activeOnly = domain === 'style' ? (id) => table.cell(id, 'Status') === 'active' : null;
+  return searchDetailed(
+    table, DOMAINS[domain].searchCols, query, maxResults, NO_THRESHOLD, domain,
+    activeOnly, domain === 'style' ? 'active-only' : '',
+  ).results;
+}
+
+/**
+ * The best row of another list, when that list is worth a look: it gives a confident match, and the row holds every
+ * word of the query. Some lists have no floor, so the first alone would offer them for any common word. Else null.
+ */
+export function goodElsewhere(table, query, domain) {
+  const found = searchDomain(table, query, domain, 1);
+  if (found.error || !found.count) return null;
+  const { id } = found.results[0];
+  const words = new Set(tokenize(DOMAINS[domain].searchCols.map((c) => table.cell(id, c)).join(' ')));
+  return tokenize(found.query).every((w) => words.has(w)) ? id : null;
+}

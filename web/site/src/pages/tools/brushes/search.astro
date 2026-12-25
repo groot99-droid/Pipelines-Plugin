@@ -5,7 +5,7 @@
 import Base from '../../../layouts/Base.astro';
 import data from '../../../data/tools/brushes/index.json';
 import engine from '../../../data/tools/brushes/engine.json';
-import { CODED_GROUPS, PER_PAGE, cardsHead, markMade, markStill, chipLabel, cardHtml, fromLine, split, splitLine } from '../../../tools/brushes/search.js';
+import { CODED_GROUPS, PER_PAGE, START_WITH, cardsHead, markMade, markStill, chipLabel, cardHtml, fromLine, split, splitLine } from '../../../tools/brushes/search.js';
 import { repoLink } from '../../../components/tools/tools';
 import '../../../styles/tools.css';
 
@@ -51,6 +51,8 @@ const libraries = [
 ];
 const order = ['own', 'procreate', 'seller'];
 const packsSorted = [...index.packs].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.brushes - a.brushes);
+// The pack picker: the studio's own packs first. Procreate's packs are one bundle there, as everywhere on this page.
+const pick = (kind: string) => packsSorted.filter((p) => p.kind === kind).map((p) => ({ value: index.packs.indexOf(p), text: `${p.name} (${p.brushes})` }));
 const stillIn = (p: { id: string }) => index.brushes.filter((b) => still.includes(b.i) && index.packs[index.sets[b.s].pack].id === p.id).length;
 const shownAs = (p: { id: string, shown: string, brushes: number }) => (p.shown !== 'live' ? 'By name' : [`${p.brushes - stillIn(p)} live`, stillIn(p) && `${stillIn(p)} as a picture`].filter(Boolean).join(', '));
 const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).length;
@@ -145,6 +147,23 @@ const ownPacks = packsSorted.filter((p) => p.kind === 'own').map((p) => ({ name:
       </div>
 
       <div class="b-sheet" id="b-sheet" data-media={MEDIA} data-still={still.join(' ')} data-made={made.join(' ')}>
+        <div class="b-begin b-js">
+          <div class="b-start" role="group" aria-labelledby="b-start-l">
+            <span class="b-begin__l" id="b-start-l">Start with</span>
+            <div class="b-chips">{START_WITH.map((w) => <button type="button" class="b-chip" data-start={w} aria-pressed="false">{w}</button>)}</div>
+          </div>
+          <div class="b-pick">
+            <label class="b-begin__l" for="b-pack">Pack</label>
+            <select id="b-pack" class="t-sel" autocomplete="off">
+              <option value="">All packs</option>
+              <optgroup label="The studio's own packs">{pick('own').map((o) => <option value={o.value}>{o.text}</option>)}</optgroup>
+              <optgroup label="By name only">
+                <option value="procreate">Procreate bundle ({kinds.procreate})</option>
+                {pick('seller').map((o) => <option value={o.value}>{o.text}</option>)}
+              </optgroup>
+            </select>
+          </div>
+        </div>
         <fieldset class="b-seg b-library b-js">
           <legend>Library</legend>
           {libraries.map((l) => <label><input type="radio" name="b-library" value={l.key} checked={l.key === ''} autocomplete="off" /><span>{l.label} <b>{l.n}</b></span></label>)}
@@ -208,6 +227,8 @@ const ownPacks = packsSorted.filter((p) => p.kind === 'own').map((p) => ({ name:
 
   <section class="t-block sig-tools" aria-labelledby="packs-h">
     <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} of the studio's own / {c.packsByNameOnly} by name only</span></h2>
+    <details class="b-fold">
+    <summary>The {c.packs} packs and their credits</summary>
     <table class="sheet t-stack b-packs">
       <caption>{c.packs} packs</caption>
       <thead><tr><th scope="col">Pack</th><th scope="col">Brushes</th><th scope="col">Sets</th><th scope="col">Credit</th><th scope="col">Shown as</th></tr></thead>
@@ -223,6 +244,7 @@ const ownPacks = packsSorted.filter((p) => p.kind === 'own').map((p) => ({ name:
         ))}
       </tbody>
     </table>
+    </details>
     <p class="note" style="padding-top: var(--s-4)">Full licence notes are on the <a class="t-link" href="/credits/#brushes">credits page</a>.</p>
   </section>
 </Base>

@@ -1,7 +1,8 @@
 ---
-// The tools as a call sheet: number, tool, what it does, form, status.
+// The tools as a call sheet, in groups by what a visitor wants to do: number, tool, what it does, what it needs, status.
+// On a narrow screen each tool is a slip of a few lines, and the whole slip leads to its page.
 import Stamp from '../Stamp.astro';
-import { TOOLS, FORMS } from './tools';
+import { TOOLS, GROUPS, FORMS } from './tools';
 ---
 <table class="sheet tsheet t-stack">
   <caption><span class="fx-rack-in" style="display:inline-block">Call sheet / {TOOLS.length} tools</span></caption>
@@ -10,22 +11,26 @@ import { TOOLS, FORMS } from './tools';
       <th scope="col"><span class="fx-rack-in" style="display:inline-block">No.</span></th>
       <th scope="col"><span class="fx-rack-in" style="display:inline-block">Tool</span></th>
       <th scope="col"><span class="fx-rack-in" style="display:inline-block">What it does</span></th>
-      <th scope="col"><span class="fx-rack-in" style="display:inline-block">Form</span></th>
+      <th scope="col"><span class="fx-rack-in" style="display:inline-block">You need</span></th>
       <th scope="col"><span class="fx-rack-in" style="display:inline-block">Status</span></th>
     </tr>
   </thead>
-  <tbody>
-    {TOOLS.map((t) => (
-      <tr>
-        <th scope="row" class="tsheet__no"><span class="vh">Tool </span>{t.no}</th>
-        <td class="tsheet__name"><a href={`/tools/${t.slug}/`}>{t.name}</a></td>
-        <td class="tsheet__what" data-l="What it does">{t.line}</td>
-        <td class="tsheet__form" data-l="Form">
-          <span class={`t-form t-form--${t.form}`}>{FORMS[t.form]}</span>
-          {t.form === 'browser' && t.live?.map((l) => <a class="tsheet__live t-link" href={l.href}>{l.label}</a>)}
-        </td>
-        <td class="tsheet__status" data-l="Status"><Stamp status={t.status} /></td>
-      </tr>
-    ))}
-  </tbody>
+  {GROUPS.map((g) => (
+    <tbody>
+      <tr class="tsheet__group"><th scope="rowgroup" colspan="5"><span class="fx-rack-in" style="display:inline-block">{g.name}</span></th></tr>
+      {g.tools.map((t) => (
+        <tr class="tsheet__tool">
+          <th scope="row" class="tsheet__no"><span class="vh">Tool </span>{t.no}</th>
+          <td class="tsheet__name"><a href={`/tools/${t.slug}/`}>{t.name}</a></td>
+          <td class="tsheet__what" data-l="What it does">{t.line}</td>
+          <td class="tsheet__form" data-l="You need">
+            <span class={`t-form t-form--${t.form}`}>{FORMS[t.form]}</span>
+            <span class="tsheet__needs">{t.needs}</span>
+            {(t.form === 'browser' || t.form === 'elsewhere') && t.live?.map((l) => <a class="tsheet__live t-link" href={l.href}>{l.label}</a>)}
+          </td>
+          <td class="tsheet__status" data-l="Status"><Stamp status={t.status} /></td>
+        </tr>
+      ))}
+    </tbody>
+  ))}
 </table>

@@ -2,6 +2,10 @@
 // web/scripts/build-brush-data.mjs writes. No page and no network in here.
 
 export const PER_PAGE = 24;
+/** On a phone the cards stand one below the other, so a page holds half as many. */
+export const PER_PAGE_PHONE = 12;
+/** Words to begin with: what a brush imitates. Each one runs the search. */
+export const START_WITH = ['Ink', 'Pencil', 'Watercolour', 'Charcoal', 'Texture'];
 
 /** Facet groups the page does not offer: their words are codes of the brush file, and no plain name for them is known. */
 export const CODED_GROUPS = ['File version', 'Blend mode'];
@@ -80,10 +84,10 @@ export function search(index, { q = '', facets = [], kind = '', pack: only = nul
 }
 
 /** One page of a result list. */
-export function page(list, n) {
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+export function page(list, n, size = PER_PAGE) {
+  const pages = Math.max(1, Math.ceil(list.length / size));
   const at = Math.min(Math.max(1, n), pages);
-  return { at, pages, items: list.slice((at - 1) * PER_PAGE, at * PER_PAGE), first: (at - 1) * PER_PAGE + 1 };
+  return { at, pages, items: list.slice((at - 1) * size, at * size), first: (at - 1) * size + 1 };
 }
 
 /** How many brushes of a list carry each facet, in the order of index.facets. */
