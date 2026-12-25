@@ -15,5 +15,5 @@ export const ON_MODELS_PAGE = Object.keys(PACKED.model).length;
 /** Everyone whose Poly Haven work is shown, by name. */
 export const AUTHORS: string[] = [...PACKED.authors].sort((a, b) => a.localeCompare(b, 'en'));
 /** The page asks for the index with this in the address, so an old copy is never read by a new page. */
-export const INDEX_URL = `/scenes/library/index.json?v=${snapshot.taken.replace(/\D/g, '')}`;
+export const INDEX_URL = `/scenes/library/index.json?v=${snapshot.taken.replace(/\D/g, '')}-${PACKED.v}`;
 export const INDEX_DATE = new Date(snapshot.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

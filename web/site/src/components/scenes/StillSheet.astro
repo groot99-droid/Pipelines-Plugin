@@ -1,5 +1,5 @@
 ---
-// Every still of a set or a scene on one contact sheet. Each frame is a plain
+// The stills of a set or a scene on one contact sheet. Each frame is a plain
 // link to the large file, so it works with scripts off.
 import LatePicture from './LatePicture.astro';
 import { pick, srcset } from './data';
@@ -14,9 +14,11 @@ interface Props {
   sig?: string;
   id?: string;
   foot?: string;
+  /** The number of the first frame: 2 when the cover above is still 1. */
+  from?: number;
 }
-const { roll, title, note, subject, stills, sig = 'sig-scenes', id = 'stills', foot } = Astro.props;
-const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still ${i + 1}`;
+const { roll, title, note, subject, stills, sig = 'sig-scenes', id = 'stills', foot, from = 1 } = Astro.props;
+const alt = (p: Picture, i: number) => (p.label ? `${subject}: ${p.label}.` : `${subject}, still ${i + from}.`);
 ---
 <figure class:list={['contact sc-panel sc-sheet', sig]} id={id}>
   <figcaption class="contact__head">
@@ -27,10 +29,11 @@ const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still
     {stills.map((p, i) => {
       const small = pick(p, 480);
       const large = pick(p, 1600);
-      const no = String(i + 1).padStart(2, '0');
+      const no = String(i + from).padStart(2, '0');
+      const cap = p.label ?? '';
       return (
         <li class="contact__frame">
-          <a href={large.src} data-w={large.w} data-h={large.h} data-cap={`${no} / ${label(p, i)}`}>
+          <a href={large.src} data-w={large.w} data-h={large.h} data-cap={cap ? `${no} / ${cap}` : no}>
             <div class="frame">
               <LatePicture
                 src={small.src}
@@ -38,10 +41,10 @@ const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still
                 sizes="(max-width: 620px) 50vw, (max-width: 900px) 33vw, 25vw"
                 width={small.w}
                 height={small.h}
-                alt={`${subject}: ${label(p, i)}.`}
+                alt={alt(p, i)}
               />
             </div>
-            <div class="contact__edge"><b>{no}</b>{' '}<span>{label(p, i)}</span><span class="vh">, opens the large still</span></div>
+            <div class="contact__edge"><b>{no}</b>{' '}{cap && <span>{cap}</span>}<span class="vh">, opens the large still</span></div>
           </a>
         </li>
       );
@@ -83,7 +86,7 @@ const label = (p: Picture, i: number) => p.label || p.name || p.camera || `Still
       img.alt = a.querySelector('img')?.alt ?? '';
       img.src = a.href;
       open.href = a.href;
-      cap.textContent = `${a.dataset.cap ?? ''} / ${at + 1} of ${links.length}`;
+      cap.textContent = `${a.dataset.cap ?? ''} / frame ${at + 1} of ${links.length}`;
     };
     links.forEach((a, i) => {
       a.addEventListener('click', (e) => {

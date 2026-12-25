@@ -23,6 +23,7 @@
           "scene": { "type": "string", "minLength": 1 },
           "tier": { "enum": [0, 1, 2, 3] },
           "title": { "type": "string", "minLength": 1 },
+          "sub": { "description": "A small line under the title, from scene-names.json.", "type": "string", "minLength": 1 },
           "titled": { "description": "Where the title came from: the inventory, or the scene name tidied.", "enum": ["inventory", "name"] },
           "setting": { "enum": ["interior", "exterior", "cave"] },
           "number": { "description": "Call-sheet number, for example WDI 016.", "type": "string", "pattern": "^(ESC|LOT|WDI|ITN) [0-9]{3}$" },

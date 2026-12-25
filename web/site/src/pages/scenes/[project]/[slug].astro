@@ -1,5 +1,5 @@
 ---
-// One scene that is ready or has a cover: its slate, its stills, where it
+// One scene that is ready or has a cover: its slate, its cover once, then its other stills, where it
 // belongs, its Blender file, and the scenes before and after it by number.
 import '../../../styles/scenes.css';
 import Base from '../../../layouts/Base.astro';
@@ -29,7 +29,8 @@ const family = project?.families.find((f) => f.family === s.family);
 const blend = blendOf(s);
 const cover = s.cover!;
 const lead = pick(cover, 1600);
-const view = (cover.label ?? 'Wide').toLowerCase();
+// The cover is still 1 and stands above, so the sheet starts at 2.
+const rest = s.stills.filter((p) => p.media !== cover.media);
 const SHORT: Record<string, string> = { interior: 'Int.', exterior: 'Ext.' };
 const settingShort = s.setting ? SHORT[s.setting] ?? s.setting : 'n/a';
 const rebuilding = 'This scene is being rebuilt. The still shows it as it stands today, and it will change.';
@@ -44,7 +45,7 @@ const rows: (string | number)[][] = [
 ---
 <Base
   title={`${s.number} ${s.title}`}
-  description={`${s.title}. Scene ${s.number} of ${s.projectName}. ${s.ready ? `${s.stills.length} stills.` : rebuilding}`}
+  description={`${s.title}. Scene ${s.number} of ${s.projectName}. ${s.ready ? `${s.stills.length} ${s.stills.length === 1 ? 'still' : 'stills'}.` : rebuilding}`}
   section="Scenes"
   scene={s.number}
   sig={sig}
@@ -58,7 +59,10 @@ const rows: (string | number)[][] = [
       <div><span class="lbl">Family</span><span class="sc-board__val">{s.familyName}</span></div>
     </div>
     <div class="sc-board__title">
-      <h1 class="display fx-rack-out">{s.title}</h1>
+      <div class="sc-board__name">
+        <h1 class="display fx-rack-out">{s.title}</h1>
+        {s.sub && <p class="sc-board__sub">{s.sub}</p>}
+      </div>
       <Stamp status={s.stamp} />
     </div>
     <div class="sc-board__tape" aria-hidden="true"></div>
@@ -72,11 +76,11 @@ const rows: (string | number)[][] = [
       sizes="100vw"
       width={lead.w}
       height={lead.h}
-      alt={`${s.title}, ${view} view.`}
+      alt={cover.label ? `${s.title}: ${cover.label}.` : `${s.title}, the cover still.`}
       fetchpriority="high"
       decoding="async"
     />
-    <figcaption class="sc-lead__no">{s.number} / {cover.label ?? 'Cover'}</figcaption>
+    <figcaption class="sc-lead__no">{s.number}{cover.label && ` / ${cover.label}`}</figcaption>
   </figure>
 
   {!s.ready && (
@@ -86,13 +90,14 @@ const rows: (string | number)[][] = [
     </div>
   )}
 
-  {s.ready && s.stills.length > 1 && (
+  {s.ready && rest.length > 0 && (
     <StillSheet
       roll={s.number}
       title={s.title}
-      note={`${s.stills.length} stills. A frame opens the large file.`}
+      note={`${rest.length} more ${rest.length === 1 ? 'still' : 'stills'}. A frame opens the large file.`}
       subject={s.title}
-      stills={s.stills}
+      stills={rest}
+      from={2}
       sig={sig}
     />
   )}
@@ -108,7 +113,7 @@ const rows: (string | number)[][] = [
         Scene {s.n} of {project?.count.total} in {s.projectName}{family && <>, one of {family.count.total} in the family {s.familyName}</>}.
       </p>
       <p class="sc-note">
-        <a href={`/scenes/#${family?.id ?? s.project}`}>See the family on the scenes page</a>
+        <a href={`${project?.href ?? '/scenes/'}${family ? `#${family.id}` : ''}`}>See the family with every scene of {s.projectName}</a>
       </p>
     </section>
   </div>
@@ -121,7 +126,7 @@ const rows: (string | number)[][] = [
     ) : (
       <span><span class="lbl">Previous</span><span class="lbl">First scene with a page</span></span>
     )}
-    <a href={`/scenes/#${s.project}`}><span class="lbl">All scenes of</span><strong>{s.projectName}</strong></a>
+    <a href={project?.href ?? '/scenes/'}><span class="lbl">All scenes of</span><strong>{s.projectName}</strong></a>
     {next ? (
       <a href={next.href} rel="next"><span class="lbl">Next / {next.number}</span><strong>{next.title}</strong></a>
     ) : (

@@ -254,7 +254,7 @@ test('names of scenes, film sets and models are 13px on a phone, and the small t
   assert.match(css('tokens.css'), /@media \(max-width: 900px\) \{ :root \{ --t-name: 0\.8125rem; \} \}/);
   assert.match(css('tokens.css'), /--t-micro: 0\.6875rem;\s*--t-small: 0\.75rem;/);
   for (const head of ['.sc-cell__edge span', '.sc-set .contact__edge span', '.sc-model .contact__edge h4']) {
-    const rule = css('scenes.css').split(`${head} {`)[1];
+    const rule = css('scenes.css').split(`\n${head} {`)[1];
     assert.match(rule?.split('}')[0] ?? '', /font-size: var\(--t-name\)/, head);
   }
 });

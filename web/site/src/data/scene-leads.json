@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "what": "The scenes each project shows on /scenes/, best first, chosen by looking. A scene that is gone or not ready drops out, and the first ready scenes fill its place.",
+ "leads": {
+  "esc": ["esc/dr-tox-altrulan/metabolic-city", "esc/heartstream/delta", "esc/lira-calyx/spore-weaver-valley", "esc/missing-campsites/fire-ring", "esc/people-of-the-bark/knotholm-walk", "esc/wrymwretch/starlit-priory"],
+  "lot": ["lot/scene_2991", "lot/rdwe_god_nyx", "lot/tree_house", "lot/store_itn_street", "lot/sub_pool_02", "lot/rdwe_repeating_room"],
+  "wdi": ["wdi/outskirts_hermit", "wdi/outskirts_station_street", "wdi/forest_deep", "wdi/sea_exit", "wdi/bakery", "wdi/pal_lighthouse"],
+  "itn": ["itn/higgsfield/S1_H", "itn/S5_H_ParkingGarage", "itn/S8H_Underwater", "itn/S3C_Threshold", "itn/S8C_Mailroom", "itn/S8H_Store"]
+ }
+}

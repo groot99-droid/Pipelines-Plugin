@@ -1,32 +1,25 @@
 ---
-// The Scenes front: the film sets as a contact sheet, then every
-// scene by project and family. Every count is worked out from the data.
+// The Scenes front: the film sets as a contact sheet, then each project with its best few scenes and the way to
+// all of them. Every count is worked out from the data.
 import '../../styles/scenes.css';
 import Base from '../../layouts/Base.astro';
 import Stamp from '../../components/Stamp.astro';
-import CallSheet from '../../components/CallSheet.astro';
 import SceneCell from '../../components/scenes/SceneCell.astro';
 import LatePicture from '../../components/scenes/LatePicture.astro';
-import { FILM_SETS, PROJECTS, TOTAL, pick, srcset, takenDate } from '../../components/scenes/data';
+import { FILM_SETS, PROJECTS, TOTAL, pick, srcset } from '../../components/scenes/data';
 import { READY_WITH_BLEND } from '../../components/scenes/blends';
 import { MODELS, MODEL_KINDS } from '../../components/scenes/models';
 import { FROM, KIND_LINE, TOTAL as ASSETS } from '../../components/scenes/library.ts';
 
 const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
-const readyLine =
-  TOTAL.ready === 0 ? 'None of them is ready yet.' : TOTAL.ready === 1 ? '1 is ready.' : `${TOTAL.ready} are ready.`;
+const ready = TOTAL.ready;
+const readyLine = ready === 0 ? 'None of them is ready yet' : ready === TOTAL.total ? 'All of them are ready' : ready === 1 ? '1 is ready' : `${ready} are ready`;
+const { cover, slate } = TOTAL;
 // A part with nothing in it is left out, so the line never says "0 show one still".
-const productionParts = [
-  TOTAL.cover > 0 ? `${TOTAL.cover} ${TOTAL.cover === 1 ? 'shows' : 'show'} one still of the scene as it stands` : '',
-  TOTAL.slate > 0 ? `${TOTAL.slate} ${TOTAL.slate === 1 ? 'is' : 'are'} a title slate with no picture yet` : '',
-].filter(Boolean);
-const productionLine =
-  TOTAL.production === 0
-    ? 'None is in production.'
-    : productionParts.length === 1
-      ? `${TOTAL.production} ${TOTAL.production === 1 ? 'is' : 'are'} in production and ${TOTAL.cover > 0 ? (TOTAL.production === 1 ? 'shows' : 'show') + ' one still of the scene as it stands' : (TOTAL.production === 1 ? 'is' : 'are') + ' a title slate with no picture yet'}.`
-      : `${TOTAL.production} ${TOTAL.production === 1 ? 'is' : 'are'} in production: ${productionParts.join(', ')}.`;
-const lede = `${many(TOTAL.total, 'scene', 'scenes')} in ${many(PROJECTS.length, 'project', 'projects')}, each built in code. ${readyLine} ${productionLine}`;
+const coverPart = cover > 0 ? `${cover} ${cover === 1 ? 'shows' : 'show'} one still while the scene is rebuilt` : '';
+const slatePart = slate > 0 ? `${slate} ${slate === 1 ? 'is a title slate' : 'are title slates'}, still in production with no picture yet` : '';
+const lede = `${many(TOTAL.total, 'scene', 'scenes')} in ${many(PROJECTS.length, 'project', 'projects')}, each built in code. ${[readyLine, coverPart, slatePart].filter(Boolean).join('; ')}.`;
+const blendLine = READY_WITH_BLEND > 0 ? ` ${READY_WITH_BLEND} ${READY_WITH_BLEND === 1 ? 'scene offers its Blender file' : 'scenes offer their Blender file'} on ${READY_WITH_BLEND === 1 ? 'its page' : 'their pages'}.` : '';
 const setsDone = FILM_SETS.filter((s) => s.status === 'Finished').length;
 const setsLine =
   setsDone === FILM_SETS.length
@@ -34,12 +27,6 @@ const setsLine =
     : `Of the ${many(FILM_SETS.length, 'film set', 'film sets')} below, ${setsDone} ${setsDone === 1 ? 'is' : 'are'} finished.`;
 const modelsLine = `${MODEL_KINDS.map((k) => many(k.models.length, k.one.toLowerCase(), k.name.toLowerCase())).join(' and ')} made for the film sets.`;
 const SET_SIZES = '(max-width: 620px) 50vw, (max-width: 900px) 33vw, 20vw';
-const taken = takenDate();
-const rows = [
-  ...PROJECTS.map((p) => [p.name, p.count.total, p.count.ready, p.count.cover, p.count.slate]),
-  ['All projects', TOTAL.total, TOTAL.ready, TOTAL.cover, TOTAL.slate],
-];
-const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in production';
 ---
 <Base
   title="Scenes"
@@ -52,8 +39,7 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
   <div class="pagehead sig-scenes sc-head">
     <h1 class="display"><span class="fx-squeeze" style="display:block">Scenes</span></h1>
     <div class="pagehead__meta">
-      <Stamp status={status} />
-      <p class="lede">{lede} {setsLine}</p>
+      <p class="lede">{lede} {setsLine}{blendLine}</p>
     </div>
     <nav class="sc-jump" aria-label="Jump to a part of this page" style={`--n:${PROJECTS.length + 2}`}>
       <ol>
@@ -106,28 +92,6 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
     <span class="sc-lib__go">Search the asset library</span>
   </a>
 
-  <section class="grid sc-count" aria-labelledby="count-h">
-    <div style="--span:7">
-      <h2 id="count-h" class="lbl sc-h">The count</h2>
-      <div class="sc-count__table">
-        <CallSheet
-          caption={taken ? `Scenes by project, as delivered ${taken}` : 'Scenes by project'}
-          head={['Project', 'Scenes', 'Ready', 'With a cover', 'Title slate']}
-          rows={rows}
-          big
-        />
-      </div>
-    </div>
-    <div class="sc-count__key" style="--span:5">
-      <h2 class="lbl sc-h">Three states</h2>
-      <ul class="sc-key">
-        <li><Stamp status="ready" /><span>Finished and looked over. The frame opens the scene with every still.{READY_WITH_BLEND > 0 && ` ${READY_WITH_BLEND} ${READY_WITH_BLEND === 1 ? 'offers its Blender file' : 'offer their Blender file'} there.`}</span></li>
-        <li><Stamp status="in production" /><span>Being rebuilt. With a cover: one still passed the check, so the frame shows it and opens the scene.</span></li>
-        <li><span class="sc-key__slate">Slate</span><span>In production with no picture to show yet. A title slate: number and title only, and no page.</span></li>
-      </ul>
-    </div>
-  </section>
-
   {PROJECTS.map((p, pi) => (
     <section class:list={['sc-proj', p.sig]} id={p.code} aria-labelledby={`${p.code}-h`}>
       <div class="sc-proj__head">
@@ -137,30 +101,37 @@ const status = TOTAL.total > 0 && TOTAL.ready === TOTAL.total ? 'ready' : 'in pr
         </div>
         <div class="sc-proj__what">
           <p>
-            {many(p.count.total, 'scene', 'scenes')}. {p.count.ready} ready. {p.count.cover} in production with a cover.
-            {' '}{many(p.count.slate, 'title slate', 'title slates')}.
+            {many(p.count.total, 'scene', 'scenes')} in {many(p.families.length, 'family', 'families')}.
+            {p.count.slate > 0 && ` ${p.count.ready} ready, ${many(p.count.slate, 'title slate', 'title slates')}.`}
           </p>
           <a class="sc-top" href="#main">Back to the top</a>
         </div>
         <nav class="sc-proj__fams" aria-label={`Families of ${p.name}`}>
-          <span class="lbl">{many(p.families.length, 'family', 'families')}</span>
+          <span class="lbl">Families</span>
           <ul>
-            {p.families.map((f) => <li><a href={`#${f.id}`}>{f.name}</a></li>)}
+            {p.families.map((f) => <li><a href={`${p.href}#${f.id}`}>{f.name}</a></li>)}
           </ul>
         </nav>
       </div>
-      {p.families.map((f) => (
-        <div class="sc-fam" id={f.id}>
-          <div class="sc-fam__head">
-            <h3>{f.name}</h3>
-            <span class="lbl">{many(f.count.total, 'scene', 'scenes')}{f.count.ready > 0 && `, ${f.count.ready} ready`}</span>
-            {f.held && <span class="lbl">Held back. Title slates only.</span>}
-          </div>
-          <ol class="sc-fam__grid">
-            {f.scenes.map((s) => <SceneCell scene={s} />)}
-          </ol>
-        </div>
-      ))}
+      <ol class="sc-best">
+        {p.leads.map((s) => <SceneCell scene={s} lead />)}
+      </ol>
+      <a class="sc-more" href={p.href}>
+        <span class="display fx-rack-in">All {many(p.count.total, 'scene', 'scenes')}</span>
+        <span class="sc-more__go">Open every scene of {p.name}</span>
+      </a>
     </section>
   ))}
 </Base>
+
+<script>
+  // A link from the days when every scene was on this page: a family is on its project's page now.
+  import { oldFamilyLink } from '../../components/scenes/old-links.js';
+  const codes = [...document.querySelectorAll<HTMLElement>('.sc-proj')].map((p) => p.id);
+  const forward = () => {
+    const to = oldFamilyLink(location.hash, codes);
+    if (to) location.replace(to);
+  };
+  forward();
+  window.addEventListener('hashchange', forward);
+</script>

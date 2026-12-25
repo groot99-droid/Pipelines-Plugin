@@ -3,6 +3,7 @@
 // worked out here from the data files at build time.
 import scenesFile from '../../data/scenes.json';
 import setsFile from '../../data/film-sets.json';
+import leadsFile from '../../data/scene-leads.json';
 import type { Status } from '../site';
 
 /** Where stills and clips are served from. */
@@ -86,6 +87,7 @@ interface RawScene {
   project: string;
   family: string;
   title: string;
+  sub?: string;
   setting?: string;
   number: string;
   n: number;
@@ -107,6 +109,8 @@ export interface Scene {
   family: string;
   familyName: string;
   title: string;
+  /** A small line under the title; empty for most scenes. */
+  sub: string;
   setting: string;
   number: string;
   n: number;
@@ -141,6 +145,7 @@ function toScene(r: RawScene): Scene {
     family: r.family,
     familyName: familyName(r.project, r.family),
     title: r.title,
+    sub: r.sub ?? '',
     setting: r.setting ?? '',
     number: r.number,
     n: r.n,
@@ -172,7 +177,22 @@ export function count(list: Scene[]): Count {
 }
 
 export interface Family { id: string; family: string; name: string; held: boolean; scenes: Scene[]; count: Count }
-export interface ProjectGroup extends Project { scenes: Scene[]; families: Family[]; count: Count }
+export interface ProjectGroup extends Project {
+  /** The project's own page, with every scene. */
+  href: string;
+  scenes: Scene[];
+  /** The best few, for the scenes front. */
+  leads: Scene[];
+  families: Family[];
+  count: Count;
+}
+
+const LEADS = 6;
+function leadsOf(code: string, scenes: Scene[]): Scene[] {
+  const ready = scenes.filter((s) => s.ready && s.cover);
+  const named = ((leadsFile.leads as Record<string, string[]>)[code] ?? []).map((id) => ready.find((s) => s.id === id)).filter((s): s is Scene => Boolean(s));
+  return [...new Set([...named, ...ready])].slice(0, LEADS);
+}
 
 function groupProject(p: Project): ProjectGroup {
   const scenes = SCENES.filter((s) => s.project === p.code).sort((a, b) => a.n - b.n);
@@ -186,7 +206,7 @@ function groupProject(p: Project): ProjectGroup {
     f.scenes.push(s);
   }
   for (const f of families) f.count = count(f.scenes);
-  return { ...p, scenes, families, count: count(scenes) };
+  return { ...p, href: `/scenes/${p.code}/`, scenes, leads: leadsOf(p.code, scenes), families, count: count(scenes) };
 }
 
 const codes = [...new Set(SCENES.map((s) => s.project))];
@@ -218,6 +238,8 @@ export interface Fact { label: string; value: string }
 export interface Clip {
   title: string;
   web?: { media: string; width: number; height: number; seconds: number; bytes: number } | null;
+  /** The lighter copy for small screens. */
+  phone?: { media: string; width: number; height: number; bytes: number } | null;
   poster?: Picture | null;
 }
 export interface FilmSet {

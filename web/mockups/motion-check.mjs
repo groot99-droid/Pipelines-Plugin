@@ -36,6 +36,7 @@ const PAGES = {
   home: ['/', ['fx-rack', 'fx-cut']],
   scenes: ['/scenes/', ['fx-squeeze', 'fx-rack-in', 'fx-cut'], '#library'],
   scene: [`/scenes/lot/${first('scenes/lot')}/`, ['fx-rack-out', 'fx-push']],
+  project: ['/scenes/wdi/', ['fx-squeeze', 'fx-rack-in']],
   set: [`/scenes/sets/${first('scenes/sets')}/`, ['fx-rack-out', 'fx-rack-in', 'fx-push']],
   models: ['/scenes/models/', ['fx-squeeze', 'fx-rack-in']],
   library: ['/scenes/library/', ['fx-squeeze', 'fx-rack-in']],
@@ -173,7 +174,8 @@ for (const [wide, high] of sizes) {
       await page.waitForTimeout(400);
       await page.evaluate(helpers);
       // The home page offers "Show the live set" to a visitor who asked for less motion. That is meant.
-      await page.addStyleTag({ content: '.os-slug { visibility: hidden; }' });
+      // The clip of a film set plays when it is in view, and waits under reduced motion: on a phone it is in the first view.
+      await page.addStyleTag({ content: '.os-slug, .sc-clip video, .sc-clip__btn { visibility: hidden; }' });
       const top = await page.evaluate(() => Math.ceil(document.querySelector('main').getBoundingClientRect().top) + 6); // the header has the moving logo and a strip of tape
       seen[motion] = { shot: await page.screenshot({ clip: { x: 0, y: top, width: wide, height: high - top } }) };
       if (strokes && motion) {
