@@ -30,6 +30,8 @@ export const tallyOf = (statuses: string[]): string =>
 
 export const COUNTS = {
   scenes: scenesFile.scenes.length,
+  /** Scenes with their stills; the rest are title slates. */
+  scenesReady: scenesFile.scenes.filter((s) => s.state === 'ready').length,
   projects: new Set(scenesFile.scenes.map((s) => s.project)).size,
   sets: setsFile.sets.length,
   /** Sets the data calls finished; the rest are still being made. */
@@ -104,7 +106,8 @@ export const SECTIONS: Section[] = [
     slug: 'INT. and EXT. / day and night',
     what: `${inProjects}. ${capital(filmSets)}. ${c.models} models.`,
     action: 'See the scenes',
-    status: 'in production',
+    status: 'ready',
+    stamp: `${c.scenesReady} ready`,
   },
   {
     no: '02',

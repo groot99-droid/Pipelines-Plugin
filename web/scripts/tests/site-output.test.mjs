@@ -31,7 +31,8 @@ const N = {
   tools: tools.length,
   live: tools.filter((t) => t.form === 'browser').length,
   titles: hub.filter((e) => e.section === 'games').length,
-  // On the stamps of the shot list: "9 ready", "3 live, 1 prototype", "4 live".
+  // On the stamps of the shot list: "392 ready", "9 ready", "3 live, 1 prototype", "4 live".
+  scenesReady: scenes.filter((s) => s.stills.length > 0).length,
   toolsReady: tools.filter((t) => t.status === 'ready').length,
   gamesLive: hub.filter((e) => e.section === 'games' && e.entry.status === 'live').length,
   gamesPrototype: hub.filter((e) => e.section === 'games' && e.entry.status === 'prototype').length,

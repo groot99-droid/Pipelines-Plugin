@@ -83,7 +83,9 @@ test('home: a stamp says what the page it leads to says', { skip }, () => {
   const stamps = read('index.html').split('<li class="os-shot ').slice(1).map((r) => r.match(/class="stamp[^"]*">([^<]+)</)[1]);
   const [scenes, esc, games, tools, work] = stamps;
   const first = (p) => read(p).match(/class="stamp[^"]*">([^<]+)</)[1];
-  assert.equal(scenes, first('scenes/index.html'));
+  // The Scenes page has no stamp of its own: its first line says how many are ready.
+  assert.match(scenes, /^\d+ ready$/);
+  assert.ok(textOf(part(read('scenes/index.html'), 'class="pagehead', '</p>')).includes(`${scenes.split(' ')[0]} are ready`), scenes);
   assert.equal(esc, first('esc-zine99/index.html'));
   assert.ok(textOf(part(read('games/index.html'), 'class="pagehead', '</p>')).includes(games), games);
   const count = (html, word) => (html.match(new RegExp(`class="stamp[^"]*">${word}<`, 'g')) || []).length;
