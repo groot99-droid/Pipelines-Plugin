@@ -86,7 +86,7 @@ test('motion: headings and names slide, by a quarter of their height and never p
   const go = frames.find((b) => b.within.at(-1) === '@keyframes fx-rack-out');
   assert.ok(go.body.includes(`translateX(${far})`), go.body);
   // A line that fills a phone's screen must not make the page wider while it is on its way.
-  assert.ok(rules.some((b) => b.head === 'main' && /overflow-x:\s*clip/.test(b.body)));
+  assert.ok(rules.some((b) => b.head === 'main' && /overflow-x: *clip/.test(b.body)));
 });
 
 test('motion: titles start from the finished title', () => {
