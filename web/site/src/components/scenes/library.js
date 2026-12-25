@@ -8,7 +8,7 @@ export const KINDS = [
   { key: 'texture', one: 'Texture', more: 'Textures' },
 ];
 export const SOURCES = [
-  { key: 'own', name: "Owner's own" },
+  { key: 'own', name: 'Made by the studio' },
   { key: 'polyhaven', name: 'Poly Haven' },
   { key: 'smithsonian', name: 'Smithsonian Open Access' },
 ];
@@ -29,7 +29,7 @@ export function packIndex(assets, sizes = {}, models = new Map(), cutouts = []) 
   const cut = new Set(cutouts);
   const list = () => { const at = new Map(); return { of: (v) => { if (!at.has(v)) at.set(v, at.size); return at.get(v); }, all: () => [...at.keys()] }; };
   const projects = list(), licences = list(), authors = list(), tags = list(), groups = list();
-  const x = { v: 1, title: [], id: [], group: [], licence: [], author: [], tag: [], link: [], tri: [], size: [], basis: [], pic: [], cut: [], model: {} };
+  const x = { v: 2, title: [], id: [], group: [], licence: [], author: [], tag: [], link: [], tri: [], size: [], basis: [], pic: [], cut: [], model: {}, made: {} };
   assets.forEach((e, i) => {
     x.title.push(e.title);
     x.id.push(e.id === idOf(e.title) ? 0 : e.id);
@@ -48,6 +48,7 @@ export function packIndex(assets, sizes = {}, models = new Map(), cutouts = []) 
     // Only the film-set models are the ones on the models page; an asset of another project may share a name.
     const slug = e.project === 'SCP-049 sets' && models.get(e.listed ?? e.id);
     if (slug) x.model[i] = slug;
+    if (e.made_with) x.made[i] = e.made_with;
   });
   return { ...x, projects: projects.all(), licences: licences.all(), authors: authors.all(), tags: tags.all(), groups: groups.all().map((g) => JSON.parse(g)) };
 }
@@ -67,9 +68,9 @@ export function openIndex(x) {
     return {
       id, title, kind, group: g, groupName: group, project, projectName: x.projects[project], licence: x.licence[i], licenceName: licence,
       source: sourceOf({ link, licence }), link, authors: x.author[i].map((n) => x.authors[n]), triangles: x.tri[i], size: x.size[i] || null, basis: BASIS[x.basis[i]],
-      pic: x.pic[i], cut: !!x.cut[i], model: x.model[i] ?? '',
+      pic: x.pic[i], cut: !!x.cut[i], model: x.model[i] ?? '', made: x.made?.[i] ?? '',
       // What stands in brackets says where a thing is from, so it counts for less than its name.
-      _t: ` ${fold(title.split(' (')[0])} `, _n: ` ${fold(title)}`, _g: ` ${groupText[g]} `, _k: x.tag[i].map((n) => ` ${tagText[n]} `).join(','), _p: ` ${projectText[project]} ${fold(id)}`, _a: x.author[i].map((n) => ` ${authorText[n]}`).join(','),
+      _t: ` ${fold(title.split(' (')[0])} `, _n: ` ${fold(title)}`, _g: ` ${groupText[g]} `, _k: x.tag[i].map((n) => ` ${tagText[n]} `).join(','), _p: ` ${projectText[project]} ${fold(id)}`, _a: [...x.author[i].map((n) => ` ${authorText[n]}`), ...(x.made?.[i] ? [` ${fold(x.made[i])}`] : [])].join(','),
     };
   });
   return { items, groups: x.groups, projects: x.projects, licences: x.licences };
@@ -178,7 +179,8 @@ export function cardText(it) {
     alt: `${it.title}, ${it.kind === 1 ? 'an' : 'a'} ${it.kind === 1 ? 'HDRI' : KINDS[it.kind].one.toLowerCase()}.`,
     where: it.projectName === it.groupName ? it.projectName : `${it.projectName} / ${it.groupName}`,
     facts,
-    // For the owner's own that is the licence too, and it already stands beside the kind.
+    made: it.made ? `Made with ${it.made}` : '',
+    // For the studio's own that is the licence too, and it already stands beside the kind.
     licence: it.source === 0 ? '' : it.licenceName,
     by: it.authors.length ? `By ${it.authors.join(', ')}` : '',
   };

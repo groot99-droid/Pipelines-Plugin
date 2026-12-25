@@ -27,7 +27,8 @@ Each one says more in the comment at its top.
 | `build-scenes.mjs` | Joins catalogue, delivery, overnight check and sizes into what pages read |
 | `resize-stills.mjs` | Makes the WebP stills and thumbnails |
 | `resize-assets.mjs` | Makes the WebP stills of the asset library |
-| `encode-clips.mjs` | Makes web-sized copies of the film-set clips (needs ffmpeg) |
+| `encode-clips.mjs` | Makes web-sized copies of the film-set clips, and a lighter one of each for phones (needs ffmpeg) |
+| `cut-models.py` | Cuts the film-set models out of their dark pictures, for paper (needs Python with opencv) |
 | `make-contact-sheets.mjs` | Puts the covers on sheets for a person to look at |
 | `build-esc.mjs` | Makes the public copy of the ESC-zine99 prototypes, their key art and their data |
 | `build-covers.mjs` | Fetches and crops a cover for each linked work |
@@ -233,6 +234,10 @@ fetched once by that page alone. The search, the words on a card and the address
 | File | Made by | What it is |
 |---|---|---|
 | `scene-catalogue.json` | `build-catalogue.mjs` | id, key, slug, project, family, tier, title, call-sheet number. Numbers already given never change |
+| `scene-names.json` | by hand | plain titles, and a small line under some, that `build-catalogue.mjs` puts on the scenes. Set `on` to false and run `build-catalogue.mjs` and `build-scenes.mjs` to have the old titles back |
+| `stills-keep.json` | by hand | the stills each scene shows, in order, with their captions. The first is the cover. A scene that is not listed shows its first five |
+| `sets-keep.json` | by hand | the same for each film set, in the order of a visit |
+| `scene-leads.json` | by hand | the best six scenes of each project, for the Scenes front |
 | `delivery.standin.json` | `make-standin-delivery.mjs` | a delivery file made from the stills index of 21 December; every scene needs work |
 | `delivery.snapshot.json` | `take-delivery.mjs` | the last accepted delivery file, normalised |
 | `blends.snapshot.json` | `take-blends.mjs` | the Blender file of each scene that offers one: name, size, sha256, pieces in order |
@@ -244,7 +249,8 @@ fetched once by that page alone. The search, the words on a card and the address
 | `scenes.json` | `build-scenes.mjs` | catalogue + snapshot + overnight check + sizes. This is what pages read |
 | `film-sets.json`, `models.json` | `build-film-sets.mjs` | the ten film sets and the model library |
 | `still-sizes.json` | `resize-stills.mjs` | width, height and bytes of every resized file |
-| `clip-sizes.json` | `encode-clips.mjs` | size and length of every web-sized clip |
+| `clip-sizes.json` | `encode-clips.mjs` | size and length of every web-sized clip, and of its phone copy |
+| `model-cuts.json` | `cut-models.py` | the cut-out picture of every film-set model |
 
 `src/content.config.ts` exposes `scenes`, `filmSets`, `models` and `works` (from `web/hub.json`) as
 content collections. `getCollection` does not keep the file's order: sort scenes by `n` inside a

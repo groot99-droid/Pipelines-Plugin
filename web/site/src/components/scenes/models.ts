@@ -1,7 +1,8 @@
 // What the model library reads: the models, their groups, and the film sets a group was made for.
 // Every count shown on a page is worked out here from the data at build time.
 import modelsFile from '../../data/models.json';
-import { FILM_SETS, shareAlike, usable } from './data';
+import cutsFile from '../../data/model-cuts.json';
+import { FILM_SETS, MEDIA_BASE, shareAlike, usable } from './data';
 import type { FilmSet, Picture, ShareAlike } from './data';
 
 export type Kind = 'character' | 'prop';
@@ -24,6 +25,8 @@ export interface Model extends Omit<RawModel, 'thumb_web' | 'kind' | 'clips'> {
   /** Its number on the library page, in the order of the page. */
   no: string;
   thumb: Picture | null;
+  /** The model cut out of its backdrop, for paper: its own file on this site, or the asset library's cutout. */
+  cut: Cut | null;
   moves: string[];
   /** Set when a film set's credits name this model as somebody else's work, with its licence. */
   licence: ShareAlike | null;
@@ -52,11 +55,23 @@ function licenceOf(m: RawModel): ShareAlike | null {
   return sa ? { ...sa, entry: '', entryHref: 'https://scp-wiki.wikidot.com/' } : null;
 }
 
+export interface Cut { src: string; srcset?: string; w: number; h: number }
+type RawCut = { file: string; w: number; h: number } | { media: string; sizes: number[][] };
+function cutOf(slug: string): Cut | null {
+  const c = (cutsFile.cuts as unknown as Record<string, RawCut>)[slug];
+  if (!c) return null;
+  if ('file' in c) return { src: `/${c.file}`, w: c.w, h: c.h };
+  const at = (w: number) => `${MEDIA_BASE}/${c.media}-${w}.webp`;
+  const [w, h] = c.sizes[0];
+  return { src: at(w), srcset: c.sizes.map(([x]) => `${at(x)} ${x}w`).join(', '), w, h };
+}
+
 export const MODELS: Model[] = (modelsFile.models as unknown as RawModel[]).map((m) => ({
   ...m,
   kind: m.kind === 'character' ? 'character' : 'prop',
   no: '',
   thumb: usable(m.thumb_web) ? m.thumb_web : null,
+  cut: cutOf(m.slug),
   moves: (m.clips ?? []).map((c) => c.label),
   licence: licenceOf(m),
   href: `/scenes/models/#${m.slug}`,

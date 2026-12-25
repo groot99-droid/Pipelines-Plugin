@@ -2,12 +2,13 @@
 //
 //   node web/scripts/build-scenes.mjs [--overnight] [--require-media] [--room3d <folder>]
 //
-// Reads, all under web/site/src/data: scene-catalogue.json, delivery.snapshot.json,
+// Reads, all under web/site/src/data: scene-catalogue.json, delivery.snapshot.json, stills-keep.json,
 // delivery.standin.json (the copies the overnight check looked at), overnight-ok.json
 // and still-sizes.json (made by resize-stills.mjs). Writes scenes.json.
 //
 // Each scene gets a state:
-//   ready                 the delivery says ready and lists stills: every still is carried;
+//   ready                 the delivery says ready and lists stills: the ones in stills-keep.json are carried, in
+//                         that order and with those captions (a scene that is not in it carries its first five);
 //   in-production-cover   not ready, but the overnight check rated at least one of its stills ok:
 //                         that one still is carried as the cover, nothing else;
 //   in-production-slate   no usable still: a title slate.

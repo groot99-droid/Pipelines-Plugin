@@ -5,6 +5,9 @@
 // Reads <room3d>/site/data/scenes.json and models.json. Writes, under web/site/src/data:
 //   film-sets.json   slug, name, story, description, facts, images, clips with posters, credits (kept exactly)
 //   models.json      the 74 models
+// The stills on a set's page, their order and their captions come from web/site/src/data/sets-keep.json: the hero
+// first, then the order of a visit. The rest of the set's stills are listed as "unshown" and no page links them.
+// A set that is not in the list shows every still.
 // A clip's "bytes" is the size of the original; "web" is the smaller copy made by encode-clips.mjs.
 // Only named fields are carried; anything else (for example "sources") is dropped and counted.
 // "src" values are places inside the old site folder (img/..., video/..., models/...), never a path
@@ -28,6 +31,9 @@ const sized = (o) => {
 };
 const clipFile = join(DATA, 'clip-sizes.json');
 const clipSizes = exists(clipFile) ? readJson(clipFile).clips || {} : {};
+const keepFile = join(DATA, 'sets-keep.json');
+const keep = exists(keepFile) ? readJson(keepFile).sets : {};
+const warnings = [];
 const problems = [];
 const dropped = {};
 const noteDropped = (obj, allowed, where) => {
@@ -65,6 +71,16 @@ for (const s of old.scenes) {
     names.add(media);
     images.push(sized({ name, label: imageLabel(name), src, media }));
   }
+  let picked = images;
+  if (keep[s.slug]) {
+    picked = [];
+    for (const [name, caption] of keep[s.slug]) {
+      const im = images.find((i) => i.name === name);
+      if (im) picked.push({ ...im, label: caption });
+      else warnings.push(`${s.slug}: the kept still ${name} is gone, so it drops out`);
+    }
+    if (!picked.length) { picked = images; warnings.push(`${s.slug}: no kept still is left, so it shows them all`); }
+  } else warnings.push(`${s.slug}: not in the keep list, so it shows every still`);
   const clips = [];
   for (const c of s.clips || []) {
     const clip = { title: c.title };
@@ -75,7 +91,11 @@ for (const s of old.scenes) {
       clip.bytes = bytesOf(c.src);
       // The web-sized copy made by encode-clips.mjs, when there is one.
       const web = clipSizes[c.src];
-      if (web) clip.web = { media: web.media, width: web.w, height: web.h, seconds: web.seconds, bytes: web.bytes };
+      if (web) {
+        clip.web = { media: web.media, width: web.w, height: web.h, seconds: web.seconds, bytes: web.bytes };
+        // The lighter copy for a phone.
+        if (web.phone) clip.phone = { media: web.phone.media, width: web.phone.w, height: web.phone.h, bytes: web.phone.bytes };
+      }
     } else clip.pending = true;
     if (c.poster && inside(c.poster) && exists(join(site, c.poster))) {
       const pname = c.poster.split('/').pop().replace(/\.[A-Za-z0-9]+$/, '');
@@ -97,7 +117,8 @@ for (const s of old.scenes) {
     note: s.note || '',
     description: s.description,
     facts: (s.facts || []).map((f) => ({ label: String(f.label), value: String(f.value) })),
-    images,
+    images: picked,
+    unshown: images.filter((i) => !picked.some((p) => p.name === i.name)).map(({ name, src, media }) => ({ name, src, media })),
     clips,
     credits,
     share_alike: credits.some((c) => /share-?alike|\bBY-SA\b/i.test(c)),
@@ -138,11 +159,12 @@ const oneLine = (text, keys) => text.replace(new RegExp(`^(\\s*)"(${keys})": \\[
   const rows = JSON.parse(all.slice(start));
   return `${pad}"${key}": [\n${rows.map((r) => `${pad} ${JSON.stringify(r)}`).join(',\n')}\n${pad}]`;
 });
-writeText(join(DATA, 'film-sets.json'), oneLine(JSON.stringify(filmDoc, null, 1), 'images|clips|facts') + '\n');
+writeText(join(DATA, 'film-sets.json'), oneLine(JSON.stringify(filmDoc, null, 1), 'images|unshown|clips|facts') + '\n');
 writeRows(join(DATA, 'models.json'), { version: 1 }, 'models', models);
+for (const w of warnings) console.log(`WARNING: ${w}`);
 const nImg = sets.reduce((n, s) => n + s.images.length, 0);
 const nClip = sets.reduce((n, s) => n + s.clips.length, 0);
-console.log(`film-sets.json: ${sets.length} sets, ${nImg} stills, ${nClip} clips (${sets.reduce((n, s) => n + s.clips.filter((c) => c.pending).length, 0)} pending)`);
+console.log(`film-sets.json: ${sets.length} sets, ${nImg} stills shown and ${sets.reduce((n, s) => n + s.unshown.length, 0)} left out, ${nClip} clips (${sets.reduce((n, s) => n + s.clips.filter((c) => c.pending).length, 0)} pending)`);
 console.log(`  share-alike credit: ${sets.filter((s) => s.share_alike).map((s) => s.slug).join(', ')}`);
 console.log(`  no share-alike credit: ${sets.filter((s) => !s.share_alike).map((s) => s.slug).join(', ')}`);
 console.log(`  stills with resized files: ${sets.reduce((n, s) => n + s.images.filter((i) => i.sizes).length, 0)} of ${nImg}`);
