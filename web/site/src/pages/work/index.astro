@@ -2,7 +2,6 @@
 // World building and other work: four linked works, from the registry (web/hub.json).
 import '../../styles/works.css';
 import Base from '../../layouts/Base.astro';
-import CallSheet from '../../components/CallSheet.astro';
 import Door from '../../components/Door.astro';
 import WorkRow from '../../components/works/WorkRow.astro';
 import { worksIn, statusLine } from '../../components/works/works';
@@ -10,44 +9,23 @@ import { SECTIONS, SITE } from '../../components/site';
 
 const works = worksIn(['strategy', 'world-building', 'other-work']);
 const others = SECTIONS.filter((s) => s.key !== 'work');
-const web = works.filter((w) => w.links.some((l) => l.kind !== 'download')).length;
-const downloads = works.filter((w) => w.links.every((l) => l.kind === 'download')).length;
 const line = `${works.map((w) => w.title).join(', ')}.`;
 ---
 <Base title="World building and other work" description={line} section="Work" scene="05" sig="sig-work" current="work">
   <div class="pagehead sig-work">
     <h1 class="display">
-      <span class="fx-pan" style="display:block; --pan: max(4vw, 22px)">World building</span>
+      <span class="fx-pan" style="display:block; --pan: max(4vw, 32px)">World building</span>
       <span class="fx-pan" style="display:block; --pan: 22vw">and other work</span>
     </h1>
     <div class="pagehead__meta">
-      <p class="lede">{works.length} works outside the games and the film sets. {statusLine(works)}.</p>
-    </div>
-  </div>
-
-  <div class="works-top">
-    <div class="works-top__say">
-      <p class="lede">A strategy guide, a world-building vault, a website for a firm, and a small Windows app.</p>
-      <p class="note">Each work lives on its own page. A link here leaves this site.</p>
-    </div>
-    <div class="works-top__facts">
-      <CallSheet
-        caption="Work / general"
-        head={['What', 'Count', 'Note']}
-        big
-        rows={[
-          ['Works', works.length, 'All live'],
-          ['On the web', web, 'Open in the browser'],
-          ['Downloads', downloads, 'For Windows'],
-        ]}
-      />
+      <p class="lede">{works.length} works outside the games and the film sets: a strategy guide, a world-building vault, a website for a firm, and a small Windows app. {works.every((w) => w.status === 'live') ? 'All are live' : statusLine(works)}.</p>
     </div>
   </div>
 
   <section aria-labelledby="list-h">
     <div class="works-bar">
-      <h2 id="list-h" class="lbl">Call sheet / {works.length} works</h2>
-      <span class="lbl">Links open the work's own page</span>
+      <h2 id="list-h" class="lbl">Call sheet</h2>
+      <span class="lbl">Links leave this site and open the work</span>
     </div>
     <div class="works-rows sig-work">
       <div class="works-rows__head" aria-hidden="true">
@@ -58,7 +36,7 @@ const line = `${works.map((w) => w.title).join(', ')}.`;
       </div>
       <ol>
         {works.map((w, i) => (
-          <WorkRow work={w} no={String(i + 1).padStart(2, '0')} sig="sig-work" eager={i === 0} cardLines={['No picture', 'Voice / video / screen share']}>
+          <WorkRow work={w} no={String(i + 1).padStart(2, '0')} sig="sig-work" eager={i === 0} cardLines={['Windows app', 'Voice / video / screen share']}>
             {w.links.some((l) => l.kind === 'download') && (
               <p class="note">A Windows download. The link opens the release page, where the installer is. {SITE.licence}</p>
             )}

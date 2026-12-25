@@ -30,6 +30,17 @@ export const ESC = data as unknown as {
 const MEDIA = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
 export const mediaUrl = (path: string) => `${MEDIA}/${path}`;
 
+/** The order of the art at the top of the page: the bright frames first, the two darkest last of the pictures, and a
+    game with no picture after them. A game not named here comes before those. The numbers stay the catalogue's. */
+const BRIGHT = ['endless-temple', 'heartstream', 'lira-calyx', 'lord-of-the-sea', 'missing-campsites', 'wrymwretch'];
+const DARKEST = ['stuffed-ones', 'behind-the-peephole'];
+const place = (g: EscGame) => {
+  if (!g.art) return 1000;
+  if (DARKEST.includes(g.slug)) return 500 + DARKEST.indexOf(g.slug);
+  return BRIGHT.includes(g.slug) ? BRIGHT.indexOf(g.slug) : 100;
+};
+export const BY_LIGHT = (games: EscGame[]): EscGame[] => [...games].sort((a, b) => place(a) - place(b));
+
 export const allModes = (g: EscGame): EscMode[] => (g.episodes ? g.episodes.flatMap((e) => e.modes) : g.modes ?? []);
 export const tally = (modes: EscMode[]) => {
   const two = modes.filter((m) => m.layer === '2D').length;

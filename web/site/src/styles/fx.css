@@ -132,6 +132,13 @@
       animation-timeline: scroll(root), --fx-row;
       animation-range: 0 30vh, cover 0% cover 30vh;
     }
+    /* On a narrow screen the cover of a work comes before its words, so there the words wait for themselves. */
+    @media (max-width: 900px) {
+      :root .works-row :is(.works-row__no, .works-row__name) {
+        animation-timeline: scroll(root), view();
+        animation-range: 0 30vh, cover 0% cover 30vh;
+      }
+    }
     @keyframes fx-s { from { --fx-s: 0; } to { --fx-s: 30; } }
     @keyframes fx-e { from { --fx-e: 0; } to { --fx-e: 30; } }
 
@@ -180,6 +187,13 @@
       animation-range: 0 60vh;
     }
     @media (max-width: 620px) { :root .fx-push { animation-range: 0 40vh; } }
+    /* The three pictures to start with on the home page lie further down: theirs runs while their card crosses the screen.
+       The card has the timeline, for the frame round the picture clips, and would be taken for the thing that scrolls. */
+    :root .os-card { view-timeline-name: --fx-card; }
+    :root .os-card .fx-push {
+      animation-timeline: --fx-card;
+      animation-range: cover 0% cover 100%;
+    }
     @keyframes fx-push {
       to { transform: scale(1.07); }
     }

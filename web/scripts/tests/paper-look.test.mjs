@@ -158,6 +158,7 @@ const WORDS_ON_TAPE = {
   '.t-go': ['.t-go'],
   '.ts-go': ['.ts-go'],
   '.t-btn--go': ['.t-btn'],
+  '.esc-pick__go': ['.esc-pick__go'],
   '.t-drop.is-over': ['.t-drop.is-over, .t-drop.is-over :is(.t-lab, .t-hint)'],
   '.os-next:hover, .os-back:hover': ['.os-next', '.os-back'],
   '.os-marks .is-here .os-mark__tag': ['.os-marks .is-here .os-mark__tag', '.os-marks .is-here .os-mark__tag b'],

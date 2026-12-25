@@ -2,6 +2,7 @@
 // web/scripts/build-covers.mjs. Pages take what they need by registry section.
 import hub from '../../data/hub.json';
 import coverData from '../../assets/covers/covers.json';
+import { tallyOf } from '../site';
 
 export type WorkStatus = 'live' | 'prototype' | 'in production';
 export interface WorkLink { label: string; href: string; kind: 'play' | 'site' | 'download' | 'source' | 'docs' }
@@ -50,11 +51,5 @@ export function worksIn(sections: string[]): Work[] {
 
 export const KIND_WORD: Record<WorkLink['kind'], string> = { play: 'Play', site: 'Site', download: 'Download', source: 'Source', docs: 'Guide' };
 
-/** "3 live, 1 prototype" */
-export function statusLine(works: Work[]): string {
-  return (['live', 'prototype', 'in production'] as WorkStatus[])
-    .map((s) => [works.filter((w) => w.status === s).length, s] as const)
-    .filter(([n]) => n > 0)
-    .map(([n, s]) => `${n} ${s}`)
-    .join(', ');
-}
+/** "3 live, 1 prototype". The stamps on the home page are made by the same rule. */
+export const statusLine = (works: Work[]): string => tallyOf(works.map((w) => w.status));

@@ -214,6 +214,7 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
 .foot__row > :nth-child(3) { grid-column: span 3; padding-right: var(--margin); }
 .foot ul { display: flex; flex-wrap: wrap; gap: 4px 1.25rem; }
 .foot a { text-transform: uppercase; letter-spacing: 0.07em; }
+.foot strong { display: block; padding-bottom: 2px; font-weight: 600; }
 .foot__end { background: var(--panel); color: var(--fg); border-top: var(--rule-w) solid var(--line); padding: 5px var(--margin); font-size: var(--t-micro); letter-spacing: 0.14em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 1rem; }
 
 /* ---------- Section head for inside pages ---------- */
@@ -241,12 +242,10 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
   .slate__cell { padding: 6px 8px 7px; }
   .slate__cell--home { --logo-w: 92px; padding: 0; }
   .slate__home { padding: 6px 8px 7px var(--margin); }
-  .doors ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .doors li { grid-column: span 2; }
-  .doors li:nth-child(n + 4) { grid-column: span 3; border-top: var(--hair-w) solid var(--line); }
-  .doors li:nth-child(4) { border-left: 0; }
-  .doors a { padding: 8px 8px 10px; gap: 0.5em; letter-spacing: 0.04em; }
-  .doors li:first-child a, .doors li:nth-child(4) a { padding-left: var(--margin); }
+  /* The five sections in one row down to 320 px: each as wide as its name, without the numbers. */
+  .doors ol { grid-template-columns: repeat(5, auto); }
+  .doors__no { display: none; }
+  .doors a { justify-content: center; padding: 8px 4px 10px; font-size: clamp(var(--t-micro), 3.3vw, var(--t-small)); letter-spacing: 0; }
   .row { min-height: 0; }
   .row__what { grid-column: span 12; }
   .row__stills { grid-column: span 12; grid-template-columns: 1fr 1fr; border-left: 0; padding-left: var(--margin); padding-right: var(--margin); }
@@ -262,6 +261,7 @@ a.slate__home .slate__logo { width: var(--logo-w); font-family: var(--display); 
   .slate__cell { padding-inline: 6px; }
   .slate__cell--home { --logo-w: 80px; padding: 0; }
   .slate__val { font-size: 0.95rem; }
+  .doors a { font-size: var(--t-micro); }
 }
 @media (prefers-reduced-motion: reduce) {
   .doors a::after, .door__leaf, .door__knob { transition: none; }
