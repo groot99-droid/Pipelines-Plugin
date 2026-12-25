@@ -1,0 +1,205 @@
+---
+// One film set: the hero once, its name, the clip, what it is, the stills in the order of a visit, credits.
+import '../../../styles/scenes.css';
+import Base from '../../../layouts/Base.astro';
+import Stamp from '../../../components/Stamp.astro';
+import CallSheet from '../../../components/CallSheet.astro';
+import StillSheet from '../../../components/scenes/StillSheet.astro';
+import Licence from '../../../components/scenes/Licence.astro';
+import { FILM_SETS, STILLS_NOTE, megabytes, mediaUrl, pick, srcset, usable } from '../../../components/scenes/data';
+import type { FilmSet } from '../../../components/scenes/data';
+import { MODELS, groupsFor, many } from '../../../components/scenes/models';
+
+export function getStaticPaths() {
+  return FILM_SETS.map((set, i) => ({
+    params: { slug: set.slug },
+    props: { set, prev: FILM_SETS[i - 1] ?? null, next: FILM_SETS[i + 1] ?? null },
+  }));
+}
+interface Props { set: FilmSet; prev: FilmSet | null; next: FilmSet | null }
+const { set, prev, next } = Astro.props;
+const groups = groupsFor(set);
+const done = set.stamp === 'ready';
+const lead = set.hero ? pick(set.hero, 1600) : null;
+const firstSentence = set.description.split(/(?<=\.)\s/)[0] ?? set.name;
+const rows = set.facts.map((f) => [f.label, f.value]);
+// The set that runs live on the home page.
+const LIVE = 'ten-bells';
+// The hero stands above, so the sheet starts at 2.
+const rest = set.images.filter((p) => p.media !== set.hero?.media);
+const clips = set.clips.filter((c) => c.web && c.web.media);
+---
+<Base
+  title={set.name}
+  description={`${set.name}, ${done ? 'a finished film set' : 'a film set in production'}. ${firstSentence}`}
+  section="Scenes"
+  scene={`Set ${set.no}`}
+  sig="sig-scenes"
+  current="scenes"
+>
+  {lead && set.hero && (
+    <figure class="sc-lead sc-panel">
+      <img
+        class="fx-push"
+        src={lead.src}
+        srcset={srcset(set.hero)}
+        sizes="100vw"
+        width={lead.w}
+        height={lead.h}
+        alt={set.hero.label ? `${set.name}: ${set.hero.label}.` : `${set.name}, the lead still.`}
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption class="sc-lead__no">Set {set.no}{set.hero.label && ` / ${set.hero.label}`}</figcaption>
+    </figure>
+  )}
+
+  <div class="pagehead sig-scenes">
+    <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><a href="/scenes/#sets">Film sets</a><span aria-hidden="true">/</span><span>Set {set.no} of {FILM_SETS.length}</span></p>
+    <p class="lbl">{set.story}</p>
+    <h1 class="display sc-title fx-rack-out fx-late"><span class="fx-rack-in" style="display:block">{set.name}</span></h1>
+  </div>
+
+  {clips.length === 0 && <p class="note sc-noclip">No clip yet.</p>}
+  {clips.map((c) => {
+    const poster = usable(c.poster) ? pick(c.poster, 960) : null;
+    return c.web && (
+      <figure class="sc-clip sc-panel" data-clip>
+        <video
+          controls
+          muted
+          loop
+          playsinline
+          preload="none"
+          poster={poster?.src}
+          width={c.web.width}
+          height={c.web.height}
+          aria-label={`Clip: ${c.title}`}
+        >
+          {c.phone && <source src={mediaUrl(c.phone.media)} type="video/mp4" media="(max-width: 620px)" />}
+          <source src={mediaUrl(c.web.media)} type="video/mp4" />
+          <a href={mediaUrl(c.web.media)}>Open the clip: {c.title}</a>
+        </video>
+        <figcaption>
+          <span class="lbl">Clip</span>
+          <strong>{c.title}</strong>
+          <span>{c.web.seconds} s, no sound</span>
+          <span>{megabytes(c.web.bytes)}{c.phone && <>, or {megabytes(c.phone.bytes)} on a phone</>}</span>
+        </figcaption>
+      </figure>
+    );
+  })}
+
+  <div class="sc-two sc-two--about">
+    <section class="sc-two__a" aria-labelledby="about-h">
+      <h2 id="about-h" class="lbl sc-h">The set</h2>
+      <Stamp status={set.stamp} />
+      <p class="lede">{set.description}</p>
+      {set.note && <p class="sc-note">{set.note}</p>}
+      {set.slug === LIVE && <p class="sc-live"><a href="/">See this set on the home page</a>{' '}<span>On a wide screen it runs live.</span></p>}
+    </section>
+    <section class="sc-two__b" aria-labelledby="facts-h">
+      <h2 id="facts-h" class="lbl sc-h">Call sheet</h2>
+      <CallSheet caption={`Set ${set.no} / ${set.name}`} rows={[...rows, ['Stills on this page', set.images.length]]} />
+    </section>
+  </div>
+
+  <StillSheet
+    roll={set.no}
+    title={set.name}
+    note={`${rest.length} more stills. A frame opens the large file.`}
+    subject={set.name}
+    stills={rest}
+    from={2}
+    foot={STILLS_NOTE}
+  />
+
+  <section class="sc-mods" aria-labelledby="models-h">
+    <h2 id="models-h" class="lbl sc-h">Characters and props from this story</h2>
+    {groups.map((g) => (
+      <div class="sc-mods__row">
+        <p><strong>{g.name}</strong><span class="lbl">{many(g.models.length, g.kind, `${g.kind}s`)}</span></p>
+        <ul>{g.models.map((m) => <li><a href={m.href}>{m.name}</a></li>)}</ul>
+      </div>
+    ))}
+    <p class="sc-mods__all"><a href="/scenes/models/">Open the model library</a>{' '}<span class="lbl">{many(MODELS.length, 'model', 'models')}</span></p>
+  </section>
+
+  <div class="sc-two">
+    <section class="sc-two__a" aria-labelledby="credits-h">
+      <h2 id="credits-h" class="lbl sc-h">Credits</h2>
+      <ul class="sc-credits">
+        {set.credits.map((c) => <li>{c}</li>)}
+      </ul>
+    </section>
+    <section class="sc-two__b" aria-labelledby="licence-h">
+      <h2 id="licence-h" class="lbl sc-h">Licence</h2>
+      {set.share_alike ? <Licence set={set} /> : <p class="note">All rights reserved. See the <a href="/credits/">credits page</a>.</p>}
+    </section>
+  </div>
+
+  <nav class="sc-pn" aria-label="Other film sets">
+    {prev ? (
+      <a href={prev.href} rel="prev"><span class="lbl">Previous / Set {prev.no}</span><strong>{prev.name}</strong></a>
+    ) : (
+      <span><span class="lbl">Previous</span><span class="lbl">First set</span></span>
+    )}
+    <a href="/scenes/#sets"><span class="lbl">All</span><strong>Film sets</strong></a>
+    {next ? (
+      <a href={next.href} rel="next"><span class="lbl">Next / Set {next.no}</span><strong>{next.name}</strong></a>
+    ) : (
+      <span><span class="lbl">Next</span><span class="lbl">Last set</span></span>
+    )}
+  </nav>
+</Base>
+
+<script>
+  // The clip plays without sound while at least half of it is in view, and stops when it leaves. The button stops it
+  // for good, until the next press. Under reduced motion, or when the visitor saves data, it waits for a press.
+  // One paper button stands in for the browser's own controls, which lay a black fade over the picture.
+  // They come back when a clip fails, because they say what is wrong. With scripts off they are there from the start.
+  const still = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)');
+  const saves = Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-clip]')) {
+    const video = fig.querySelector('video')!;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sc-box__btn sc-clip__btn';
+    fig.querySelector('figcaption')!.append(button);
+    let wanted = !still.matches && !saves;
+    let inView = false;
+    const label = () => { button.textContent = video.paused ? 'Play the clip' : 'Pause the clip'; };
+    const fail = () => { video.controls = true; button.remove(); };
+    const play = () => video.play().catch((e: DOMException) => {
+      if (e.name === 'NotAllowedError') wanted = false; // the browser wants a press first
+      else if (e.name === 'NotSupportedError') fail();
+      label();
+    });
+    const press = () => {
+      if (video.controls) return;
+      wanted = video.paused;
+      if (wanted) play(); else video.pause();
+    };
+    video.controls = false;
+    video.muted = true;
+    label();
+    for (const e of ['play', 'pause']) video.addEventListener(e, label);
+    // A file that does not load says so on its own line of the list, not on the video. The last one is the last hope.
+    const last = video.querySelector('source:last-of-type');
+    for (const el of [video, last]) el?.addEventListener('error', fail);
+    if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) fail();
+    button.addEventListener('click', press);
+    video.addEventListener('click', press);
+    new IntersectionObserver(([e]) => {
+      const now = e.intersectionRatio >= 0.5;
+      if (now === inView) return;
+      inView = now;
+      if (inView && wanted) play();
+      else if (!inView) {
+        video.pause();
+        if (still.matches || saves) wanted = false;
+      }
+    }, { threshold: [0, 0.5] }).observe(video);
+    still.addEventListener('change', () => { if (still.matches) { wanted = false; video.pause(); } });
+  }
+</script>

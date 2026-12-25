@@ -1,0 +1,16 @@
+---
+// The loading screen over a page: the first thing in the body. It lies in a <template>, so with scripts off, and on
+// every later page, it is not in the page, fetches nothing and covers nothing. The line under it puts it in when
+// the script in the head (CoverHead.astro) has said so. That script also takes it away.
+import MorphBoot from '../MorphBoot.astro';
+import LoadingMark from './LoadingMark.astro';
+---
+{/* The logo's script, here and not inside the template: see MorphBoot.astro. */}
+<MorphBoot />
+<template id="loading-cover-source">
+  <div id="loading-cover">
+    <LoadingMark kind="cover" />
+    <p class="vh" role="status" data-say="Loading"></p>
+  </div>
+</template>
+<script is:inline>window.__cover?.place();</script>

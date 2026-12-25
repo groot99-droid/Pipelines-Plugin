@@ -1,0 +1,18 @@
+---
+// Mock-up 2, "On set". /lab/mockup-2/ uses the home set; add a set key to see another.
+import Base from '../../../layouts/Base.astro';
+import HomeOnSet from '../../../components/home/HomeOnSet.astro';
+import LabStrip from '../../../components/home/LabStrip.astro';
+import { SETS, HOME_SET } from '../../../components/sets';
+import { SITE } from '../../../components/site';
+
+export function getStaticPaths() {
+  return [{ params: { set: undefined } }, ...Object.keys(SETS).map((set) => ({ params: { set } }))];
+}
+const key = Astro.params.set ?? HOME_SET;
+const set = SETS[key];
+---
+<Base title={`Mock-up 2: On set (${set.name})`} description={SITE.line} section="Home" scene="00" noindex>
+  <HomeOnSet set={set} />
+  <LabStrip mock={2} set={key} />
+</Base>

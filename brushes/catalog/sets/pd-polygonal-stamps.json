@@ -30,9 +30,9 @@
   "kind": "set",
   "library": "user",
   "name": "PD Polygonal Stamps",
-  "note": "02_Vendor_Packs/pd-polygonal-stamps.md",
+  "note": "04_My_Brushes/pd-polygonal-stamps.md",
   "pack": "trendy-stamps",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_d193cf721e67",
   "set_slug": "pd-polygonal-stamps",
   "title": "PD Polygonal Stamps"

@@ -1,0 +1,522 @@
+{
+ "version": 1,
+ "hero": "whitechapel-1888",
+ "stills_note": "Stills rendered at 1920 x 1080 from the project as it stands. Frames too dark to show anything are left out.",
+ "sets": [
+  {
+   "id": "great-hall",
+   "slug": "great-hall",
+   "name": "The Great Hall",
+   "story": "Frankenstein's Castle · SCP-049 Origins",
+   "status": "Finished",
+   "note": "",
+   "description": "A hammerbeam roof, ten leaded windows, a carved hearth with a simulated fire, flagstones, a gallery and screen, forged chandeliers, cloth-simulated banners and tapestry.",
+   "facts": [
+    {"label":"Size","value":"28 x 14 m"},
+    {"label":"Height","value":"11 m to the ridge"},
+    {"label":"Triangles","value":"About 14 million, in eight parts"},
+    {"label":"Cameras","value":"17"},
+    {"label":"Look","value":"Night, firelight and candlelight"}
+   ],
+   "images": [
+    {"name":"hero","label":"The long hall by firelight","src":"img/great-hall/hero.jpg","media":"sets-stills/great-hall/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12564},{"w":960,"h":540,"bytes":37136},{"w":1600,"h":900,"bytes":76928}]},
+    {"name":"Hearth","label":"Tables laid before the great hearth","src":"img/great-hall/Hearth.jpg","media":"sets-stills/great-hall/Hearth","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13378},{"w":960,"h":540,"bytes":40318},{"w":1600,"h":900,"bytes":80664}]},
+    {"name":"Gallery","label":"The hall seen from above","src":"img/great-hall/Gallery.jpg","media":"sets-stills/great-hall/Gallery","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11986},{"w":960,"h":540,"bytes":35762},{"w":1600,"h":900,"bytes":71700}]},
+    {"name":"RoofUp","label":"Timber roof over the iron chandelier","src":"img/great-hall/RoofUp.jpg","media":"sets-stills/great-hall/RoofUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8794},{"w":960,"h":540,"bytes":25904},{"w":1600,"h":900,"bytes":53120}]},
+    {"name":"Chandelier","label":"Candles on an iron ring","src":"img/great-hall/Chandelier.jpg","media":"sets-stills/great-hall/Chandelier","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11722},{"w":960,"h":540,"bytes":33026},{"w":1600,"h":900,"bytes":64286}]},
+    {"name":"TableClose","label":"Roast hog, bread and pie","src":"img/great-hall/TableClose.jpg","media":"sets-stills/great-hall/TableClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13108},{"w":960,"h":540,"bytes":40040},{"w":1600,"h":900,"bytes":87342}]},
+    {"name":"FireClose","label":"Logs burning against herringbone brick","src":"img/great-hall/FireClose.jpg","media":"sets-stills/great-hall/FireClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14294},{"w":960,"h":540,"bytes":39032},{"w":1600,"h":900,"bytes":77422}]},
+    {"name":"WindowClose","label":"Painted shields in leaded glass","src":"img/great-hall/WindowClose.jpg","media":"sets-stills/great-hall/WindowClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14114},{"w":960,"h":540,"bytes":37940},{"w":1600,"h":900,"bytes":78252}]},
+    {"name":"Corbel","label":"Carved beast on a stone corbel","src":"img/great-hall/Corbel.jpg","media":"sets-stills/great-hall/Corbel","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6160},{"w":960,"h":540,"bytes":17932},{"w":1600,"h":900,"bytes":41802}]},
+    {"name":"Armour","label":"Suit of armour with a sword","src":"img/great-hall/Armour.jpg","media":"sets-stills/great-hall/Armour","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5216},{"w":960,"h":540,"bytes":14824},{"w":1600,"h":900,"bytes":31158}]},
+    {"name":"Dais","label":"Looking back past the carved chair","src":"img/great-hall/Dais.jpg","media":"sets-stills/great-hall/Dais","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9896},{"w":960,"h":540,"bytes":29150},{"w":1600,"h":900,"bytes":60860}]}
+   ],
+   "unshown": [
+    {"name":"BannerClose","src":"img/great-hall/BannerClose.jpg","media":"sets-stills/great-hall/BannerClose"},
+    {"name":"Door","src":"img/great-hall/Door.jpg","media":"sets-stills/great-hall/Door"},
+    {"name":"FloorRake","src":"img/great-hall/FloorRake.jpg","media":"sets-stills/great-hall/FloorRake"},
+    {"name":"ScreenUp","src":"img/great-hall/ScreenUp.jpg","media":"sets-stills/great-hall/ScreenUp"},
+    {"name":"StairFoot","src":"img/great-hall/StairFoot.jpg","media":"sets-stills/great-hall/StairFoot"},
+    {"name":"Tapestry","src":"img/great-hall/Tapestry.jpg","media":"sets-stills/great-hall/Tapestry"},
+    {"name":"WallClose","src":"img/great-hall/WallClose.jpg","media":"sets-stills/great-hall/WallClose"}
+   ],
+   "clips": [
+    {"title":"Down the long table to the fire","src":"video/hall.mp4","file":"hall.mp4","bytes":19157931,"web":{"media":"sets-clips/hall.mp4","width":1920,"height":1080,"seconds":8,"bytes":3871435},"phone":{"media":"sets-clips/hall-phone.mp4","width":960,"height":540,"bytes":943364},"poster":{"src":"video/hall.jpg","media":"sets-stills/great-hall/poster-hall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12754},{"w":960,"h":540,"bytes":36668},{"w":1600,"h":900,"bytes":73352}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "castle_hall2.glb"
+  },
+  {
+   "id": "castle-exterior",
+   "slug": "castle-exterior",
+   "name": "Frankenstein's Castle",
+   "story": "Exterior and graveyard",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry. The walkable version still shows the earlier build.",
+   "description": "Frankenstein's castle on its crag above a pine valley: a rutted causeway and torchlit gatehouse, a courtyard with a well, hay cart and stocks, the great hall on its buttresses, a ruined keep with the laboratory tower and its lightning mast, and a graveyard under the walls.",
+   "facts": [
+    {"label":"Cameras","value":"11"},
+    {"label":"Looks","value":"Storm; moonlight; dawn"},
+    {"label":"Matches","value":"The hall and laboratory windows line up with the interior sets"}
+   ],
+   "images": [
+    {"name":"hero","label":"Torchlit gatehouse under a stormy sky","src":"img/castle-exterior/hero.jpg","media":"sets-stills/castle-exterior/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12974},{"w":960,"h":540,"bytes":41712},{"w":1600,"h":900,"bytes":90638}]},
+    {"name":"storm__Road","label":"Wet cart ruts to the gate","src":"img/castle-exterior/storm__Road.jpg","media":"sets-stills/castle-exterior/storm__Road","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17900},{"w":960,"h":540,"bytes":62242},{"w":1600,"h":900,"bytes":137680}]},
+    {"name":"storm__Gate","label":"Portcullis between two torches","src":"img/castle-exterior/storm__Gate.jpg","media":"sets-stills/castle-exterior/storm__Gate","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":15226},{"w":960,"h":540,"bytes":45412},{"w":1600,"h":900,"bytes":96722}]},
+    {"name":"moon__Courtyard","label":"The courtyard below the keep","src":"img/castle-exterior/moon__Courtyard.jpg","media":"sets-stills/castle-exterior/moon__Courtyard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10904},{"w":960,"h":540,"bytes":37688},{"w":1600,"h":900,"bytes":82224}]},
+    {"name":"moon__KeepDoor","label":"Arched oak door by torchlight","src":"img/castle-exterior/moon__KeepDoor.jpg","media":"sets-stills/castle-exterior/moon__KeepDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14516},{"w":960,"h":540,"bytes":40898},{"w":1600,"h":900,"bytes":84784}]},
+    {"name":"storm__Tower","label":"Iron rigging on the tower top","src":"img/castle-exterior/storm__Tower.jpg","media":"sets-stills/castle-exterior/storm__Tower","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8072},{"w":960,"h":540,"bytes":24824},{"w":1600,"h":900,"bytes":52438}]},
+    {"name":"moon__Buttress","label":"Lit window between stone buttresses","src":"img/castle-exterior/moon__Buttress.jpg","media":"sets-stills/castle-exterior/moon__Buttress","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8868},{"w":960,"h":540,"bytes":26926},{"w":1600,"h":900,"bytes":56872}]},
+    {"name":"storm__Wall","label":"Ivy under a latticed window","src":"img/castle-exterior/storm__Wall.jpg","media":"sets-stills/castle-exterior/storm__Wall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17754},{"w":960,"h":540,"bytes":48700},{"w":1600,"h":900,"bytes":97084}]},
+    {"name":"storm__Aerial","label":"The castle from the air","src":"img/castle-exterior/storm__Aerial.jpg","media":"sets-stills/castle-exterior/storm__Aerial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6324},{"w":960,"h":540,"bytes":19492},{"w":1600,"h":900,"bytes":40726}]},
+    {"name":"moon__Graveyard","label":"The castle above the graveyard","src":"img/castle-exterior/moon__Graveyard.jpg","media":"sets-stills/castle-exterior/moon__Graveyard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7144},{"w":960,"h":540,"bytes":22448},{"w":1600,"h":900,"bytes":48066}]},
+    {"name":"moon__Hero","label":"The castle on its crag, moonlit","src":"img/castle-exterior/moon__Hero.jpg","media":"sets-stills/castle-exterior/moon__Hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5936},{"w":960,"h":540,"bytes":16292},{"w":1600,"h":900,"bytes":34278}]},
+    {"name":"dawn__Hero","label":"The same crag at dawn","src":"img/castle-exterior/dawn__Hero.jpg","media":"sets-stills/castle-exterior/dawn__Hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4952},{"w":960,"h":540,"bytes":13354},{"w":1600,"h":900,"bytes":27880}]}
+   ],
+   "unshown": [
+    {"name":"dawn__Aerial","src":"img/castle-exterior/dawn__Aerial.jpg","media":"sets-stills/castle-exterior/dawn__Aerial"},
+    {"name":"dawn__Approach","src":"img/castle-exterior/dawn__Approach.jpg","media":"sets-stills/castle-exterior/dawn__Approach"},
+    {"name":"dawn__Buttress","src":"img/castle-exterior/dawn__Buttress.jpg","media":"sets-stills/castle-exterior/dawn__Buttress"},
+    {"name":"dawn__Courtyard","src":"img/castle-exterior/dawn__Courtyard.jpg","media":"sets-stills/castle-exterior/dawn__Courtyard"},
+    {"name":"dawn__Gate","src":"img/castle-exterior/dawn__Gate.jpg","media":"sets-stills/castle-exterior/dawn__Gate"},
+    {"name":"dawn__Graveyard","src":"img/castle-exterior/dawn__Graveyard.jpg","media":"sets-stills/castle-exterior/dawn__Graveyard"},
+    {"name":"dawn__KeepDoor","src":"img/castle-exterior/dawn__KeepDoor.jpg","media":"sets-stills/castle-exterior/dawn__KeepDoor"},
+    {"name":"dawn__Road","src":"img/castle-exterior/dawn__Road.jpg","media":"sets-stills/castle-exterior/dawn__Road"},
+    {"name":"dawn__Tower","src":"img/castle-exterior/dawn__Tower.jpg","media":"sets-stills/castle-exterior/dawn__Tower"},
+    {"name":"moon__Aerial","src":"img/castle-exterior/moon__Aerial.jpg","media":"sets-stills/castle-exterior/moon__Aerial"},
+    {"name":"moon__Approach","src":"img/castle-exterior/moon__Approach.jpg","media":"sets-stills/castle-exterior/moon__Approach"},
+    {"name":"moon__Gate","src":"img/castle-exterior/moon__Gate.jpg","media":"sets-stills/castle-exterior/moon__Gate"},
+    {"name":"moon__Road","src":"img/castle-exterior/moon__Road.jpg","media":"sets-stills/castle-exterior/moon__Road"},
+    {"name":"moon__Tower","src":"img/castle-exterior/moon__Tower.jpg","media":"sets-stills/castle-exterior/moon__Tower"},
+    {"name":"moon__Wall","src":"img/castle-exterior/moon__Wall.jpg","media":"sets-stills/castle-exterior/moon__Wall"},
+    {"name":"storm__Approach","src":"img/castle-exterior/storm__Approach.jpg","media":"sets-stills/castle-exterior/storm__Approach"},
+    {"name":"storm__Buttress","src":"img/castle-exterior/storm__Buttress.jpg","media":"sets-stills/castle-exterior/storm__Buttress"},
+    {"name":"storm__Courtyard","src":"img/castle-exterior/storm__Courtyard.jpg","media":"sets-stills/castle-exterior/storm__Courtyard"},
+    {"name":"storm__Graveyard","src":"img/castle-exterior/storm__Graveyard.jpg","media":"sets-stills/castle-exterior/storm__Graveyard"},
+    {"name":"storm__Hero","src":"img/castle-exterior/storm__Hero.jpg","media":"sets-stills/castle-exterior/storm__Hero"},
+    {"name":"storm__KeepDoor","src":"img/castle-exterior/storm__KeepDoor.jpg","media":"sets-stills/castle-exterior/storm__KeepDoor"}
+   ],
+   "clips": [
+    {"title":"Out of the storm, down to the torchlit gate","src":"video/castle.mp4","file":"castle.mp4","bytes":11877808,"web":{"media":"sets-clips/castle.mp4","width":1920,"height":1080,"seconds":6,"bytes":2611968},"phone":{"media":"sets-clips/castle-phone.mp4","width":960,"height":540,"bytes":585512},"poster":{"src":"video/castle.jpg","media":"sets-stills/castle-exterior/poster-castle","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6294},{"w":960,"h":540,"bytes":18342},{"w":1600,"h":900,"bytes":36588}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "frankenstein_castle__castle_creation.glb"
+  },
+  {
+   "id": "castle-laboratory",
+   "slug": "castle-laboratory",
+   "name": "The Laboratory",
+   "story": "Frankenstein's Castle",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry.",
+   "description": "A round stone tower under an open roof hatch: lightning between two brass and porcelain terminals, an operating table on chains, copper coils, a belt-driven generator, a slate switchboard, shelves of specimen jars, and an iron gallery and stair.",
+   "facts": [
+    {"label":"Triangles","value":"About 8 million"},
+    {"label":"Cameras","value":"14"},
+    {"label":"Look","value":"Night, lightning, torch and furnace light"}
+   ],
+   "images": [
+    {"name":"hero","label":"Lightning between the two coils","src":"img/castle-laboratory/hero.jpg","media":"sets-stills/castle-laboratory/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16170},{"w":960,"h":540,"bytes":45014},{"w":1600,"h":900,"bytes":89738}]},
+    {"name":"LAB2_Table","label":"Sheeted body on the raised table","src":"img/castle-laboratory/LAB2_Table.jpg","media":"sets-stills/castle-laboratory/LAB2_Table","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16296},{"w":960,"h":540,"bytes":43352},{"w":1600,"h":900,"bytes":82290}]},
+    {"name":"LAB2_Furnace","label":"Fire behind an open iron door","src":"img/castle-laboratory/LAB2_Furnace.jpg","media":"sets-stills/castle-laboratory/LAB2_Furnace","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7254},{"w":960,"h":540,"bytes":20034},{"w":1600,"h":900,"bytes":39140}]},
+    {"name":"LAB2_Shelving","label":"Specimen jars and old books","src":"img/castle-laboratory/LAB2_Shelving.jpg","media":"sets-stills/castle-laboratory/LAB2_Shelving","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10802},{"w":960,"h":540,"bytes":31666},{"w":1600,"h":900,"bytes":68964}]},
+    {"name":"LAB2_Torch","label":"Torch in an iron bracket","src":"img/castle-laboratory/LAB2_Torch.jpg","media":"sets-stills/castle-laboratory/LAB2_Torch","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9492},{"w":960,"h":540,"bytes":40428},{"w":1600,"h":900,"bytes":101182}]},
+    {"name":"LAB2_StairFoot","label":"Open stair against the stone wall","src":"img/castle-laboratory/LAB2_StairFoot.jpg","media":"sets-stills/castle-laboratory/LAB2_StairFoot","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8958},{"w":960,"h":540,"bytes":27368},{"w":1600,"h":900,"bytes":60724}]},
+    {"name":"LAB2_GalleryAlong","label":"Along the railed gallery","src":"img/castle-laboratory/LAB2_GalleryAlong.jpg","media":"sets-stills/castle-laboratory/LAB2_GalleryAlong","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6012},{"w":960,"h":540,"bytes":17418},{"w":1600,"h":900,"bytes":35662}]},
+    {"name":"LAB2_WindowUp","label":"Tall window under the gallery beams","src":"img/castle-laboratory/LAB2_WindowUp.jpg","media":"sets-stills/castle-laboratory/LAB2_WindowUp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7278},{"w":960,"h":540,"bytes":23328},{"w":1600,"h":900,"bytes":51536}]},
+    {"name":"LAB2_Hatch","label":"Chains rising to the roof hatch","src":"img/castle-laboratory/LAB2_Hatch.jpg","media":"sets-stills/castle-laboratory/LAB2_Hatch","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7966},{"w":960,"h":540,"bytes":22784},{"w":1600,"h":900,"bytes":47040}]},
+    {"name":"LAB2_Gallery","label":"Looking down on the whole laboratory","src":"img/castle-laboratory/LAB2_Gallery.jpg","media":"sets-stills/castle-laboratory/LAB2_Gallery","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17002},{"w":960,"h":540,"bytes":48354},{"w":1600,"h":900,"bytes":93084}]}
+   ],
+   "unshown": [
+    {"name":"LAB2_DomeUp","src":"img/castle-laboratory/LAB2_DomeUp.jpg","media":"sets-stills/castle-laboratory/LAB2_DomeUp"},
+    {"name":"LAB2_Door","src":"img/castle-laboratory/LAB2_Door.jpg","media":"sets-stills/castle-laboratory/LAB2_Door"},
+    {"name":"LAB2_DoorIn","src":"img/castle-laboratory/LAB2_DoorIn.jpg","media":"sets-stills/castle-laboratory/LAB2_DoorIn"},
+    {"name":"LAB2_FloorRake","src":"img/castle-laboratory/LAB2_FloorRake.jpg","media":"sets-stills/castle-laboratory/LAB2_FloorRake"},
+    {"name":"LAB2_WallClose","src":"img/castle-laboratory/LAB2_WallClose.jpg","media":"sets-stills/castle-laboratory/LAB2_WallClose"}
+   ],
+   "clips": [
+    {"title":"Round the operating table","src":"video/lab.mp4","file":"lab.mp4","bytes":13136379,"web":{"media":"sets-clips/lab.mp4","width":1920,"height":1080,"seconds":6,"bytes":3118718},"phone":{"media":"sets-clips/lab-phone.mp4","width":960,"height":540,"bytes":848156},"poster":{"src":"video/lab.jpg","media":"sets-stills/castle-laboratory/poster-lab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":15030},{"w":960,"h":540,"bytes":40090},{"w":1600,"h":900,"bytes":75182}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "castle_lab2.glb"
+  },
+  {
+   "id": "castle-cellar",
+   "slug": "castle-cellar",
+   "name": "The Cellar",
+   "story": "Frankenstein's Castle",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry.",
+   "description": "Four vaulted stone rooms under the castle: a wine cellar with coopered tuns and racked bottles, a dissection room with a marble slab, a torchlit tunnel, and a crypt of carved tombs behind an iron gate, with moonlight through the graveyard door.",
+   "facts": [
+    {"label":"Triangles","value":"About 8 million"},
+    {"label":"Cameras","value":"17"},
+    {"label":"Look","value":"Night, torchlight and moonlight"}
+   ],
+   "images": [
+    {"name":"hero","label":"Stone tombs in the torchlit crypt","src":"img/castle-cellar/hero.jpg","media":"sets-stills/castle-cellar/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8576},{"w":960,"h":540,"bytes":24866},{"w":1600,"h":900,"bytes":49830}]},
+    {"name":"CELLAR2_Wine","label":"Barrels in the vaulted wine cellar","src":"img/castle-cellar/CELLAR2_Wine.jpg","media":"sets-stills/castle-cellar/CELLAR2_Wine","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6304},{"w":960,"h":540,"bytes":19616},{"w":1600,"h":900,"bytes":42554}]},
+    {"name":"CELLAR2_ArchThrough","label":"Lamplit table through the arch","src":"img/castle-cellar/CELLAR2_ArchThrough.jpg","media":"sets-stills/castle-cellar/CELLAR2_ArchThrough","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":4394},{"w":960,"h":540,"bytes":13378},{"w":1600,"h":900,"bytes":29514}]},
+    {"name":"CELLAR2_Dissect","label":"Dissecting room under one lamp","src":"img/castle-cellar/CELLAR2_Dissect.jpg","media":"sets-stills/castle-cellar/CELLAR2_Dissect","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7548},{"w":960,"h":540,"bytes":21960},{"w":1600,"h":900,"bytes":45592}]},
+    {"name":"CELLAR2_Slab","label":"Sheeted body on the slab","src":"img/castle-cellar/CELLAR2_Slab.jpg","media":"sets-stills/castle-cellar/CELLAR2_Slab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7378},{"w":960,"h":540,"bytes":19780},{"w":1600,"h":900,"bytes":38280}]},
+    {"name":"CELLAR2_Tunnel","label":"Torchlit tunnel to a barred gate","src":"img/castle-cellar/CELLAR2_Tunnel.jpg","media":"sets-stills/castle-cellar/CELLAR2_Tunnel","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7368},{"w":960,"h":540,"bytes":23396},{"w":1600,"h":900,"bytes":54468}]},
+    {"name":"CELLAR2_LeaningSlab","label":"Inscribed slab leaning on the wall","src":"img/castle-cellar/CELLAR2_LeaningSlab.jpg","media":"sets-stills/castle-cellar/CELLAR2_LeaningSlab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5808},{"w":960,"h":540,"bytes":22690},{"w":1600,"h":900,"bytes":61576}]},
+    {"name":"CELLAR2_Ledge","label":"Carved hands of a tomb effigy","src":"img/castle-cellar/CELLAR2_Ledge.jpg","media":"sets-stills/castle-cellar/CELLAR2_Ledge","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5718},{"w":960,"h":540,"bytes":17910},{"w":1600,"h":900,"bytes":43390}]},
+    {"name":"CELLAR2_Bones","label":"Bones heaped on old cloth","src":"img/castle-cellar/CELLAR2_Bones.jpg","media":"sets-stills/castle-cellar/CELLAR2_Bones","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6466},{"w":960,"h":540,"bytes":25480},{"w":1600,"h":900,"bytes":66678}]},
+    {"name":"CELLAR2_Skull","label":"Skull on a stone ledge","src":"img/castle-cellar/CELLAR2_Skull.jpg","media":"sets-stills/castle-cellar/CELLAR2_Skull","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5106},{"w":960,"h":540,"bytes":16730},{"w":1600,"h":900,"bytes":38802}]},
+    {"name":"CELLAR2_Steps","label":"Steps up to the barred gate","src":"img/castle-cellar/CELLAR2_Steps.jpg","media":"sets-stills/castle-cellar/CELLAR2_Steps","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6054},{"w":960,"h":540,"bytes":16662},{"w":1600,"h":900,"bytes":34052}]}
+   ],
+   "unshown": [
+    {"name":"CELLAR2_Coffin","src":"img/castle-cellar/CELLAR2_Coffin.jpg","media":"sets-stills/castle-cellar/CELLAR2_Coffin"},
+    {"name":"CELLAR2_Crypt","src":"img/castle-cellar/CELLAR2_Crypt.jpg","media":"sets-stills/castle-cellar/CELLAR2_Crypt"},
+    {"name":"CELLAR2_FloorRake","src":"img/castle-cellar/CELLAR2_FloorRake.jpg","media":"sets-stills/castle-cellar/CELLAR2_FloorRake"},
+    {"name":"CELLAR2_Lamp","src":"img/castle-cellar/CELLAR2_Lamp.jpg","media":"sets-stills/castle-cellar/CELLAR2_Lamp"},
+    {"name":"CELLAR2_Racks","src":"img/castle-cellar/CELLAR2_Racks.jpg","media":"sets-stills/castle-cellar/CELLAR2_Racks"},
+    {"name":"CELLAR2_Sink","src":"img/castle-cellar/CELLAR2_Sink.jpg","media":"sets-stills/castle-cellar/CELLAR2_Sink"},
+    {"name":"CELLAR2_Torch","src":"img/castle-cellar/CELLAR2_Torch.jpg","media":"sets-stills/castle-cellar/CELLAR2_Torch"},
+    {"name":"CELLAR2_TunnelIn","src":"img/castle-cellar/CELLAR2_TunnelIn.jpg","media":"sets-stills/castle-cellar/CELLAR2_TunnelIn"},
+    {"name":"CELLAR2_VaultUp","src":"img/castle-cellar/CELLAR2_VaultUp.jpg","media":"sets-stills/castle-cellar/CELLAR2_VaultUp"},
+    {"name":"CELLAR2_WallClose","src":"img/castle-cellar/CELLAR2_WallClose.jpg","media":"sets-stills/castle-cellar/CELLAR2_WallClose"},
+    {"name":"CELLAR2_WestDoor","src":"img/castle-cellar/CELLAR2_WestDoor.jpg","media":"sets-stills/castle-cellar/CELLAR2_WestDoor"}
+   ],
+   "clips": [
+    {"title":"Past the tombs to the skull","src":"video/crypt.mp4","file":"crypt.mp4","bytes":9368558,"web":{"media":"sets-clips/crypt.mp4","width":1920,"height":1080,"seconds":6,"bytes":2177601},"phone":{"media":"sets-clips/crypt-phone.mp4","width":960,"height":540,"bytes":539957},"poster":{"src":"video/crypt.jpg","media":"sets-stills/castle-cellar/poster-crypt","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7988},{"w":960,"h":540,"bytes":22496},{"w":1600,"h":900,"bytes":43710}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "castle_cellar2.glb"
+  },
+  {
+   "id": "whitechapel-1888",
+   "slug": "whitechapel-1888",
+   "name": "Whitechapel, 1888",
+   "story": "Street and market",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry, with washing, coats and shop goods made from real cloth patterns.",
+   "description": "Dorset Street and Commercial Street on an autumn evening in 1888: wet cobbles and gas lamps, shop fronts, market stalls, a hansom cab, the arch into Miller's Court, Christ Church looming at the end of the street, and Big Ben glowing through the smog above the rooftops.",
+   "facts": [
+    {"label":"Streets","value":"Dorset Street, Commercial Street, Miller's Court"},
+    {"label":"Cameras","value":"12"},
+    {"label":"Looks","value":"Smoky dusk; foggy night"}
+   ],
+   "images": [
+    {"name":"hero","label":"Dusk street below the white church","src":"img/whitechapel-1888/hero.jpg","media":"sets-stills/whitechapel-1888/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9720},{"w":960,"h":540,"bytes":30646},{"w":1600,"h":900,"bytes":65810}]},
+    {"name":"dusk__WC2_HighStreet","label":"Cobbled high street at dusk","src":"img/whitechapel-1888/dusk__WC2_HighStreet.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_HighStreet","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10188},{"w":960,"h":540,"bytes":32130},{"w":1600,"h":900,"bytes":67480}]},
+    {"name":"dusk__WC2_Commercial","label":"Fruit stall across from the church","src":"img/whitechapel-1888/dusk__WC2_Commercial.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Commercial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9204},{"w":960,"h":540,"bytes":28004},{"w":1600,"h":900,"bytes":59330}]},
+    {"name":"night__WC2_Corner","label":"Lit corner shop at night","src":"img/whitechapel-1888/night__WC2_Corner.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Corner","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9186},{"w":960,"h":540,"bytes":29134},{"w":1600,"h":900,"bytes":59488}]},
+    {"name":"night__WC2_ShopWindow","label":"Stocked shelves under a striped awning","src":"img/whitechapel-1888/night__WC2_ShopWindow.jpg","media":"sets-stills/whitechapel-1888/night__WC2_ShopWindow","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7250},{"w":960,"h":540,"bytes":18026},{"w":1600,"h":900,"bytes":34100}]},
+    {"name":"night__WC2_Dorset","label":"Handcart on a wet, gaslit street","src":"img/whitechapel-1888/night__WC2_Dorset.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Dorset","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10502},{"w":960,"h":540,"bytes":33782},{"w":1600,"h":900,"bytes":69670}]},
+    {"name":"night__WC2_MillersCourt","label":"Archway beside the red door","src":"img/whitechapel-1888/night__WC2_MillersCourt.jpg","media":"sets-stills/whitechapel-1888/night__WC2_MillersCourt","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12972},{"w":960,"h":540,"bytes":38138},{"w":1600,"h":900,"bytes":76300}]},
+    {"name":"night__WC2_CourtIn","label":"Washing hung across the court","src":"img/whitechapel-1888/night__WC2_CourtIn.jpg","media":"sets-stills/whitechapel-1888/night__WC2_CourtIn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11852},{"w":960,"h":540,"bytes":32014},{"w":1600,"h":900,"bytes":60916}]},
+    {"name":"night__WC2_Lamp","label":"Gas lamp against patched brick","src":"img/whitechapel-1888/night__WC2_Lamp.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Lamp","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14086},{"w":960,"h":540,"bytes":38598},{"w":1600,"h":900,"bytes":75402}]},
+    {"name":"night__WC2_Setts","label":"Wet cobbles in the lamplight","src":"img/whitechapel-1888/night__WC2_Setts.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Setts","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14998},{"w":960,"h":540,"bytes":43982},{"w":1600,"h":900,"bytes":86658}]},
+    {"name":"night__WC2_Aerial","label":"Night rooftops and the clock tower","src":"img/whitechapel-1888/night__WC2_Aerial.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Aerial","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6504},{"w":960,"h":540,"bytes":21994},{"w":1600,"h":900,"bytes":48882}]}
+   ],
+   "unshown": [
+    {"name":"dusk__WC2_Aerial","src":"img/whitechapel-1888/dusk__WC2_Aerial.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Aerial"},
+    {"name":"dusk__WC2_Corner","src":"img/whitechapel-1888/dusk__WC2_Corner.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Corner"},
+    {"name":"dusk__WC2_CourtIn","src":"img/whitechapel-1888/dusk__WC2_CourtIn.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_CourtIn"},
+    {"name":"dusk__WC2_Doorway","src":"img/whitechapel-1888/dusk__WC2_Doorway.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Doorway"},
+    {"name":"dusk__WC2_Dorset","src":"img/whitechapel-1888/dusk__WC2_Dorset.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Dorset"},
+    {"name":"dusk__WC2_DorsetEast","src":"img/whitechapel-1888/dusk__WC2_DorsetEast.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_DorsetEast"},
+    {"name":"dusk__WC2_Lamp","src":"img/whitechapel-1888/dusk__WC2_Lamp.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Lamp"},
+    {"name":"dusk__WC2_MillersCourt","src":"img/whitechapel-1888/dusk__WC2_MillersCourt.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_MillersCourt"},
+    {"name":"dusk__WC2_Setts","src":"img/whitechapel-1888/dusk__WC2_Setts.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_Setts"},
+    {"name":"dusk__WC2_ShopWindow","src":"img/whitechapel-1888/dusk__WC2_ShopWindow.jpg","media":"sets-stills/whitechapel-1888/dusk__WC2_ShopWindow"},
+    {"name":"night__WC2_Commercial","src":"img/whitechapel-1888/night__WC2_Commercial.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Commercial"},
+    {"name":"night__WC2_Doorway","src":"img/whitechapel-1888/night__WC2_Doorway.jpg","media":"sets-stills/whitechapel-1888/night__WC2_Doorway"},
+    {"name":"night__WC2_DorsetEast","src":"img/whitechapel-1888/night__WC2_DorsetEast.jpg","media":"sets-stills/whitechapel-1888/night__WC2_DorsetEast"},
+    {"name":"night__WC2_HighStreet","src":"img/whitechapel-1888/night__WC2_HighStreet.jpg","media":"sets-stills/whitechapel-1888/night__WC2_HighStreet"}
+   ],
+   "clips": [
+    {"title":"Up Dorset Street to the church","src":"video/street.mp4","file":"street.mp4","bytes":12095365,"web":{"media":"sets-clips/street.mp4","width":1920,"height":1080,"seconds":6,"bytes":3049896},"phone":{"media":"sets-clips/street-phone.mp4","width":960,"height":540,"bytes":727008},"poster":{"src":"video/street.jpg","media":"sets-stills/whitechapel-1888/poster-street","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10484},{"w":960,"h":540,"bytes":34230},{"w":1600,"h":900,"bytes":70352}]}},
+    {"title":"Under the arch, into the court","src":"video/court.mp4","file":"court.mp4","bytes":11054540,"web":{"media":"sets-clips/court.mp4","width":1920,"height":1080,"seconds":7,"bytes":2662715},"phone":{"media":"sets-clips/court-phone.mp4","width":960,"height":540,"bytes":725233},"poster":{"src":"video/court.jpg","media":"sets-stills/whitechapel-1888/poster-court","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12628},{"w":960,"h":540,"bytes":38194},{"w":1600,"h":900,"bytes":74702}]}}
+   ],
+   "credits": [
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": false,
+   "walk_file": "whitechapel2.glb"
+  },
+  {
+   "id": "ten-bells",
+   "slug": "ten-bells",
+   "name": "The Ten Bells",
+   "story": "Whitechapel, 1888 · Public house",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry.",
+   "description": "A Victorian public house on a wet night in 1888: a panelled mahogany bar with beer engines and spirit barrels, a mirrored back bar, etched and lettered windows, gas lamps, a pressed-tin ceiling, green tiles under patterned paper, marble tables, a piano, and sawdust on worn boards.",
+   "facts": [
+    {"label":"Size","value":"12 x 11 m"},
+    {"label":"Height","value":"4.2 m"},
+    {"label":"Triangles","value":"About 6.6 million, in four parts"},
+    {"label":"Cameras","value":"34"},
+    {"label":"Look","value":"Night, gaslight"}
+   ],
+   "images": [
+    {"name":"hero","label":"The bar, fine ales and stout","src":"img/ten-bells/hero.jpg","media":"sets-stills/ten-bells/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14360},{"w":960,"h":540,"bytes":42030},{"w":1600,"h":900,"bytes":84346}]},
+    {"name":"PUB2_Door","label":"The whole room from the door","src":"img/ten-bells/PUB2_Door.jpg","media":"sets-stills/ten-bells/PUB2_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13582},{"w":960,"h":540,"bytes":41402},{"w":1600,"h":900,"bytes":85020}]},
+    {"name":"PUB2_SnobScreen","label":"Glass screens along the bar","src":"img/ten-bells/PUB2_SnobScreen.jpg","media":"sets-stills/ten-bells/PUB2_SnobScreen","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14946},{"w":960,"h":540,"bytes":39646},{"w":1600,"h":900,"bytes":76358}]},
+    {"name":"PUB2_BackBarClose","label":"Bottles before the old mirror","src":"img/ten-bells/PUB2_BackBarClose.jpg","media":"sets-stills/ten-bells/PUB2_BackBarClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":18330},{"w":960,"h":540,"bytes":47070},{"w":1600,"h":900,"bytes":87804}]},
+    {"name":"PUB2_Till","label":"Whisky and brandy in stoneware","src":"img/ten-bells/PUB2_Till.jpg","media":"sets-stills/ten-bells/PUB2_Till","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8502},{"w":960,"h":540,"bytes":22790},{"w":1600,"h":900,"bytes":44710}]},
+    {"name":"PUB2_Stillage","label":"Stout barrels on the stillage","src":"img/ten-bells/PUB2_Stillage.jpg","media":"sets-stills/ten-bells/PUB2_Stillage","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6588},{"w":960,"h":540,"bytes":18124},{"w":1600,"h":900,"bytes":35472}]},
+    {"name":"PUB2_Piano","label":"Upright piano with a song sheet","src":"img/ten-bells/PUB2_Piano.jpg","media":"sets-stills/ten-bells/PUB2_Piano","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9152},{"w":960,"h":540,"bytes":28348},{"w":1600,"h":900,"bytes":60506}]},
+    {"name":"PUB2_FireClose","label":"Coal fire in a tiled grate","src":"img/ten-bells/PUB2_FireClose.jpg","media":"sets-stills/ten-bells/PUB2_FireClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12380},{"w":960,"h":540,"bytes":32838},{"w":1600,"h":900,"bytes":62284}]},
+    {"name":"PUB2_MirrorClose","label":"Old Tom gin mirror","src":"img/ten-bells/PUB2_MirrorClose.jpg","media":"sets-stills/ten-bells/PUB2_MirrorClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11574},{"w":960,"h":540,"bytes":31022},{"w":1600,"h":900,"bytes":57304}]},
+    {"name":"PUB2_TableClose","label":"Dominoes and tankards on marble","src":"img/ten-bells/PUB2_TableClose.jpg","media":"sets-stills/ten-bells/PUB2_TableClose","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7968},{"w":960,"h":540,"bytes":22048},{"w":1600,"h":900,"bytes":45378}]},
+    {"name":"PUB2_Gasolier","label":"Three glass globes on brass","src":"img/ten-bells/PUB2_Gasolier.jpg","media":"sets-stills/ten-bells/PUB2_Gasolier","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8886},{"w":960,"h":540,"bytes":23696},{"w":1600,"h":900,"bytes":47514}]},
+    {"name":"PUB2_BehindBar","label":"Looking back from behind the bar","src":"img/ten-bells/PUB2_BehindBar.jpg","media":"sets-stills/ten-bells/PUB2_BehindBar","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13674},{"w":960,"h":540,"bytes":40462},{"w":1600,"h":900,"bytes":79388}]}
+   ],
+   "unshown": [
+    {"name":"PUB2_Bar","src":"img/ten-bells/PUB2_Bar.jpg","media":"sets-stills/ten-bells/PUB2_Bar"},
+    {"name":"PUB2_Bench","src":"img/ten-bells/PUB2_Bench.jpg","media":"sets-stills/ten-bells/PUB2_Bench"},
+    {"name":"PUB2_Bracket","src":"img/ten-bells/PUB2_Bracket.jpg","media":"sets-stills/ten-bells/PUB2_Bracket"},
+    {"name":"PUB2_CeilingUp","src":"img/ten-bells/PUB2_CeilingUp.jpg","media":"sets-stills/ten-bells/PUB2_CeilingUp"},
+    {"name":"PUB2_ChairClose","src":"img/ten-bells/PUB2_ChairClose.jpg","media":"sets-stills/ten-bells/PUB2_ChairClose"},
+    {"name":"PUB2_CoatStand","src":"img/ten-bells/PUB2_CoatStand.jpg","media":"sets-stills/ten-bells/PUB2_CoatStand"},
+    {"name":"PUB2_ColumnFoot","src":"img/ten-bells/PUB2_ColumnFoot.jpg","media":"sets-stills/ten-bells/PUB2_ColumnFoot"},
+    {"name":"PUB2_CorniceClose","src":"img/ten-bells/PUB2_CorniceClose.jpg","media":"sets-stills/ten-bells/PUB2_CorniceClose"},
+    {"name":"PUB2_CounterFront","src":"img/ten-bells/PUB2_CounterFront.jpg","media":"sets-stills/ten-bells/PUB2_CounterFront"},
+    {"name":"PUB2_DadoClose","src":"img/ten-bells/PUB2_DadoClose.jpg","media":"sets-stills/ten-bells/PUB2_DadoClose"},
+    {"name":"PUB2_DoorClose","src":"img/ten-bells/PUB2_DoorClose.jpg","media":"sets-stills/ten-bells/PUB2_DoorClose"},
+    {"name":"PUB2_FloorRake","src":"img/ten-bells/PUB2_FloorRake.jpg","media":"sets-stills/ten-bells/PUB2_FloorRake"},
+    {"name":"PUB2_FootRail","src":"img/ten-bells/PUB2_FootRail.jpg","media":"sets-stills/ten-bells/PUB2_FootRail"},
+    {"name":"PUB2_Hearth","src":"img/ten-bells/PUB2_Hearth.jpg","media":"sets-stills/ten-bells/PUB2_Hearth"},
+    {"name":"PUB2_MantelClose","src":"img/ten-bells/PUB2_MantelClose.jpg","media":"sets-stills/ten-bells/PUB2_MantelClose"},
+    {"name":"PUB2_Overmantel","src":"img/ten-bells/PUB2_Overmantel.jpg","media":"sets-stills/ten-bells/PUB2_Overmantel"},
+    {"name":"PUB2_Prints","src":"img/ten-bells/PUB2_Prints.jpg","media":"sets-stills/ten-bells/PUB2_Prints"},
+    {"name":"PUB2_PumpClose","src":"img/ten-bells/PUB2_PumpClose.jpg","media":"sets-stills/ten-bells/PUB2_PumpClose"},
+    {"name":"PUB2_Sawdust","src":"img/ten-bells/PUB2_Sawdust.jpg","media":"sets-stills/ten-bells/PUB2_Sawdust"},
+    {"name":"PUB2_Settle","src":"img/ten-bells/PUB2_Settle.jpg","media":"sets-stills/ten-bells/PUB2_Settle"},
+    {"name":"PUB2_UnderCounter","src":"img/ten-bells/PUB2_UnderCounter.jpg","media":"sets-stills/ten-bells/PUB2_UnderCounter"},
+    {"name":"PUB2_WindowClose","src":"img/ten-bells/PUB2_WindowClose.jpg","media":"sets-stills/ten-bells/PUB2_WindowClose"},
+    {"name":"PUB2_WindowLetters","src":"img/ten-bells/PUB2_WindowLetters.jpg","media":"sets-stills/ten-bells/PUB2_WindowLetters"}
+   ],
+   "clips": [
+    {"title":"In from the street door, up to the bar","src":"video/pub.mp4","file":"pub.mp4","bytes":14676978,"web":{"media":"sets-clips/pub.mp4","width":1920,"height":1080,"seconds":6,"bytes":3692963},"phone":{"media":"sets-clips/pub-phone.mp4","width":960,"height":540,"bytes":910369},"poster":{"src":"video/pub.jpg","media":"sets-stills/ten-bells/poster-pub","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12832},{"w":960,"h":540,"bytes":38698},{"w":1600,"h":900,"bytes":76066}]}}
+   ],
+   "credits": [
+    "All geometry, materials and artwork were made in code for this set; no generated prop models are used."
+   ],
+   "share_alike": false,
+   "walk_file": "ten_bells2.glb"
+  },
+  {
+   "id": "millers-court",
+   "slug": "millers-court",
+   "name": "13 Miller's Court",
+   "story": "Whitechapel, 1888",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry: bed, clothes and windows all made new.",
+   "description": "One small rented room: an iron bedstead, a table and chairs, a coal grate, a pine cupboard, a washstand with jug and bowl, and two patched windows onto the court.",
+   "facts": [
+    {"label":"Cameras","value":"11"},
+    {"label":"Look","value":"Night, firelight"}
+   ],
+   "images": [
+    {"name":"hero","label":"One room, lit by fire","src":"img/millers-court/hero.jpg","media":"sets-stills/millers-court/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10742},{"w":960,"h":540,"bytes":29862},{"w":1600,"h":900,"bytes":60700}]},
+    {"name":"MILLERS2_Window","label":"Candlelight through the window","src":"img/millers-court/MILLERS2_Window.jpg","media":"sets-stills/millers-court/MILLERS2_Window","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10786},{"w":960,"h":540,"bytes":29136},{"w":1600,"h":900,"bytes":57860}]},
+    {"name":"MILLERS2_Fireplace","label":"Fireplace and peeling yellow wallpaper","src":"img/millers-court/MILLERS2_Fireplace.jpg","media":"sets-stills/millers-court/MILLERS2_Fireplace","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11122},{"w":960,"h":540,"bytes":31242},{"w":1600,"h":900,"bytes":62936}]},
+    {"name":"MILLERS2_Bed","label":"Narrow bed against the boarded wall","src":"img/millers-court/MILLERS2_Bed.jpg","media":"sets-stills/millers-court/MILLERS2_Bed","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7888},{"w":960,"h":540,"bytes":22798},{"w":1600,"h":900,"bytes":46824}]},
+    {"name":"MILLERS2_Corner","label":"Cupboard beside the curtained window","src":"img/millers-court/MILLERS2_Corner.jpg","media":"sets-stills/millers-court/MILLERS2_Corner","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10288},{"w":960,"h":540,"bytes":27832},{"w":1600,"h":900,"bytes":54760}]},
+    {"name":"MILLERS2_Table","label":"Candle, bottle and a bare plate","src":"img/millers-court/MILLERS2_Table.jpg","media":"sets-stills/millers-court/MILLERS2_Table","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10480},{"w":960,"h":540,"bytes":26484},{"w":1600,"h":900,"bytes":52298}]},
+    {"name":"MILLERS2_Hearth","label":"Coals in the tiled grate","src":"img/millers-court/MILLERS2_Hearth.jpg","media":"sets-stills/millers-court/MILLERS2_Hearth","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12832},{"w":960,"h":540,"bytes":35928},{"w":1600,"h":900,"bytes":71922}]},
+    {"name":"MILLERS2_PaperTorn","label":"Coat hung on torn wallpaper","src":"img/millers-court/MILLERS2_PaperTorn.jpg","media":"sets-stills/millers-court/MILLERS2_PaperTorn","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7628},{"w":960,"h":540,"bytes":21294},{"w":1600,"h":900,"bytes":43818}]},
+    {"name":"MILLERS2_SmallWindow","label":"Small window with a patched pane","src":"img/millers-court/MILLERS2_SmallWindow.jpg","media":"sets-stills/millers-court/MILLERS2_SmallWindow","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6764},{"w":960,"h":540,"bytes":20336},{"w":1600,"h":900,"bytes":40774}]},
+    {"name":"MILLERS2_DoorWall","label":"Looking back towards the door","src":"img/millers-court/MILLERS2_DoorWall.jpg","media":"sets-stills/millers-court/MILLERS2_DoorWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9112},{"w":960,"h":540,"bytes":25090},{"w":1600,"h":900,"bytes":48902}]}
+   ],
+   "unshown": [
+    {"name":"MILLERS2_Door","src":"img/millers-court/MILLERS2_Door.jpg","media":"sets-stills/millers-court/MILLERS2_Door"}
+   ],
+   "clips": [
+    {"title":"In at the door, towards the fire","src":"video/millers.mp4","file":"millers.mp4","bytes":8776471,"web":{"media":"sets-clips/millers.mp4","width":1920,"height":1080,"seconds":6,"bytes":1815333},"phone":{"media":"sets-clips/millers-phone.mp4","width":960,"height":540,"bytes":461192},"poster":{"src":"video/millers.jpg","media":"sets-stills/millers-court/poster-millers","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11020},{"w":960,"h":540,"bytes":30640},{"w":1600,"h":900,"bytes":59464}]}}
+   ],
+   "credits": [
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": false,
+   "walk_file": "millers_court2.glb"
+  },
+  {
+   "id": "leman-street",
+   "slug": "leman-street",
+   "name": "Leman Street Police Station",
+   "story": "Whitechapel, 1888",
+   "status": "Finished",
+   "note": "Rebuilt with real geometry.",
+   "description": "H Division's police station at night: a panelled oak charge desk with its open charge book, a wall of pigeonholes, police bills about the murders, capes and helmets on their pegs, a prisoners' bench, and a cold passage of iron cell doors.",
+   "facts": [
+    {"label":"Rooms","value":"Charge room, cell passage, one open cell"},
+    {"label":"Cameras","value":"18"},
+    {"label":"Look","value":"Night, gaslight"}
+   ],
+   "images": [
+    {"name":"hero","label":"The front desk and iron stove","src":"img/leman-street/hero.jpg","media":"sets-stills/leman-street/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9940},{"w":960,"h":540,"bytes":28134},{"w":1600,"h":900,"bytes":58484}]},
+    {"name":"LEMAN2_StreetWall","label":"Street door under a blue lamp","src":"img/leman-street/LEMAN2_StreetWall.jpg","media":"sets-stills/leman-street/LEMAN2_StreetWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9324},{"w":960,"h":540,"bytes":25212},{"w":1600,"h":900,"bytes":50992}]},
+    {"name":"LEMAN2_NoticeBoard","label":"Murder and reward notices","src":"img/leman-street/LEMAN2_NoticeBoard.jpg","media":"sets-stills/leman-street/LEMAN2_NoticeBoard","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":15110},{"w":960,"h":540,"bytes":48298},{"w":1600,"h":900,"bytes":101884}]},
+    {"name":"LEMAN2_EastWall","label":"Pigeonholes behind the counter","src":"img/leman-street/LEMAN2_EastWall.jpg","media":"sets-stills/leman-street/LEMAN2_EastWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12212},{"w":960,"h":540,"bytes":32308},{"w":1600,"h":900,"bytes":62862}]},
+    {"name":"LEMAN2_BehindDesk","label":"The room from behind the desk","src":"img/leman-street/LEMAN2_BehindDesk.jpg","media":"sets-stills/leman-street/LEMAN2_BehindDesk","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10612},{"w":960,"h":540,"bytes":29444},{"w":1600,"h":900,"bytes":58604}]},
+    {"name":"LEMAN2_ChargeBook","label":"The charge book lying open","src":"img/leman-street/LEMAN2_ChargeBook.jpg","media":"sets-stills/leman-street/LEMAN2_ChargeBook","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":13908},{"w":960,"h":540,"bytes":39586},{"w":1600,"h":900,"bytes":76704}]},
+    {"name":"LEMAN2_Pegs","label":"Helmets and capes on pegs","src":"img/leman-street/LEMAN2_Pegs.jpg","media":"sets-stills/leman-street/LEMAN2_Pegs","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5304},{"w":960,"h":540,"bytes":13368},{"w":1600,"h":900,"bytes":26786}]},
+    {"name":"LEMAN2_NorthWall","label":"Stove beside the passage door","src":"img/leman-street/LEMAN2_NorthWall.jpg","media":"sets-stills/leman-street/LEMAN2_NorthWall","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6638},{"w":960,"h":540,"bytes":18626},{"w":1600,"h":900,"bytes":38688}]},
+    {"name":"LEMAN2_Cells","label":"Iron doors along the cell passage","src":"img/leman-street/LEMAN2_Cells.jpg","media":"sets-stills/leman-street/LEMAN2_Cells","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10388},{"w":960,"h":540,"bytes":30008},{"w":1600,"h":900,"bytes":60366}]},
+    {"name":"LEMAN2_InCell","label":"Looking out from a dark cell","src":"img/leman-street/LEMAN2_InCell.jpg","media":"sets-stills/leman-street/LEMAN2_InCell","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3610},{"w":960,"h":540,"bytes":10868},{"w":1600,"h":900,"bytes":23354}]}
+   ],
+   "unshown": [
+    {"name":"LEMAN2_Bench","src":"img/leman-street/LEMAN2_Bench.jpg","media":"sets-stills/leman-street/LEMAN2_Bench"},
+    {"name":"LEMAN2_CellBed","src":"img/leman-street/LEMAN2_CellBed.jpg","media":"sets-stills/leman-street/LEMAN2_CellBed"},
+    {"name":"LEMAN2_CellIn","src":"img/leman-street/LEMAN2_CellIn.jpg","media":"sets-stills/leman-street/LEMAN2_CellIn"},
+    {"name":"LEMAN2_Dado","src":"img/leman-street/LEMAN2_Dado.jpg","media":"sets-stills/leman-street/LEMAN2_Dado"},
+    {"name":"LEMAN2_Desk","src":"img/leman-street/LEMAN2_Desk.jpg","media":"sets-stills/leman-street/LEMAN2_Desk"},
+    {"name":"LEMAN2_Doorway","src":"img/leman-street/LEMAN2_Doorway.jpg","media":"sets-stills/leman-street/LEMAN2_Doorway"},
+    {"name":"LEMAN2_Entrance","src":"img/leman-street/LEMAN2_Entrance.jpg","media":"sets-stills/leman-street/LEMAN2_Entrance"},
+    {"name":"LEMAN2_PassageEnd","src":"img/leman-street/LEMAN2_PassageEnd.jpg","media":"sets-stills/leman-street/LEMAN2_PassageEnd"},
+    {"name":"LEMAN2_Pendant","src":"img/leman-street/LEMAN2_Pendant.jpg","media":"sets-stills/leman-street/LEMAN2_Pendant"}
+   ],
+   "clips": [
+    {"title":"From the charge desk to the cells","src":"video/station.mp4","file":"station.mp4","bytes":8531299,"web":{"media":"sets-clips/station.mp4","width":1920,"height":1080,"seconds":6,"bytes":2190606},"phone":{"media":"sets-clips/station-phone.mp4","width":960,"height":540,"bytes":579613},"poster":{"src":"video/station.jpg","media":"sets-stills/leman-street/poster-station","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10150},{"w":960,"h":540,"bytes":28278},{"w":1600,"h":900,"bytes":55398}]}}
+   ],
+   "credits": [
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": false,
+   "walk_file": "leman_street2.glb"
+  },
+  {
+   "id": "whitechapel-lab",
+   "slug": "whitechapel-lab",
+   "name": "The Underground Laboratory",
+   "story": "Whitechapel, 1888 · Beneath Dorset Street",
+   "status": "New",
+   "note": "Refined 17 December 2026. The fly-through is still rendering. The walkable version is dark, and lets you stand on the culvert water.",
+   "description": "The plague doctor's hidden surgery under Dorset Street, 1888, entered through a boarded shop at No. 27 beside the Miller's Court arch. A stair drops to low barrel vaults of London stock brick gone brown and black, limewash flaking above green, salt-white damp. An operating slab waits under a gas pendant, instruments laid out in rows on linen, the beaked mask and waxed coat on their hooks; through the arches, specimen jars with hand-written labels, a skeleton on a stand, a cell with a grille and straw, and a brick furnace glowing in the corner. At the west end an iron gate leads down to an old sewer culvert of black standing water, lit by one cold shaft through the gully grate from Miller's Court above.",
+   "facts": [
+    {"label":"Way in","value":"A boarded shop at No. 27 Dorset Street, beside the Miller's Court arch"},
+    {"label":"Rooms","value":"Stair, passage, surgery, specimen bay, cell, furnace, culvert"},
+    {"label":"Cameras","value":"12"},
+    {"label":"Look","value":"Night: warm gaslight in pools, furnace glow, one cold shaft in the culvert"},
+    {"label":"Walk","value":"Starts on the pavement before No. 27, facing the open street door"}
+   ],
+   "images": [
+    {"name":"hero","label":"Brick vaults of the hidden surgery","src":"img/whitechapel-lab/hero.jpg","media":"sets-stills/whitechapel-lab/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14814},{"w":960,"h":540,"bytes":46446},{"w":1600,"h":900,"bytes":96808}]},
+    {"name":"WLAB2_StreetDoor","label":"Street door beside the murder notices","src":"img/whitechapel-lab/WLAB2_StreetDoor.jpg","media":"sets-stills/whitechapel-lab/WLAB2_StreetDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8780},{"w":960,"h":540,"bytes":25484},{"w":1600,"h":900,"bytes":50334}]},
+    {"name":"WLAB2_StairDown","label":"Dark stair down under the street","src":"img/whitechapel-lab/WLAB2_StairDown.jpg","media":"sets-stills/whitechapel-lab/WLAB2_StairDown","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5698},{"w":960,"h":540,"bytes":18724},{"w":1600,"h":900,"bytes":41178}]},
+    {"name":"WLAB2_Passage","label":"Brick arch into the specimen room","src":"img/whitechapel-lab/WLAB2_Passage.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Passage","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8586},{"w":960,"h":540,"bytes":25870},{"w":1600,"h":900,"bytes":55548}]},
+    {"name":"WLAB2_Specimens","label":"Specimen jars on every shelf","src":"img/whitechapel-lab/WLAB2_Specimens.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Specimens","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":14302},{"w":960,"h":540,"bytes":39242},{"w":1600,"h":900,"bytes":75568}]},
+    {"name":"WLAB2_Slab","label":"Sheeted body on the slab","src":"img/whitechapel-lab/WLAB2_Slab.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Slab","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":12286},{"w":960,"h":540,"bytes":34462},{"w":1600,"h":900,"bytes":68744}]},
+    {"name":"WLAB2_Instruments","label":"Surgical tools laid on linen","src":"img/whitechapel-lab/WLAB2_Instruments.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Instruments","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":16030},{"w":960,"h":540,"bytes":48854},{"w":1600,"h":900,"bytes":106474}]},
+    {"name":"WLAB2_Furnace","label":"Brick furnace with its door open","src":"img/whitechapel-lab/WLAB2_Furnace.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Furnace","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":11322},{"w":960,"h":540,"bytes":35104},{"w":1600,"h":900,"bytes":72338}]},
+    {"name":"WLAB2_Cell","label":"Rusted bars of the cell","src":"img/whitechapel-lab/WLAB2_Cell.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Cell","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9736},{"w":960,"h":540,"bytes":30112},{"w":1600,"h":900,"bytes":64386}]},
+    {"name":"WLAB2_Culvert","label":"Black water beyond the iron gate","src":"img/whitechapel-lab/WLAB2_Culvert.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Culvert","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7532},{"w":960,"h":540,"bytes":24368},{"w":1600,"h":900,"bytes":53084}]},
+    {"name":"WLAB2_SurgeryEast","label":"Looking back down the surgery","src":"img/whitechapel-lab/WLAB2_SurgeryEast.jpg","media":"sets-stills/whitechapel-lab/WLAB2_SurgeryEast","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17244},{"w":960,"h":540,"bytes":55112},{"w":1600,"h":900,"bytes":112250}]}
+   ],
+   "unshown": [
+    {"name":"WLAB2_CulvertBack","src":"img/whitechapel-lab/WLAB2_CulvertBack.jpg","media":"sets-stills/whitechapel-lab/WLAB2_CulvertBack"},
+    {"name":"WLAB2_Surgery","src":"img/whitechapel-lab/WLAB2_Surgery.jpg","media":"sets-stills/whitechapel-lab/WLAB2_Surgery"}
+   ],
+   "clips": [
+    {"title":"From the street door down to the culvert","pending":true,"poster":{"src":"img/whitechapel-lab/WLAB2_StreetDoor.jpg","media":"sets-stills/whitechapel-lab/WLAB2_StreetDoor","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8780},{"w":960,"h":540,"bytes":25484},{"w":1600,"h":900,"bytes":50334}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "whitechapel_lab2.glb"
+  },
+  {
+   "id": "sector-4",
+   "slug": "sector-4",
+   "name": "Sector 4, INT-04 Containment",
+   "story": "SCP Foundation · Site-19",
+   "status": "Finished",
+   "note": "Refined to film quality: live camera feeds on every screen, new lighting, and SCP-049 remade.",
+   "description": "An interview chamber behind an observation window, with SCP-049 seated at the table; a control booth of monitors and consoles, corridors and a checkpoint, a medical bay door, a break room and the case supervisor's office.",
+   "facts": [
+    {"label":"Look","value":"Cold overhead light on concrete and steel"}
+   ],
+   "images": [
+    {"name":"hero","label":"SCP-049 across the interview table","src":"img/sector-4/hero.jpg","media":"sets-stills/sector-4/hero","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7892},{"w":960,"h":540,"bytes":19988},{"w":1600,"h":900,"bytes":37862}]},
+    {"name":"Checkpoint","label":"Hazard stripes at the checkpoint","src":"img/sector-4/Checkpoint.jpg","media":"sets-stills/sector-4/Checkpoint","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6730},{"w":960,"h":540,"bytes":14982},{"w":1600,"h":900,"bytes":27486}]},
+    {"name":"Hall_Long","label":"The long concrete corridor","src":"img/sector-4/Hall_Long.jpg","media":"sets-stills/sector-4/Hall_Long","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5810},{"w":960,"h":540,"bytes":14812},{"w":1600,"h":900,"bytes":28442}]},
+    {"name":"Detail_Keypad","label":"INT-04 keypad reading door open","src":"img/sector-4/Detail_Keypad.jpg","media":"sets-stills/sector-4/Detail_Keypad","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":3142},{"w":960,"h":540,"bytes":7726},{"w":1600,"h":900,"bytes":14648}]},
+    {"name":"Corner_High","label":"The interview room from above","src":"img/sector-4/Corner_High.jpg","media":"sets-stills/sector-4/Corner_High","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9526},{"w":960,"h":540,"bytes":26550},{"w":1600,"h":900,"bytes":55114}]},
+    {"name":"049_Close","label":"The plague doctor mask up close","src":"img/sector-4/049_Close.jpg","media":"sets-stills/sector-4/049_Close","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":5784},{"w":960,"h":540,"bytes":18106},{"w":1600,"h":900,"bytes":47958}]},
+    {"name":"Ops_Window","label":"The observation window and control desk","src":"img/sector-4/Ops_Window.jpg","media":"sets-stills/sector-4/Ops_Window","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7096},{"w":960,"h":540,"bytes":17474},{"w":1600,"h":900,"bytes":33110}]},
+    {"name":"Detail_Console","label":"Lit buttons on the control desk","src":"img/sector-4/Detail_Console.jpg","media":"sets-stills/sector-4/Detail_Console","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":7920},{"w":960,"h":540,"bytes":19858},{"w":1600,"h":900,"bytes":37782}]},
+    {"name":"Smith_Office","label":"Office with a lab coat hanging","src":"img/sector-4/Smith_Office.jpg","media":"sets-stills/sector-4/Smith_Office","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":10214},{"w":960,"h":540,"bytes":26848},{"w":1600,"h":900,"bytes":54068}]},
+    {"name":"Break_Wide","label":"Break room with vending machines","src":"img/sector-4/Break_Wide.jpg","media":"sets-stills/sector-4/Break_Wide","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":17046},{"w":960,"h":540,"bytes":59744},{"w":1600,"h":900,"bytes":125140}]},
+    {"name":"Props_Phone","label":"Red emergency phone","src":"img/sector-4/Props_Phone.jpg","media":"sets-stills/sector-4/Props_Phone","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":6032},{"w":960,"h":540,"bytes":15228},{"w":1600,"h":900,"bytes":27638}]},
+    {"name":"Hero_Door","label":"Last look towards the open door","src":"img/sector-4/Hero_Door.jpg","media":"sets-stills/sector-4/Hero_Door","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":8130},{"w":960,"h":540,"bytes":21692},{"w":1600,"h":900,"bytes":43178}]}
+   ],
+   "unshown": [
+    {"name":"049_Interviewer","src":"img/sector-4/049_Interviewer.jpg","media":"sets-stills/sector-4/049_Interviewer"},
+    {"name":"049_Wide","src":"img/sector-4/049_Wide.jpg","media":"sets-stills/sector-4/049_Wide"},
+    {"name":"Booth","src":"img/sector-4/Booth.jpg","media":"sets-stills/sector-4/Booth"},
+    {"name":"Break_Door","src":"img/sector-4/Break_Door.jpg","media":"sets-stills/sector-4/Break_Door"},
+    {"name":"Break_Vending","src":"img/sector-4/Break_Vending.jpg","media":"sets-stills/sector-4/Break_Vending"},
+    {"name":"Close_Ceiling","src":"img/sector-4/Close_Ceiling.jpg","media":"sets-stills/sector-4/Close_Ceiling"},
+    {"name":"Close_Door","src":"img/sector-4/Close_Door.jpg","media":"sets-stills/sector-4/Close_Door"},
+    {"name":"Close_Intercom","src":"img/sector-4/Close_Intercom.jpg","media":"sets-stills/sector-4/Close_Intercom"},
+    {"name":"Close_Table","src":"img/sector-4/Close_Table.jpg","media":"sets-stills/sector-4/Close_Table"},
+    {"name":"Detail_BoothIn","src":"img/sector-4/Detail_BoothIn.jpg","media":"sets-stills/sector-4/Detail_BoothIn"},
+    {"name":"Detail_Medical","src":"img/sector-4/Detail_Medical.jpg","media":"sets-stills/sector-4/Detail_Medical"},
+    {"name":"Elev_East","src":"img/sector-4/Elev_East.jpg","media":"sets-stills/sector-4/Elev_East"},
+    {"name":"Elev_North","src":"img/sector-4/Elev_North.jpg","media":"sets-stills/sector-4/Elev_North"},
+    {"name":"Elev_South","src":"img/sector-4/Elev_South.jpg","media":"sets-stills/sector-4/Elev_South"},
+    {"name":"Elev_West","src":"img/sector-4/Elev_West.jpg","media":"sets-stills/sector-4/Elev_West"},
+    {"name":"FEED_BOOTH","src":"img/sector-4/FEED_BOOTH.jpg","media":"sets-stills/sector-4/FEED_BOOTH"},
+    {"name":"FEED_BREAK","src":"img/sector-4/FEED_BREAK.jpg","media":"sets-stills/sector-4/FEED_BREAK"},
+    {"name":"FEED_CHECKPOINT","src":"img/sector-4/FEED_CHECKPOINT.jpg","media":"sets-stills/sector-4/FEED_CHECKPOINT"},
+    {"name":"FEED_HALL_DOOR","src":"img/sector-4/FEED_HALL_DOOR.jpg","media":"sets-stills/sector-4/FEED_HALL_DOOR"},
+    {"name":"FEED_HALL_EAST","src":"img/sector-4/FEED_HALL_EAST.jpg","media":"sets-stills/sector-4/FEED_HALL_EAST"},
+    {"name":"FEED_HALL_WEST","src":"img/sector-4/FEED_HALL_WEST.jpg","media":"sets-stills/sector-4/FEED_HALL_WEST"},
+    {"name":"FEED_INT04_DOOR","src":"img/sector-4/FEED_INT04_DOOR.jpg","media":"sets-stills/sector-4/FEED_INT04_DOOR"},
+    {"name":"FEED_INT04_NE","src":"img/sector-4/FEED_INT04_NE.jpg","media":"sets-stills/sector-4/FEED_INT04_NE"},
+    {"name":"FEED_INT04_SW","src":"img/sector-4/FEED_INT04_SW.jpg","media":"sets-stills/sector-4/FEED_INT04_SW"},
+    {"name":"FEED_INT04_TABLE","src":"img/sector-4/FEED_INT04_TABLE.jpg","media":"sets-stills/sector-4/FEED_INT04_TABLE"},
+    {"name":"FEED_OBSERVATION","src":"img/sector-4/FEED_OBSERVATION.jpg","media":"sets-stills/sector-4/FEED_OBSERVATION"},
+    {"name":"FEED_OFFICE","src":"img/sector-4/FEED_OFFICE.jpg","media":"sets-stills/sector-4/FEED_OFFICE"},
+    {"name":"Fine_Desk","src":"img/sector-4/Fine_Desk.jpg","media":"sets-stills/sector-4/Fine_Desk"},
+    {"name":"Fine_Frames","src":"img/sector-4/Fine_Frames.jpg","media":"sets-stills/sector-4/Fine_Frames"},
+    {"name":"Fine_Notices","src":"img/sector-4/Fine_Notices.jpg","media":"sets-stills/sector-4/Fine_Notices"},
+    {"name":"Fine_Placard","src":"img/sector-4/Fine_Placard.jpg","media":"sets-stills/sector-4/Fine_Placard"},
+    {"name":"Fine_Shelf","src":"img/sector-4/Fine_Shelf.jpg","media":"sets-stills/sector-4/Fine_Shelf"},
+    {"name":"Hall_Door","src":"img/sector-4/Hall_Door.jpg","media":"sets-stills/sector-4/Hall_Door"},
+    {"name":"Hall_East","src":"img/sector-4/Hall_East.jpg","media":"sets-stills/sector-4/Hall_East"},
+    {"name":"Hall_West","src":"img/sector-4/Hall_West.jpg","media":"sets-stills/sector-4/Hall_West"},
+    {"name":"Hero_Interviewer","src":"img/sector-4/Hero_Interviewer.jpg","media":"sets-stills/sector-4/Hero_Interviewer"},
+    {"name":"Ops_Wide","src":"img/sector-4/Ops_Wide.jpg","media":"sets-stills/sector-4/Ops_Wide"},
+    {"name":"Props_Break","src":"img/sector-4/Props_Break.jpg","media":"sets-stills/sector-4/Props_Break"},
+    {"name":"Props_Kitchen2","src":"img/sector-4/Props_Kitchen2.jpg","media":"sets-stills/sector-4/Props_Kitchen2"},
+    {"name":"Props_Kitchen","src":"img/sector-4/Props_Kitchen.jpg","media":"sets-stills/sector-4/Props_Kitchen"},
+    {"name":"Props_Ops","src":"img/sector-4/Props_Ops.jpg","media":"sets-stills/sector-4/Props_Ops"},
+    {"name":"Props_Racks","src":"img/sector-4/Props_Racks.jpg","media":"sets-stills/sector-4/Props_Racks"}
+   ],
+   "clips": [
+    {"title":"A slow push in on SCP-049","src":"video/sector4.mp4","file":"sector4.mp4","bytes":6922923,"web":{"media":"sets-clips/sector4.mp4","width":1920,"height":1080,"seconds":6,"bytes":1588378},"phone":{"media":"sets-clips/sector4-phone.mp4","width":960,"height":540,"bytes":400752},"poster":{"src":"video/sector4.jpg","media":"sets-stills/sector-4/poster-sector4","width":1920,"height":1080,"sizes":[{"w":480,"h":270,"bytes":9248},{"w":960,"h":540,"bytes":24380},{"w":1600,"h":900,"bytes":46146}]}}
+   ],
+   "credits": [
+    "Based on SCP Foundation material (scp-wiki.wikidot.com), licensed CC BY-SA 3.0. Entry: SCP-049.",
+    "Some prop models were generated with Meshy."
+   ],
+   "share_alike": true,
+   "walk_file": "sector4.glb"
+  }
+ ]
+}

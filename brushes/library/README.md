@@ -57,12 +57,14 @@ Schema `rosw-brushes-sources/1`, described in `../docs/CONTRACTS.md`.
 - `official`: the download host and the 40 official set files, each pinned by
   size and MD5.
 
-**Licences.** No pack in `user/` carries a licence file, so every entry says
+**Licences.** No pack in `user/` carries a licence file. The nine packs of kind
+`mine` are the author's own work, by the author's statement of 2026-12-23, and
+say `"redistribute": "yes"` with a CC0 `licence_note`. Every other entry says
 `"redistribute": "unknown"` and `"licence_note": "none in pack; store terms
 apply"`. The official sets are recorded the same way. That field is
 information for a reader. It does not decide what is committed: the author
 chose to keep the original files in the repository. Where a pack's vendor is
-`null`, nothing in the pack names one.
+`null`, nothing in the pack names one; each such pack is one of the author's own.
 
 ## Rules
 

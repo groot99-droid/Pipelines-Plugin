@@ -1,0 +1,112 @@
+---
+// The stills of a set or a scene on one contact sheet. Each frame is a plain
+// link to the large file, so it works with scripts off.
+import LatePicture from './LatePicture.astro';
+import { pick, srcset } from './data';
+import type { Picture } from './data';
+interface Props {
+  roll: string;
+  title: string;
+  note?: string;
+  /** What the stills show, for the text of each picture. */
+  subject: string;
+  stills: Picture[];
+  sig?: string;
+  id?: string;
+  foot?: string;
+  /** The number of the first frame: 2 when the cover above is still 1. */
+  from?: number;
+}
+const { roll, title, note, subject, stills, sig = 'sig-scenes', id = 'stills', foot, from = 1 } = Astro.props;
+const alt = (p: Picture, i: number) => (p.label ? `${subject}: ${p.label}.` : `${subject}, still ${i + from}.`);
+---
+<figure class:list={['contact sc-panel sc-sheet', sig]} id={id}>
+  <figcaption class="contact__head">
+    <span class="lbl">Roll {roll} / <strong>{title}</strong></span>
+    {note && <span class="lbl">{note}</span>}
+  </figcaption>
+  <ol class="contact__strip">
+    {stills.map((p, i) => {
+      const small = pick(p, 480);
+      const large = pick(p, 1600);
+      const no = String(i + from).padStart(2, '0');
+      const cap = p.label ?? '';
+      return (
+        <li class="contact__frame">
+          <a href={large.src} data-w={large.w} data-h={large.h} data-cap={cap ? `${no} / ${cap}` : no}>
+            <div class="frame">
+              <LatePicture
+                src={small.src}
+                srcset={srcset(p, 960)}
+                sizes="(max-width: 620px) 50vw, (max-width: 900px) 33vw, 25vw"
+                width={small.w}
+                height={small.h}
+                alt={alt(p, i)}
+              />
+            </div>
+            <div class="contact__edge"><b>{no}</b>{' '}{cap && <span>{cap}</span>}<span class="vh">, opens the large still</span></div>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+  {foot && <p class="sc-sheet__note">{foot}</p>}
+</figure>
+
+<!-- With scripts on, a frame opens here instead of leaving the page. With scripts off it stays a plain link. -->
+<dialog class="sc-box sc-panel" aria-label={`Large stills: ${subject}`}>
+  <div class="sc-box__bar">
+    <span class="sc-box__cap" aria-live="polite"></span>
+    <button type="button" class="sc-box__btn" data-close>Close</button>
+  </div>
+  <img class="sc-box__img" alt="" />
+  <div class="sc-box__bar">
+    <button type="button" class="sc-box__btn" data-step="-1">Previous</button>
+    <a class="sc-box__open" href="#">Open the file</a>
+    <button type="button" class="sc-box__btn" data-step="1">Next</button>
+  </div>
+</dialog>
+
+<script>
+  // The large still in a dialog: arrow keys step, Escape closes, focus goes back to the frame.
+  for (const sheet of document.querySelectorAll<HTMLElement>('.sc-sheet')) {
+    const box = sheet.nextElementSibling;
+    if (!(box instanceof HTMLDialogElement) || typeof box.showModal !== 'function') continue;
+    const links = [...sheet.querySelectorAll<HTMLAnchorElement>('.contact__frame a')];
+    const img = box.querySelector<HTMLImageElement>('.sc-box__img')!;
+    const cap = box.querySelector<HTMLElement>('.sc-box__cap')!;
+    const open = box.querySelector<HTMLAnchorElement>('.sc-box__open')!;
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + links.length) % links.length;
+      const a = links[at];
+      img.removeAttribute('src');
+      img.width = Number(a.dataset.w) || 1600;
+      img.height = Number(a.dataset.h) || 900;
+      img.alt = a.querySelector('img')?.alt ?? '';
+      img.src = a.href;
+      open.href = a.href;
+      cap.textContent = `${a.dataset.cap ?? ''} / frame ${at + 1} of ${links.length}`;
+    };
+    links.forEach((a, i) => {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        show(i);
+        box.showModal();
+      });
+    });
+    box.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === box || t.closest('[data-close]')) box.close();
+      const step = t.closest<HTMLElement>('[data-step]');
+      if (step) show(at + Number(step.dataset.step));
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+    });
+    // Focus returns to the frame that is showing, so the visitor carries on from there.
+    box.addEventListener('close', () => links[at]?.focus());
+  }
+</script>

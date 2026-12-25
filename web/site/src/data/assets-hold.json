@@ -1,0 +1,5 @@
+{
+ "version": 1,
+ "note": "Assets the library does not show although the index lists them. Read by web/scripts/take-assets.mjs. An entry is { \"kind\": \"model\", \"id\": \"...\", \"reason\": \"...\" }. This file is public: write no private reason in it.",
+ "hold": []
+}

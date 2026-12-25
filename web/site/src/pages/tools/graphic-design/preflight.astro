@@ -1,0 +1,361 @@
+---
+// Print preflight in the browser: a form, the port of the tool's check, a result sheet.
+// Nothing is sent anywhere: the page has no address to send to.
+import Base from '../../../layouts/Base.astro';
+import { RULES, INK_LIMIT, MIN_TEXT_PT, MIN_STROKE_PT } from '../../../tools/preflight/check.js';
+import { CHECKS } from '../../../tools/preflight/report.js';
+import { EXAMPLE_NOTE } from '../../../tools/preflight/example.js';
+import '../../../styles/tools.css';
+
+const line = 'Describe a print layout and see which print rules it breaks. Nothing you type or drop leaves this page.';
+const p = RULES.print;
+const lf = RULES['large-format'];
+const rules = [
+  ['Bleed', `Under ${p.bleed_mm} mm`, 'None', 'Extend background and images to the bleed edge.'],
+  ['Safe margin', 'None', `Live content under ${p.safe_mm} mm from the trim (${lf.safe_mm} mm for large format)`, 'Pull live text inward.'],
+  ['Image resolution', `Under ${p.min_ppi_error} ppi at the placed size (${lf.min_ppi_error} for large format)`, `Under ${p.min_ppi_warn} ppi (${lf.min_ppi_warn} for large format)`, 'Replace the image or place it smaller. Upscaling adds no detail.'],
+  ['Colour mode', 'None', 'Artwork is RGB', "Convert to the printer's profile and proof the colours that shifted."],
+  ['Total ink', 'None', `Over ${INK_LIMIT}%`, "Check the printer's limit."],
+  ['Smallest text', 'None', `Under ${MIN_TEXT_PT} pt`, 'Set the text larger.'],
+  ['Thinnest stroke', `Under ${MIN_STROKE_PT} pt`, 'None', 'Thicken the stroke.'],
+  ['Fonts', 'A font is not embedded or outlined', 'None', 'Embed or outline them.'],
+  ['PDF standard', 'None', 'The file is not PDF/X', 'Ask the printer what they accept.'],
+];
+---
+<Base title="Print preflight" description={line} section="Tools" scene="04/02" sig="sig-tools" current="tools">
+  {/* With scripts off a submit would put the fields in the address, so the form is not shown. */}
+  <noscript slot="head"><style>#pf-form { display: none; }</style></noscript>
+  <div class="pagehead sig-tools">
+    <p class="lbl" style="padding-bottom: var(--s-3)"><a href="/tools/">Tools</a> / <a href="/tools/graphic-design/">Graphic design</a> / Runs in your browser</p>
+    <h1 class="display t-title"><span style="display:block">Print preflight</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">{line}</p>
+    </div>
+  </div>
+
+  <section class="t-block sig-tools" aria-labelledby="form-h">
+    <h2 id="form-h" class="t-h">The layout <span class="lbl">Fill in what you know</span></h2>
+    <p class="t-text">For the moment before you send a poster, a card or a zine to a printer.</p>
+    <p class="t-text" style="padding-bottom: var(--s-4)">
+      This form checks a description of the layout. It does not open your artwork or your PDF, so the result is only as true as what you type.
+      A value you leave empty is shown as not checked. It is never counted as a pass.
+    </p>
+    <noscript><p class="t-verdict" style="margin-bottom: var(--s-4); border-bottom: var(--rule-w) solid var(--line)"><strong>Scripts are off</strong> The form needs scripts to run. The rules it applies are listed further down this page.</p></noscript>
+
+    <form id="pf-form" novalidate>
+      <div class="pf-try">
+        <button type="button" class="t-btn t-btn--go" id="pf-example">Try an example</button>
+        <p>No print job at hand? This fills the form with a made-up A3 poster that has six faults in it, and runs the checks.</p>
+      </div>
+      <p class="pf-note" id="pf-example-note" hidden>{EXAMPLE_NOTE}</p>
+      <div class="t-fields">
+        <fieldset class="t-first" style="--span: 4">
+          <legend>Kind of print</legend>
+          <div class="t-radios">
+            <label><input type="radio" name="target" value="print" checked /> Ordinary print</label>
+            <label><input type="radio" name="target" value="large-format" /> Large format</label>
+          </div>
+          <span class="t-hint">Large format is seen from further away, so it accepts lower resolution and needs a wider safe margin.</span>
+        </fieldset>
+        <fieldset style="--span: 4">
+          <legend>Trim size, in mm</legend>
+          <div class="t-pair">
+            <span><label class="vh" for="pf-trim-w">Trim width in millimetres</label><input class="t-in" id="pf-trim-w" name="trimW" inputmode="decimal" autocomplete="off" /></span>
+            <span class="t-unit" aria-hidden="true">by</span>
+            <span><label class="vh" for="pf-trim-h">Trim height in millimetres</label><input class="t-in" id="pf-trim-h" name="trimH" inputmode="decimal" autocomplete="off" /></span>
+          </div>
+          <span class="t-hint">A4 is 210 by 297. This is for your record: no rule tests it.</span>
+        </fieldset>
+        <div class="t-field" style="--span: 2">
+          <label for="pf-bleed">Bleed, in mm</label>
+          <input class="t-in" id="pf-bleed" name="bleed" inputmode="decimal" autocomplete="off" />
+        </div>
+        <div class="t-field" style="--span: 2">
+          <label for="pf-safe">Safe margin, in mm</label>
+          <input class="t-in" id="pf-safe" name="safe" inputmode="decimal" autocomplete="off" aria-describedby="pf-safe-h" />
+          <span class="t-hint" id="pf-safe-h">How far live content sits from the trim.</span>
+        </div>
+
+        <div class="t-field t-first" style="--span: 3">
+          <label for="pf-colour">Colour mode</label>
+          <select class="t-sel" id="pf-colour" name="colour">
+            <option value="">Not known</option>
+            <option value="CMYK">CMYK</option>
+            <option value="RGB">RGB</option>
+          </select>
+        </div>
+        <div class="t-field" style="--span: 3">
+          <label for="pf-ink">Total ink, in %</label>
+          <input class="t-in" id="pf-ink" name="ink" inputmode="decimal" autocomplete="off" aria-describedby="pf-ink-h" />
+          <span class="t-hint" id="pf-ink-h">The highest C + M + Y + K anywhere in the artwork.</span>
+        </div>
+        <div class="t-field" style="--span: 3">
+          <label for="pf-text">Smallest text, in pt</label>
+          <input class="t-in" id="pf-text" name="text" inputmode="decimal" autocomplete="off" />
+        </div>
+        <div class="t-field" style="--span: 3">
+          <label for="pf-stroke">Thinnest stroke, in pt</label>
+          <input class="t-in" id="pf-stroke" name="stroke" inputmode="decimal" autocomplete="off" />
+        </div>
+
+        <div class="t-field t-first" style="--span: 3">
+          <label for="pf-fonts">Fonts embedded</label>
+          <select class="t-sel" id="pf-fonts" name="fonts">
+            <option value="">Not known</option>
+            <option value="all">Yes, all embedded or outlined</option>
+            <option value="some">No, some are not</option>
+          </select>
+        </div>
+        <div class="t-field" style="--span: 5">
+          <label for="pf-font-names">Fonts that are not embedded</label>
+          <input class="t-in" id="pf-font-names" name="fontNames" autocomplete="off" aria-describedby="pf-font-h" />
+          <span class="t-hint" id="pf-font-h">Names, with a comma between them. Only read when the answer about fonts is no.</span>
+        </div>
+        <div class="t-field" style="--span: 4">
+          <label for="pf-pdf">PDF/X or not</label>
+          <select class="t-sel" id="pf-pdf" name="pdf">
+            <option value="">Not known</option>
+            <option value="pdfx">PDF/X, any version</option>
+            <option value="other">A plain PDF, not PDF/X</option>
+          </select>
+        </div>
+
+        <fieldset class="t-first t-wide" style="--span: 12">
+          <legend>Placed images</legend>
+          <div class="t-drop" id="pf-drop">
+            <label class="t-lab" for="pf-files">Drop image files here, or choose them</label>
+            <input type="file" id="pf-files" accept="image/*" multiple aria-describedby="pf-files-h" />
+            <span class="t-hint" id="pf-files-h">
+              The page reads each file's size in pixels on your own machine. The file is not uploaded: this page has nowhere to send it.
+              Then type the size the image is placed at, and the page works out its resolution.
+            </span>
+          </div>
+          <div class="t-rows" id="pf-images" style="margin-top: var(--s-3)"></div>
+          <button type="button" class="t-btn" id="pf-add">Add an image by hand</button>
+          <p class="t-hint" id="pf-img-status" role="status" aria-live="polite"></p>
+        </fieldset>
+      </div>
+      <div class="pf-state">
+        <p class="lbl" id="pf-state-l">Nine checks <span id="pf-state-n">/ none set yet</span></p>
+        <ul aria-labelledby="pf-state-l">
+          {CHECKS.map((c) => <li data-check={c.key}><span>{c.name}</span> <b>Not set</b></li>)}
+        </ul>
+      </div>
+      <div class="t-actions">
+        <button type="submit" class="t-btn t-btn--go">Run the checks</button>
+        <button type="reset" class="t-btn">Clear the form</button>
+      </div>
+    </form>
+
+    <template id="pf-image-row">
+      <div class="t-rowline t-rowline--img" role="group">
+        <span><label>File name</label><input class="t-in" data-f="name" autocomplete="off" /></span>
+        <span><label>Pixels wide</label><input class="t-in" data-f="pxW" inputmode="numeric" autocomplete="off" /></span>
+        <span><label>Pixels high</label><input class="t-in" data-f="pxH" inputmode="numeric" autocomplete="off" /></span>
+        <span><label>Placed width, mm</label><input class="t-in" data-f="mmW" inputmode="decimal" autocomplete="off" /></span>
+        <span><label>Placed height, mm</label><input class="t-in" data-f="mmH" inputmode="decimal" autocomplete="off" /></span>
+        <button type="button" class="t-btn" data-remove>Remove</button>
+      </div>
+    </template>
+  </section>
+
+  <section class="t-block sig-tools" aria-labelledby="res-h" id="pf-results-block" hidden>
+    <h2 id="res-h" class="t-h" tabindex="-1">Findings <span class="lbl" id="pf-count"></span></h2>
+    <p class="t-verdict" id="pf-verdict"></p>
+    <table class="sheet t-results t-stack">
+      <caption>Result sheet / check, finding, fix</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">Finding</th><th scope="col">Fix</th></tr></thead>
+      <tbody id="pf-rows"></tbody>
+    </table>
+    <p class="note" style="padding-top: var(--s-4)">
+      Overprint, spot colours, varnish layers and die lines need a person looking at a preview in the layout app. This form cannot see them.
+    </p>
+  </section>
+
+  <section class="t-block sig-tools" aria-labelledby="rules-h">
+    <h2 id="rules-h" class="t-h">The rules <span class="lbl">What each check tests</span></h2>
+    <table class="sheet t-stack">
+      <caption>Nine checks</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">Error when</th><th scope="col">Warning when</th><th scope="col">Fix</th></tr></thead>
+      <tbody>
+        {rules.map((r) => (
+          <tr><th scope="row">{r[0]}</th><td data-l="Error when">{r[1]}</td><td data-l="Warning when">{r[2]}</td><td data-l="Fix">{r[3]}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="note" style="padding-top: var(--s-4)">
+      These are typical industry values. Ink limits and PDF standards vary by printer and paper, so the printer decides.
+      The checks are the same ones as in the <a class="t-link" href="/tools/graphic-design/">graphic design tool</a>, ported to run here.
+    </p>
+  </section>
+</Base>
+
+<script>
+  import { buildSpec, report, verdict, LEVEL_WORDS, CHECKS } from '../../../tools/preflight/report.js';
+  import { EXAMPLE } from '../../../tools/preflight/example.js';
+
+  const form = document.getElementById('pf-form') as HTMLFormElement;
+  const list = document.getElementById('pf-images')!;
+  const tpl = document.getElementById('pf-image-row') as HTMLTemplateElement;
+  const status = document.getElementById('pf-img-status')!;
+  const drop = document.getElementById('pf-drop')!;
+  const files = document.getElementById('pf-files') as HTMLInputElement;
+  let serial = 0;
+
+  function addRow(values: Record<string, string | number> = {}, focus = false) {
+    const row = (tpl.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+    serial += 1;
+    row.setAttribute('aria-label', `Image ${serial}`);
+    row.querySelectorAll('span').forEach((cell, i) => {
+      const label = cell.querySelector('label')!;
+      const input = cell.querySelector('input')!;
+      const id = `pf-im-${serial}-${i}`;
+      input.id = id;
+      label.htmlFor = id;
+      const v = values[input.dataset.f!];
+      if (v !== undefined) input.value = String(v);
+    });
+    list.append(row);
+    if (focus) (row.querySelector('input') as HTMLInputElement).focus();
+    return row;
+  }
+
+  // The pixel size is read from the file here in the browser. Nothing is sent.
+  async function pixelSize(file: File): Promise<[number, number] | null> {
+    try {
+      if ('createImageBitmap' in window) {
+        const bmp = await createImageBitmap(file);
+        const size: [number, number] = [bmp.width, bmp.height];
+        bmp.close();
+        return size;
+      }
+    } catch { /* fall through to the image element */ }
+    return new Promise((done) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); done([img.naturalWidth, img.naturalHeight]); };
+      img.onerror = () => { URL.revokeObjectURL(url); done(null); };
+      img.src = url;
+    });
+  }
+
+  async function takeFiles(fileList: FileList | null) {
+    if (!fileList || !fileList.length) return;
+    let read = 0;
+    const failed: string[] = [];
+    let first: HTMLElement | null = null;
+    for (const file of Array.from(fileList)) {
+      const size = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i.test(file.name) ? await pixelSize(file) : null;
+      if (!size) { failed.push(file.name); continue; }
+      const row = addRow({ name: file.name, pxW: size[0], pxH: size[1] });
+      first ??= row;
+      read += 1;
+    }
+    const parts = [];
+    if (read) parts.push(`${read} ${read === 1 ? 'image' : 'images'} read. Type the placed size of each.`);
+    if (failed.length) parts.push(`Could not read ${failed.join(', ')}: this browser cannot open that kind of file. Add it by hand.`);
+    status.textContent = parts.join(' ');
+    files.value = '';
+    (first?.querySelector('[data-f="mmW"]') as HTMLInputElement | null)?.focus();
+  }
+
+  files.addEventListener('change', () => takeFiles(files.files));
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('is-over'); takeFiles(e.dataTransfer?.files ?? null); });
+  document.getElementById('pf-add')!.addEventListener('click', () => addRow({}, true));
+  list.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('[data-remove]');
+    if (!btn) return;
+    btn.closest('.t-rowline')!.remove();
+    status.textContent = 'Image removed.';
+    document.getElementById('pf-add')!.focus();
+  });
+
+  function values() {
+    const data = new FormData(form);
+    const text = (k: string) => String(data.get(k) ?? '');
+    const images = Array.from(list.querySelectorAll('.t-rowline')).map((row) => {
+      const out: Record<string, string> = {};
+      row.querySelectorAll('input').forEach((input) => { out[input.dataset.f!] = input.value; });
+      return out;
+    });
+    return {
+      target: text('target'), trimW: text('trimW'), trimH: text('trimH'), bleed: text('bleed'), safe: text('safe'),
+      colour: text('colour'), ink: text('ink'), text: text('text'), stroke: text('stroke'),
+      fonts: text('fonts'), fontNames: text('fontNames'), pdf: text('pdf'), images,
+    };
+  }
+
+  const block = document.getElementById('pf-results-block')!;
+  const tbody = document.getElementById('pf-rows')!;
+  const cell = (tag: string, text: string, attrs: Record<string, string> = {}) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  };
+
+  // Before a run, each check says whether it has a value to work on. Nothing here is a result.
+  const stateCells = Array.from(document.querySelectorAll<HTMLElement>('[data-check]'));
+  function showState() {
+    const spec = buildSpec(values());
+    let set = 0;
+    for (const li of stateCells) {
+      const on = Object.prototype.hasOwnProperty.call(spec, li.dataset.check!);
+      if (on) set += 1;
+      li.classList.toggle('is-set', on);
+      li.querySelector('b')!.textContent = on ? 'Set' : 'Not set';
+    }
+    document.getElementById('pf-state-n')!.textContent = `/ ${set ? `${set} of ${CHECKS.length} set` : 'none set yet'}`;
+  }
+  form.addEventListener('input', showState);
+  form.addEventListener('change', showState);
+  new MutationObserver(showState).observe(list, { childList: true });
+  showState(); // the browser may have kept values from an earlier look
+
+  // The example is said to be one for as long as any of it can be in the form: until the form is cleared.
+  const exampleNote = document.getElementById('pf-example-note')!;
+  document.getElementById('pf-example')!.addEventListener('click', () => {
+    form.reset();
+    const { images, ...fields } = EXAMPLE as Record<string, any>;
+    for (const [name, v] of Object.entries(fields)) {
+      const field = form.elements.namedItem(name) as HTMLInputElement | RadioNodeList;
+      field.value = v;
+    }
+    for (const im of images) addRow(im);
+    exampleNote.hidden = false;
+    showState();
+    form.requestSubmit();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const result = report(buildSpec(values()));
+    const v = verdict(result);
+    const head = document.createElement('strong');
+    head.textContent = v.head;
+    document.getElementById('pf-verdict')!.replaceChildren(head, document.createTextNode(' ' + v.text));
+    document.getElementById('pf-count')!.textContent = `${exampleNote.hidden ? '' : 'Example / '}${result.ran} of 9 checks ran`;
+    tbody.replaceChildren(...result.rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.append(cell('th', r.check, { scope: 'row' }));
+      const finding = document.createElement('td');
+      finding.dataset.l = 'Finding';
+      finding.append(cell('span', LEVEL_WORDS[r.level], { class: `t-level t-level--${r.level}` }), document.createTextNode(r.finding));
+      tr.append(finding, cell('td', r.fix || 'Nothing to do.', { class: 't-fix', 'data-l': 'Fix' }));
+      return tr;
+    }));
+    block.hidden = false;
+    document.getElementById('res-h')!.focus();
+    block.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
+  form.addEventListener('reset', () => {
+    list.replaceChildren();
+    block.hidden = true;
+    exampleNote.hidden = true;
+    status.textContent = '';
+    setTimeout(showState); // the fields are emptied after this event
+  });
+</script>

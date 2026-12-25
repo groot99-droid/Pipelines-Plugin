@@ -1,0 +1,91 @@
+---
+// Privacy, written from what the code does. If a page starts to store or send something,
+// change this page in the same commit. Last checked by reading the built site and the
+// sources for cookies, browser storage, requests and outside hosts.
+import '../styles/tools.css';
+import Base from '../layouts/Base.astro';
+import CallSheet from '../components/CallSheet.astro';
+import { TOOLS } from '../components/tools/tools';
+
+const line = 'No cookies, no analytics, no advertising and no sign-in. What your browser asks for, and who sees it.';
+const live = TOOLS.filter((t) => t.form === 'browser').flatMap((t) => t.live ?? []);
+// Where the prototypes run, and so where a browser keeps what they save.
+const mediaBase = import.meta.env.PUBLIC_MEDIA_BASE || '';
+// The contact line at the foot of the page: the owner's own words, 22 Dec 2026.
+const CONTACT = { mail: 'elijah_skinner@rosw.org', phone: '+1 (706) 994-1355', dial: '+17069941355' };
+// Every key this site's code keeps in a browser. A test compares the list with the sources.
+const KEPT = [
+  ['That you have seen the loading screen', 'Until you close the tab', 'rosw-loading-seen'],
+  ['That you paused the logo', 'Until you play it again or close the tab', 'rosw-logo-paused'],
+  ['That you paused or played the strokes in the brush library', 'Until you close the tab', 'rosw-brush-strokes'],
+];
+const WORD = ['None', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things', 'Six things'];
+const mediaHost = /^https?:\/\//.test(mediaBase) ? new URL(mediaBase).host : 'the media address';
+---
+<Base title="Privacy" description={line} section="Privacy" scene="07" sig="sig-none" current="">
+  <div class="pagehead sig-none">
+    <h1 class="display"><span class="fx-squeeze" style="display:block">Privacy</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">These pages set no cookies, count no visitors and carry no advertising. You cannot sign in, and nothing asks for your name.</p>
+    </div>
+  </div>
+
+  <section class="t-block" aria-labelledby="short-h">
+    <h2 id="short-h" class="t-h">In short <span class="lbl">01</span></h2>
+    <CallSheet
+      caption="Privacy / general"
+      head={['What', 'Used', 'Note']}
+      rows={[
+        ['Cookies', 'None', 'No page of this site sets one'],
+        ['Analytics', 'None', 'No visitor counter and no tracking script'],
+        ['Advertising', 'None', 'No adverts and no advert networks'],
+        ['Fonts', 'From this site', 'No font service is asked'],
+        ['Storage in your browser', WORD[KEPT.length + 1], 'What you have seen, paused or played here, and your progress and choices in the ESC-zine99 prototypes. Each one is listed in 04'],
+        ['Accounts', 'None', 'Sign-up is not open'],
+      ]}
+    />
+  </section>
+
+  <section class="t-block" aria-labelledby="hosts-h">
+    <h2 id="hosts-h" class="t-h">Who sends you the pages <span class="lbl">02</span></h2>
+    <p class="t-text">The pages are kept on Railway. The pictures, clips, 3D sets and prototypes are kept on GitHub Pages. Your browser asks both for files, so both see your IP address, as any web host does.</p>
+    <p class="t-text">Both keep ordinary server logs under their own policies: <a class="t-link" href="https://railway.com/legal/privacy">Railway's privacy policy</a> and <a class="t-link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. GitHub says it logs and stores the IP address of visitors to GitHub Pages for security.</p>
+    <p class="t-text">The Blender files of the scenes are kept on GitHub too, at raw.githubusercontent.com. That address is asked only when you press the button that saves a file, or follow a link to one.</p>
+    <p class="t-text">No other host is asked for anything until you follow a link.</p>
+  </section>
+
+  <section class="t-block" aria-labelledby="tools-h">
+    <h2 id="tools-h" class="t-h">Tools that run here <span class="lbl">03</span></h2>
+    <ul>
+      {live.map((l) => <li><a class="t-link" href={l.href}>{l.label}</a></li>)}
+    </ul>
+    <p class="t-text" style="margin-top: var(--s-3)">These work inside your browser. What you type, and any picture you choose for the print preflight, stays on your device. The searches download their lists from this site and look through them on your side.</p>
+    <p class="t-text">The catalogue search keeps your words after the # in the page's address, which browsers do not send. There is one exception to know about: words after a ? in an address are sent to the host with it. That happens only if you open a link with a search written that way. With scripts off, the search and preflight forms are not shown.</p>
+  </section>
+
+  <section class="t-block" aria-labelledby="play-h">
+    <h2 id="play-h" class="t-h">Kept in your browser <span class="lbl">04</span></h2>
+    <CallSheet
+      caption="Privacy / browser storage"
+      head={['What', 'How long', 'Stored as']}
+      rows={[...KEPT, ['Your progress and choices in the ESC-zine99 prototypes', 'Until you clear it', 'Names that start with ez99:']]}
+    />
+    <p class="t-text" style="margin-top: var(--s-3)">These stay in your browser and are not sent anywhere. The searches, the print preflight, the asset library, the Blender files and the 3D sets add nothing to the list.</p>
+    <p class="t-text">A prototype saves your progress, and choices such as gentle mode, in your own browser (local storage), so you can carry on later. It is not sent anywhere. It is kept under the address the prototypes run from, {mediaHost}, not under this site's address. To remove it, clear the stored data for that address in your browser's settings. That also clears anything the games at that address have saved.</p>
+  </section>
+
+  <section class="t-block" aria-labelledby="acc-h">
+    <h2 id="acc-h" class="t-h">Accounts <span class="lbl">05</span></h2>
+    <p class="t-text">There are no accounts on this site today. Sign-up is not open, and no page has a sign-in form.</p>
+  </section>
+
+  <section class="t-block" aria-labelledby="out-h">
+    <h2 id="out-h" class="t-h">Links that leave <span class="lbl">06</span></h2>
+    <p class="t-text">The games and the other works have pages of their own, and some links go to other people's sites. This page does not cover them. Each may store or send things in its own way.</p>
+  </section>
+
+  <section class="t-block" id="contact" aria-labelledby="ask-h">
+    <h2 id="ask-h" class="t-h">Contact <span class="lbl">07</span></h2>
+    <p class="t-text">Email <a class="t-link" href={`mailto:${CONTACT.mail}`}>{CONTACT.mail}</a> or call <a class="t-link" href={`tel:${CONTACT.dial}`}>{CONTACT.phone}</a>.</p>
+  </section>
+</Base>

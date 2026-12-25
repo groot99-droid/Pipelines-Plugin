@@ -1,0 +1,911 @@
+{
+ "source": {
+  "repo": "groot99-droid/esc-ZINE99",
+  "commit": "11acbfdd2f048ae6c62385d1ef34a8f1719a282f"
+ },
+ "play": "esc-zine99/play/",
+ "counts": {
+  "games": 11,
+  "playable": 10,
+  "prototypes": 84,
+  "two_d": 26,
+  "one_d": 58
+ },
+ "games": [
+  {
+   "slug": "stuffed-ones",
+   "title": "The Stuffed Ones",
+   "premise": "Three days in a cheap cabin with four old friends, then the cabin takes you and you wake on its shelf. Here are the cutaway nights, the labyrinth, and the four pages of thread and paper: hold still, sew, read, tamper, pack.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#stuffed-ones",
+   "art": {
+    "alt": "Key art for The Stuffed Ones",
+    "small": {
+     "src": "esc-zine99/keyart/stuffed-ones-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/stuffed-ones-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/stuffed-ones-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "dollhouse-cutaway",
+     "name": "Dollhouse cutaway",
+     "layer": "2D",
+     "play": "esc-zine99/play/#stuffed-ones--dollhouse-cutaway"
+    },
+    {
+     "key": "labyrinth",
+     "name": "Labyrinth from above",
+     "layer": "2D",
+     "play": "esc-zine99/play/#stuffed-ones--labyrinth"
+    },
+    {
+     "key": "stitchwork",
+     "name": "Stitchwork",
+     "layer": "1D",
+     "play": "esc-zine99/play/#stuffed-ones--stitchwork"
+    },
+    {
+     "key": "hand-sewn-book",
+     "name": "The Hand-Sewn Book",
+     "layer": "1D",
+     "play": "esc-zine99/play/#stuffed-ones--hand-sewn-book"
+    },
+    {
+     "key": "parlour",
+     "name": "Parlour",
+     "layer": "1D",
+     "play": "esc-zine99/play/#stuffed-ones--parlour"
+    },
+    {
+     "key": "stuffing",
+     "name": "Stuffing",
+     "layer": "1D",
+     "play": "esc-zine99/play/#stuffed-ones--stuffing"
+    }
+   ],
+   "no": "01"
+  },
+  {
+   "slug": "behind-the-peephole",
+   "title": "Behind the Peephole",
+   "premise": "A night job behind the fourth floor of an old river hotel: six peepholes fitted backwards into six sealed valet doors. Watch the returns, run the passage, pick the locks, sign the statement, and pin the six lives together.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#behind-the-peephole",
+   "art": {
+    "alt": "Key art for Behind the Peephole",
+    "small": {
+     "src": "esc-zine99/keyart/behind-the-peephole-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/behind-the-peephole-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/behind-the-peephole-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "eye-at-the-hole",
+     "name": "The eye at the hole",
+     "layer": "2D",
+     "play": "esc-zine99/play/#behind-the-peephole--eye-at-the-hole"
+    },
+    {
+     "key": "corridor-race",
+     "name": "Corridor race",
+     "layer": "2D",
+     "play": "esc-zine99/play/#behind-the-peephole--corridor-race"
+    },
+    {
+     "key": "lockwork",
+     "name": "Lockwork",
+     "layer": "1D",
+     "play": "esc-zine99/play/#behind-the-peephole--lockwork"
+    },
+    {
+     "key": "statement",
+     "name": "The Statement",
+     "layer": "1D",
+     "play": "esc-zine99/play/#behind-the-peephole--statement"
+    },
+    {
+     "key": "night-patience",
+     "name": "Night Patience",
+     "layer": "1D",
+     "play": "esc-zine99/play/#behind-the-peephole--night-patience"
+    },
+    {
+     "key": "mosaic",
+     "name": "The Mosaic",
+     "layer": "1D",
+     "play": "esc-zine99/play/#behind-the-peephole--mosaic"
+    }
+   ],
+   "no": "02"
+  },
+  {
+   "slug": "missing-campsites",
+   "title": "Missing Campsites",
+   "premise": "Hollin Creek erases itself a few sites at a time, from the entrance inward, and only the five of you can tell. Walk the loop by torchlight, compare the map with the ground, and keep what you can in your own hand.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#missing-campsites",
+   "art": {
+    "alt": "Key art for Missing Campsites",
+    "small": {
+     "src": "esc-zine99/keyart/missing-campsites-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/missing-campsites-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/missing-campsites-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "torchlight-loop",
+     "name": "Torchlight loop",
+     "layer": "2D",
+     "play": "esc-zine99/play/#missing-campsites--torchlight-loop"
+    },
+    {
+     "key": "pattern-walk",
+     "name": "The pattern walk",
+     "layer": "2D",
+     "play": "esc-zine99/play/#missing-campsites--pattern-walk"
+    },
+    {
+     "key": "reconcile",
+     "name": "Reconcile",
+     "layer": "1D",
+     "play": "esc-zine99/play/#missing-campsites--reconcile"
+    },
+    {
+     "key": "pack-list",
+     "name": "Pack List",
+     "layer": "1D",
+     "play": "esc-zine99/play/#missing-campsites--pack-list"
+    },
+    {
+     "key": "foil-supper",
+     "name": "Foil Supper",
+     "layer": "1D",
+     "play": "esc-zine99/play/#missing-campsites--foil-supper"
+    },
+    {
+     "key": "rangers-book",
+     "name": "The Ranger's Book",
+     "layer": "1D",
+     "play": "esc-zine99/play/#missing-campsites--rangers-book"
+    }
+   ],
+   "no": "03"
+  },
+  {
+   "slug": "lira-calyx",
+   "title": "The Redacted Testament of Lira Calyx",
+   "premise": "Dr. Lira Calyx measures a mountain world by hand while someone corrects, censors and forges her journal. These are the journal's climbs, plates and pages: take the number, decide whether to trust it.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#lira-calyx",
+   "art": {
+    "alt": "Key art for The Redacted Testament of Lira Calyx",
+    "small": {
+     "src": "esc-zine99/keyart/lira-calyx-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/lira-calyx-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/lira-calyx-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "cross-section-climb",
+     "name": "Cross-section climb",
+     "layer": "2D",
+     "play": "esc-zine99/play/#lira-calyx--cross-section-climb"
+    },
+    {
+     "key": "under-the-lens",
+     "name": "Under the lens",
+     "layer": "2D",
+     "play": "esc-zine99/play/#lira-calyx--under-the-lens"
+    },
+    {
+     "key": "assay",
+     "name": "The Assay",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lira-calyx--assay"
+    },
+    {
+     "key": "key",
+     "name": "The Key",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lira-calyx--key"
+    },
+    {
+     "key": "storm-song-cipher",
+     "name": "Storm-Song Cipher",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lira-calyx--storm-song-cipher"
+    },
+    {
+     "key": "journal-audit",
+     "name": "Journal Audit",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lira-calyx--journal-audit"
+    },
+    {
+     "key": "node-board",
+     "name": "The Node Board",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lira-calyx--node-board"
+    }
+   ],
+   "no": "04"
+  },
+  {
+   "slug": "wrymwretch",
+   "title": "WrymWretch",
+   "premise": "Six elves and their twin-soul dragons fly toward the chasm where their kind was born, through a world that is forgetting itself. Fly, run, redraw, read, match, play and tune: every page here keeps something from being forgotten.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#wrymwretch",
+   "art": {
+    "alt": "Key art for WrymWretch",
+    "small": {
+     "src": "esc-zine99/keyart/wrymwretch-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/wrymwretch-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/wrymwretch-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "twin-flight",
+     "name": "Twin flight",
+     "layer": "2D",
+     "play": "esc-zine99/play/#wrymwretch--twin-flight"
+    },
+    {
+     "key": "forgetting-run",
+     "name": "Forgetting run",
+     "layer": "2D",
+     "play": "esc-zine99/play/#wrymwretch--forgetting-run"
+    },
+    {
+     "key": "star-chart",
+     "name": "Star Chart",
+     "layer": "1D",
+     "play": "esc-zine99/play/#wrymwretch--star-chart"
+    },
+    {
+     "key": "slipping-glyph",
+     "name": "The Slipping Glyph",
+     "layer": "1D",
+     "play": "esc-zine99/play/#wrymwretch--slipping-glyph"
+    },
+    {
+     "key": "concentration",
+     "name": "Concentration",
+     "layer": "1D",
+     "play": "esc-zine99/play/#wrymwretch--concentration"
+    },
+    {
+     "key": "six-realms",
+     "name": "Six Realms",
+     "layer": "1D",
+     "play": "esc-zine99/play/#wrymwretch--six-realms"
+    },
+    {
+     "key": "heartstone",
+     "name": "Heartstone",
+     "layer": "1D",
+     "play": "esc-zine99/play/#wrymwretch--heartstone"
+    }
+   ],
+   "no": "05"
+  },
+  {
+   "slug": "man-eater",
+   "title": "Project: Man Eater",
+   "premise": "Seven days and nights on a base in the North Dakota woods. Eat what is served and grow strong enough to break a rule, or refuse it and stay yourself.",
+   "status": "held",
+   "held": true,
+   "note": "Held until a cultural review is finished.",
+   "art": null,
+   "modes": [],
+   "no": "06"
+  },
+  {
+   "slug": "heartstream",
+   "title": "A Journey Into the Heartstream",
+   "premise": "Four Blue-Born brothers grow up in the marrow, then row a living raft down a river of blood to the heart. Every mode here keeps time with that heart; the other brothers are your companions.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#heartstream",
+   "art": {
+    "alt": "Key art for A Journey Into the Heartstream",
+    "small": {
+     "src": "esc-zine99/keyart/heartstream-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/heartstream-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/heartstream-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "river-section",
+     "name": "River section",
+     "layer": "2D",
+     "play": "esc-zine99/play/#heartstream--river-section"
+    },
+    {
+     "key": "climb",
+     "name": "The climb",
+     "layer": "2D",
+     "play": "esc-zine99/play/#heartstream--climb"
+    },
+    {
+     "key": "carving",
+     "name": "The Carving",
+     "layer": "1D",
+     "play": "esc-zine99/play/#heartstream--carving"
+    },
+    {
+     "key": "marrow-song",
+     "name": "Marrow-Song",
+     "layer": "1D",
+     "play": "esc-zine99/play/#heartstream--marrow-song"
+    },
+    {
+     "key": "bone-counters",
+     "name": "Bone Counters",
+     "layer": "1D",
+     "play": "esc-zine99/play/#heartstream--bone-counters"
+    },
+    {
+     "key": "branch-chart",
+     "name": "The Branch Chart",
+     "layer": "1D",
+     "play": "esc-zine99/play/#heartstream--branch-chart"
+    }
+   ],
+   "no": "07"
+  },
+  {
+   "slug": "people-of-the-bark",
+   "title": "People of the Bark",
+   "premise": "A tiny people on the bark of the Endless Trunk read every tremor, gust and shadow as a sign. You can see what really happened; they can never be told. Run their cracks, hold their barricades, and play the games they read their world with.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#people-of-the-bark",
+   "art": {
+    "alt": "Key art for People of the Bark",
+    "small": {
+     "src": "esc-zine99/keyart/people-of-the-bark-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/people-of-the-bark-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/people-of-the-bark-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "crack-runner",
+     "name": "Crack runner",
+     "layer": "2D",
+     "play": "esc-zine99/play/#people-of-the-bark--crack-runner"
+    },
+    {
+     "key": "crack-defence",
+     "name": "Crack defence",
+     "layer": "2D",
+     "play": "esc-zine99/play/#people-of-the-bark--crack-defence"
+    },
+    {
+     "key": "omen-spread",
+     "name": "Omen Spread",
+     "layer": "1D",
+     "play": "esc-zine99/play/#people-of-the-bark--omen-spread"
+    },
+    {
+     "key": "sap-kitchen",
+     "name": "Sap Kitchen",
+     "layer": "1D",
+     "play": "esc-zine99/play/#people-of-the-bark--sap-kitchen"
+    },
+    {
+     "key": "ring-door",
+     "name": "The Ring Door",
+     "layer": "1D",
+     "play": "esc-zine99/play/#people-of-the-bark--ring-door"
+    },
+    {
+     "key": "trunk-and-shadow",
+     "name": "Trunk and Shadow",
+     "layer": "1D",
+     "play": "esc-zine99/play/#people-of-the-bark--trunk-and-shadow"
+    },
+    {
+     "key": "tremor-scroll",
+     "name": "Tremor Scroll",
+     "layer": "1D",
+     "play": "esc-zine99/play/#people-of-the-bark--tremor-scroll"
+    }
+   ],
+   "no": "08"
+  },
+  {
+   "slug": "endless-temple",
+   "title": "The Endless Temple",
+   "premise": "Elaris Sel Marden keeps a temple where every book is a living world. Brew the tea, read yourself into the sand book, and find out what to call it. These are its drawn pages and its table-top puzzles; the temple halls themselves are built in 3D.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#endless-temple",
+   "art": {
+    "alt": "Key art for The Endless Temple",
+    "small": {
+     "src": "esc-zine99/keyart/endless-temple-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/endless-temple-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/endless-temple-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "living-illustration",
+     "name": "Living illustration",
+     "layer": "2D",
+     "play": "esc-zine99/play/#endless-temple--living-illustration"
+    },
+    {
+     "key": "stacks",
+     "name": "The stacks",
+     "layer": "2D",
+     "play": "esc-zine99/play/#endless-temple--stacks"
+    },
+    {
+     "key": "tea-blending",
+     "name": "Tea Blending",
+     "layer": "1D",
+     "play": "esc-zine99/play/#endless-temple--tea-blending"
+    },
+    {
+     "key": "naming",
+     "name": "The Naming",
+     "layer": "1D",
+     "play": "esc-zine99/play/#endless-temple--naming"
+    },
+    {
+     "key": "clasps",
+     "name": "The Clasps",
+     "layer": "1D",
+     "play": "esc-zine99/play/#endless-temple--clasps"
+    },
+    {
+     "key": "rule-tablet",
+     "name": "The Rule Tablet",
+     "layer": "1D",
+     "play": "esc-zine99/play/#endless-temple--rule-tablet"
+    }
+   ],
+   "no": "09"
+  },
+  {
+   "slug": "lord-of-the-sea",
+   "title": "The Lord of the Sea",
+   "premise": "A sea god long past his age wakes on an old boat in a century when a trading company owns the calm. Stir: clockwise rouses the water, counter-clockwise stills it. Two engraved seas to cross and four tables to play.",
+   "status": "prototype",
+   "held": false,
+   "play": "esc-zine99/play/#lord-of-the-sea",
+   "art": {
+    "alt": "Key art for The Lord of the Sea",
+    "small": {
+     "src": "esc-zine99/keyart/lord-of-the-sea-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/lord-of-the-sea-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/lord-of-the-sea-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "modes": [
+    {
+     "key": "engraved-sea",
+     "name": "Engraved sea",
+     "layer": "2D",
+     "play": "esc-zine99/play/#lord-of-the-sea--engraved-sea"
+    },
+    {
+     "key": "deep",
+     "name": "The deep",
+     "layer": "2D",
+     "play": "esc-zine99/play/#lord-of-the-sea--deep"
+    },
+    {
+     "key": "liars-tide",
+     "name": "Liar's Tide",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lord-of-the-sea--liars-tide"
+    },
+    {
+     "key": "charter",
+     "name": "The Charter",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lord-of-the-sea--charter"
+    },
+    {
+     "key": "tea-board",
+     "name": "The Tea Board",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lord-of-the-sea--tea-board"
+    },
+    {
+     "key": "dead-reckoning",
+     "name": "Dead Reckoning",
+     "layer": "1D",
+     "play": "esc-zine99/play/#lord-of-the-sea--dead-reckoning"
+    }
+   ],
+   "no": "10"
+  },
+  {
+   "slug": "dr-tox",
+   "title": "Dr. Tox: Age of Glass & Greed",
+   "premise": "Four episodes as a poisoned forensic scientist hunting the company that made him.",
+   "status": "prototype",
+   "held": false,
+   "art": {
+    "alt": "Key art for Dr. Tox: Rise",
+    "small": {
+     "src": "esc-zine99/keyart/dr-tox-rise-400x225.webp",
+     "width": 400,
+     "height": 225
+    },
+    "tile": {
+     "src": "esc-zine99/keyart/dr-tox-rise-800x450.webp",
+     "width": 800,
+     "height": 450
+    },
+    "card": {
+     "src": "esc-zine99/keyart/dr-tox-rise-1200x630.webp",
+     "width": 1200,
+     "height": 630
+    }
+   },
+   "episodes": [
+    {
+     "n": 1,
+     "slug": "dr-tox-rise",
+     "title": "Dr. Tox: Rise",
+     "premise": "A boy poisoned by Rockcore Chemical Corp builds his own cage at fifteen and walks out at twenty-four; in the chapters between, a boy in a concrete room painted like the sky is made into the company's hero. Start where he did: at the bench, with The Cage.",
+     "play": "esc-zine99/play/#dr-tox-rise",
+     "art": {
+      "alt": "Key art for Dr. Tox: Rise",
+      "small": {
+       "src": "esc-zine99/keyart/dr-tox-rise-400x225.webp",
+       "width": 400,
+       "height": 225
+      },
+      "tile": {
+       "src": "esc-zine99/keyart/dr-tox-rise-800x450.webp",
+       "width": 800,
+       "height": 450
+      },
+      "card": {
+       "src": "esc-zine99/keyart/dr-tox-rise-1200x630.webp",
+       "width": 1200,
+       "height": 630
+      }
+     },
+     "modes": [
+      {
+       "key": "panel-run",
+       "name": "Panel run",
+       "layer": "2D",
+       "play": "esc-zine99/play/#dr-tox-rise--panel-run"
+      },
+      {
+       "key": "barrier-escort",
+       "name": "Barrier escort",
+       "layer": "2D",
+       "play": "esc-zine99/play/#dr-tox-rise--barrier-escort"
+      },
+      {
+       "key": "cage",
+       "name": "The Cage",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-rise--cage"
+      },
+      {
+       "key": "cats-cradle",
+       "name": "Cat's Cradle",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-rise--cats-cradle"
+      },
+      {
+       "key": "window",
+       "name": "The Window",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-rise--window"
+      },
+      {
+       "key": "fiche",
+       "name": "Fiche",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-rise--fiche"
+      },
+      {
+       "key": "aftermath",
+       "name": "Aftermath",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-rise--aftermath"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "slug": "dr-tox-fall",
+     "title": "Dr. Tox: Fall",
+     "premise": "He has the fortress and a cavern of sick people who will come to need him. Mark by mark, in a relief hall, at a gala he was never meant to reach, the player makes the following, or refuses to at a price. Reese and Cally walk the other way, toward a balcony and one word.",
+     "play": "esc-zine99/play/#dr-tox-fall",
+     "art": {
+      "alt": "Key art for Dr. Tox: Fall",
+      "small": {
+       "src": "esc-zine99/keyart/dr-tox-fall-400x225.webp",
+       "width": 400,
+       "height": 225
+      },
+      "tile": {
+       "src": "esc-zine99/keyart/dr-tox-fall-800x450.webp",
+       "width": 800,
+       "height": 450
+      },
+      "card": {
+       "src": "esc-zine99/keyart/dr-tox-fall-1200x630.webp",
+       "width": 1200,
+       "height": 630
+      }
+     },
+     "modes": [
+      {
+       "key": "crowd-thread",
+       "name": "Crowd thread",
+       "layer": "2D",
+       "play": "esc-zine99/play/#dr-tox-fall--crowd-thread"
+      },
+      {
+       "key": "reflection-run",
+       "name": "Reflection run",
+       "layer": "2D",
+       "play": "esc-zine99/play/#dr-tox-fall--reflection-run"
+      },
+      {
+       "key": "triage",
+       "name": "Triage",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-fall--triage"
+      },
+      {
+       "key": "manifold",
+       "name": "The Manifold",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-fall--manifold"
+      },
+      {
+       "key": "persona",
+       "name": "Persona",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-fall--persona"
+      },
+      {
+       "key": "bloom",
+       "name": "Bloom",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-fall--bloom"
+      },
+      {
+       "key": "composite",
+       "name": "Composite",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-fall--composite"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "slug": "dr-tox-finale",
+     "title": "Dr. Tox: Finale",
+     "premise": "2236 to 2240. The cult he made no longer waits for him: it prints his own lines as scripture and marches on the last city the State has left. He goes in by the air. Ten chapters narrow from the plain to one room, and the last dose is weighed on two pans and carried by the city's own air.",
+     "play": "esc-zine99/play/#dr-tox-finale",
+     "art": null,
+     "modes": [
+      {
+       "key": "airway",
+       "name": "The airway",
+       "layer": "2D",
+       "play": "esc-zine99/play/#dr-tox-finale--airway"
+      },
+      {
+       "key": "procession",
+       "name": "Procession",
+       "layer": "2D",
+       "play": "esc-zine99/play/#dr-tox-finale--procession"
+      },
+      {
+       "key": "creed",
+       "name": "The Creed",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-finale--creed"
+      },
+      {
+       "key": "two-pans",
+       "name": "Two Pans",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-finale--two-pans"
+      },
+      {
+       "key": "switchboard",
+       "name": "Switchboard",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-finale--switchboard"
+      },
+      {
+       "key": "panes",
+       "name": "Panes",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-finale--panes"
+      },
+      {
+       "key": "split-field",
+       "name": "Split Field",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-finale--split-field"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "slug": "dr-tox-altrulan",
+     "title": "Dr. Tox: Altrulan",
+     "premise": "The seventh year of the Breath. The keeper of the holy cave at Snakehead takes the year's pilgrims through the breathing city to the Light Bringer's shrine, with a companion nobody sees and a store of sacrament nobody can make again. She measures it out, keeps the scripture's plaster or looks into its cracks, and decides what she writes.",
+     "play": "esc-zine99/play/#dr-tox-altrulan",
+     "art": {
+      "alt": "The holy site at Snakehead, a location painting for Dr. Tox: Altrulan",
+      "small": {
+       "src": "esc-zine99/keyart/dr-tox-altrulan-400x225.webp",
+       "width": 400,
+       "height": 225
+      },
+      "tile": {
+       "src": "esc-zine99/keyart/dr-tox-altrulan-800x450.webp",
+       "width": 800,
+       "height": 450
+      },
+      "card": {
+       "src": "esc-zine99/keyart/dr-tox-altrulan-1200x630.webp",
+       "width": 1200,
+       "height": 630
+      }
+     },
+     "modes": [
+      {
+       "key": "rootway",
+       "name": "Root-way",
+       "layer": "2D",
+       "play": "esc-zine99/play/#dr-tox-altrulan--rootway"
+      },
+      {
+       "key": "fresco",
+       "name": "Fresco walk",
+       "layer": "2D",
+       "play": "esc-zine99/play/#dr-tox-altrulan--fresco"
+      },
+      {
+       "key": "rubbing",
+       "name": "Rubbing",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-altrulan--rubbing"
+      },
+      {
+       "key": "measure",
+       "name": "The Measure",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-altrulan--measure"
+      },
+      {
+       "key": "mill",
+       "name": "The Mill",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-altrulan--mill"
+      },
+      {
+       "key": "peal",
+       "name": "The Peal",
+       "layer": "1D",
+       "play": "esc-zine99/play/#dr-tox-altrulan--peal"
+      }
+     ]
+    }
+   ],
+   "no": "11"
+  }
+ ]
+}

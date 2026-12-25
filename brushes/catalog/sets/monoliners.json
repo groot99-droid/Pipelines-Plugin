@@ -11,9 +11,9 @@
   "kind": "set",
   "library": "user",
   "name": "Monoliners",
-  "note": "02_Vendor_Packs/monoliners.md",
+  "note": "04_My_Brushes/monoliners.md",
   "pack": "monoliners",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_ea220b773264",
   "set_slug": "monoliners",
   "title": "Monoliners"

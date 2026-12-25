@@ -26,9 +26,9 @@
   "kind": "set",
   "library": "user",
   "name": "TextureTown",
-  "note": "02_Vendor_Packs/texturetown.md",
+  "note": "04_My_Brushes/texturetown.md",
   "pack": "texturetown",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_e4ac1c75592e",
   "set_slug": "texturetown",
   "title": "TextureTown"

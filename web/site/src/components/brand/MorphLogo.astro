@@ -1,0 +1,160 @@
+---
+// The studio's logo, changing slowly through its six designs. Everything is see-through: only the mark changes, and
+// the studio's name under it stays as it is. With scripts off it is one still mark and the name.
+// morph/boot.js decides when to start, morph/controller.js is the clock, and the way one picture turns into the next
+// is a driver in morph/drivers/. How to use all this, and how to write a driver: morph/README.md.
+import MorphBoot from './MorphBoot.astro';
+import { LOGOS, NAME, pictures } from './morph/logos.js';
+import layout from '../../assets/brand/logos/layout.json';
+
+interface Props {
+  /** The logos to show, by the number in their file names (1 to 5, and 7), in this order. The first one is in the page itself. */
+  order?: number[];
+  /** One change starts every so many milliseconds. Sets "hold" to what is left beside the change itself. */
+  every?: number;
+  /** Milliseconds each logo stays, between two changes. */
+  hold?: number;
+  /** Milliseconds each change takes. */
+  duration?: number;
+  /** File name of a driver in morph/drivers/, without ".js". */
+  driver?: string;
+  /** Show the studio's name under the mark. */
+  name?: boolean;
+  /** "row": Pause and Next under the picture. "none": no buttons; a MorphPause with this logo's id can go elsewhere. */
+  controls?: 'row' | 'none';
+  /** "near": start when it is near the window. "idle": after the page has loaded and the browser is idle.
+      "signal": rest until its data-run attribute is set to "yes". */
+  start?: 'near' | 'idle' | 'signal';
+  /** Hold still and give the graphics card back while a 3D set loads on the page (see morph/signals.js). */
+  yields?: boolean;
+  /** Remember for this visit that the visitor paused it, on every page. */
+  remember?: boolean;
+  /** Fetch the first picture at once. For a logo at the top of a page. */
+  priority?: boolean;
+  /** Fetch the first picture with the page ("eager") or when it is near the window. */
+  loading?: 'eager' | 'lazy';
+  /** The most CSS pixels it is ever wide. For a small logo: larger files are then not even offered. */
+  width?: number;
+  /** The most device pixels to a CSS pixel its later pictures are fetched for. Usual: as many as the screen has. */
+  density?: number;
+  /** The width it is shown at, as in the sizes attribute of a picture. */
+  sizes?: string;
+  /** What the picture says. Empty if the words beside it say it already. */
+  alt?: string;
+  /** Put the logo's script beside it. "false" for one inside a template: the page then needs a MorphBoot of its own. */
+  script?: boolean;
+  /** Needed for a MorphPause. */
+  id?: string;
+  class?: string;
+}
+const {
+  order = Object.keys(LOGOS).map(Number),
+  duration = 1400,
+  every,
+  hold = every ? every - duration : 2600,
+  driver = 'melt',
+  name = true,
+  controls = 'row',
+  start = 'near',
+  yields = false,
+  remember = false,
+  priority = false,
+  loading = priority ? 'eager' : 'lazy',
+  width,
+  density,
+  sizes = width ? `${width}px` : '(min-width: 960px) 900px, 100vw',
+  alt = 'ROS and a rose: the logo of Resonant Origins Studio Works',
+  script = true,
+  id,
+  class: className,
+} = Astro.props;
+const numbers = Object.keys(LOGOS).join(', ');
+if (!order.length || order.some((n) => !LOGOS[n])) throw new Error(`MorphLogo: order must hold numbers out of ${numbers}`);
+if (hold < 0 || (every && hold + duration !== every)) throw new Error('MorphLogo: "every" must be "hold" and "duration" together');
+const first = LOGOS[order[0]];
+const { mark, name: line } = layout;
+const part = (n: number) => `${+(n * 100).toFixed(3)}%`;
+const load = {
+  sizes: loading === 'eager' ? sizes : `auto, ${sizes}`,
+  loading,
+  fetchpriority: priority ? 'high' : undefined,
+} as const;
+---
+<figure
+  id={id}
+  class:list={['mlogo', className]}
+  data-morph-logo
+  data-order={order.join(',')}
+  data-every={every}
+  data-hold={hold}
+  data-duration={duration}
+  data-driver={driver}
+  data-density={density}
+  data-start={start === 'signal' ? 'near' : start}
+  data-run={start === 'signal' ? 'no' : undefined}
+  data-yields={yields ? '' : undefined}
+  data-remember={remember ? '' : undefined}
+>
+  <div class="mlogo__box" data-box style={`aspect-ratio:${mark.width}/${mark.height}`}>
+    <img {...pictures(first, width)} width={mark.width} height={mark.height} alt={alt} {...load} />
+  </div>
+  {/* The mark's own text already gives the name, so this picture has none. Percentages are of the mark's width. */}
+  {name && (
+    <img
+      class="mlogo__name"
+      {...pictures(NAME, width)}
+      width={line.width}
+      height={line.height}
+      alt=""
+      style={`width:${part(line.across)};margin:${part(line.top)} 0 0 ${part(line.left)}`}
+      {...load}
+    />
+  )}
+  {controls === 'row' && (
+    <div class="mlogo__keys">
+      <button type="button" class="mlogo__key mlogo__key--pause" data-pause>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path class="mlogo__bars" d="M1 0h3v10H1zM6 0h3v10H6z" /><path class="mlogo__tri" d="M1 0l8 5-8 5z" /></svg>
+        <span data-word>Pause</span><span class="vh">&nbsp;the changing logo</span>
+      </button>
+      <button type="button" class="mlogo__key" data-next>
+        <span>Next</span><span class="vh">&nbsp;logo</span>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l6 5-6 5zM7 0h2v10H7z" /></svg>
+      </button>
+    </div>
+  )}
+</figure>
+
+{script && <MorphBoot />}
+
+<style>
+  .mlogo { width: 100%; }
+  .mlogo__box { position: relative; overflow: hidden; }
+  .mlogo__box img { width: 100%; height: 100%; }
+  .mlogo__name { display: block; max-width: none; height: auto; }
+  /* A driver's own element: whatever it holds fills the box. */
+  .mlogo__box :global(.mlogo__stage) { position: absolute; inset: 0; }
+  .mlogo__box :global(.mlogo__stage > *) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Once a driver draws, the picture in the page stays for screen readers only. */
+  .mlogo.is-live .mlogo__box > img { opacity: 0; }
+
+  /* The buttons sit under the picture, never on it. Their row keeps its height while they are away. */
+  .mlogo__keys { display: flex; justify-content: flex-end; padding-top: var(--s-2); visibility: hidden; }
+  .mlogo.is-live:not([data-resting='true']) .mlogo__keys { visibility: visible; }
+  .mlogo__key {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 0.6em; min-height: 26px; padding: 0 0.7em;
+    font: inherit; font-size: var(--t-micro); line-height: 1; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--fg); background: var(--bg); border: var(--hair-w) solid var(--line); border-radius: 0; cursor: pointer;
+  }
+  .mlogo__key + .mlogo__key { margin-left: -1px; }
+  .mlogo__key:hover { background: var(--fg); color: var(--bg); }
+  /* The buttons touch, so the focus ring keeps close and does not run into the next word. */
+  .mlogo__key:focus-visible { z-index: 1; outline-offset: 0; }
+  .mlogo__key svg { width: 8px; height: 8px; fill: currentColor; }
+  .mlogo__tri, .mlogo[data-paused='true'] .mlogo__bars { display: none; }
+  .mlogo[data-paused='true'] .mlogo__tri { display: inline; }
+  @media (pointer: coarse) { .mlogo__key { min-height: 44px; padding-inline: 1em; } }
+  /* Nothing moves by itself, so there is nothing to pause. */
+  @media (prefers-reduced-motion: reduce) { .mlogo__key--pause { display: none; } }
+  @media print { .mlogo__keys { display: none; } }
+</style>

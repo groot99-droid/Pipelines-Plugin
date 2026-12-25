@@ -1,0 +1,12 @@
+---
+// A section door: a link drawn as a door that opens a little under the hand.
+interface Props { no: string; title: string; href: string; action: string; sig?: string }
+const { no, title, href, action, sig = 'sig-none' } = Astro.props;
+---
+<a class:list={['door', sig]} href={href}>
+  <span class="door__leaf" aria-hidden="true"></span>
+  <span class="door__no" aria-hidden="true">Door {no}</span>
+  <span class="door__name display">{title}</span>
+  <span class="door__go">{action} <span aria-hidden="true">&rarr;</span></span>
+  <span class="door__knob" aria-hidden="true"></span>
+</a>

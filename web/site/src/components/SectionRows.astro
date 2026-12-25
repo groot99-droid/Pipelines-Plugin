@@ -1,0 +1,42 @@
+---
+// The body of the call sheet: one row per section, with its scene number,
+// what is there, two frames, a status stamp and the one link.
+import { SECTIONS } from './site';
+import Stamp from './Stamp.astro';
+import Frame from './Frame.astro';
+interface Still { img?: ImageMetadata; alt?: string; no?: string; slate?: string }
+interface Props { stills: Record<string, Still[]>; fx?: boolean }
+const { stills, fx = true } = Astro.props;
+---
+<div class="rows">
+  <div class="rows__head" aria-hidden="true">
+    <span class="lbl" style="grid-column: span 1">Sc.</span>
+    <span class="lbl" style="grid-column: span 4">Section</span>
+    <span class="lbl" style="grid-column: span 2">What is there</span>
+    <span class="lbl" style="grid-column: span 3">Stills</span>
+    <span class="lbl" style="grid-column: span 2">Status / go</span>
+  </div>
+  <ol>
+    {SECTIONS.map((s) => (
+      <li class:list={['row', s.sig]}>
+        <div class:list={['row__no', { 'fx-cut': fx }]} aria-hidden="true">{s.no}</div>
+        <div class="row__title">
+          <h3 class:list={['row__name display', { 'fx-rack': fx }]}>
+            {s.lines.map((l) => <span style="display:block">{l}</span>)}
+          </h3>
+          <span class="lbl">{s.slug}</span>
+        </div>
+        <div class="row__what">
+          <p>{s.what}</p>
+        </div>
+        <div class="row__stills">
+          {(stills[s.key] ?? [{}]).map((f) => <Frame img={f.img} alt={f.alt} no={f.no} slate={f.slate} />)}
+        </div>
+        <div class="row__end">
+          <Stamp status={s.status} words={s.stamp} />
+          <a class="row__go" href={s.href}>{s.action} <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>

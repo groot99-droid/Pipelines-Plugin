@@ -1,0 +1,34 @@
+---
+// The prototypes of one game or episode: a tag for the layer, the name, and the play link.
+// The 2D ones are in sight. The 1D puzzles are folded under one line that says how many there are.
+import { mediaUrl, tally, type EscMode } from './esc';
+interface Props { modes: EscMode[]; of: string }
+const { modes, of } = Astro.props;
+const two = modes.filter((m) => m.layer === '2D');
+const one = modes.filter((m) => m.layer === '1D');
+// With only one kind there is nothing to fold away.
+const open = two.length ? two : one;
+const folded = two.length ? one : [];
+---
+<p class="lbl">{tally(modes)}</p>
+{[open, folded].filter((list) => list.length).map((list) => {
+  const items = (
+    <ol class="esc-modes" aria-label={`${list === folded ? '1D puzzles' : 'Prototypes'} of ${of}`}>
+      {list.map((m) => (
+        <li>
+          <a href={mediaUrl(m.play)}>
+            <span class={`esc-tag esc-tag--${m.layer.toLowerCase()}`}>{m.layer}</span>
+            <span class="esc-modes__name">{m.name}</span>
+            <span class="esc-modes__go">Play <span aria-hidden="true">&rarr;</span></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+  return list === folded ? (
+    <details class="esc-fold">
+      <summary><span>{list.length} {list.length === 1 ? 'puzzle' : 'puzzles'}</span><span class="vh"> of {of}</span></summary>
+      {items}
+    </details>
+  ) : items;
+})}

@@ -1,0 +1,17 @@
+---
+// Shown only on the mock-up pages: which answer this is and which set it uses.
+import { SETS } from '../sets';
+interface Props { mock: 1 | 2; set: string }
+const { mock, set } = Astro.props;
+const names = { 1: 'Call sheet', 2: 'On set' };
+---
+<aside class="lab" aria-label="Mock-up controls">
+  <strong>Lab / mock-up {mock}: {names[mock]}</strong>
+  <span>
+    Set:
+    {Object.values(SETS).map((s, i) => (
+      <>{i > 0 && ' / '}<a href={`/lab/mockup-${mock}/${s.key}/`} aria-current={s.key === set ? 'true' : undefined}>{s.name}</a></>
+    ))}
+  </span>
+  <a href={`/lab/mockup-${mock === 1 ? 2 : 1}/${set}/`}>See mock-up {mock === 1 ? 2 : 1}: {names[mock === 1 ? 2 : 1]}</a>
+</aside>

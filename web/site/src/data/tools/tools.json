@@ -1,0 +1,410 @@
+{
+  "repo": "https://github.com/groot99-droid/Pipelines-Plugin",
+  "docs": "https://groot99-droid.github.io/Pipelines-Plugin",
+  "forms": {
+    "browser": "Runs in your browser",
+    "install": "Install guide",
+    "elsewhere": "Opens on another site",
+    "docs": "Docs only"
+  },
+  "groups": [
+    {"id": "draw", "name": "Draw and design"},
+    {"id": "build", "name": "Build in 3D"},
+    {"id": "film", "name": "Film and sound"},
+    {"id": "write", "name": "Write"},
+    {"id": "plan", "name": "Research and plan"}
+  ],
+  "tools": [
+    {
+      "slug": "ui-design",
+      "no": "01",
+      "name": "UI design",
+      "line": "A searchable catalogue of interface styles, palettes, font pairings, UX rules, icons and stack notes.",
+      "form": "browser",
+      "group": "draw",
+      "needs": "Nothing to search it here. For the full tool: Claude Code and Python 3",
+      "formNote": "The catalogue search runs here in the page. The design-system generator and the skills are installed as a plugin.",
+      "status": "ready",
+      "version": "0.1.0",
+      "licence": "MIT. The catalogue began as a copy of ui-ux-pro-max-skill (MIT, copyright 2024 Next Level Builder). The full notice is on the credits page.",
+      "folder": "plugins/ui-design",
+      "guide": "docs/ui-design.html",
+      "live": [{ "label": "Search the catalogue", "href": "/tools/ui-design/search/" }],
+      "install": {
+        "text": "In Claude Code, add the marketplace once, then install the plugin. It needs Python 3 on your path. The catalogue scripts use the standard library only and never touch the network.",
+        "code": ["/plugin marketplace add groot99-droid/Pipelines-Plugin", "/plugin install ui-design@rosw"]
+      },
+      "jobs": [
+        { "what": "Search one part of the catalogue", "code": "python plugins/ui-design/catalog/scripts/search.py \"keyboard focus modal\" --domain ux" },
+        { "what": "Run every check on the catalogue", "code": "python plugins/ui-design/maintenance/verify.py" },
+        { "what": "Load the skills for one session from a clone", "code": "claude --plugin-dir ./plugins/ui-design" }
+      ],
+      "out": "Ranked rows from the catalogue: 79 styles, 192 product palettes, 74 font pairings, 1,934 approved Google Fonts, 119 UX guidelines, 105 curated icons and 22 stacks. The generator turns a query into a design system with its contrast checked.",
+      "video": "A search for one product type, from the query to the palette and the font pairing it returns.",
+      "notes": ["No font files and no icon artwork are bundled. The catalogue holds names and facts only."]
+    },
+    {
+      "slug": "graphic-design",
+      "no": "02",
+      "name": "Graphic design",
+      "line": "Print and social sizes, rules for marks and logos, an SVG check and a print preflight.",
+      "form": "browser",
+      "group": "draw",
+      "needs": "Nothing to run it here. For the full tool: Claude Code and Python 3",
+      "formNote": "The print preflight runs here in the page. The catalogue, the vector-mark skill and the SVG check are installed as a plugin.",
+      "status": "ready",
+      "version": "0.1.0",
+      "licence": "MIT. It bundles no outside code or assets.",
+      "folder": "plugins/graphic-design",
+      "live": [{ "label": "Run the print preflight", "href": "/tools/graphic-design/preflight/" }],
+      "install": {
+        "text": "In Claude Code, add the marketplace once, then install the plugin. Every script but the renderer uses the Python standard library only.",
+        "code": ["/plugin marketplace add groot99-droid/Pipelines-Plugin", "/plugin install graphic-design@rosw"]
+      },
+      "jobs": [
+        { "what": "Look up a print size with its bleed and safe margin", "code": "python catalog/scripts/search.py \"business card\" --domain print" },
+        { "what": "Check a described layout against print rules", "code": "python catalog/scripts/preflight.py layout.json" },
+        { "what": "Check an SVG mark before delivery", "code": "python catalog/scripts/svg_lint.py mark.svg" }
+      ],
+      "out": "Rows from seven small tables, a list of findings for a layout, and a list of faults in an SVG. The vector-mark skill designs a logo, icon or pattern as clean SVG, checks it, tests it small and in one colour, and delivers the set.",
+      "video": "A poster described in the preflight form, with one image too small for its placed size.",
+      "notes": [
+        "The figures are typical industry values. The printer decides, so confirm anything that costs money.",
+        "The preflight checks a description of the layout, not the artwork or the PDF. It never calls a file print-ready."
+      ]
+    },
+    {
+      "slug": "udgt",
+      "no": "03",
+      "name": "UDGT",
+      "line": "Takes a game's repository apart into a dataset, written chapters and an explorer page.",
+      "form": "install",
+      "group": "plan",
+      "needs": "Claude Code and Python 3.10",
+      "formNote": "It reads a checkout of a game on your own machine, so it is installed, not hosted.",
+      "status": "ready",
+      "version": "0.1.0",
+      "licence": "MIT.",
+      "folder": "plugins/udgt",
+      "guide": "docs/udgt.html",
+      "install": {
+        "text": "In Claude Code, add the marketplace once, then install the plugin. A teardown lives in a folder of your choice, never inside the plugin.",
+        "code": ["/plugin marketplace add groot99-droid/Pipelines-Plugin", "/plugin install udgt@rosw"]
+      },
+      "jobs": [
+        { "what": "Scan the game and build the dataset", "code": "python engine/udgt.py scan --profile <folder>/profile.json --game <checkout>" },
+        { "what": "Check a teardown without writing anything", "code": "python engine/udgt.py check --profile <folder>/profile.json" },
+        { "what": "Print the questions for one stage", "code": "python engine/udgt.py brief 3 --profile <folder>/profile.json" }
+      ],
+      "out": "A dataset that links the game's documents, decisions, data, code, design tokens, UI copy and history. Chapters in three parts: describe, compare, critique. An explorer page dressed in the game's own look. You answer a short brief before each chapter, and your answers are kept word for word.",
+      "video": "One stage of a teardown: the brief, the scan and the chapter that comes out.",
+      "notes": ["Three teardowns have been made with it so far."]
+    },
+    {
+      "slug": "video-editor",
+      "no": "04",
+      "name": "Video editor",
+      "line": "Edits video by conversation: a short questionnaire picks one recipe, then ffmpeg does the cut.",
+      "form": "install",
+      "group": "film",
+      "needs": "Claude Code, Python 3.10 and ffmpeg",
+      "formNote": "It works on footage on your own machine with ffmpeg and local Whisper. No API keys are needed.",
+      "status": "ready",
+      "version": "0.1.0",
+      "licence": "MIT. The optional overlay template uses Remotion, which is free only for individuals, non-profits and companies of up to three people.",
+      "folder": "plugins/video-editor",
+      "guide": "docs/video-editor.html",
+      "install": {
+        "text": "In Claude Code, add the marketplace once, then install the plugin. It needs Python 3.10 or later, ffmpeg and ffprobe on your path, and numpy and pillow.",
+        "code": ["/plugin marketplace add groot99-droid/Pipelines-Plugin", "/plugin install video-editor@rosw", "pip install numpy pillow faster-whisper"]
+      },
+      "jobs": [
+        { "what": "See what is missing on this machine", "code": "python plugins/video-editor/bin/ve.py doctor" },
+        { "what": "Start an edit", "text": "In a folder of footage, ask for what you want, for example vertical shorts with captions cut from an interview. The skill asks the questionnaire and follows one recipe." },
+        { "what": "Publish", "text": "The publish command is a dry run by default and sends nothing without --yes. It has never been run against a live account." }
+      ],
+      "out": "Rendered clips or a long-form edit, with captions and a reframe where the recipe asks for them. The recipes are highlight clips, long-form edit and action montage, with an animated overlay as an add-on.",
+      "video": "The questionnaire, then a three-minute interview cut into vertical clips with captions.",
+      "notes": []
+    },
+    {
+      "slug": "audio",
+      "no": "05",
+      "name": "Audio",
+      "line": "Works on sound files by conversation: repair, pitch correction, splicing, stems, music, mix and master.",
+      "form": "install",
+      "group": "film",
+      "needs": "Claude Code, Python 3.10 and ffmpeg",
+      "formNote": "It works on files on your own machine.",
+      "status": "prototype",
+      "version": "0.3.0",
+      "licence": "MIT. It bundles no outside source.",
+      "folder": "plugins/audio",
+      "install": {
+        "text": "In Claude Code, add the marketplace once, then install the plugin. It needs Python 3.10 or later, ffmpeg and ffprobe on your path, and numpy and pillow.",
+        "code": ["/plugin marketplace add groot99-droid/Pipelines-Plugin", "/plugin install audio@rosw", "pip install numpy pillow"]
+      },
+      "jobs": [
+        { "what": "See what is missing on this machine", "code": "python plugins/audio/bin/au.py doctor" },
+        { "what": "Pitch-correct a sung vocal, keeping the vibrato", "code": "au tune vocal.wav --key \"A minor\"" },
+        { "what": "Measure a vocal without changing it", "code": "au tune vocal.wav --report" }
+      ],
+      "out": "New sound files, each with pictures and numbers that show what changed. Every decision is a JSON file you can edit: a cut list, a chain, a song, a mix spec.",
+      "video": "A sung take measured, corrected and mixed over stems, with the pitch picture before and after.",
+      "notes": ["Marked prototype because the results are measured, not heard. A model cannot listen, and none of the output has been judged by ear in the tool's own tests."]
+    },
+    {
+      "slug": "blender",
+      "no": "06",
+      "name": "Blender",
+      "line": "Skills for building in a live Blender from code, up to whole film sets.",
+      "form": "install",
+      "group": "build",
+      "needs": "Claude Code, Blender and uv",
+      "formNote": "It drives the Blender that is open on your own machine.",
+      "status": "ready",
+      "version": "0.3.0",
+      "licence": "MIT. Nothing is bundled. The Poly Haven add-on it documents is GPL-3.0 and is installed apart.",
+      "folder": "plugins/blender",
+      "live": [{ "label": "See the film sets it built", "href": "/scenes/" }],
+      "install": {
+        "text": "In Claude Code, add the marketplace once, then install the plugin. Install uv, add the MCP for Blender add-on to Blender, enable it and connect from its panel.",
+        "code": ["/plugin marketplace add groot99-droid/Pipelines-Plugin", "/plugin install blender@rosw", "uvx mcp-for-blender install-addon"]
+      },
+      "jobs": [
+        { "what": "Build a film set", "text": "The blender-film-sets skill builds a set in code with real geometry: parts, a shared spec, builder sub-agents, a render harness and an assembler." },
+        { "what": "Bring in models and textures", "text": "The blender-assets skill chooses and imports models, textures and HDRIs, scales them and records the credit." },
+        { "what": "List the add-ons in the open Blender", "code": "python plugins/blender/addon-tools/server.py list" }
+      ],
+      "out": "A scene in Blender made by scripts you can read and run again, checked by looking at renders. The film sets in the Scenes section of this site were built this way.",
+      "video": "A set going up part by part in Blender, then the walk through it.",
+      "notes": ["The server runs Python inside Blender. Use its safe mode for prompts you do not trust."]
+    },
+    {
+      "slug": "reach",
+      "no": "07",
+      "name": "Reach",
+      "line": "Gives Claude read access to the internet through Agent Reach and routes each platform to its own tool.",
+      "form": "install",
+      "group": "plan",
+      "needs": "Claude Code and Agent Reach, tool 14",
+      "formNote": "Never hosted. It uses your own logins, which stay on your machine and are never read by Claude.",
+      "status": "ready",
+      "version": "0.2.0",
+      "licence": "MIT.",
+      "folder": "plugins/reach",
+      "guide": "docs/reach.html",
+      "install": {
+        "text": "In Claude Code, add the marketplace once, then install the plugin. The plugin carries instructions, not the program: install the Agent Reach command line yourself.",
+        "code": [
+          "/plugin marketplace add groot99-droid/Pipelines-Plugin",
+          "/plugin install reach@rosw",
+          "pipx install \"git+https://github.com/groot99-droid/Pipelines-Plugin.git#subdirectory=agent-reach\""
+        ]
+      },
+      "jobs": [
+        { "what": "Check which platforms are reachable", "code": "agent-reach doctor" },
+        { "what": "Set it up", "text": "The reach-setup skill says whether Agent Reach is installed and healthy and what each platform still needs." },
+        { "what": "Wire another skill to it", "text": "The reach-connect skill gives a channel map, a block to paste and a checker." }
+      ],
+      "out": "A report of which of 15 platforms answer on your machine, and a route to the right tool for each. Everything it does is read-only: no posting, commenting or liking.",
+      "video": "The doctor report on a fresh machine, then one platform set up and read.",
+      "notes": []
+    },
+    {
+      "slug": "vast",
+      "no": "08",
+      "name": "Vast",
+      "line": "Rents GPUs on Vast.ai and runs headless Blender, ComfyUI and your own commands on them.",
+      "form": "install",
+      "group": "build",
+      "needs": "Claude Code and a paid Vast.ai account",
+      "formNote": "Never hosted. It spends real money, so it runs only on your machine with your own key.",
+      "status": "prototype",
+      "version": "0.1.3",
+      "licence": "MIT.",
+      "folder": "plugins/vast",
+      "install": {
+        "text": "In Claude Code, add the marketplace once, then install the plugin. It needs a Vast.ai API key in the VAST_API_KEY setting and an OpenSSH key pair. The server never shows the key and never writes it anywhere.",
+        "code": ["/plugin marketplace add groot99-droid/Pipelines-Plugin", "/plugin install vast@rosw"]
+      },
+      "jobs": [
+        { "what": "Price an offer", "text": "The quote tool prices an offer against hour budgets set in a limits file. It spends nothing." },
+        { "what": "Rent", "text": "Rent, run a shell command, stop and destroy are dry runs unless the call says confirm. Every rental starts a watchdog on the box that stops it at its deadline." },
+        { "what": "Test the server without an account", "code": "python plugins/vast/server/server.py --selftest" }
+      ],
+      "out": "A rented machine that runs a named recipe or your own command, files copied to and from one local folder, and a spend meter on every result.",
+      "video": "A quote, a rental and a headless Blender bake, with the spend meter in view.",
+      "notes": ["Marked prototype: its own notes list what a first live run settled and what is still open. Check the rental yourself when a job ends."]
+    },
+    {
+      "slug": "brushes",
+      "no": "09",
+      "name": "Brushes",
+      "line": "A searchable library of 990 Procreate brushes in 65 sets, and a brush designer that reads the brush file format.",
+      "form": "browser",
+      "group": "draw",
+      "needs": "Nothing to draw with it here. For the scripts: Python 3.10",
+      "formNote": "The library search and the live brushes run here in the page. The designer is a local app and is still being built.",
+      "status": "in production",
+      "version": "None yet",
+      "licence": "No licence file in its folder: all rights reserved. The brush packs have their own terms, listed on the credits page.",
+      "folder": "brushes/pipeline",
+      "guide": "docs/brushes.html",
+      "live": [{ "label": "Search the brush library", "href": "/tools/brushes/search/" }],
+      "install": {
+        "text": "Clone the repository. The scripts use the Python standard library only and run on Python 3.10. A command that writes is a dry run unless it is given --confirm.",
+        "code": ["git clone https://github.com/groot99-droid/Pipelines-Plugin.git"]
+      },
+      "jobs": [
+        { "what": "Search the library in the browser", "text": "Use the search on this site: name, set and 53 computed facets. 342 of the 353 brushes in the studio's own packs also draw there, and you can draw with them." },
+        { "what": "Look inside one brush file", "code": "python brushes/pipeline/brush_file.py inspect <file.brush>" },
+        { "what": "Rebuild the catalogue from the brush files", "code": "python brushes/pipeline/ingest.py build" }
+      ],
+      "out": "A catalogue with one record per brush and per set, stroke previews on your own machine, and one note per set. The designer opens a brush, edits it and exports it.",
+      "video": "A search narrowed by facets, then one brush opened in the designer.",
+      "notes": [
+        "Under construction. No file the designer has exported has yet been opened in Procreate.",
+        "No brush is tagged yet. The search uses facets worked out from each brush's settings.",
+        "On this site, Procreate's own packs and the packs bought from sellers are listed by name only, with no picture."
+      ]
+    },
+    {
+      "slug": "sound-library",
+      "no": "10",
+      "name": "Sound library",
+      "line": "A catalogue of sound effects with a search and a command that puts a file on disk.",
+      "form": "docs",
+      "group": "film",
+      "needs": "Python 3",
+      "formNote": "The catalogue is read from the command line. The sound files are not in the repository.",
+      "status": "in production",
+      "version": "Catalogue v1",
+      "licence": "No licence file in its folder: all rights reserved.",
+      "folder": "sound-library",
+      "install": {
+        "text": "Clone the repository. The script uses the Python standard library only.",
+        "code": ["git clone https://github.com/groot99-droid/Pipelines-Plugin.git"]
+      },
+      "jobs": [
+        { "what": "Find a sound", "code": "python sound-library/library.py search \"boat horn\"" },
+        { "what": "Show one entry", "code": "python sound-library/library.py show boats/deep-boat-horn" },
+        { "what": "Put a sound on disk", "code": "python sound-library/library.py fetch --id boats/deep-boat-horn" }
+      ],
+      "out": "Ranked entries with name, category, length and format, and the file placed on disk with its hash checked.",
+      "video": "A search for one sound, the fetch, and the file in place.",
+      "notes": ["Listening to the library on this site is planned for a later phase."]
+    },
+    {
+      "slug": "creative-writing",
+      "no": "11",
+      "name": "Creative-writing pipeline",
+      "line": "Turns an idea into a finished piece through six checked stages.",
+      "form": "docs",
+      "group": "write",
+      "needs": "Python 3, and Claude Code or a language model of your own",
+      "formNote": "Described by its stages only. Nothing from the writing vault is shown on this site.",
+      "status": "ready",
+      "version": "None",
+      "licence": "No licence file in its folder: all rights reserved.",
+      "folder": "creative-writing",
+      "guide": "docs/creative-writing.html",
+      "install": {
+        "text": "Clone the repository. The pipeline is run from the command line and through Claude Code skills.",
+        "code": ["git clone https://github.com/groot99-droid/Pipelines-Plugin.git"]
+      },
+      "stages": ["Intake", "Reference pull", "Outline", "Draft", "Self-revision", "Vault integration"],
+      "jobs": [
+        { "what": "Start a piece", "code": "python creative-writing/pipeline/run_pipeline.py new --mode horror-prose --register cosmic --idea \"...\"" },
+        { "what": "Check an outline's chain of cause", "code": "python creative-writing/pipeline/plot_logic.py check outline.md --mode horror-prose --register cosmic" },
+        { "what": "Run the tests", "code": "python -m unittest discover -s creative-writing/pipeline/tests" }
+      ],
+      "out": "One piece, written in one of four modes: essay, horror prose, epic fantasy or confessional poetry. Every stage stops for the author to read before the next begins. The last stage writes nothing without an explicit confirm.",
+      "video": "One idea taken through the six stages, with the stop after each.",
+      "notes": ["The outline stage needs a table of beats in which each beat names the earlier beat it depends on. A checker tests the chain. It cannot judge whether a link is true: that stays with the author."]
+    },
+    {
+      "slug": "writing-museum",
+      "no": "12",
+      "name": "Writing museum",
+      "line": "A 3D museum you walk through, with one room per written work and its passages on the walls.",
+      "form": "elsewhere",
+      "group": "write",
+      "needs": "Nothing: it opens in your browser. For your own copy: Python 3",
+      "formNote": "You can walk it in your browser now. It opens on another site, with a look of its own.",
+      "status": "ready",
+      "version": "None",
+      "licence": "No licence file in its folder: all rights reserved. Its asset credits are CC0 and it carries a copy of three.js under MIT.",
+      "folder": "writing-museum",
+      "guide": "docs/writing-museum.html",
+      "live": [{ "label": "Walk the museum", "href": "https://groot99-droid.github.io/Pipelines-Plugin/museum/web/index.html" }],
+      "install": {
+        "text": "To run your own copy, clone the repository and serve the folder with Python. Then open /web/index.html to walk, or /web/explore.html to read.",
+        "code": ["git clone https://github.com/groot99-droid/Pipelines-Plugin.git", "python -m http.server 8768 --directory writing-museum"]
+      },
+      "jobs": [
+        { "what": "Walk it", "text": "Choose Explore to walk yourself or the guided tour to be walked from passage to passage. WASD or the arrow keys walk and the mouse looks. Touch and a gamepad work too." },
+        { "what": "Build it and check the layout", "code": "python writing-museum/build/build_museum.py build --lint" },
+        { "what": "Run the walk-through test", "code": "node writing-museum/tools/walk_test.mjs" }
+      ],
+      "out": "A hall with ten doors, and a room behind each: 10 works, with 68 passages on the walls. Each room takes its door, walls, floor, frames and light from the labels of the work it holds.",
+      "video": "A walk from the hall through one door and along one wall of passages.",
+      "notes": []
+    },
+    {
+      "slug": "studio",
+      "no": "13",
+      "name": "Studio",
+      "line": "Makes one thing at a time through six checked stages and leaves a note that says how it was made.",
+      "form": "docs",
+      "group": "plan",
+      "needs": "Claude Code and Python 3. Some jobs use paid services",
+      "formNote": "It runs on the maker's own machine and calls paid services, so it is described here and not hosted.",
+      "status": "in production",
+      "version": "None",
+      "licence": "No licence file in its folder: all rights reserved.",
+      "folder": "studio",
+      "guide": "docs/studio.html",
+      "install": {
+        "text": "Clone the repository. The pipeline scripts are run from the command line and through Claude Code skills.",
+        "code": ["git clone https://github.com/groot99-droid/Pipelines-Plugin.git"]
+      },
+      "stages": ["Intake", "Context", "Recipe", "Execute", "Review", "Record"],
+      "jobs": [
+        { "what": "See every run", "code": "python studio/pipeline/studio_run.py status" },
+        { "what": "Check every note", "code": "python studio/pipeline/content_md.py lint --all" },
+        { "what": "Measure a model against its budget", "code": "python studio/pipeline/glb_inspect.py <file.glb>" }
+      ],
+      "out": "One made thing (an image, a shot, a cue, a model, a scene) and a note that records how it was made, what is decided about it and what happens next. Twelve pipelines are declared and ten are built.",
+      "video": "One model taken from prompt to note, with the stop before anything is spent.",
+      "notes": ["Every stage is a stop. Execute and record each need their own go-ahead. Nothing is spent before the execute go-ahead."]
+    },
+    {
+      "slug": "agent-reach",
+      "no": "14",
+      "name": "Agent Reach",
+      "line": "The command-line program behind Reach: it installs, checks and configures read access to 15 platforms.",
+      "form": "install",
+      "group": "plan",
+      "needs": "Python 3.10 and pipx",
+      "formNote": "Never hosted. It uses your own logins, which stay on your machine.",
+      "status": "ready",
+      "version": "1.5.0",
+      "licence": "MIT. It is Agent Reach by its upstream author, brought in with its history. Its notice says where it came from and what was changed.",
+      "folder": "agent-reach",
+      "guide": "docs/reach.html",
+      "install": {
+        "text": "Install it with pipx from its folder in the repository. Logging in to a platform is your decision. Credentials and cookies stay in a folder in your home directory, outside any project.",
+        "code": ["pipx install \"git+https://github.com/groot99-droid/Pipelines-Plugin.git#subdirectory=agent-reach\""]
+      },
+      "jobs": [
+        { "what": "Check every platform", "code": "agent-reach doctor" },
+        { "what": "See what an install would do", "text": "The install command only checks by default. Installing system tools is a separate, explicit choice." },
+        { "what": "Run its tests", "code": "cd agent-reach && python -m pytest tests -q" }
+      ],
+      "out": "A health report per platform. After setup, agents call each platform's own tool directly. It reads only.",
+      "video": "The doctor report before and after one platform is set up.",
+      "notes": []
+    }
+  ]
+}

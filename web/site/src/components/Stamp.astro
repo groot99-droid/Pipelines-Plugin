@@ -1,0 +1,12 @@
+---
+// Status stamp. The three states differ in form, so colour is never the only cue.
+import type { Status } from './site';
+interface Props {
+  status: Status;
+  /** Other words on the same form: "4 live". */
+  words?: string;
+}
+const { status, words = status } = Astro.props;
+const kind = status === 'ready' ? 'ready' : status === 'prototype' ? 'prototype' : 'production';
+---
+<span class={`stamp stamp--${kind}`}>{words}</span>

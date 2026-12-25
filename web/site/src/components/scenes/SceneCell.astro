@@ -1,0 +1,34 @@
+---
+// One scene in a grid: a small frame, then its call-sheet number and its title.
+// A scene with a picture links to its page. A scene without one is a typeset slate, and only a slate is stamped.
+import Stamp from '../Stamp.astro';
+import LatePicture from './LatePicture.astro';
+import { pick, srcset } from './data';
+import { findKey } from './find.js';
+import type { Scene } from './data';
+interface Props { scene: Scene; /** One of the best few on the scenes front: a larger frame. */ lead?: boolean }
+const { scene: s, lead = false } = Astro.props;
+const img = s.cover ? pick(s.cover, lead ? 960 : 480) : null;
+const find = findKey([s.title, s.sub, s.number, s.familyName, s.setting].filter(Boolean).join(' '));
+---
+<li class:list={['sc-cell', { 'sc-cell--lead': lead }]} data-find={lead ? undefined : find}>
+  {img ? (
+    <a class="sc-cell__a" href={s.href}>
+      <span class="frame">
+        {lead
+          ? <LatePicture src={img.src} srcset={srcset(s.cover!, 960)} sizes="(max-width: 620px) 50vw, 33vw" width={img.w} height={img.h} alt="" />
+          : <LatePicture src={img.src} width={img.w} height={img.h} alt="" />}
+      </span>
+      <span class="sc-cell__edge"><b>{s.number}</b>{' '}<span>{s.title}</span>{s.sub && <>{' '}<small>{s.sub}</small></>}</span>
+    </a>
+  ) : (
+    <div class="sc-cell__a">
+      <span class="frame sc-slate" aria-hidden="true">
+        <span class="sc-slate__no">{s.number}</span>
+        <span class="sc-slate__t">{s.title}</span>
+      </span>
+      <span class="sc-cell__edge"><b class="vh">{s.number}</b>{' '}<span>{s.title}</span></span>
+    </div>
+  )}
+  {s.shown !== 'ready' && <Stamp status={s.stamp} />}
+</li>

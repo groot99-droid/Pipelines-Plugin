@@ -1,0 +1,3 @@
+# The host reads these on Linux. Keep LF line ends when they are checked out on Windows.
+Caddyfile text eol=lf
+Staticfile text eol=lf

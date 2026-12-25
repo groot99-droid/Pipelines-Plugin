@@ -1,0 +1,332 @@
+---
+// The asset library: every asset behind the scenes on one searchable sheet. The first page is in the HTML; the script
+// then fetches the slim index once and searches it in the page. Nothing is offered for download.
+import '../../../styles/scenes.css';
+import '../../../styles/library.css';
+import Base from '../../../layouts/Base.astro';
+import AssetCard from '../../../components/scenes/AssetCard.astro';
+import { MEDIA_BASE } from '../../../components/scenes/data';
+import { COUNTS, FROM, INDEX_DATE, INDEX_URL, KIND_LINE, LIBRARY, ON_MODELS_PAGE, TOTAL } from '../../../components/scenes/library.ts';
+import { KINDS, PER_PAGE, SOURCES, figure } from '../../../components/scenes/library.js';
+
+// The first page carries its pictures in the HTML when the media address is a full one. With the local fallback the
+// script draws them, so the built site holds no link into a media folder that is not part of it.
+const picturesInHtml = /^https?:\/\//.test(MEDIA_BASE);
+const pages = Math.ceil(TOTAL / PER_PAGE);
+const kinds = `${KIND_LINE.slice(0, -1).join(', ')} and ${KIND_LINE.at(-1)}`;
+const lede = `${figure(TOTAL)} assets behind the scenes: ${kinds}. ${figure(FROM.own)} were made by the studio. ${figure(FROM.polyhaven)} come from Poly Haven: those are CC0 and not the studio's work.${FROM.smithsonian > 0 ? ` ${figure(FROM.smithsonian)} are from Smithsonian Open Access, also CC0.` : ''}`;
+// Projects by name, with Poly Haven after the studio's.
+const byProject = (a: number, b: number) => Number(LIBRARY.projects[a] === 'Poly Haven') - Number(LIBRARY.projects[b] === 'Poly Haven') || LIBRARY.projects[a].localeCompare(LIBRARY.projects[b], 'en');
+// Groups, by kind and then by project, so the long list reads at a glance.
+const groups = LIBRARY.groups.map(([kind, project, name]: [number, number, string], i: number) => ({ i, kind, project, name, n: COUNTS.group[i] }))
+  .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'en'));
+const groupParts = KINDS.flatMap((k, ki) => {
+  const mine = groups.filter((g) => g.kind === ki);
+  const projects = [...new Set(mine.map((g) => g.project))].sort(byProject);
+  return projects.map((p) => ({ kind: ki, title: projects.length > 1 ? `${k.more} / ${LIBRARY.projects[p]}` : k.more, groups: mine.filter((g) => g.project === p) }));
+});
+const licenceName = (l: string) => (l === "owner's own" ? 'Made by the studio' : l);
+const simple = [
+  { key: 'source', title: 'Source', options: SOURCES.map((s, i) => ({ i, name: s.name, n: COUNTS.source[i] })) },
+  { key: 'project', title: 'Project', options: LIBRARY.projects.map((name: string, i: number) => ({ i, name, n: COUNTS.project[i] })).sort((a: { i: number }, b: { i: number }) => byProject(a.i, b.i)) },
+];
+const licences = LIBRARY.licences.map((l: string, i: number) => ({ i, name: licenceName(l), n: COUNTS.licence[i] }));
+---
+<Base title="Asset library" description={lede} section="Scenes" scene="01" sig="sig-scenes" current="scenes">
+  {/* With scripts off the search and the filters do nothing, so they are not shown. */}
+  <noscript slot="head"><style>.a-bar, .a-rail, .a-kinds, .a-pager { display: none !important; } .a-cols { grid-template-columns: minmax(0, 1fr) !important; } .a-sheet { border-left: 0 !important; padding-left: var(--margin) !important; }</style></noscript>
+  <div class="pagehead sig-scenes sc-head">
+    <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><span>Asset library</span></p>
+    <h1 class="display sc-title a-title"><span class="fx-squeeze" style="display:block">Asset library</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">{lede}</p>
+      <p class="lbl a-date">Index of {INDEX_DATE}<br /><a href="/scenes/models/">Film-set models</a></p>
+    </div>
+  </div>
+
+  <div class="a-lib sig-scenes" id="a-lib">
+    <form class="a-bar" id="a-form" role="search" aria-label="Asset library">
+      <label class="lbl" for="a-q">Find by name, tag or group</label>
+      <input id="a-q" name="q" type="search" autocomplete="off" spellcheck="false" maxlength="80" />
+      <a class="skip a-skip" id="a-skip" href="#a-h">Skip to the assets</a>
+      <button type="button" class="sc-box__btn a-open" id="a-open" aria-expanded="false" aria-controls="a-rail">Filters<span id="a-open-n"></span></button>
+      <p class="a-count" aria-hidden="true"><strong id="a-num">{figure(TOTAL)}</strong> <span id="a-noun">assets</span></p>
+    </form>
+    <p class="vh" role="status" id="a-status"></p>
+
+    <div class="a-cols">
+      <div class="a-rail" id="a-rail" role="group" aria-label="Filters">
+        <fieldset class="a-filter">
+          <legend>Kind</legend>
+          <button type="button" class="a-opt a-opt--one" data-kind="-1" aria-pressed="true"><span>All</span>{' '}<b>{figure(COUNTS.any)}</b></button>
+          {KINDS.map((k, i) => <button type="button" class="a-opt a-opt--one" data-kind={i} aria-pressed="false"><span>{k.more}</span>{' '}<b>{figure(COUNTS.kind[i])}</b></button>)}
+        </fieldset>
+        {simple.map((f) => (
+          <fieldset class="a-filter">
+            <legend>{f.title}</legend>
+            {f.options.map((o) => <button type="button" class="a-opt" data-f={f.key} data-v={o.i} aria-pressed="false"><span>{o.name}</span>{' '}<b>{figure(o.n)}</b></button>)}
+          </fieldset>
+        ))}
+        <details class="a-filter a-groups">
+          <summary>Group <b>{groups.length} groups</b></summary>
+          {groupParts.map((p) => (
+            <fieldset class="a-part">
+              <legend>{p.title}</legend>
+              {p.groups.map((g) => <button type="button" class="a-opt" data-f="group" data-v={g.i} aria-pressed="false"><span>{g.name}</span>{' '}<b>{figure(g.n)}</b></button>)}
+            </fieldset>
+          ))}
+        </details>
+        <fieldset class="a-filter">
+          <legend>Licence</legend>
+          {licences.map((o) => <button type="button" class="a-opt" data-f="licence" data-v={o.i} aria-pressed="false"><span>{o.name}</span>{' '}<b>{figure(o.n)}</b></button>)}
+        </fieldset>
+        <button type="button" class="sc-box__btn a-done" id="a-done">Show the assets</button>
+      </div>
+
+      <section class="a-sheet" id="a-sheet" aria-labelledby="a-h">
+        <h2 class="vh" id="a-h" tabindex="-1">The sheet</h2>
+        <div class="a-kinds" role="group" aria-label="Kind">
+          <button type="button" data-kind="-1" aria-pressed="true">All <b>{figure(COUNTS.any)}</b></button>
+          {KINDS.map((k, i) => <button type="button" data-kind={i} aria-pressed="false">{k.more} <b>{figure(COUNTS.kind[i])}</b></button>)}
+        </div>
+        <noscript><p class="a-off"><strong>Scripts are off.</strong> The search and the filters need scripts. These are the first {PER_PAGE} of {figure(TOTAL)} assets: {kinds} in all.</p></noscript>
+        <div class="a-chosen" id="a-chosen" role="group" aria-label="Chosen filters" hidden></div>
+        <nav class="a-pager" aria-label="Pages of assets" data-pager>
+          <button type="button" class="sc-box__btn" data-go="-1" aria-disabled="true">Previous</button>
+          <label class="lbl a-jump">Page <select id="a-at"><option>1</option></select> of <span id="a-pages">{pages}</span></label>
+          <button type="button" class="sc-box__btn" data-go="1" aria-disabled="true">Next</button>
+        </nav>
+        <ol class="a-grid" id="a-list" data-media={MEDIA_BASE} data-index={INDEX_URL}>
+          {LIBRARY.items.slice(0, PER_PAGE).map((it: any) => <AssetCard item={it} media={MEDIA_BASE} shows={picturesInHtml} />)}
+        </ol>
+        <div class="a-none" id="a-none" hidden>
+          <p>No asset matches. Take a word or a filter away.</p>
+          <button type="button" class="sc-box__btn" data-clear>Clear all</button>
+        </div>
+        <nav class="a-pager" aria-label="Pages of assets, below the sheet" data-pager>
+          <button type="button" class="sc-box__btn" data-go="-1" aria-disabled="true">Previous</button>
+          <span class="lbl" data-page>Page 1 of {pages}</span>
+          <button type="button" class="sc-box__btn" data-go="1" aria-disabled="true">Next</button>
+        </nav>
+      </section>
+    </div>
+  </div>
+
+  <section class="a-note sig-scenes" aria-labelledby="note-h">
+    <h2 id="note-h" class="lbl sc-h fx-rack-in">About this library</h2>
+    <div>
+      <p>It lists the models, HDRIs and textures kept for the scenes on this site, with one still each. Models and textures are shown cut out on the page, and skies are shown as they are. An HDRI is a picture of a whole sky or room that lights a scene.</p>
+      <p>The {figure(FROM.polyhaven)} Poly Haven assets were made by the authors named on their cards and released as CC0. {FROM.smithsonian > 0 && `${FROM.smithsonian} models are from Smithsonian Open Access, also CC0. `}The <a href="/credits/#asset-library">credits page</a> names everyone.</p>
+      <p>A size marked "as stored" is the size in the model's own file. It may not be the size of the real thing.</p>
+      {ON_MODELS_PAGE > 0 && <p>{ON_MODELS_PAGE} of the film-set models are also on the <a href="/scenes/models/">models page</a>.</p>}
+      <p>Nothing here is offered for download.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { FILTERS, SIZES, SOURCES, cardText, emptyState, figure, frameClass, fromQuery, openIndex, page, picture, search, toQuery } from '../../../components/scenes/library.js';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('a-form'), input = $<HTMLInputElement>('a-q'), list = $<HTMLOListElement>('a-list');
+  const status = $('a-status'), num = $('a-num'), noun = $('a-noun'), none = $('a-none'), chosen = $('a-chosen');
+  const rail = $('a-rail'), opener = $<HTMLButtonElement>('a-open'), sheet = $('a-sheet');
+  const pagers = [...document.querySelectorAll<HTMLElement>('[data-pager]')];
+  const options = [...rail.querySelectorAll<HTMLButtonElement>('[data-f]')];
+  const groups = rail.querySelector<HTMLDetailsElement>('.a-groups')!;
+  const jump = $<HTMLSelectElement>('a-at');
+  // The kinds stand above the sheet and again in the rail, which stays in view.
+  const kinds = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const media = list.dataset.media!;
+  const state: any = emptyState();
+  let at = 1;
+  let index: any = null;
+  let shown = Number(num.textContent!.replace(/\D/g, ''));
+
+  const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const link = (href: string, text: string, of: string) => {
+    const p = el('p'), a = document.createElement('a');
+    a.href = href; a.textContent = text;
+    if (/^https:/.test(href)) a.rel = 'noopener';
+    a.append(el('span', 'vh', `: ${of}`));
+    p.append(a);
+    return p;
+  };
+
+  function card(it: any, n: number) {
+    const t = cardText(it), pic = picture(it, media);
+    const li = el('li', 'a-card');
+    li.style.setProperty('--i', String(Math.min(n, 20)));
+    const frame = el('div', frameClass(it));
+    if (pic) {
+      const img = document.createElement('img');
+      img.width = pic.width; img.height = pic.height; img.alt = t.alt;
+      img.loading = 'lazy'; img.decoding = 'async'; img.sizes = SIZES;
+      img.srcset = pic.srcset; img.src = pic.src;
+      frame.append(img);
+    } else frame.append(el('span', '', 'No picture yet.'));
+    li.append(frame, el('p', 'a-card__kind', `${t.kind} / ${t.from}`), el('h3', 'a-card__name', it.title), el('p', 'a-card__where', t.where));
+    for (const f of t.facts) li.append(el('p', '', f));
+    if (t.made) li.append(el('p', '', t.made));
+    if (t.licence) li.append(el('p', 'a-card__by', t.licence + (t.by && `. ${t.by}`)));
+    if (it.link) li.append(link(it.link, 'On Poly Haven', it.title));
+    if (it.model) li.append(link(`/scenes/models/#${it.model}`, 'On the models page', it.title));
+    return li;
+  }
+
+  // The figure counts to its new value. The status line says it once, for a screen reader.
+  let ticking = 0;
+  function tick(to: number) {
+    cancelAnimationFrame(ticking);
+    const from = shown, t0 = performance.now();
+    shown = to;
+    noun.textContent = to === 1 ? 'asset' : 'assets';
+    if (calm.matches || from === to) { num.textContent = figure(to); return; }
+    const step = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / 320));
+      num.textContent = figure(Math.round(from + (to - from) * (1 - (1 - p) ** 3)));
+      if (p < 1) ticking = requestAnimationFrame(step);
+    };
+    ticking = requestAnimationFrame(step);
+  }
+
+  const nameOf = (f: string, v: number): string =>
+    f === 'source' ? SOURCES[v].name : f === 'project' ? index.projects[v] : f === 'group' ? index.groups[v][2] : index.licences[v] === "owner's own" ? SOURCES[0].name : index.licences[v];
+
+  function drawFilters(counts: any) {
+    for (const b of kinds) {
+      const k = Number(b.dataset.kind);
+      b.setAttribute('aria-pressed', String(k === state.kind));
+      b.querySelector('b')!.textContent = figure(k < 0 ? counts.any : counts.kind[k]);
+    }
+    for (const b of options) {
+      const f = b.dataset.f!, v = Number(b.dataset.v), n = counts[f][v], on = state[f].has(v);
+      b.setAttribute('aria-pressed', String(on));
+      b.querySelector('b')!.textContent = figure(n);
+      // An answer that would show nothing steps aside, except the one the visitor is on.
+      b.hidden = !n && !on && b !== document.activeElement;
+    }
+    rail.querySelectorAll<HTMLElement>('fieldset').forEach((s) => {
+      const left = [...s.querySelectorAll<HTMLElement>('.a-opt:not([hidden])')];
+      // One answer that everything shares is no choice, so that filter steps aside. A part of the groups keeps its one.
+      const idle = left.length === 1 && !s.classList.contains('a-part') && left[0].getAttribute('aria-pressed') !== 'true' && left[0] !== document.activeElement;
+      s.hidden = !left.length || idle;
+    });
+
+    const open = groups.querySelectorAll('.a-opt:not([hidden])').length;
+    groups.hidden = !open;
+    groups.querySelector('summary b')!.textContent = `${open} ${open === 1 ? 'group' : 'groups'}`;
+
+    const picked = FILTERS.flatMap((f: string) => [...state[f]].map((v: number) => ({ f, v })));
+    chosen.replaceChildren(...picked.map(({ f, v }: any) => {
+      const b = el('button', 'a-pick', nameOf(f, v)) as HTMLButtonElement;
+      b.type = 'button'; b.dataset.f = f; b.dataset.v = String(v);
+      b.setAttribute('aria-label', `Remove the ${f} ${nameOf(f, v)}`);
+      const x = el('span', '', '×'); x.setAttribute('aria-hidden', 'true');
+      b.append(x);
+      return b;
+    }));
+    const any = picked.length > 0;
+    if (any) { const b = el('button', 'a-clear', 'Clear all') as HTMLButtonElement; b.type = 'button'; b.dataset.clear = ''; chosen.append(b); }
+    chosen.hidden = !any;
+    $('a-open-n').textContent = picked.length ? ` (${picked.length})` : '';
+  }
+
+  /** settle: the cards move into place. Never for the first drawing. */
+  function draw({ settle = true, say = true } = {}) {
+    if (!index) return;
+    const { found, counts } = search(index, state);
+    const pg = page(found, at);
+    at = pg.at;
+    list.classList.toggle('is-settling', settle && !calm.matches);
+    list.replaceChildren(...pg.items.map(card));
+    none.hidden = found.length > 0;
+    for (const p of pagers) {
+      p.hidden = pg.pages < 2;
+      const line = p.querySelector('[data-page]');
+      if (line) line.textContent = `Page ${figure(pg.at)} of ${figure(pg.pages)}`;
+      // Not "disabled": a button that takes the focus away with it leaves a keyboard nowhere.
+      p.querySelector('[data-go="-1"]')!.setAttribute('aria-disabled', String(pg.at <= 1));
+      p.querySelector('[data-go="1"]')!.setAttribute('aria-disabled', String(pg.at >= pg.pages));
+    }
+    if (jump.options.length !== pg.pages) jump.replaceChildren(...Array.from({ length: pg.pages }, (_, i) => new Option(String(i + 1), String(i + 1))));
+    jump.value = String(pg.at);
+    $('a-pages').textContent = figure(pg.pages);
+    drawFilters(counts);
+    // The address follows, so Back, a reload and a shared link show the same sheet.
+    const query = String(toQuery(index, state, at, new URLSearchParams(location.search)));
+    try { history.replaceState(history.state, '', `${location.pathname}${query && `?${query}`}${location.hash}`); } catch { /* a browser may refuse too many in a row */ }
+    if (settle) tick(found.length); else { shown = found.length; num.textContent = figure(shown); noun.textContent = shown === 1 ? 'asset' : 'assets'; }
+    if (say) status.textContent = found.length ? `${figure(found.length)} ${found.length === 1 ? 'asset' : 'assets'}. Page ${pg.at} of ${pg.pages}.` : 'No asset matches.';
+  }
+  const again = () => { at = 1; draw(); };
+  /** Back to the top of the sheet, when the visitor is further down than that. */
+  const toSheet = (always = false) => {
+    if (always || sheet.getBoundingClientRect().top < 0) sheet.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  // The groups are how HDRIs and textures are browsed, so choosing one of those opens them.
+  const showGroups = () => { if (state.kind > 0) groups.open = true; };
+  const clearAll = () => { Object.assign(state, emptyState()); input.value = ''; again(); input.focus({ preventScroll: true }); toSheet(); };
+  const toCards = () => { $('a-h').focus({ preventScroll: true }); toSheet(true); };
+  const openRail = (on: boolean) => { rail.classList.toggle('is-open', on); opener.setAttribute('aria-expanded', String(on)); };
+
+  let timer = 0;
+  const typed = () => { window.clearTimeout(timer); if (state.q === input.value) return; state.q = input.value; again(); toSheet(); };
+  input.addEventListener('input', () => { window.clearTimeout(timer); timer = window.setTimeout(typed, 120); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); typed(); });
+  for (const b of kinds) b.addEventListener('click', () => { state.kind = Number(b.dataset.kind); showGroups(); again(); if (rail.contains(b) && !rail.classList.contains('is-open')) toSheet(); });
+  none.querySelector('[data-clear]')!.addEventListener('click', clearAll);
+  $('a-skip').addEventListener('click', (e) => { e.preventDefault(); toCards(); });
+  jump.addEventListener('change', () => { at = Number(jump.value); draw(); });
+  rail.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-f]');
+    if (!b) return;
+    const set = state[b.dataset.f!], v = Number(b.dataset.v);
+    if (!set.delete(v)) set.add(v);
+    again();
+    if (!rail.classList.contains('is-open')) toSheet();
+  });
+  chosen.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (!b) return;
+    if (b.dataset.clear !== undefined) { clearAll(); return; }
+    const was = [...chosen.children].indexOf(b);
+    state[b.dataset.f!].delete(Number(b.dataset.v));
+    again();
+    // The focus goes to the next chip, or to the search when that was the last.
+    ((chosen.children[was] ?? input) as HTMLElement).focus({ preventScroll: true });
+  });
+  for (const p of pagers) p.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-go]');
+    if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    at += Number(b.dataset.go);
+    draw();
+    // From the lower pager the page goes back to the top of the sheet, and the focus goes with it.
+    if (p === pagers.at(-1)) toCards();
+  });
+  opener.addEventListener('click', () => {
+    const on = opener.getAttribute('aria-expanded') !== 'true';
+    openRail(on);
+    if (on) rail.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  });
+  $('a-done').addEventListener('click', () => { openRail(false); toCards(); });
+
+  // The index is one file from this site, fetched once the page has loaded. Until it is here the first page stays.
+  const start = () => fetch(list.dataset.index!)
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((data) => {
+      index = openIndex(data);
+      // The address may carry a search, a kind, filters and a page: /scenes/library/?q=chair
+      const asks = fromQuery(index, new URLSearchParams(location.search));
+      Object.assign(state, asks.state);
+      at = asks.at;
+      // What was typed while the index loaded goes first.
+      if (input.value && input.value !== state.q) { state.q = input.value; at = 1; } else input.value = state.q;
+      showGroups();
+      const asked = !!state.q.trim() || state.kind >= 0 || at > 1 || FILTERS.some((f: string) => state[f].size);
+      draw({ settle: false, say: asked });
+    })
+    .catch(() => { status.classList.remove('vh'); status.classList.add('a-fail'); status.textContent = 'The search could not load its index. The first page of assets is shown.'; });
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+</script>

@@ -200,3 +200,13 @@ films/*/She_Does_Not_Run*.mp4
 films/*/narration/*.wav
 films/*/narration/fitted/
 films/*/narration/takes/
+
+# ── Hub website (web/) ──────────────────────────────────────────────────────────
+# Installed packages and build output; media is large and is hosted apart from this repo.
+# .deny.local and .local.json are per-machine settings.
+node_modules/
+.astro/
+web/media/
+web/.deny.local
+web/.local.json
+web/**/test-results/

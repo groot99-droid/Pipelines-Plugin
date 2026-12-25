@@ -1,0 +1,21 @@
+---
+// Where to start on /esc-zine99/: two prototypes by name, each with a frame of itself and a large way in.
+import { START } from './start';
+---
+<section class="esc-start sig-esc" aria-labelledby="start-h">
+  <h2 id="start-h" class="lbl esc-start__h">Start with one of these</h2>
+  <ul>
+    {START.map((p) => (
+      <li class="esc-pick">
+        <div class="frame">
+          <img src={p.pictures[1].src} srcset={p.pictures.map((x) => `${x.src} ${x.width}w`).join(', ')} sizes="(max-width: 620px) 94vw, 47vw" width="960" height="540" alt={p.alt} loading="lazy" decoding="async" />
+        </div>
+        <div class="esc-pick__say">
+          <h3 class="display fx-rack-in">{p.name}</h3>
+          <p>{p.say} <span class="esc-pick__of">From {p.game}.</span></p>
+          <a class="esc-pick__go" href={p.href}><span class="display">Play</span><span class="vh"> {p.name}</span> <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

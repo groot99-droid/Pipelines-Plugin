@@ -1,0 +1,28 @@
+---
+// A small button, a picture only, that stops and restarts the morphing logo with the id given in "for".
+// For a logo with controls="none": put this near it, but not inside a link. It is hidden until the logo can move,
+// and with reduced motion it never shows. It takes no room of its own if the place it goes to is positioned.
+interface Props { for: string; class?: string }
+const { for: logo, class: className } = Astro.props;
+---
+<button type="button" class:list={['mpause', className]} data-morph-pause={logo} hidden>
+  <svg viewBox="0 0 10 10" aria-hidden="true"><path class="mpause__bars" d="M1 0h3v10H1zM6 0h3v10H6z" /><path class="mpause__tri" d="M1 0l8 5-8 5z" /></svg>
+  <span class="vh"><span data-word>Pause</span> the changing logo</span>
+</button>
+
+<style>
+  .mpause {
+    display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+    color: var(--fg-2); background: none; border: 0; border-radius: 0; cursor: pointer;
+  }
+  .mpause[hidden] { display: none; }
+  .mpause:hover { color: var(--bg); background: var(--fg); }
+  .mpause:focus-visible { outline-offset: -3px; color: var(--fg); }
+  .mpause:hover:focus-visible { outline-color: var(--paper); color: var(--paper); }
+  .mpause svg { width: 9px; height: 9px; fill: currentColor; }
+  .mpause__tri, .mpause[data-paused='true'] .mpause__bars { display: none; }
+  .mpause[data-paused='true'] .mpause__tri { display: inline; }
+  /* Nothing moves by itself, so there is nothing to pause. */
+  @media (prefers-reduced-motion: reduce) { .mpause { display: none; } }
+  @media print { .mpause { display: none; } }
+</style>

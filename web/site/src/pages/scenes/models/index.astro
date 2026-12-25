@@ -1,0 +1,139 @@
+---
+// The model library: every model in models.json on contact sheets, by kind and by group.
+// It works with scripts off: the jump links and the folding parts are plain HTML. A small script adds a text filter.
+import '../../../styles/scenes.css';
+import Base from '../../../layouts/Base.astro';
+import ModelCell from '../../../components/scenes/ModelCell.astro';
+import { MODELS, MODEL_KINDS, many } from '../../../components/scenes/models';
+
+const counts = MODEL_KINDS.map((k) => many(k.models.length, k.one.toLowerCase(), k.name.toLowerCase())).join(' and ');
+const lede = `${many(MODELS.length, 'model', 'models')} made for the film sets: ${counts}.`;
+const cast = MODELS.filter((m) => m.kind === 'character');
+const allMove = cast.length > 0 && cast.every((m) => m.moves.length > 0);
+const licensed = MODELS.filter((m) => m.licence);
+const named = licensed.find((m) => m.licence?.entry);
+// The first screen shows the top row of the first sheet; the rest waits until the visitor is near it.
+const FIRST = 4;
+let roll = 0;
+---
+<Base title="Models" description={lede} section="Scenes" scene="01" sig="sig-scenes" current="scenes">
+  <div class="pagehead sig-scenes sc-head">
+    <p class="sc-crumb"><a href="/scenes/">Scenes</a><span aria-hidden="true">/</span><span>Models</span></p>
+    <h1 class="display sc-title"><span class="fx-squeeze" style="display:block">Models</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">
+        {lede}{allMove && ' Every character is rigged and has moves of its own.'} In the finished sets,
+        some props gave way to more detailed versions built for the room.
+        More models, HDRIs and textures are in the <a href="/scenes/library/">asset library</a>.
+      </p>
+    </div>
+    <nav class="sc-index" aria-label="Kinds and groups">
+      {MODEL_KINDS.map((k) => (
+        <div>
+          <a class="sc-index__kind" href={`#${k.id}`}><span>{k.name}</span>{' '}<b>{k.models.length}</b></a>
+          <ul>
+            {k.groups.map((g) => <li><a href={`#${g.id}`}>{g.name}</a>{' '}<span>{g.models.length}</span></li>)}
+          </ul>
+        </div>
+      ))}
+    </nav>
+    <form class="sc-find" role="search" hidden data-find-form>
+      <label for="find" class="lbl">Find a model</label>
+      <input id="find" type="search" autocomplete="off" spellcheck="false" />
+      <button type="reset" class="sc-box__btn">Clear</button>
+      <p class="sc-find__say" role="status"></p>
+    </form>
+  </div>
+
+  {MODEL_KINDS.map((k, ki) => (
+    <section class="sc-kind sc-panel sig-scenes" id={k.id} aria-labelledby={`${k.id}-h`} data-find-part>
+      <h2 id={`${k.id}-h`} class="display sc-kind__h fx-rack-in">{k.name}</h2>
+      {k.groups.map((g, gi) => {
+        roll += 1;
+        return (
+          <details class:list={['contact sc-roll', `sc-roll--${k.kind}`]} id={g.id} open data-find-part>
+            <summary class="contact__head">
+              <span class="lbl">Roll {String(roll).padStart(2, '0')} / <h3><strong>{g.name}</strong></h3></span>
+              <span class="lbl">{many(g.models.length, k.one.toLowerCase(), k.name.toLowerCase())}</span>
+            </summary>
+            {g.sets.length > 0 && (
+              <p class="sc-roll__sets">
+                <span class="lbl">Same story</span>{' '}
+                {g.sets.map((s, i) => <>{i > 0 && ', '}<a href={s.href}>{s.name}</a></>)}
+              </p>
+            )}
+            <ol class="contact__strip">
+              {g.models.map((m, i) => <ModelCell model={m} first={ki === 0 && gi === 0 && i < FIRST} />)}
+            </ol>
+          </details>
+        );
+      })}
+    </section>
+  ))}
+
+  <div class="sc-two">
+    <section class="sc-two__a" aria-labelledby="source-h">
+      <h2 id="source-h" class="lbl sc-h">Source</h2>
+      <ul class="sc-credits">
+        <li>The models on this page were generated with Meshy. The character rigs and their moves were finished in Blender.</li>
+        <li>The pictures are renders of the models. The model files are not on this site.</li>
+      </ul>
+    </section>
+    <section class="sc-two__b" aria-labelledby="terms-h">
+      <h2 id="terms-h" class="lbl sc-h">Licence</h2>
+      {licensed.length > 0 && licensed[0].licence && (
+        <p class="sc-licence">
+          <span class="lbl">{licensed.map((m) => m.name).join(', ')}</span>
+          <span>
+            {licensed.length === 1 ? 'This model is' : 'These models are'} based on SCP Foundation material from the <a href="https://scp-wiki.wikidot.com/" rel="noopener">SCP Wiki</a>{named && <>, {named.name} on the entry <a href={named.licence!.entryHref} rel="noopener">{named.licence!.entry}</a></>}.
+            {licensed.length === 1 ? 'The model and its picture are' : 'The models and their pictures are'} offered under <a href={licensed[0].licence.licenceHref} rel="license noopener">CC BY-SA 3.0</a>.
+          </span>
+        </p>
+      )}
+      <p class="note" style={licensed.length ? 'padding-top: var(--s-4)' : undefined}>
+The site's general terms and every credit are on the <a href="/credits/#models">credits page</a>.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // The text filter. Every word typed must be in the model's name, kind, group or description.
+  const form = document.querySelector<HTMLFormElement>('[data-find-form]');
+  const input = form?.querySelector<HTMLInputElement>('input');
+  const say = form?.querySelector<HTMLElement>('[role="status"]');
+  if (form && input && say) {
+    const cells = [...document.querySelectorAll<HTMLElement>('.sc-model')];
+    const parts = [...document.querySelectorAll<HTMLElement>('[data-find-part]')];
+    const run = () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const c of cells) {
+        c.hidden = !words.every((w) => (c.dataset.find ?? '').includes(w));
+        if (!c.hidden) shown += 1;
+      }
+      for (const p of parts) {
+        p.hidden = !p.querySelector('.sc-model:not([hidden])');
+        if (words.length && !p.hidden && p instanceof HTMLDetailsElement) p.open = true;
+      }
+      say.textContent = words.length ? (shown ? `${shown} of ${cells.length} models` : 'No model has that name.') : '';
+    };
+    form.hidden = false;
+    input.addEventListener('input', run);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('reset', () => { input.value = ''; run(); input.focus(); });
+    // A link to a model that the filter hides, or that sits in a folded part, still leads to it.
+    const reach = () => {
+      const at = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (!at) return;
+      if (at.closest('[hidden]')) { input.value = ''; run(); }
+      const roll = at.closest('details');
+      if (roll && !roll.open) roll.open = true;
+      at.scrollIntoView();
+    };
+    window.addEventListener('hashchange', reach);
+    // The same link a second time changes no hash, so it is caught on the click too.
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => setTimeout(reach)));
+    if (input.value) run();
+  }
+</script>

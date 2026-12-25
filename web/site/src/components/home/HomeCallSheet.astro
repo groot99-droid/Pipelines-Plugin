@@ -1,0 +1,178 @@
+---
+// Home page, answer 1: "Call sheet". Production paper leads; the set is a
+// framed monitor on the sheet; sections are rows with scene numbers.
+import '../../styles/home.css';
+import { ABOUT, SITE, COUNTS } from '../site';
+import type { HomeSet } from '../sets';
+import SetStage from '../SetStage.astro';
+import CallSheet from '../CallSheet.astro';
+import SectionRows from '../SectionRows.astro';
+import ContactSheet from '../ContactSheet.astro';
+import Stamp from '../Stamp.astro';
+import leman from '../../assets/home/fr-leman-street.webp';
+import street from '../../assets/home/fr-whitechapel-1888.webp';
+import room from '../../assets/home/fr-ten-bells-room.webp';
+import hearth from '../../assets/home/fr-ten-bells-hearth.webp';
+import galWide from '../../assets/home/fr-galleries-wide.webp';
+import galDoor from '../../assets/home/fr-galleries-door.webp';
+import sea from '../../assets/home/fr-esc-lord-of-the-sea.webp';
+import lira from '../../assets/home/fr-esc-lira-calyx.webp';
+import camps from '../../assets/home/fr-esc-missing-campsites.webp';
+import stuffed from '../../assets/home/fr-esc-stuffed-ones.webp';
+import temple from '../../assets/home/fr-esc-endless-temple.webp';
+import heart from '../../assets/home/fr-esc-heartstream.webp';
+import poster from '../../assets/home/ten-bells-loop-poster.webp';
+
+interface Props { set: HomeSet; loop?: boolean }
+const { set, loop = false } = Astro.props;
+
+const stills = {
+  scenes: [
+    { img: leman, alt: 'Leman Street police station set: a long counter, a stove, notices on the wall.', no: '01' },
+    { img: street, alt: 'Whitechapel street set at night: cobbles, a gas lamp, a church at the end.', no: '02' },
+  ],
+  esc: [
+    { img: sea, alt: 'Key art for Lord of the Sea: a man in a small boat under a great wave.', no: '03' },
+    { img: camps, alt: 'Key art for Missing Campsites: hands holding a paper map in a pine forest.', no: '04' },
+  ],
+  games: [
+    { img: galWide, alt: 'The Galleries from Look Over There: a museum hall with pictures on red walls.', no: '05' },
+    { slate: 'Slate only. Stills to come.' },
+  ],
+  tools: [{ slate: 'Slate only. No picture yet.' }],
+  work: [{ slate: 'Slate only. No picture yet.' }],
+};
+const sets = [
+  { img: room, alt: 'The Ten Bells: the bar room with tables, iron columns and the bar.', cap: 'Ten Bells, room', pick: true },
+  { img: hearth, alt: 'The Ten Bells: the hearth wall with stained glass windows.', cap: 'Ten Bells, hearth' },
+  { img: leman, alt: 'Leman Street police station: the front counter.', cap: 'Leman Street' },
+  { img: street, alt: 'Whitechapel street at night.', cap: 'Whitechapel 1888' },
+  { img: galWide, alt: 'The Galleries: the long hall.', cap: 'Galleries, hall' },
+  { img: galDoor, alt: 'The Galleries: the door at the far end, with a cleaning cart in front.', cap: 'Galleries, door' },
+];
+const keyart = [
+  { img: sea, alt: 'Lord of the Sea key art.', cap: 'Lord of the Sea' },
+  { img: lira, alt: 'Lira Calyx key art: a walker facing a violet mountain.', cap: 'Lira Calyx', pick: true },
+  { img: camps, alt: 'Missing Campsites key art.', cap: 'Missing Campsites' },
+  { img: stuffed, alt: 'Stuffed Ones key art: a shelf of toy bears.', cap: 'Stuffed Ones' },
+  { img: temple, alt: 'Endless Temple key art: a reader in a library chair.', cap: 'Endless Temple' },
+  { img: heart, alt: 'Heartstream key art: dark hands gripping a bright staff.', cap: 'Heartstream' },
+];
+const media = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
+const loopSrc = `${media}/home/ten-bells-loop.mp4`;
+---
+<h1 class="cs-head display fx-rack-out">
+  <span class="cs-head__a fx-pan" style="--pan: -5vw">Film sets, games</span>
+  <span class="cs-head__b fx-pan" style="--pan: 4vw">and the tools that made them.</span>
+</h1>
+
+<div class="grid cs-main">
+  <div class="cs-info" style="--span: 5">
+    <p class="lede">{ABOUT}</p>
+    <CallSheet
+      caption="General"
+      head={['What', 'Count', 'Note']}
+      big
+      rows={[
+        ['Scenes', COUNTS.scenes, `${COUNTS.projects} projects`],
+        ['Film sets', COUNTS.sets, 'Built in code'],
+        ['Models', COUNTS.models, 'In the model library'],
+        ['Games', COUNTS.games, 'ESC-zine99'],
+        ['Playable prototypes', COUNTS.prototypes, 'In the browser'],
+        ['Tools', COUNTS.tools, `${COUNTS.liveTools} run in the browser`],
+      ]}
+    />
+  </div>
+  <div class="cs-mon" style="--span: 7">
+    <figure class="monitor">
+      <div class="monitor__screen">
+        <SetStage set={set} sizes="(max-width: 900px) 94vw, 56vw" />
+        <div class="monitor__osd" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+          <span class="tl">A cam</span>
+          <span class="tr">Still</span>
+          <span class="bl">Sc. 00 / Tk. 1</span>
+          <span class="br">16:9</span>
+        </div>
+      </div>
+      <figcaption class="monitor__cap">
+        <strong>{set.slug}</strong>
+        <span class="monitor__state">{set.note} <Stamp status={set.status} /></span>
+      </figcaption>
+    </figure>
+  </div>
+</div>
+
+<section aria-labelledby="sheet-h">
+  <div class="cs-bar">
+    <h2 id="sheet-h">Call sheet / five sections</h2>
+    <span class="lbl">Pick a scene number</span>
+  </div>
+  <SectionRows stills={stills} />
+</section>
+
+<div class="cs-rolls">
+  <ContactSheet roll="01" title="Sets" note="6 frames from 4 sets" shots={sets} start={1} />
+  <ContactSheet roll="02" title="ESC-zine99 key art" note="6 of 11 games" shots={keyart} start={7} />
+</div>
+
+{loop && (
+  <section class="grid dailies" aria-labelledby="dailies-h">
+    <div class="dailies__txt" style="--span: 4">
+      <span class="lbl">Dailies / roll 01</span>
+      <h2 id="dailies-h" class="display fx-rack-in">The Ten Bells</h2>
+      <p>Twelve seconds, silent. A slow move through the bar room, out and back.</p>
+      <p class="note">The film loads only when it comes into view. Until then this is its first frame.</p>
+    </div>
+    <div class="cs-mon" style="--span: 8">
+      <figure class="monitor">
+        <div class="monitor__screen">
+          <video
+            class="loop"
+            muted
+            loop
+            playsinline
+            preload="none"
+            poster={poster.src}
+            width="1024"
+            height="576"
+            data-src={loopSrc}
+            aria-label="The Ten Bells bar room, a slow camera move. Silent."
+          ></video>
+        </div>
+        <figcaption class="monitor__cap">
+          <strong>INT. THE TEN BELLS. NIGHT</strong>
+          <button class="loop__btn" type="button" hidden>Pause</button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <noscript><style>video.loop::-webkit-media-controls { display: none; }</style></noscript>
+  <script is:inline>
+    // The silent loop. The button is a real control from the start, so the
+    // keyboard reaches it; the film itself is fetched only when it comes into
+    // view or when the button is pressed. With no film at the address, or with
+    // scripts off, the poster stays.
+    (() => {
+      const v = document.querySelector('video.loop');
+      const b = document.querySelector('.loop__btn');
+      if (!v || !b) return;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const label = () => { b.textContent = v.paused ? 'Play' : 'Pause'; };
+      const load = () => { if (!v.getAttribute('src')) v.src = v.dataset.src; };
+      b.hidden = false;
+      label();
+      b.addEventListener('click', () => { load(); v.paused ? v.play().catch(() => {}) : v.pause(); });
+      v.addEventListener('play', label);
+      v.addEventListener('pause', label);
+      v.addEventListener('error', () => { b.hidden = true; v.removeAttribute('src'); });
+      if (calm || !('IntersectionObserver' in window)) return;
+      new IntersectionObserver((entries, io) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        load();
+        v.play().catch(() => {});
+      }, { rootMargin: '200px' }).observe(v);
+    })();
+  </script>
+)}

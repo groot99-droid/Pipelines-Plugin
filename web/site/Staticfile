@@ -1,0 +1,4 @@
+# Read by Railpack, the builder on the host. This site has one file per page, so an address with no
+# file is "not found". Without this line the host answers it with the home page and status 200.
+# https://railpack.com/languages/node (section "Static Sites")
+index_fallback: false

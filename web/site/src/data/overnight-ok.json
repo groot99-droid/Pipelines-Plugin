@@ -1,0 +1,1120 @@
+{
+ "version": 1,
+ "source": "overnight check of 21 December: stills rated ok, by scene, box and camera",
+ "scenes": {
+  "esc/behind-the-peephole/back-office": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide",
+    "n6_back_office"
+   ],
+   "66483895": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide",
+    "n6_back_office"
+   ]
+  },
+  "esc/behind-the-peephole/lobby": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group",
+    "end_wrong_picture"
+   ]
+  },
+  "esc/behind-the-peephole/office": {
+   "66483895": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "n1_morning",
+    "n1_office",
+    "n2_morning",
+    "n2_office",
+    "n2_seventh_bell",
+    "n3_morning",
+    "n3_office",
+    "n4_morning",
+    "n4_office",
+    "n5_morning",
+    "n5_office",
+    "n6_morning",
+    "n6_office",
+    "n7_office"
+   ]
+  },
+  "esc/behind-the-peephole/staff-alley": {
+   "66483893": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group"
+   ]
+  },
+  "esc/behind-the-peephole/valet-passage": {
+   "66483893": [
+    "RF_Cam_Wide",
+    "end_under_door",
+    "n1_passage"
+   ]
+  },
+  "esc/dr-tox-altrulan/glass-mountains": {
+   "66459591": [
+    "s3_summit_night"
+   ],
+   "66483895": [
+    "s3_summit_night"
+   ]
+  },
+  "esc/dr-tox-altrulan/snakehead-holy-site": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "s3_cave_corridor"
+   ]
+  },
+  "esc/dr-tox-fall/relief-hall": {
+   "66459591": [
+    "s3_relief_queue",
+    "s3_relief_standoff"
+   ]
+  },
+  "esc/dr-tox-fall/snakehead-fortress": {
+   "66483893": [
+    "s3_fortress_following",
+    "s3_fortress_workshop"
+   ]
+  },
+  "esc/dr-tox-finale/the-march": {
+   "66459591": [
+    "s3_march_eve"
+   ],
+   "66483895": [
+    "s3_march_eve"
+   ]
+  },
+  "esc/dr-tox-rise/hospital-room": {
+   "66459591": [
+    "s3_hospital_2217",
+    "s3_hospital_walkout"
+   ]
+  },
+  "esc/dr-tox-rise/idaho-river-town": {
+   "66459591": [
+    "s3_river_night"
+   ]
+  },
+  "esc/dr-tox-rise/sky-room": {
+   "66459591": [
+    "s3_skyroom_small"
+   ]
+  },
+  "esc/dr-tox-rise/snakehead-archive": {
+   "66459591": [
+    "RF_Cam_Wide",
+    "s3_archive_alarm",
+    "s3_archive_claimed",
+    "s3_archive_empty"
+   ]
+  },
+  "esc/endless-temple/clerk-office": {
+   "66459591": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "esc/endless-temple/deep-desert": {
+   "66483893": [
+    "s3_herd_sighting"
+   ]
+  },
+  "esc/endless-temple/elaris-room": {
+   "66459591": [
+    "RF_Cam_Entrance",
+    "s3_room_morning"
+   ]
+  },
+  "esc/endless-temple/pantry": {
+   "66459591": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "esc/endless-temple/temple-halls": {
+   "66483893": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "e_rider",
+    "s3_halls_c1",
+    "s3_halls_c3",
+    "s3_halls_c5",
+    "s3_halls_c6",
+    "s3_halls_c7",
+    "s3_last_cup"
+   ]
+  },
+  "esc/heartstream/pulse-wall-chamber": {
+   "66459591": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "esc/heartstream/shaft-foot": {
+   "66483893": [
+    "RF_Cam_Entrance"
+   ]
+  },
+  "esc/heartstream/singing-hollow": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "s3_hollow"
+   ]
+  },
+  "esc/heartstream/stencil-gallery": {
+   "66483893": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "esc/lira-calyx/small-room": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "esc/lord-of-the-sea/boat-cabin": {
+   "66483893": [
+    "RF_Cam_Entrance"
+   ]
+  },
+  "esc/lord-of-the-sea/company-lane": {
+   "66483893": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "esc/lord-of-the-sea/counting-house": {
+   "66483893": [
+    "s-counting-house"
+   ]
+  },
+  "esc/man-eater/bunk-room": {
+   "66459591": [
+    "RF_Cam_Entrance",
+    "c1_bunk",
+    "d5_jax_plan",
+    "d7_bunk_evening"
+   ],
+   "66483895": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide",
+    "d2_sam_bunk",
+    "d5_jax_plan",
+    "d7_bunk_evening",
+    "n5_door"
+   ]
+  },
+  "esc/man-eater/laundry": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group"
+   ]
+  },
+  "esc/man-eater/mail-room": {
+   "66483893": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "d3_mail_room"
+   ]
+  },
+  "esc/man-eater/rec-room": {
+   "66459591": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "d1_rec_room"
+   ]
+  },
+  "esc/man-eater/sams-office": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "d5_sam_office"
+   ]
+  },
+  "esc/man-eater/tall-halls": {
+   "66483893": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "c1_halls",
+    "d2_duty_paint",
+    "d7_duty_walk"
+   ]
+  },
+  "esc/man-eater/the-cave": {
+   "66483893": [
+    "RF_Cam_Wide",
+    "e_cave"
+   ]
+  },
+  "esc/missing-campsites/creek-trail": {
+   "66483893": [
+    "creek_trail"
+   ]
+  },
+  "esc/missing-campsites/five-sites": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide",
+    "dusk_choice",
+    "fixed_sites_day1",
+    "fixed_sites_day2"
+   ]
+  },
+  "esc/missing-campsites/gravel-clearing": {
+   "66483893": [
+    "RF_Cam_Group"
+   ]
+  },
+  "esc/missing-campsites/loop-road": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "loop_day1",
+    "loop_day2am",
+    "loop_day2pm"
+   ]
+  },
+  "esc/missing-campsites/other-side-sites": {
+   "66483893": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "wrong_forest"
+   ]
+  },
+  "esc/missing-campsites/school-hall": {
+   "66459591": [
+    "RF_Cam_Entrance"
+   ]
+  },
+  "esc/missing-campsites/tam-flat": {
+   "66483893": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "esc/missing-campsites/the-clearing": {
+   "66459591": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "esc/people-of-the-bark/bark-face": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "c6_stand"
+   ]
+  },
+  "esc/people-of-the-bark/first-ring-temple": {
+   "66459591": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "esc/people-of-the-bark/highridge": {
+   "66459591": [
+    "RF_Cam_Entrance",
+    "c4_faceless"
+   ]
+  },
+  "esc/people-of-the-bark/knotholm-walk": {
+   "66483893": [
+    "RF_Cam_Detail",
+    "c5_temple"
+   ]
+  },
+  "esc/stuffed-ones/cabin-kitchen": {
+   "66459591": [
+    "RF_Cam_Detail",
+    "RF_Cam_Wide",
+    "a1_dinner",
+    "a2_breakfast",
+    "e_warning_unpick"
+   ]
+  },
+  "esc/stuffed-ones/cabin-living-room": {
+   "66483893": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide",
+    "a1_cabin_arrival",
+    "a3_smell",
+    "a4_wrong_places",
+    "a5_cabin_turns",
+    "b6_keepers_visit",
+    "b6_waking",
+    "b7_arrivals",
+    "b7_jamie_falls",
+    "b8_breaking_point",
+    "c10_hold_shelf",
+    "c11_hold_shelf",
+    "c11_toy_floor",
+    "c12_hold_shelf",
+    "c13_flight",
+    "c13_seal",
+    "c14_chase_cabin",
+    "c14_hold_shelf",
+    "c9_new_guests",
+    "e_cycle_shelf",
+    "e_empty_toy"
+   ]
+  },
+  "esc/stuffed-ones/lilas-room": {
+   "66515764": [
+    "RF_Cam_Entrance"
+   ]
+  },
+  "esc/stuffed-ones/overlook-trail": {
+   "66459591": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "esc/stuffed-ones/upstairs-hall": {
+   "66483893": [
+    "a4_sixty_knots"
+   ]
+  },
+  "esc/wrymwretch/heartstone-caverns": {
+   "66515764": [
+    "s_heartstone_hall"
+   ]
+  },
+  "lot/aisles": {
+   "66520878": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/atrium": {
+   "66520878": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/b2_entry": {
+   "66483893": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/back_of_house": {
+   "66520878": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/basement": {
+   "66520878": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/bookstore": {
+   "66520878": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "lot/bookstore_desk": {
+   "66483893": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/breaker_room": {
+   "66515764": [
+    "3_detail"
+   ]
+  },
+  "lot/checkpoint_2": {
+   "66459591": [
+    "1_arrival",
+    "2_wide",
+    "4_alarm",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/checkpoint_3": {
+   "66515764": [
+    "1_arrival",
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/clue_room": {
+   "66520878": [
+    "1_arrival",
+    "3_detail",
+    "RF_Cam_Group"
+   ]
+  },
+  "lot/corridors_a": {
+   "66483893": [
+    "1_arrival",
+    "2_wide",
+    "3_detail",
+    "4_alarm",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/corridors_b": {
+   "66483893": [
+    "1_arrival",
+    "2_wide",
+    "4_alarm",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/dining": {
+   "66483895": [
+    "1_arrival",
+    "2_wide",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/entrance": {
+   "66515764": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "lot/escalators": {
+   "66483895": [
+    "1_arrival"
+   ]
+  },
+  "lot/factory_floor": {
+   "66520878": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/floor_1_lower": {
+   "66520878": [
+    "1_arrival",
+    "2_wide",
+    "3_detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/floor_1_upper": {
+   "66483893": [
+    "1_arrival",
+    "2_wide",
+    "3_detail",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/floor_2_lower": {
+   "66520878": [
+    "1_arrival",
+    "2_wide",
+    "3_detail",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/floor_2_upper": {
+   "66459591": [
+    "1_arrival",
+    "2_wide",
+    "3_detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/floor_3": {
+   "66520878": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/food_court": {
+   "66520878": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/galleries": {
+   "66520878": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/galleries_wing": {
+   "66520878": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group"
+   ]
+  },
+  "lot/gbi_B1_2": {
+   "66515764": [
+    "1_arrival",
+    "2_wide",
+    "3_detail",
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/gbi_B1_3": {
+   "66483893": [
+    "1_arrival",
+    "3_detail",
+    "4_night"
+   ]
+  },
+  "lot/gbi_B1_4": {
+   "66515764": [
+    "1_arrival",
+    "3_detail",
+    "4_night",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/gbi_L1_3": {
+   "66483893": [
+    "3_detail",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/gbi_L1_4": {
+   "66520878": [
+    "3_detail",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/gbi_L2_2": {
+   "66483893": [
+    "3_detail"
+   ]
+  },
+  "lot/gbi_L2_3": {
+   "66520878": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/gbi_L2_4": {
+   "66515764": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/gbi_L3_2": {
+   "66520878": [
+    "1_arrival",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/gbi_L3_3": {
+   "66515764": [
+    "2_wide",
+    "3_detail",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/gbi_L3_4": {
+   "66520878": [
+    "1_arrival",
+    "4_night"
+   ]
+  },
+  "lot/gbi_L4_2": {
+   "66520878": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/gbi_L4_3": {
+   "66515764": [
+    "3_detail"
+   ]
+  },
+  "lot/hidden_entry": {
+   "66459591": [
+    "1_arrival",
+    "2_wide",
+    "4_alarm"
+   ]
+  },
+  "lot/key_room": {
+   "66520878": [
+    "1_arrival",
+    "2_wide",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/laboratory": {
+   "66483893": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/labs_a": {
+   "66459591": [
+    "1_arrival",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/labs_b": {
+   "66483893": [
+    "1_arrival",
+    "2_wide",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/lobby": {
+   "66483895": [
+    "RF_Cam_Close_Desk",
+    "RF_Cam_Close_Luggage",
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/maze_01": {
+   "66520878": [
+    "1_arrival",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/maze_03": {
+   "66520878": [
+    "1_arrival",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/maze_05": {
+   "66520878": [
+    "1_arrival",
+    "3_detail"
+   ]
+  },
+  "lot/maze_06": {
+   "66483895": [
+    "RF_Cam_Close_Luggage",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/maze_07": {
+   "66520878": [
+    "1_arrival",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/other_stairs": {
+   "66483895": [
+    "1_arrival",
+    "3_detail"
+   ]
+  },
+  "lot/rdwe_changing_rooms": {
+   "66515764": [
+    "1_arrival",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_crossroads": {
+   "66520878": [
+    "1_arrival",
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_elevator_lobby": {
+   "66520878": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_god_hypnos": {
+   "66515764": [
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_god_morpheus": {
+   "66515764": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_god_nyx": {
+   "66520878": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_god_oneiros": {
+   "66520878": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "lot/rdwe_god_selene": {
+   "66515764": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_god_thanatos": {
+   "66520878": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group"
+   ]
+  },
+  "lot/rdwe_green_grid": {
+   "66520878": [
+    "2_wide",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/rdwe_laundromat": {
+   "66520878": [
+    "1_arrival"
+   ]
+  },
+  "lot/rdwe_mirror_room": {
+   "66515764": [
+    "1_arrival"
+   ]
+  },
+  "lot/rdwe_motel_room": {
+   "66515764": [
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/rdwe_office_night": {
+   "66520878": [
+    "1_arrival",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_shrink_hall": {
+   "66515764": [
+    "1_arrival",
+    "2_wide",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/rdwe_tiny_kitchen": {
+   "66520878": [
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/rdwe_vending_room": {
+   "66515764": [
+    "2_wide"
+   ]
+  },
+  "lot/rdwe_waiting_room": {
+   "66483893": [
+    "1_arrival",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "lot/rdwe_wrong_clock": {
+   "66520878": [
+    "2_wide",
+    "3_detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group"
+   ]
+  },
+  "lot/reception": {
+   "66520878": [
+    "1_arrival",
+    "2_wide",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/registrar_hall": {
+   "66483893": [
+    "1_arrival",
+    "4_alarm",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/service_corridor": {
+   "66515764": [
+    "RF_Cam_Group"
+   ]
+  },
+  "lot/service_entry": {
+   "66459591": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/street": {
+   "66483895": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/street_of_jobs": {
+   "66459591": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group"
+   ]
+  },
+  "lot/sub_pool_05": {
+   "66483895": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "lot/wing_books": {
+   "66520878": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/apoth_shop": {
+   "66515764": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/bakery": {
+   "66515764": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/barn": {
+   "66515764": [
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/cave_gallery": {
+   "66515764": [
+    "HM_StillCam",
+    "RF_Cam_Entrance",
+    "WDI_Cam_collapse_crib",
+    "WDI_Cam_engine_shaft",
+    "WDI_Cam_ore_chamber",
+    "WDI_Cam_stope"
+   ]
+  },
+  "wdi/cj_cell": {
+   "66515764": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/cottage_fisher": {
+   "66515764": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group"
+   ]
+  },
+  "wdi/crumb_cold": {
+   "66483895": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/crumb_oven": {
+   "66483895": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/crumb_proofing": {
+   "66483895": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "wdi/forest": {
+   "66520878": [
+    "HM_StillCam",
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide",
+    "WDI_Cam_cross_trail_fork",
+    "WDI_Cam_fenwood_gate",
+    "WDI_Cam_gate_clearing",
+    "WDI_Cam_last_lantern",
+    "WDI_Cam_overview",
+    "WDI_Cam_overview_map",
+    "WDI_Cam_tin_gallery_mouth"
+   ]
+  },
+  "wdi/manor_hall": {
+   "66515764": [
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/manor_upper": {
+   "66483895": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/tavern_back": {
+   "66483895": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/tavern_bar": {
+   "66515764": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/under_gallery": {
+   "66483895": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/under_highlevel": {
+   "66520878": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/under_ice": {
+   "66515764": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group"
+   ]
+  },
+  "wdi/under_killas": {
+   "66483895": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/under_north": {
+   "66515764": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "wdi/under_reach": {
+   "66520878": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "wdi/under_river": {
+   "66520878": [
+    "RF_Cam_Detail"
+   ]
+  },
+  "wdi/under_swallow": {
+   "66483895": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/under_well": {
+   "66483895": [
+    "RF_Cam_Detail",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/under_white": {
+   "66515764": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/village_east_hills": {
+   "66459591": [
+    "HM_StillCam",
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance"
+   ]
+  },
+  "wdi/village_mill_lane": {
+   "66515764": [
+    "HM_StillCam",
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group"
+   ]
+  },
+  "wdi/village_north_woods": {
+   "66515764": [
+    "HM_StillCam",
+    "RF_Cam_Group"
+   ]
+  },
+  "wdi/village_square": {
+   "66520878": [
+    "HM_StillCam",
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide",
+    "WDI_Cam_chapelyard",
+    "WDI_Cam_lane",
+    "WDI_Cam_manor",
+    "WDI_Cam_mere"
+   ]
+  },
+  "wdi/village_station_street": {
+   "66459591": [
+    "HM_StillCam",
+    "RF_Cam_Group"
+   ]
+  },
+  "wdi/village_west_woods": {
+   "66459591": [
+    "HM_StillCam",
+    "WDI_Cam_final",
+    "WDI_Cam_pullback"
+   ]
+  },
+  "wdi/widow_bedroom": {
+   "66483895": [
+    "RF_Cam_Detail",
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  },
+  "wdi/widow_parlour": {
+   "66483895": [
+    "RF_Cam_Entrance",
+    "RF_Cam_Group",
+    "RF_Cam_Wide"
+   ]
+  }
+ }
+}

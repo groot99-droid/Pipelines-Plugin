@@ -1,0 +1,382 @@
+---
+// Lab page for the home-page set. Not linked from anywhere; search engines are told to stay away.
+//
+//   /lab/set/?set=galleries&size=2048q16&view=0
+//
+//   set      a packed set's name (galleries, ten_bells, millers_court)
+//   size     1024, 2048, or orig (the unpacked file, for comparison); a pack label may follow, as in 2048q16c (the mended Ten Bells) or 2048q16 (before it, and the default: every set has it)
+//   view     which stop to start at, counted from 0
+//   mode     rail (default), walk (free walking, as in the first viewer), map (plan view with a metre grid)
+//   stops    sidecar: ignore the hand-placed route and use the sidecar's camera positions
+//   collide  world (default) or local (the first viewer's way), for the walk mode
+//   sync     wait for the graphics card after every frame, so "draw time" is the frame's whole cost
+//   reduce   behave as if the visitor asked for reduced motion
+//   bare     hide the read-out (for screenshots)
+//   aniso    texture sharpness at a slant, 1 to 16 (1 is the first viewer's look)
+//   ratio    the most device pixels per CSS pixel to draw (default 2)
+//
+// Models come from PUBLIC_MEDIA_BASE, or from /media on the same address.
+import '@fontsource-variable/jetbrains-mono';
+import '../../../styles/tokens.css';
+import { PAPER } from '../../../components/site';
+import LoadingMark from '../../../components/brand/loading/LoadingMark.astro';
+const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '/media').replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content={PAPER} />
+    <title>Set lab</title>
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+  </head>
+  <body data-media-base={mediaBase}>
+    <main id="main">
+      <h1 class="visually-hidden">Set lab</h1>
+      <div id="stage" aria-label="The set. Arrow keys or number keys move between stops.">
+        <div id="still">
+          <LoadingMark kind="set" id="wait" words="Loading the set" />
+          <p id="still-text"></p>
+        </div>
+      </div>
+      <canvas id="grid" hidden></canvas>
+      <section id="readout" aria-label="Measurements">
+        <dl>
+          <div><dt>Set</dt><dd id="r-set">-</dd></div>
+          <div><dt>Download</dt><dd id="r-download">-</dd></div>
+          <div><dt>Triangles</dt><dd id="r-triangles">-</dd></div>
+          <div><dt>Textures</dt><dd id="r-textures">-</dd></div>
+          <div><dt>Texture memory</dt><dd id="r-memory">-</dd></div>
+          <div><dt>First frame</dt><dd id="r-first">-</dd></div>
+          <div><dt>Frame time, 5 s</dt><dd id="r-frames">-</dd></div>
+          <div><dt>Graphics</dt><dd id="r-gpu">-</dd></div>
+          <div><dt>Camera</dt><dd id="r-camera">-</dd></div>
+        </dl>
+      </section>
+      <div id="low">
+        <p id="note" role="status"></p>
+        <nav id="stops" aria-label="Stops"></nav>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  html, body { margin: 0; height: 100%; background: var(--slip); color: var(--ink); font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 12px; }
+  main { position: fixed; inset: 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #stage { position: absolute; inset: 0; outline: none; }
+  #stage:focus-visible { box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--ink); }
+  #still { position: absolute; inset: 0; display: grid; place-items: center; background: var(--well); }
+  #still > * { grid-area: 1 / 1; }
+  #still-text { letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+  #grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #readout { position: absolute; left: 12px; top: 12px; background: var(--slip); border: 1px solid var(--ink); padding: 8px 10px; max-width: 30em; }
+  #readout dl { margin: 0; display: grid; gap: 3px; }
+  #readout dl div { display: grid; grid-template-columns: 11em 1fr; gap: 8px; }
+  #readout dt { color: var(--ink-2); }
+  #readout dd { margin: 0; overflow-wrap: anywhere; }
+  /* The hint lies above the stops, so it covers none of them at any width. */
+  #low { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; justify-items: start; gap: 8px; pointer-events: none; }
+  #low > * { pointer-events: auto; }
+  #stops { display: flex; flex-wrap: wrap; gap: 6px; }
+  #stops button { font: inherit; color: var(--ink); background: var(--slip); border: 1px solid var(--ink); padding: 6px 10px; cursor: pointer; }
+  #stops button[aria-current='true'] { background: var(--sig-lot); }
+  #stops button:focus-visible { outline: var(--ring-paper); outline-offset: 2px; box-shadow: var(--ring-ink); }
+  #note { margin: 0; background: var(--slip); padding: 6px 10px; max-width: 40em; }
+  #note:empty { display: none; }
+  .set-stop-label { position: absolute; right: 12px; top: 12px; margin: 0; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--slip); padding: 4px 10px 3px; }
+  body.bare #readout, body.bare #stops, body.bare #note, body.bare .set-stop-label { display: none; }
+</style>
+
+<script>
+  import * as THREE from 'three';
+  import { mount, fromThree } from '../../../three/index.js';
+  import { createRenderer, loadSet, rendererName } from '../../../three/loadSet.js';
+  import { createWalk } from '../../../three/walk.js';
+  import { buildCollider } from '../../../three/collider.js';
+  import { routes } from '../../../three/stops/index.js';
+  import { setWait } from '../../../components/brand/loading/set-wait.js';
+
+  const q = new URLSearchParams(location.search);
+  const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
+  const setName = /^[a-z0-9_]{1,40}$/.test(q.get('set') || '') ? q.get('set') : 'galleries';
+  const size = /^(1024|2048|orig)[a-z0-9]{0,8}$/.test(q.get('size') || '') ? q.get('size') : '2048q16'; // a packed file's label
+  const mode = pick(q.get('mode'), ['rail', 'walk', 'map'], 'rail');
+  const collide = pick(q.get('collide'), ['world', 'local'], 'world');
+  const view = Math.max(0, Math.min(99, Number(q.get('view')) || 0));
+  if (q.has('bare')) document.body.classList.add('bare'); // no read-out: for clean screenshots
+
+  const base = document.body.dataset.mediaBase;
+  const setUrl = `${base}/sets/${setName}/${setName}-${size}.glb`;
+  const sidecarUrl = `${base}/sets/${setName}/${setName}-${size}.json`;
+  const $ = (id) => document.getElementById(id);
+  const mb = (n) => (n / 1e6).toFixed(2) + ' MB';
+  const note = (text) => { $('note').textContent = text; };
+  const stage = $('stage');
+  const wait = setWait($('wait')); // what the wait for the set looks like
+
+  function fill(report) {
+    const label = size.replace(/^(1024|2048|orig)/, '');
+    $('r-set').textContent = `${setName}, ${size.startsWith('orig') ? 'unpacked' : parseInt(size, 10) + ' px textures'}${label ? ' (' + label + ')' : ''}`;
+    const packed = report.info.packed;
+    $('r-download').textContent = mb(report.downloadBytes) + (packed?.brotli_bytes ? ` (${mb(packed.brotli_bytes)} with brotli)` : '');
+    $('r-triangles').textContent = report.triangles.toLocaleString('en-GB');
+    $('r-textures').textContent = `${report.textures}, largest ${report.largestTexture} px`;
+    $('r-memory').textContent = mb(report.textureBytes) + ' (estimate)';
+    if (report.firstFrameMs) $('r-first').textContent = `${(report.firstFrameMs / 1000).toFixed(2)} s (fetch ${report.fetchMs} ms, unpack ${report.parseMs} ms, compile ${report.compileMs} ms)`;
+    $('r-gpu').textContent = report.renderer;
+  }
+
+  if (mode === 'map') (async () => {
+    // A plan view: straight down, the ceiling cut away, a metre grid in the sidecar's axes.
+    const renderer = createRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    stage.appendChild(renderer.domElement);
+    const set = await loadSet({ setUrl, sidecarUrl });
+    const box = new THREE.Box3().setFromObject(set.root);
+    const cut = Number(q.get('cut')) || 2.2; // metres above the floor
+    renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), cut)];
+    const c = box.getCenter(new THREE.Vector3());
+    const s = box.getSize(new THREE.Vector3());
+    const aspect = innerWidth / innerHeight;
+    const half = Math.max(s.z / 2, s.x / 2 / aspect) * 1.04;
+    const cam = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 500);
+    cam.position.set(c.x, 200, c.z);
+    cam.up.set(0, 0, -1);
+    cam.lookAt(c.x, 0, c.z);
+    // Outside the room there is paper, and what is drawn on the plan is ink, with a slip of paper under every word.
+    const colour = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const ink = colour('--ink'), paper = colour('--paper'), red = colour('--sig-scenes');
+    set.scene.background = new THREE.Color(colour('--paper-3'));
+    renderer.render(set.scene, cam);
+    const grid = $('grid');
+    grid.hidden = false;
+    grid.width = innerWidth; grid.height = innerHeight;
+    const g = grid.getContext('2d');
+    const toX = (x) => ((x - c.x) / (half * aspect) + 1) * 0.5 * innerWidth; // sidecar x
+    const toY = (y) => ((-y - c.z) / half + 1) * 0.5 * innerHeight;          // sidecar y (north is up)
+    const word = (text, x, y, size) => {
+      g.font = size > 11 ? `bold ${size}px monospace` : `${size}px monospace`;
+      g.fillStyle = paper; g.fillRect(x - 3, y - size, g.measureText(text).width + 6, size + 4);
+      g.fillStyle = ink; g.fillText(text, x, y);
+    };
+    // A line is ink with paper on both sides, so it shows on the dark floor and on the paper round it.
+    const line = (path, wide, core = ink) => {
+      for (const [w, c] of [[wide + 2, paper], [wide, core]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); path(); g.stroke(); }
+    };
+    for (let x = Math.ceil(c.x - half * aspect); x <= c.x + half * aspect; x++) {
+      g.globalAlpha = x % 5 === 0 ? 0.8 : 0.25;
+      line(() => { g.moveTo(toX(x), 0); g.lineTo(toX(x), innerHeight); }, 1);
+      g.globalAlpha = 1;
+      if (x % 2 === 0) word(String(x), toX(x) + 4, 12, 11);
+    }
+    for (let y = Math.ceil(-c.z - half); y <= -c.z + half; y++) {
+      g.globalAlpha = y % 5 === 0 ? 0.8 : 0.25;
+      line(() => { g.moveTo(0, toY(y)); g.lineTo(innerWidth, toY(y)); }, 1);
+      g.globalAlpha = 1;
+      if (y % 2 === 0) word(String(y), 4, toY(y) - 4, 11);
+    }
+    // The hand-placed route, if the set has one: stops numbered, waypoints as small dots.
+    const hand = routes[setName];
+    if (hand) {
+      line(() => {
+        hand.stops.forEach((n, i) => (i ? g.lineTo(toX(n.position[0]), toY(n.position[1])) : g.moveTo(toX(n.position[0]), toY(n.position[1]))));
+        if (hand.loop) g.closePath();
+      }, 2);
+      const at = (n) => [toX(n.position[0]), toY(n.position[1])];
+      // The way each stop looks, then the names over it.
+      for (const n of hand.stops) {
+        if (!n.id || !n.lookAt) continue;
+        const [x, y] = at(n);
+        line(() => { g.moveTo(x, y); g.lineTo(x + (toX(n.lookAt[0]) - x) * 0.3, y + (toY(n.lookAt[1]) - y) * 0.3); }, 3, red);
+      }
+      let k = 0;
+      for (const n of hand.stops) {
+        const [x, y] = at(n);
+        g.fillStyle = paper; g.strokeStyle = ink; g.lineWidth = 2;
+        g.beginPath(); g.arc(x, y, n.id ? 9 : 4, 0, 7); g.fill(); g.stroke();
+        if (!n.id) continue;
+        k += 1;
+        g.font = 'bold 13px monospace'; g.fillStyle = ink; g.fillText(String(k), x - 4, y + 5);
+        word(n.label, x + 16, y + 5, 13);
+      }
+    }
+    wait.hide();
+    $('still').remove();
+    fill({ ...set.stats, renderer: rendererName(renderer), info: set.info });
+    const nodes = [];
+    set.root.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); nodes.push({ name: o.name, material: o.material.name, min: fromThree(b.min), max: fromThree(b.max) }); } });
+    window.__lab = { ready: Promise.resolve({ ...set.stats }), set, nodes, bounds: { min: fromThree(box.min), max: fromThree(box.max) } };
+  })().catch((err) => { wait.hide(); $('still-text').textContent = 'The plan could not be drawn.'; note(String(err.message || err)); });
+  else {
+    const hand = q.get('stops') === 'sidecar' ? null : routes[setName];
+    const handle = mount(stage, {
+      setUrl, sidecarUrl,
+      stops: hand ? hand.stops : undefined,
+      loop: hand ? hand.loop : false,
+      links: hand ? hand.links : undefined,
+      seconds: hand ? hand.seconds : undefined,
+      ease: hand ? hand.ease : undefined,
+      level: hand ? hand.level : undefined,
+      start: view,
+      continuous: true, // the read-out needs a frame every frame
+      anisotropy: Math.max(1, Math.min(16, Number(q.get('aniso')) || 1)),
+      maxPixelRatio: Number(q.get('ratio')) || 2,
+      fallback: false, // the lab measures slow machines too; it never gives way to the still
+      syncDraw: q.has('sync'), // draw time then includes the graphics card's work
+      keyTarget: mode === 'walk' ? new EventTarget() : window, // walking uses the arrow keys itself
+      fov: mode === 'walk' ? 70 : 60,
+      reducedMotion: q.has('reduce') ? true : undefined,
+    });
+    handle.on('progress', ({ loaded, total }) => {
+      wait.say(total ? `Loading the set, ${Math.round((100 * loaded) / total)}%` : `Loading the set, ${mb(loaded)}`);
+      if (total && loaded >= total) wait.rest(); // all here: the graphics card is for the set now
+    });
+    handle.on('error', (err) => { wait.hide(); $('still-text').textContent = 'The set could not be shown. The still stays.'; note(String(err.message || err)); });
+
+    const nav = $('stops');
+    let walk = null;
+    const lab = { handle, mode, walk: null, report: null, fromThree, THREE };
+    window.__lab = lab;
+    /** For scripts: put the camera anywhere, in the sidecar's axes. */
+    lab.look = ({ position, lookAt, fov = 60 }) => {
+      const c = handle.camera;
+      c.position.set(position[0], position[2], -position[1]);
+      c.up.set(0, 1, 0);
+      c.lookAt(lookAt[0], lookAt[2], -lookAt[1]);
+      if (c.fov !== fov) { c.fov = fov; c.updateProjectionMatrix(); }
+      handle.invalidate();
+    };
+
+    lab.ready = handle.ready.then((report) => {
+      if (!report) return null;
+      wait.hide();
+      lab.report = report;
+      fill(report);
+      if (mode === 'rail') {
+        handle.stops.forEach((s, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = `${i + 1} ${s.label}`;
+          b.dataset.stop = s.id;
+          b.addEventListener('click', () => handle.goTo(s.id));
+          nav.appendChild(b);
+        });
+        const mark = (s) => { for (const b of nav.children) b.setAttribute('aria-current', String(b.dataset.stop === s.id)); };
+        handle.on('stop', mark);
+        handle.on('move', mark);
+        mark(handle.current);
+        note('Arrow keys or number keys move between stops. Alt and click reads a position off the model.');
+      } else {
+        walk = createWalk({ camera: handle.camera, element: handle.canvas, set: handle.set, collide, onNote: note });
+        lab.walk = walk;
+        walk.spawn(view);
+        handle.addHook((dt) => walk.update(dt, lab.force === true));
+        handle.canvas.addEventListener('click', (e) => { if (!e.altKey) walk.enter(); });
+        note(`Click to walk. W A S D move, Shift runs, Space jumps, F flies, 1 to 9 jump to a camera. Collision: ${collide}, ${Math.round(walk.collider.triangles).toLocaleString('en-GB')} triangles, built in ${walk.collider.buildMs} ms.`);
+      }
+      // Alt and click: where is that, in the sidecar's axes?
+      const ray = new THREE.Raycaster();
+      handle.canvas.addEventListener('click', (e) => {
+        if (!e.altKey) return;
+        const r = handle.canvas.getBoundingClientRect();
+        ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), handle.camera);
+        const hit = ray.intersectObject(handle.set.root, true)[0];
+        note(hit ? `Point ${JSON.stringify(fromThree(hit.point))}, ${hit.distance.toFixed(2)} m away, on ${hit.object.name}` : 'Nothing there.');
+      });
+      return report;
+    });
+    lab.ready.catch(() => {}); // the page has said it (the error event above); a script that waits for "ready" still gets it
+
+    setInterval(() => {
+      const f = handle.frames.read();
+      const d = handle.frames.readDraw();
+      if (f.frames) $('r-frames').textContent = `average ${f.averageMs} ms, worst ${f.worstMs} ms, ${f.fps} a second (${f.frames} frames; ${q.has('sync') ? 'whole draw' : 'draw call'} time ${d.averageMs} ms, worst ${d.worstMs} ms)`;
+      const p = fromThree(handle.camera.position);
+      const e = new THREE.Euler().setFromQuaternion(handle.camera.quaternion, 'YXZ');
+      $('r-camera').textContent = `[${p.join(', ')}] yaw ${(-e.y).toFixed(3)} pitch ${e.x.toFixed(3)}`;
+    }, 500);
+
+    // For scripts: rays against the whole set, in the sidecar's axes and in metres.
+    let solid = null;
+    const caster = new THREE.Raycaster();
+    caster.firstHitOnly = true;
+    const A = new THREE.Vector3();
+    const B = new THREE.Vector3();
+    /** Distance to the first surface from a point along a direction, or null when there is none within "far". */
+    lab.cast = (from, dir, far = 100) => {
+      if (!solid) solid = buildCollider(handle.set.solids);
+      A.set(from[0], from[2], -from[1]);
+      B.set(dir[0], dir[2], -dir[1]).normalize();
+      caster.set(A, B);
+      caster.near = 0;
+      caster.far = far;
+      const hit = caster.intersectObject(solid.meshes[0], false)[0];
+      return hit ? hit.distance : null;
+    };
+    /**
+     * Check every move between two stops against the set. At each point of a move (2 cm apart):
+     * nothing within "radius" of the eye, in 18 directions; and nothing taller than "knee" on the
+     * floor under the camera, at its centre and at four points "body" away from it.
+     */
+    lab.sweep = ({ radius = 0.3, body = 0.2, knee = 0.3, step = 0.02 } = {}) => {
+      const r = (n) => Math.round(n * 100) / 100;
+      const ids = handle.stops.map((s) => s.id);
+      // On a map a move cut short starts again from a waypoint, so those moves are checked as well.
+      const starts = hand && hand.links ? hand.stops.map((n) => n.id || n.name).filter(Boolean) : ids;
+      const moves = [];
+      for (const a of starts) for (const b of ids) {
+        if (a === b) continue;
+        const p = handle.plan(a, b, step);
+        if (!p) continue;
+        const c = lab.checkPoints(p.points, { body });
+        moves.push({ from: a, to: b, from_a_waypoint: !ids.includes(a), via: p.via, metres: r(p.length), seconds: r(p.seconds), points: p.points.length, ...c, ok: c.nearest_m >= radius && c.under_m <= knee, path: p.points.filter((_, i) => i % 10 === 0).map((q) => [r(q[0]), r(q[1])]) });
+      }
+      return { radius, body, knee, step, moves };
+    };
+    /** The same two tests for any list of points: the nearest surface to the eye, and the tallest thing underfoot. */
+    lab.checkPoints = (points, { body = 0.2 } = {}) => {
+      const r = (n) => Math.round(n * 100) / 100;
+      const dirs = [];
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; dirs.push([Math.cos(a), Math.sin(a), 0], [Math.cos(a) * 0.7071, Math.sin(a) * 0.7071, 0.7071]); }
+      dirs.push([0, 0, 1], [0, 0, -1]);
+      const under = [[0, 0], [body, 0], [-body, 0], [0, body], [0, -body]];
+      let clear = Infinity, clearAt = null, tallest = 0, tallestAt = null;
+      for (const pt of points) {
+        for (const d of dirs) { const hit = lab.cast(pt, d, 2); if (hit !== null && hit < clear) { clear = hit; clearAt = pt; } }
+        for (const [dx, dy] of under) {
+          const hit = lab.cast([pt[0] + dx, pt[1] + dy, pt[2]], [0, 0, -1], pt[2] + 0.5);
+          const top = hit === null ? 0 : pt[2] - hit;
+          if (top > tallest) { tallest = top; tallestAt = pt; }
+        }
+      }
+      return { nearest_m: r(clear), nearest_at: clearAt && clearAt.map(r), under_m: r(tallest), under_at: tallestAt && tallestAt.map(r) };
+    };
+    /** A plan of what stands on the floor: for each cell, the height of the highest thing under 2 m, and whether a post stands there. */
+    lab.plan = ({ min, max, step = 0.1 }) => {
+      const rows = [];
+      for (let y = max[1]; y >= min[1] - 1e-6; y -= step) {
+        const row = [];
+        for (let x = min[0]; x <= max[0] + 1e-6; x += step) {
+          const d = lab.cast([x, y, 2.0], [0, 0, -1], 2.2);
+          let top = d === null ? 0 : 2.0 - d;
+          for (const z of [1.0, 1.6]) for (const dir of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) if (lab.cast([x, y, z], dir, step * 0.75) !== null) top = Math.max(top, 2.5);
+          row.push(Math.round(top * 100) / 100);
+        }
+        rows.push(row);
+      }
+      return rows;
+    };
+
+    /** For scripts: measure frames for a while, then report. */
+    lab.measure = async (seconds = 5) => {
+      handle.frames.reset();
+      await new Promise((r) => setTimeout(r, seconds * 1000));
+      return { ...handle.frames.read(), draw: handle.frames.readDraw() };
+    };
+  }
+</script>

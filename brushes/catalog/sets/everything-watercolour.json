@@ -74,9 +74,9 @@
   "kind": "set",
   "library": "user",
   "name": "💧Everything Watercolour",
-  "note": "02_Vendor_Packs/everything-watercolour.md",
+  "note": "04_My_Brushes/everything-watercolour.md",
   "pack": "everything-watercolour",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_5470be4a09a3",
   "set_slug": "everything-watercolour",
   "title": "Everything Watercolour"

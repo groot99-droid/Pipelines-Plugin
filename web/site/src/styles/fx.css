@@ -1,0 +1,223 @@
+/* Type that behaves like a camera. CSS only, tied to scroll.
+   Every effect starts from the finished, readable state: a browser without
+   scroll timelines, or a visitor who asked for less motion, sees plain type.
+   So does a printer.
+
+   A movement follows the page, so it rests wherever the visitor stops. Every place it can rest at must be sharp
+   and full strength: nothing in this file may use "filter" or "opacity".
+
+   The timeline sits in its own rule (":root .fx-...") on purpose: the build's
+   minifier folds animation-timeline into the animation shorthand when they
+   share a rule, and browsers then drop the whole declaration.
+
+   Three groups:
+     titles      fx-squeeze, fx-pan, fx-rack-out, fx-jump, fx-pull. The finished title is what the page opens
+                 with; the move is what the first screen of scrolling does to it. One move per page family.
+     on entry    fx-rack, fx-rack-in, fx-cut. Names, headings and numbers, as they come up from the foot of the screen.
+     pictures    fx-push, and the doors of the tools page.
+   The fx-rack names are from the time when these lines came out of a blur. They slide now.
+   web/mockups/motion-check.mjs looks at one page of each kind in the built site. */
+
+/* How far, in hundredths of the screen's height, the page has moved (s) and the element has come in (e),
+   both counted up to 30: after that nothing here has work to do.
+   --fx-k is what the entry effects use: 1 at the foot of the screen, 0 once the element is a quarter of the way up.
+   It is also 0, always, for whatever stood in the first view when the page opened: that has entered by more than
+   the page has moved. So the first view is the same with motion on and off, on a screen of any height. */
+@property --fx-s { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --fx-e { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --fx-k { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* ---------- Titles: from the finished title outwards ---------- */
+
+    /* Squeeze: the width axis opens as the title leaves, the way an anamorphic
+       lens unsqueezes: narrow and heavy to wide and thin. One line only. */
+    .fx-squeeze {
+      animation: fx-squeeze linear both;
+      white-space: nowrap;
+    }
+    :root .fx-squeeze {
+      animation-timeline: scroll(root);
+      animation-range: 0 34vh;
+    }
+    @keyframes fx-squeeze {
+      to { font-stretch: 100%; font-weight: 250; }
+    }
+    /* On a phone the letters are stretched as one picture, the way the lens really does it: setting the line again
+       on every frame drops frames there. */
+    @media (max-width: 620px) {
+      :root .fx-squeeze { animation-name: fx-squeeze-lens; transform-origin: left; }
+    }
+    @keyframes fx-squeeze-lens {
+      to { transform: scaleX(1.55); }
+    }
+
+    /* Slide out: the headline moves to the right as the page leaves it. Not to the left: it would come to rest against
+       the edge of the screen. */
+    .fx-rack-out {
+      animation: fx-rack-out linear both;
+    }
+    :root .fx-rack-out {
+      animation-timeline: scroll(root);
+      animation-range: 0 34vh;
+    }
+    /* A title below a picture: it goes when it is near the top of the screen, wherever on the page it stands.
+       It also slides in, and the h1 clips: the margin leaves room for the slide. */
+    .fx-late { overflow-clip-margin: 0.4em; }
+    :root .fx-rack-out.fx-late {
+      animation-timeline: view();
+      animation-range: cover 72% cover 100%;
+    }
+    @keyframes fx-rack-out {
+      to { transform: translateX(min(max(0.25em, 10px), var(--margin))); }
+    }
+
+    /* Pan: a line slides sideways as the page moves, like a camera crossing
+       a title. --pan sets direction and distance; the h1 around it clips. */
+    .fx-pan {
+      animation: fx-pan linear both;
+      will-change: transform;
+    }
+    :root .fx-pan {
+      animation-timeline: scroll(root);
+      animation-range: 0 46vh;
+    }
+    @keyframes fx-pan {
+      to { transform: translateX(var(--pan, -6vw)); }
+    }
+
+    /* Jump: three hard cuts from heavy to thin, no easing. One line only. */
+    .fx-jump {
+      animation: fx-jump steps(3, jump-end) both;
+      white-space: nowrap;
+    }
+    :root .fx-jump {
+      animation-timeline: scroll(root);
+      animation-range: 0 30vh;
+    }
+    @keyframes fx-jump {
+      to { font-stretch: 92%; font-weight: 200; }
+    }
+
+    /* Pull: the camera draws back from the title. It only gets smaller, so it
+       may run to two lines and cannot leave its box. Every tool page has it. */
+    :is(.fx-pull, .pagehead .t-title > span) {
+      animation: fx-pull linear both;
+      transform-origin: left bottom;
+    }
+    :root :is(.fx-pull, .pagehead .t-title > span) {
+      animation-timeline: scroll(root);
+      animation-range: 0 40vh;
+    }
+    @keyframes fx-pull {
+      to { transform: scale(0.55); }
+    }
+
+    /* ---------- On entry ---------- */
+    /* The section headings of the tool pages are in it too. On the brush page (.b-end) three of them stand side by side,
+       each in a column of its own. */
+    :is(.fx-rack, .fx-rack-in, .fx-cut, .t-block > .t-h, .b-end .t-h) {
+      animation: fx-s linear both, fx-e linear both;
+    }
+    :root :is(.fx-rack, .fx-rack-in, .fx-cut, .t-block > .t-h, .b-end .t-h) {
+      animation-timeline: scroll(root), view();
+      animation-range: 0 30vh, cover 0% cover 30vh;
+      --fx-k: calc(clamp(0, (var(--fx-s) - var(--fx-e)) / 2, 1) * clamp(0, 1 - var(--fx-e) / 26, 1));
+    }
+    /* On Work, Games and ESC-zine99 the number and the name go by their row, so they always move together. The row
+       counts from where its words start, 14px below its edge (the padding of its cells). */
+    :root :is(.works-row, .esc-row) { view-timeline-name: --fx-row; view-timeline-inset: 0 14px; }
+    :root :is(.works-row, .esc-row) :is(.works-row__no, .works-row__name, .esc-row__no, .esc-row__name) {
+      animation-timeline: scroll(root), --fx-row;
+      animation-range: 0 30vh, cover 0% cover 30vh;
+    }
+    /* On a narrow screen the cover of a work comes before its words, so there the words wait for themselves. */
+    @media (max-width: 900px) {
+      :root .works-row :is(.works-row__no, .works-row__name) {
+        animation-timeline: scroll(root), view();
+        animation-range: 0 30vh, cover 0% cover 30vh;
+      }
+    }
+    @keyframes fx-s { from { --fx-s: 0; } to { --fx-s: 30; } }
+    @keyframes fx-e { from { --fx-e: 0; } to { --fx-e: 30; } }
+
+    /* Slide in: a line comes in from the right and is in its place well before it reaches the middle of the screen.
+       A quarter of a letter's height is as far as a name may go: at more it rests against the rule of the next column.
+       Small type moves 10px, or nobody would see it. None goes further than the margin of the page, so on a phone a name
+       that fills its line stays on the screen. */
+    :root :is(.fx-rack, .fx-rack-in, .t-block > .t-h, .b-end .t-h) {
+      transform: translateX(calc(var(--fx-k) * min(max(0.25em, 10px), var(--margin))));
+    }
+    /* On a narrow screen a name may fill its line, and the slide must not make the page wider. */
+    main { overflow-x: clip; }
+    /* fx-rack puts on weight too. Only for lines that wrap the same way thin and heavy;
+       fx-rack-in is for the rest. */
+    :root .fx-rack { font-weight: calc(800 - 500 * var(--fx-k)); }
+
+    /* On a narrow screen a table is a stack of slips and its head is out of sight. */
+    @media (max-width: 720px) { :root .t-stack thead .fx-rack-in { animation: none; } }
+
+    /* Cut: no easing. Heavy, then thin, on a single frame. --cut-to is the
+       number's own weight; --cut-size makes a small number large before the cut. */
+    :root .fx-cut {
+      font-weight: calc(var(--cut-to, 300) + (800 - var(--cut-to, 300)) * round(up, var(--fx-k), 1));
+      transform: scale(calc(1 + (var(--cut-size, 1) - 1) * round(up, var(--fx-k), 1)));
+      transform-origin: var(--cut-from, left top);
+    }
+
+    /* What a jump link or the keyboard has reached is in its place at once. */
+    :root :is(:target, li:focus-within, section:focus-within, a:focus-visible) :is(.fx-rack, .fx-rack-in, .fx-cut, .t-h),
+    :root :is(.fx-rack, .fx-rack-in, .fx-cut, .t-h):is(:target, :focus, :focus-within),
+    /* The skip link goes to main, with the title at the top of the screen. */
+    :root :target .fx-rack-out {
+      animation: none;
+    }
+
+    /* ---------- Pictures and doors ---------- */
+
+    /* Push: the camera moves in on a lead picture, inside the frame that clips it. The range ends about when the picture
+       has left, so that the move is made while there is something to see. On a phone the picture is low, and gone sooner. */
+    .fx-push {
+      animation: fx-push linear both;
+      will-change: transform;
+    }
+    :root .fx-push {
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+    @media (max-width: 620px) { :root .fx-push { animation-range: 0 40vh; } }
+    /* The three pictures to start with on the home page lie further down: theirs runs while their card crosses the screen.
+       The card has the timeline, for the frame round the picture clips, and would be taken for the thing that scrolls. */
+    :root .os-card { view-timeline-name: --fx-card; }
+    :root .os-card .fx-push {
+      animation-timeline: --fx-card;
+      animation-range: cover 0% cover 100%;
+    }
+    @keyframes fx-push {
+      to { transform: scale(1.07); }
+    }
+
+    /* The three doors of the tools page open a little, one after the other, and close.
+       The door itself, which is the link, stays where it is. */
+    .doorway--3 .door__leaf { animation: fx-door-leaf linear both; }
+    .doorway--3 .door__knob { animation: fx-door-knob linear both; }
+    :root .doorway--3 :is(.door__leaf, .door__knob) {
+      animation-timeline: scroll(root);
+      animation-range: 1vh 25vh;
+    }
+    :root .doorway--3 .door:nth-child(2) :is(.door__leaf, .door__knob) { animation-range: 7vh 31vh; }
+    :root .doorway--3 .door:nth-child(3) :is(.door__leaf, .door__knob) { animation-range: 13vh 37vh; }
+    .doorway--3 { --door-gap: calc((100vw - 2 * var(--margin)) / 30); }
+    /* One below the other they wait longer, so that each opens when it is on the screen. */
+    @media (max-width: 720px) {
+      .doorway--3 { --door-gap: calc((100vw - 2 * var(--margin)) / 10); }
+      :root .doorway--3 .door:nth-child(2) :is(.door__leaf, .door__knob) { animation-range: calc(1vh + 6.5rem) calc(25vh + 6.5rem); }
+      :root .doorway--3 .door:nth-child(3) :is(.door__leaf, .door__knob) { animation-range: calc(1vh + 13rem) calc(25vh + 13rem); }
+    }
+    @keyframes fx-door-leaf { 50% { transform: scaleX(0.9); } }
+    @keyframes fx-door-knob { 50% { transform: translateX(calc(-1 * var(--door-gap))); } }
+    /* Under the hand or the keyboard a door does what it always did. */
+    :root .doorway--3 .door:is(:hover, :focus-visible) :is(.door__leaf, .door__knob) { animation: none; }
+  }
+}

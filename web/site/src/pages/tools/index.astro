@@ -1,0 +1,36 @@
+---
+// The tools hub: three doors to the tools that run here, then the call sheet of all 14, in groups.
+import Base from '../../layouts/Base.astro';
+import Door from '../../components/Door.astro';
+import ToolSheet from '../../components/tools/ToolSheet.astro';
+import { TOOLS, FORMS } from '../../components/tools/tools';
+import '../../styles/tools.css';
+
+const live = TOOLS.filter((t) => t.form === 'browser');
+const count = (f: string) => TOOLS.filter((t) => t.form === f).length;
+const line = `${TOOLS.length} tools made for this work. ${live.length} run in your browser, with no account and nothing sent anywhere.`;
+---
+<Base title="Tools" description={line} section="Tools" scene="04" sig="sig-tools" current="tools">
+  <div class="pagehead sig-tools">
+    <h1 class="display"><span class="fx-pull" style="display:block">Tools</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">{line}</p>
+    </div>
+  </div>
+
+  <section class="t-block sig-tools" aria-labelledby="live-h">
+    <h2 id="live-h" class="t-h">Runs in your browser <span class="lbl">{live.length} tools</span></h2>
+    <div class="doorway doorway--3">
+      {live.map((t) => <Door no={t.no} title={t.live![0].label} href={t.live![0].href} action={t.name} sig="sig-tools" />)}
+    </div>
+  </section>
+
+  <section class="t-block sig-tools" aria-labelledby="sheet-h">
+    <h2 id="sheet-h" class="t-h">All tools <span class="lbl">{count('browser')} in the browser / {count('elsewhere')} on another site / {count('install')} to install / {count('docs')} docs only</span></h2>
+    <p class="t-text" style="padding-bottom: var(--s-4)">Grouped by what you want to do. Most of them add to Claude Code, the coding assistant from Anthropic, so each row says what you need.</p>
+    <ToolSheet />
+    <p class="note" style="padding-top: var(--s-4)">
+      {FORMS.browser}: a part of the tool works on this site. {FORMS.elsewhere}: it runs in your browser too, at another address. {FORMS.install}: it runs on your own machine. {FORMS.docs}: it is described here and its code is in the repository.
+    </p>
+  </section>
+</Base>

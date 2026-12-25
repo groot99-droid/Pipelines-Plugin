@@ -1,0 +1,530 @@
+/* Tools section: the tool call sheet, a tool's page, the two live tools and the credits page.
+   Built from the shared tokens and parts. All corners are square. */
+
+/* ---------- Shared small parts ---------- */
+.t-block { padding: var(--s-5) var(--margin); }
+.t-block + .t-block { border-top: var(--rule-w) solid var(--line); }
+.t-h {
+  display: flex; align-items: baseline; gap: 0.6em; padding-bottom: var(--s-3);
+  font-family: var(--display); font-stretch: 62%; font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 0.95; letter-spacing: 0.012em;
+}
+.t-h .lbl { font-family: var(--mono); font-stretch: var(--w-mono); font-weight: 400; }
+.t-text { max-width: 68ch; }
+.t-text + .t-text { margin-top: var(--s-3); }
+.t-list { max-width: 68ch; display: grid; gap: var(--s-2); }
+.t-list li { padding-left: 1.4em; position: relative; }
+.t-list li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.7em; height: 2px; background: var(--fg); }
+.t-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; text-decoration-color: var(--sig-text); }
+.t-link:hover { text-decoration-thickness: 4px; }
+
+/* A link that starts a live tool: a strip of tape with ink on it. */
+.t-go {
+  display: inline-flex; align-items: center; gap: 0.8em;
+  padding: 0.7em 1em 0.65em; border: var(--rule-w) solid var(--ink);
+  background: var(--tape); color: var(--ink);
+  font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none;
+}
+.t-go:hover { background: var(--ink); color: var(--paper); }
+.t-go:focus-visible { outline-offset: 4px; }
+
+/* Commands. A reader on a keyboard can scroll a long line. */
+.t-code {
+  margin: 0; padding: 9px 12px; overflow-x: auto;
+  border: var(--hair-w) solid var(--line); border-left: 7px solid var(--line);
+  background: var(--bg-2); font-family: var(--mono); font-stretch: var(--w-mono); font-size: var(--t-small); line-height: 1.55;
+  white-space: pre;
+}
+/* The browser's own rule for code is another typeface (Courier in Safari). */
+.t-code code { font: inherit; font-stretch: inherit; }
+.t-code + .t-code { border-top: 0; }
+.t-code:focus-visible { outline-offset: -3px; }
+
+/* A command with its copy button. The whole command shows: it wraps, it does not run out of its box. */
+.t-cmd { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.t-cmd + .t-cmd { margin-top: 6px; }
+.t-cmd .t-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.t-cmd code span { display: inline-block; max-width: 100%; }
+.t-cmd__copy {
+  min-width: 5.6rem; margin: 0; padding: 0 10px; border: var(--hair-w) solid var(--line); border-left: 0; border-radius: 0; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: var(--t-micro); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
+}
+.t-cmd__copy[hidden] { display: none; }
+.t-cmd__copy:hover { background: var(--bg-2); }
+.t-cmd__copy:focus-visible { outline-offset: -4px; }
+
+/* A true example: the command and, under it, what it printed. */
+.t-example__say { padding-bottom: var(--s-3); }
+.t-out { border-top: 0; background: var(--slip); font-size: var(--t-micro); white-space: pre-wrap; overflow-wrap: anywhere; }
+.t-example__pic { display: block; width: 100%; max-width: 46rem; height: auto; border: var(--rule-w) solid var(--line); }
+.t-example__link { padding-top: var(--s-3); }
+
+/* ---------- The tool call sheet (index) ---------- */
+.tsheet td, .tsheet th { vertical-align: top; }
+.tsheet tbody th.tsheet__no {
+  width: 4.5rem; font-family: var(--display); font-stretch: 50%; font-weight: 300; font-size: 2.6rem; line-height: 0.86;
+  letter-spacing: 0; color: var(--fg); font-variant-numeric: tabular-nums;
+}
+.tsheet__name { width: 24%; }
+.tsheet__name a {
+  font-family: var(--display); font-stretch: 58%; font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.5rem, 2.5vw, 2.2rem); line-height: 0.95; letter-spacing: 0.012em;
+  text-decoration: none; overflow-wrap: anywhere;
+}
+.tsheet__name a:hover, .tsheet__name a:focus-visible { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--sig-text); text-underline-offset: 0.12em; }
+.tsheet__what { font-size: var(--t-body); }
+.tsheet__form { width: 21%; }
+.tsheet__needs { display: block; padding-top: 5px; line-height: 1.45; }
+.sheet.tsheet tbody .tsheet__group th {
+  width: auto; padding: 16px 10px 8px; border-top: var(--rule-w) solid var(--line); border-bottom-width: var(--rule-w); background: var(--bg-2); color: var(--fg);
+  font-size: var(--t-small); font-weight: 700; letter-spacing: 0.09em;
+}
+.tsheet__status { width: 12rem; }
+.tsheet__tool:hover { background: var(--bg-2); }
+.t-form { display: inline-flex; align-items: center; gap: 0.6em; font-size: var(--t-micro); font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; }
+/* The form is told by a mark as well as by words: a filled square runs here. */
+.t-form::before { content: ''; width: 0.8em; height: 0.8em; border: 2px solid var(--fg); flex: none; }
+.t-form--browser::before { background: var(--tape); }
+.t-form--elsewhere::before { content: ''; background: var(--tape); }
+.t-form--docs::before { border-style: dashed; }
+.tsheet__live { display: block; padding-block: 6px; margin-bottom: -6px; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
+
+.doorway--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---------- A tool's page ---------- */
+.tool { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-bottom: var(--rule-w) solid var(--line); }
+.tool__side { grid-column: span 4; padding: var(--s-5) var(--s-4) var(--s-5) var(--margin); border-right: var(--rule-w) solid var(--line); }
+.tool__main { grid-column: span 8; min-width: 0; }
+.tool__side .sheet tbody th { width: 34%; }
+.tool__side .sheet td { overflow-wrap: anywhere; }
+.tool__live { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; padding-top: var(--s-4); }
+.tool__away { font-size: var(--t-small); color: var(--fg-2); }
+.tool__notes { margin-top: var(--s-5); }
+/* Fixed columns: a long command scrolls in its own box and cannot push the table past the window. */
+.t-jobs { table-layout: fixed; }
+.t-jobs td { font-size: var(--t-small); }
+.t-jobs th { overflow-wrap: break-word; }
+.t-jobs thead th:first-child, .t-jobs tbody th { width: 34%; }
+.t-jobs .t-code { border-left-width: var(--hair-w); }
+.t-stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: var(--rule-w) solid var(--line); margin-bottom: var(--s-4); counter-reset: stage; }
+.t-stages li { counter-increment: stage; padding: 8px 10px 10px; border-left: var(--hair-w) solid var(--line); font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.t-stages li:first-child { border-left: 0; }
+.t-stages li::before { content: counter(stage, decimal-leading-zero); display: block; font-family: var(--display); font-stretch: 50%; font-weight: 300; font-size: 2rem; line-height: 0.9; letter-spacing: 0; }
+
+/* The video slot: an empty frame, said plainly. */
+.t-video { background: var(--panel); color: var(--fg); padding: 10px 10px 0; border: var(--rule-w) solid var(--line); max-width: 46rem; }
+.t-video .frame--slate { background: var(--slip); align-content: center; gap: 0.6rem; }
+.t-video .frame--slate strong { display: block; font-family: var(--display); font-stretch: 56%; font-weight: 800; text-transform: uppercase; font-size: clamp(1.6rem, 4vw, 3rem); line-height: 0.9; color: var(--fg); }
+.t-video .frame--slate span { max-width: 44ch; }
+.t-video figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: 7px 0 8px; font-size: var(--t-micro); letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-2); }
+
+.t-pager { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--rule-w) solid var(--line); }
+.t-pager a { display: block; padding: var(--s-4) var(--margin); text-decoration: none; min-width: 0; }
+.t-pager a + a { border-left: var(--rule-w) solid var(--line); text-align: right; }
+.t-pager a strong { display: block; font-family: var(--display); font-stretch: 58%; font-weight: 800; text-transform: uppercase; font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1; overflow-wrap: anywhere; }
+.t-pager a:hover { background: var(--bg-2); }
+.t-pager a:focus-visible { outline-offset: -4px; }
+
+/* ---------- Forms for the live tools ---------- */
+.t-fields { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border: var(--rule-w) solid var(--line); border-bottom: 0; }
+.t-fields > fieldset, .t-fields > .t-field { grid-column: span var(--span, 4); min-width: 0; margin: 0; border: 0; border-bottom: var(--rule-w) solid var(--line); border-left: var(--hair-w) solid var(--line); padding: 10px 12px 12px; }
+.t-fields > .t-first { border-left: 0; }
+.t-field label, .t-fields legend, .t-lab {
+  display: block; padding: 0 0 6px; font-size: var(--t-micro); line-height: 1.2; text-transform: uppercase; letter-spacing: 0.09em; color: var(--fg-2);
+}
+.t-fields legend { float: left; width: 100%; }
+.t-fields legend + * { clear: both; }
+.t-in, .t-sel {
+  width: 100%; min-height: 2.6rem; padding: 0.45em 0.6em; border: var(--rule-w) solid var(--ink); border-radius: 0;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--t-lead); line-height: 1.2;
+}
+.t-in::placeholder { color: var(--ink-2); opacity: 1; }
+.t-in:focus-visible, .t-sel:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.t-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+.t-unit { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-2); }
+.t-hint { display: block; margin-top: 6px; font-size: var(--t-micro); line-height: 1.4; color: var(--fg-2); }
+.t-radios { display: flex; flex-wrap: wrap; gap: 6px 1.2rem; }
+.t-radios label { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.35em 0; font-size: var(--t-body); text-transform: none; letter-spacing: 0; color: var(--fg); }
+.t-radios input { appearance: none; width: 1.15rem; height: 1.15rem; margin: 0; border: var(--rule-w) solid var(--ink); border-radius: 0; background: var(--paper); flex: none; }
+.t-radios input:checked { background: var(--ink); box-shadow: inset 0 0 0 3px var(--paper); }
+.t-radios input:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.t-btn {
+  min-height: 2.6rem; padding: 0.6em 1em 0.55em; border: var(--rule-w) solid var(--ink); border-radius: 0;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
+}
+.t-btn:hover { background: var(--ink); color: var(--paper); }
+.t-btn--go { background: var(--tape); }
+.t-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.t-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; padding: var(--s-4) 0; }
+
+/* Rows of fonts and images in the preflight form. */
+.t-rows { display: grid; gap: 6px; margin-bottom: var(--s-3); }
+.t-rowline { display: grid; gap: 6px 8px; align-items: end; padding: 8px; border: var(--hair-w) solid var(--line); background: var(--bg-2); }
+.t-rowline--font { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; }
+.t-rowline--img { grid-template-columns: minmax(0, 3fr) repeat(4, minmax(0, 1fr)) auto; }
+.t-rowline label { display: block; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-2); padding-bottom: 4px; }
+.t-drop { border: var(--rule-w) dashed var(--line); padding: 14px 12px; background: var(--bg-2); }
+.t-drop.is-over, .t-drop.is-over :is(.t-lab, .t-hint) { color: var(--ink); }
+.t-drop.is-over { background: var(--tape); }
+.t-drop input[type='file'] { font: inherit; font-size: var(--t-small); max-width: 100%; }
+.t-drop ::file-selector-button {
+  min-height: 2.6rem; margin: 0 1em 0 0; padding: 0.6em 1em 0.55em; border: var(--rule-w) solid var(--ink); border-radius: 0;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
+}
+.t-drop ::file-selector-button:hover { background: var(--bg-2); }
+.t-drop input[type='file']:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+
+/* The example, and what each check has to work on before a run. */
+.pf-try { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; padding-bottom: var(--s-4); }
+.pf-try p { flex: 1 1 16rem; max-width: 62ch; font-size: var(--t-small); }
+.pf-note { margin-bottom: var(--s-4); padding: 10px 12px; border: var(--rule-w) dashed var(--line); background: var(--bg-2); }
+.pf-note[hidden] { display: none; }
+.pf-state { padding-top: var(--s-4); }
+.pf-state ul { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin-top: 6px; border: var(--hair-w) solid var(--line); border-width: var(--hair-w) 0 0 var(--hair-w); }
+.pf-state li { padding: 7px 8px; border: solid var(--line); border-width: 0 var(--hair-w) var(--hair-w) 0; font-size: var(--t-micro); line-height: 1.35; color: var(--fg-2); }
+.pf-state li span { display: block; }
+.pf-state li b { font-weight: 400; }
+.pf-state li.is-set { background: var(--slip); color: var(--fg); }
+.pf-state li.is-set b { font-weight: 700; }
+
+/* Results: check, finding, fix. The level is told by the form of its mark. */
+.t-results td, .t-results th { vertical-align: top; }
+.t-results tbody th { width: 24%; }
+.t-results td.t-fix { width: 34%; }
+.t-level { display: inline-block; margin: 0 0.6em 4px 0; padding: 0.35em 0.55em 0.3em; border: 2px solid currentColor; font-size: var(--t-micro); font-weight: 700; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.t-level--error { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.t-level--warn { box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px currentColor; }
+.t-level--info { border-style: dashed; }
+.t-level--clear { border-width: 1px; font-weight: 500; }
+.t-verdict { border: var(--rule-w) solid var(--line); border-bottom: 0; padding: 10px 12px; font-size: var(--t-lead); }
+.t-verdict strong { font-family: var(--display); font-stretch: 60%; font-weight: 800; text-transform: uppercase; font-size: 1.6rem; line-height: 1; margin-right: 0.5em; }
+
+/* ---------- Brush library ---------- */
+/* The head is kept low, so the bench and its stroke are on the first screen. */
+.b-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; column-gap: var(--s-5); padding-top: var(--s-4); padding-bottom: var(--s-3); }
+.b-head > .lbl { grid-column: span 7; padding-bottom: var(--s-2); }
+.b-head h1 { grid-column: span 7; font-size: clamp(3.4rem, 6.4vw, 7rem); }
+.b-head__side { grid-column: span 5; display: grid; gap: var(--s-3); padding-bottom: 4px; }
+.b-head .lede { font-size: var(--t-body); max-width: 60ch; text-wrap: pretty; }
+.b-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: var(--rule-w) solid var(--line); }
+.b-counts > div { padding: 5px 8px 4px; border-left: var(--hair-w) solid var(--line); min-width: 0; }
+.b-counts > div:first-child { border-left: 0; }
+.b-counts dt { font-size: var(--t-micro); line-height: 1.2; text-transform: uppercase; letter-spacing: 0.07em; color: var(--fg-2); }
+.b-counts dd { font-family: var(--display); font-stretch: 58%; font-weight: 800; font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* One of a few: a row of cells that share their rules. */
+.b-seg { display: flex; flex-wrap: wrap; align-items: stretch; margin: 0; padding: 0; border: 0; min-width: 0; }
+.b-seg legend { padding: 0 0 5px; font-size: var(--t-micro); line-height: 1.2; text-transform: uppercase; letter-spacing: 0.09em; color: var(--fg-2); }
+.b-seg label { position: relative; display: flex; margin-left: calc(var(--rule-w) * -1); cursor: pointer; }
+.b-seg legend + label { margin-left: 0; }
+.b-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.b-seg span {
+  display: flex; align-items: center; justify-content: center; gap: 0.6em; width: 100%; min-height: 2.6rem; padding: 0.5em 0.9em 0.45em; border: var(--rule-w) solid var(--ink);
+  background: var(--paper); color: var(--ink); font-size: var(--t-small); font-weight: 700; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.b-seg b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.b-seg label:hover span { background: var(--paper-2); }
+.b-seg input:checked + span { background: var(--ink); color: var(--paper); }
+.b-seg label:focus-within { z-index: 1; }
+.b-seg input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--paper); }
+
+.b-head__go { grid-column: span 5; align-self: start; font-size: var(--t-small); font-weight: 700; }
+
+/* The bench. It is kept low, so the search bar under it shows on the first screen of a desktop. */
+.b-bench { padding: var(--s-3) var(--margin) var(--s-4); border-bottom: var(--rule-w) solid var(--line); scroll-margin-top: -50px; /* no search bar up here */ }
+.b-bench:focus { outline: none; }
+.b-bench:focus-visible .b-bench__paper { outline: var(--ring-paper); outline-offset: -5px; box-shadow: var(--ring-ink); }
+.b-bench__cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 1rem; padding-bottom: var(--s-2); }
+.b-bench__brush { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0.9rem; min-width: 0; font-size: var(--t-small); color: var(--fg-2); }
+.b-bench__brush strong { font-family: var(--display); font-stretch: 60%; font-weight: 800; text-transform: uppercase; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1; color: var(--fg); overflow-wrap: anywhere; }
+.b-bench__back { margin-left: auto; }
+.b-bench__back[hidden] { display: none; }
+.b-bench__paper { aspect-ratio: 530 / 102; border: var(--rule-w) solid var(--line); background: var(--slip); isolation: isolate; }
+.b-bench__paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.b-bench.is-still .b-bench__board { display: none; }
+.b-bench.is-still canvas { display: none; }
+/* The stroke is drawn while the page opens, so its finished picture does not flash first. */
+@media (scripting: enabled) { .b-bench:not(.is-still) .b-bench__paper img { opacity: 0; } }
+.b-bench__slide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s-4); padding: 6px 0 8px; }
+.b-bench__slide label { font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.b-bench__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-4); }
+.b-bench__play { min-width: 6.4rem; }
+.b-bench__tip { align-self: center; padding-top: 1rem; font-size: var(--t-small); color: var(--fg-2); }
+#bench-fail, #bench-standin { padding-top: var(--s-3); max-width: none; }
+
+/* The slider: a ruled line and a square handle. */
+.b-range { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y; }
+.b-range::-webkit-slider-runnable-track { height: 0; border-top: 2px solid var(--ink); }
+.b-range::-moz-range-track { height: 0; border-top: 2px solid var(--ink); }
+.b-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 32px; margin-top: -17px; border: 3px solid var(--ink); border-radius: 0; background: var(--paper); }
+.b-range::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 32px; border: 3px solid var(--ink); border-radius: 0; background: var(--paper); }
+.b-range:hover::-webkit-slider-thumb { background: var(--paper-3); }
+.b-range:hover::-moz-range-thumb { background: var(--paper-3); }
+.b-range:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; }
+
+/* The search bar stays at the top while the sheet goes by. It ends with its section, so it never meets the header. */
+.b-bar {
+  position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: stretch;
+  background: var(--slip); border-bottom: var(--rule-w) solid var(--line);
+}
+.b-bar__l { display: flex; align-items: center; padding: 0 12px 0 var(--margin); font-size: var(--t-micro); font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; }
+.b-bar__q {
+  appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; min-height: 48px; margin: 0; padding: 0 12px; border: 0; border-left: var(--hair-w) solid var(--line); border-radius: 0;
+  background: transparent; color: var(--ink); font: inherit; font-size: var(--t-lead); line-height: 1.2;
+}
+.b-bar__q::placeholder { color: var(--ink-2); opacity: 1; }
+.b-bar__q::-webkit-search-cancel-button { filter: grayscale(1) brightness(0.2); }
+.b-bar__q:focus-visible { outline: 3px solid var(--fg); outline-offset: -4px; }
+.b-bar__n { display: flex; align-items: center; gap: 0.5em; padding: 0 14px; border-left: var(--hair-w) solid var(--line); font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.07em; }
+.b-bar__n b { min-width: 3ch; text-align: right; font-family: var(--display); font-stretch: 58%; font-weight: 800; font-size: 1.7rem; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.b-bar__pause {
+  display: flex; align-items: center; gap: 0.5em; margin: 0; padding: 0 var(--margin) 0 14px; border: 0; border-left: var(--hair-w) solid var(--line); border-radius: 0;
+  background: none; color: var(--ink); font: inherit; font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
+}
+.b-bar__pause:hover { background: var(--paper-2); }
+.b-bar__pause:focus-visible { outline-offset: -4px; }
+.b-bar__pause svg { width: 10px; height: 10px; fill: currentColor; flex: none; }
+.b-bar__pause [data-word] { min-width: 5ch; text-align: left; }
+.b-bar__tri, .b-bar__pause[data-paused='true'] .b-bar__bars { display: none; }
+.b-bar__pause[data-paused='true'] .b-bar__tri { display: inline; }
+.b-off { padding: var(--s-4) var(--margin); border-bottom: var(--rule-w) solid var(--line); }
+/* What gets the focus by keyboard stops below the bar, not under it. */
+:root:has(.b-bar) { scroll-padding-top: 50px; }
+
+/* Rail and sheet. */
+.b-work { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); border-bottom: var(--rule-w) solid var(--line); }
+.b-side { border-right: var(--rule-w) solid var(--line); min-width: 0; }
+.b-filter-button, .b-rail__done { display: none; }
+.b-find { scroll-margin-top: -50px; }
+.b-rail { position: sticky; top: 50px; max-height: calc(100vh - 50px); overflow-y: auto; padding: var(--s-4) var(--s-3) var(--s-4) var(--margin); }
+.b-rail__note { padding-top: var(--s-4); font-size: var(--t-micro); }
+.b-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.b-chipset { border: 0; margin: 0; padding: 0 0 var(--s-4); min-width: 0; }
+.b-chipset legend { padding: 0 0 6px; font-size: var(--t-micro); font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--fg); }
+.b-chip {
+  min-height: 1.85rem; padding: 0.25em 0.55em 0.2em; border: var(--hair-w) solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
+}
+.b-chip:hover { background: var(--paper-2); }
+.b-chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.b-chip b { font-weight: 400; margin-left: 0.5em; font-variant-numeric: tabular-nums; }
+.b-chip i { font-style: normal; font-weight: 700; margin-left: 0.6em; }
+.b-chip.is-empty[aria-pressed='false'] { border-style: dashed; color: var(--ink-2); }
+.b-more summary { padding: 8px 0; font-size: var(--t-micro); font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; cursor: pointer; }
+.b-more summary span { display: block; font-weight: 400; color: var(--fg-2); text-transform: none; letter-spacing: 0; }
+.b-more[open] summary { margin-bottom: var(--s-2); }
+
+.b-sheet { min-width: 0; min-height: 70vh; padding: var(--s-4) var(--margin) var(--s-5) var(--s-4); background: var(--panel); color: var(--fg); }
+/* A first step: a medium to search for, or a pack to open. */
+.b-begin { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-3) var(--s-5); padding-bottom: var(--s-4); }
+.b-begin__l { display: block; padding: 0 0 6px; font-size: var(--t-micro); line-height: 1.2; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--fg); }
+.b-start .b-chip { min-height: 2.6rem; padding-inline: 1em; font-size: var(--t-small); font-weight: 700; }
+.b-pick { flex: 0 1 22rem; min-width: 0; }
+.b-pick .t-sel { font-size: var(--t-body); }
+.b-library b { font-size: var(--t-micro); }
+.b-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s-3); padding-top: var(--s-3); }
+.b-chosen[hidden] { display: none; }
+.b-clear { min-height: 1.85rem; padding: 0 4px; border: 0; background: none; color: var(--fg); font: inherit; font-size: var(--t-small); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; cursor: pointer; }
+.b-count { padding: var(--s-3) 0; display: flex; flex-wrap: wrap; gap: 6px 1.5rem; justify-content: space-between; align-items: center; }
+.b-status { font-size: var(--t-small); font-weight: 600; color: var(--fg); }
+.b-part { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 1.5rem; margin-bottom: 10px; padding: 7px 0 6px; border-top: var(--rule-w) solid var(--line); font-size: var(--t-micro); font-weight: 600; line-height: 1.3; letter-spacing: 0.09em; text-transform: uppercase; }
+.b-part b { font-weight: inherit; }
+.b-part span { font-weight: 400; color: var(--fg-2); }
+.b-why { max-width: 72ch; padding-bottom: var(--s-3); font-size: var(--t-small); }
+.b-why[hidden] { display: none; }
+.b-pack { padding: 0; min-height: 1.6rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#b-live-part:not([hidden]) ~ #b-names-part { margin-top: var(--s-5); }
+
+/* A live brush: ink on a piece of plain paper. */
+.b-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; }
+.b-card { position: relative; display: grid; align-content: start; min-width: 0; }
+.b-live { aspect-ratio: 530 / 162; outline: var(--hair-w) solid var(--hairline); background: var(--slip); isolation: isolate; touch-action: pan-y; cursor: ew-resize; }
+.b-card.is-picture .b-live { cursor: auto; }
+.b-live__word { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: var(--t-micro); color: var(--fg-2); }
+.b-live canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The canvas has the stroke now. The picture keeps its place and its words. */
+.b-live.is-live img { opacity: 0; }
+/* The stroke pictures are white on near black, with no colour. Turned round and multiplied into the paper they are
+   what a brush makes: ink on paper. The brightness takes the last grey out of the ground. */
+.b-live img, .b-bench__paper img { object-fit: contain; filter: invert(1) brightness(1.13); mix-blend-mode: multiply; }
+.b-card__edge { display: flex; gap: 0.7em; padding-top: 6px; font-size: var(--t-micro); line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2); }
+.b-card__edge b { color: var(--sig-lot-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.b-card__name { margin: 0; font-family: var(--display); font-stretch: 60%; font-weight: 800; text-transform: uppercase; font-size: 1.35rem; line-height: 1; padding-top: 4px; overflow-wrap: anywhere; color: var(--fg); }
+.b-card__meta { font-size: var(--t-micro); line-height: 1.45; color: var(--fg-2); padding: 4px 0 7px; }
+.b-card__meta strong { color: var(--fg); font-weight: 600; }
+.b-put { justify-self: start; min-height: 1.85rem; padding: 0.25em 0.7em 0.2em; border: var(--hair-w) solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: var(--t-micro); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; }
+.b-put:hover { background: var(--ink); color: var(--paper); }
+
+/* A brush shown by name: one ruled line, like an entry in a list. */
+.b-rows { border-bottom: var(--hair-w) solid var(--line); }
+.b-name { display: grid; grid-template-columns: 2.6rem minmax(0, 5fr) minmax(0, 4fr) minmax(0, 6fr) minmax(0, 5fr); align-items: baseline; gap: 0 var(--s-3); padding: 7px 0 6px; border-top: var(--hair-w) solid var(--line); font-size: var(--t-micro); line-height: 1.4; color: var(--fg-2); }
+.b-name:first-child { border-top: 0; }
+.b-name > * { min-width: 0; overflow-wrap: anywhere; }
+.b-name__no { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sig-lot-ink); }
+.b-name__name { margin: 0; font-family: var(--display); font-stretch: 60%; font-weight: 800; text-transform: uppercase; font-size: 1.15rem; line-height: 1; color: var(--fg); }
+.b-name__set { color: var(--fg); font-weight: 600; }
+
+.b-pager { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+.b-pager--end { justify-content: space-between; margin-top: var(--s-5); padding-top: var(--s-3); border-top: var(--rule-w) solid var(--line); }
+.b-pager[hidden] { display: none; }
+.b-pager .t-btn:disabled { cursor: default; background: none; color: var(--ink-2); border-style: dashed; border-color: var(--ink-2); }
+.b-none { padding: var(--s-6) 0; display: grid; justify-items: start; gap: var(--s-4); font-size: var(--t-lead); color: var(--fg); }
+.b-none[hidden] { display: none; }
+.b-own { display: flex; flex-wrap: wrap; gap: 8px 1.4em; margin-top: var(--s-2); }
+/* The table of the packs lies folded: it is long, and the pack picker above does its work. */
+.b-fold > summary { padding: 12px; border: var(--rule-w) solid var(--line); background: var(--bg-2); font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; cursor: pointer; }
+.b-fold > summary:hover { background: var(--slip); }
+.b-fold > summary:focus-visible { outline-offset: 3px; }
+.b-fold[open] > summary { border-bottom: 0; }
+.b-end { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+
+/* Movement: chips press, and new results settle in. Both are finished and readable without it. */
+@media (prefers-reduced-motion: no-preference) {
+  .b-chip:active, .b-put:active, .b-pager .t-btn:active, .b-bench .t-btn:active, .b-seg label:active span { transform: translateY(2px); }
+  .b-settle { animation: b-settle 0.26s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 18ms); }
+  @keyframes b-settle { from { opacity: 0.15; transform: translateY(12px); } }
+}
+
+/* ---------- Credits ---------- */
+.c-notice {
+  margin: var(--s-3) 0 0; padding: 12px 14px; overflow-x: auto; max-width: 100%;
+  border: var(--hair-w) solid var(--line); border-left: 7px solid var(--line); background: var(--bg-2);
+  font-family: var(--mono); font-stretch: var(--w-mono); font-size: var(--t-small); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.c-notice:focus-visible { outline-offset: -3px; }
+.c-sheet td, .c-sheet th { vertical-align: top; }
+.c-sheet tbody th { width: 30%; }
+.c-toc { display: flex; flex-wrap: wrap; gap: 6px 1.5rem; }
+.c-toc a { padding-block: 5px; text-transform: uppercase; letter-spacing: 0.07em; font-size: var(--t-small); }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .tool__side, .tool__main { grid-column: span 12; }
+  .tool__side { border-right: 0; border-bottom: var(--rule-w) solid var(--line); padding-right: var(--margin); }
+  .t-stages, .pf-state ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .t-stages li:nth-child(4) { border-left: 0; }
+  .t-stages li:nth-child(n + 4) { border-top: var(--hair-w) solid var(--line); }
+  .t-fields > fieldset, .t-fields > .t-field { grid-column: span 6; }
+  .t-fields > .t-wide, .t-fields > :nth-last-child(2) { grid-column: span 12; } /* the last field before it has no pair */
+  .t-fields > :nth-child(odd) { border-left: 0; }
+  .t-fields > .t-wide { border-left: 0; }
+  .b-head > .lbl, .b-head h1, .b-head__side { grid-column: 1 / -1; }
+  .b-head__go { grid-column: 1 / -1; order: 1; padding-top: var(--s-3); }
+  .b-head__side { padding-top: var(--s-4); }
+  .b-bar { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+  .b-filter-button {
+    display: flex; align-items: center; gap: 0.6em; margin: 0; padding: 0 12px; border: 0; border-left: var(--hair-w) solid var(--line); border-radius: 0;
+    background: none; color: var(--ink); font: inherit; font-size: var(--t-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
+  }
+  .b-filter-button b { min-width: 1.6em; padding: 0.05em 0.3em; border: 2px solid var(--ink); text-align: center; }
+  .b-filter-button b[hidden] { display: none; }
+  .b-filter-button[aria-expanded='true'] { background: var(--paper-2); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  .b-filter-button:focus-visible { outline-offset: -4px; }
+  /* The filters hang from the search bar, over the sheet, wherever the sheet is. */
+  .b-work { display: block; }
+  .b-side { position: sticky; top: 50px; z-index: 3; height: 0; border-right: 0; }
+  .b-rail { display: none; position: absolute; top: 0; left: 0; right: 0; max-height: calc(100vh - 50px); max-height: calc(100dvh - 50px); overscroll-behavior: contain; padding: var(--s-4) var(--margin) 0; background: var(--slip); border-bottom: var(--rule-w) solid var(--line); }
+  .b-rail.is-open { display: block; }
+  .b-rail__done { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); margin: var(--s-4) calc(var(--margin) * -1) 0; padding: var(--s-2) var(--margin); background: var(--slip); border-top: var(--rule-w) solid var(--line); }
+  .b-sheet { padding-left: var(--margin); }
+  .doorway--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  /* A table becomes a stack of slips: each row keeps its rule, each cell its label. */
+  .t-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .t-stack, .t-stack tbody, .t-stack tr, .t-stack th, .t-stack td { display: block; width: auto !important; }
+  .t-stack tr { border-bottom: var(--rule-w) solid var(--line); padding: 8px 0; }
+  .t-stack tr:last-child { border-bottom: 0; }
+  .t-stack th, .t-stack td { border: 0; padding: 3px 10px; white-space: normal; }
+  .t-stack td[data-l]::before { content: attr(data-l); display: block; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: 0.09em; color: var(--fg-2); padding-bottom: 2px; }
+  .t-stack td { padding-top: 6px; }
+  /* A tool is a slip of a few lines: number, name and stamp; what it does; its form and what it needs.
+     The labels are there for a screen reader. The whole slip is the link; a link to the live tool lies above it. */
+  .tsheet tr.tsheet__tool { position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; padding: 9px 0 10px; border-bottom-width: var(--hair-w); }
+  .tsheet tbody th.tsheet__no { padding: 0 0 0 10px; font-size: 1.5rem; line-height: 1; }
+  .tsheet td.tsheet__name { padding: 0 8px; }
+  .tsheet__name a { font-size: 1.5rem; }
+  .tsheet__name a::after { content: ''; position: absolute; inset: 0; }
+  .tsheet__name a:focus-visible { outline: none; }
+  .tsheet__name a:focus-visible::after { outline: 3px solid var(--fg); outline-offset: -4px; }
+  .tsheet td.tsheet__status { grid-column: 3; grid-row: 1; padding: 0 10px 0 0; font-size: 0.85em; }
+  .tsheet td.tsheet__what, .tsheet td.tsheet__form { grid-column: 1 / -1; padding: 5px 10px 0; font-size: var(--t-small); line-height: 1.4; }
+  .tsheet td[data-l]::before { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .tsheet td.tsheet__form::before { content: none; }
+  .tsheet__needs::before { content: 'You need: '; color: var(--fg); }
+  .tsheet__form .t-form { margin-right: 0.8em; }
+  .tsheet__needs { display: inline; padding: 0; color: var(--fg-2); font-size: var(--t-micro); }
+  .tsheet__live { position: relative; z-index: 1; width: fit-content; padding-block: 12px 8px; margin-bottom: 0; }
+  /* The copy button lies under its command, which then has the whole width. */
+  .t-cmd { grid-template-columns: minmax(0, 1fr); }
+  .t-cmd__copy { min-height: 2.6rem; border: var(--hair-w) solid var(--line); border-top: 0; }
+  .sheet.tsheet .tsheet__group { padding: 0; }
+  .sheet.tsheet tbody .tsheet__group th { padding: 12px 10px 9px; border: 0; }
+  .t-rowline--img { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t-rowline--img > :first-child { grid-column: span 2; }
+  .t-rowline--font { grid-template-columns: minmax(0, 1fr); }
+  .b-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .b-bench__paper { aspect-ratio: 530 / 230; }
+  .b-end { grid-template-columns: minmax(0, 1fr); }
+  /* A pack is one line, its name and its number of brushes, with the credit in small type under it. */
+  .b-packs.t-stack tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 6px 0; border-bottom-width: var(--hair-w); }
+  .b-packs.t-stack td { padding: 0 10px; }
+  .b-packs.t-stack td:nth-of-type(3) { grid-column: 1 / -1; font-size: var(--t-micro); color: var(--fg-2); }
+  .b-packs.t-stack td:nth-of-type(1) { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .b-packs.t-stack td:nth-of-type(2), .b-packs.t-stack td:nth-of-type(4), .b-packs.t-stack td[data-l]::before { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .b-name { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 2px var(--s-2); padding: 9px 0 8px; }
+  .b-name > :nth-child(n + 3) { grid-column: 2; }
+  .doorway--3 { grid-template-columns: minmax(0, 1fr); }
+  .t-pager { grid-template-columns: minmax(0, 1fr); }
+  .t-pager a + a { border-left: 0; border-top: var(--hair-w) solid var(--line); text-align: left; }
+}
+@media (max-width: 520px) {
+  .t-fields > fieldset, .t-fields > .t-field { grid-column: span 12; border-left: 0; }
+  .b-grid { grid-template-columns: minmax(0, 1fr); }
+  .b-pick { flex-basis: 100%; }
+  .b-start .b-chip { padding-inline: 0.75em; }
+  /* On a phone the button stands beside the words, not under them. */
+  .b-card { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); }
+  .b-card > * { grid-column: 1; }
+  .b-card > .b-live { grid-column: 1 / -1; }
+  .b-card > .b-put { grid-column: 2; grid-row: 2 / span 3; align-self: center; }
+  .b-bar { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  .b-bar__l, .b-bar__more, .b-bar__pause [data-word] { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .b-bar__pause [data-word] { min-width: 0; }
+  .b-bar__q { border-left: 0; padding-left: var(--margin); font-size: var(--t-body); }
+  .b-bar__n { padding: 0 8px; }
+  .b-bar__n span { display: none; }
+  .b-bar__pause { padding: 0 18px; }
+  .b-filter-button { padding: 0 10px; }
+  .b-bench__slide { grid-template-columns: minmax(0, 1fr) auto; }
+  .b-bench__slide input { grid-column: 1 / -1; grid-row: 2; }
+  .b-bench__row { gap: var(--s-3); }
+  .b-bench__tip { padding-top: 0; }
+  .b-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .b-library label { margin: calc(var(--rule-w) * -1) 0 0 calc(var(--rule-w) * -1); }
+  .b-seg.b-library legend + label { margin: calc(var(--rule-w) * -1) 0 0 calc(var(--rule-w) * -1); }
+  .b-library { padding-left: var(--rule-w); }
+  .b-library span { padding-inline: 0.5em; }
+  .t-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t-stages li { border-left: var(--hair-w) solid var(--line); }
+  .t-stages li:nth-child(odd) { border-left: 0; }
+  .t-stages li:nth-child(n + 3) { border-top: var(--hair-w) solid var(--line); }
+}
+
+/* A phone gets 12 cards a page (page.js). The HTML holds 24, for a visitor with scripts off. */
+@media (max-width: 520px) and (scripting: enabled) { #b-live > .b-card:nth-child(n + 13) { display: none; } }
+
+/* Long tool names wrap instead of running off a narrow screen. */
+.pagehead h1.t-title { font-size: clamp(2.5rem, 8.4vw, 8.5rem); overflow: visible; overflow-wrap: anywhere; }
+.pagehead h1.t-title > span { text-wrap: balance; }
+@media (max-width: 720px) { .t-stack caption { display: block; border-width: 0 0 var(--rule-w); } }
+
+/* Fingers: the main controls are 44 px high. */
+@media (max-width: 900px), (pointer: coarse) {
+  .t-in, .t-sel, .t-btn, .t-go, .t-radios label, .b-seg span { min-height: 44px; }
+  .b-chip, .b-put, .b-clear, .b-more summary { min-height: 38px; }
+  .t-drop input[type='file'] { padding-block: 6px; }
+  .t-drop ::file-selector-button { min-height: 44px; padding-inline: 1em; }
+  .c-toc { gap: 0 1.5rem; }
+  .c-toc a { display: inline-block; padding-block: 13px; }
+}

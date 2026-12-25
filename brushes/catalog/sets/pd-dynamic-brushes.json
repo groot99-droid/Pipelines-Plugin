@@ -13,9 +13,9 @@
   "kind": "set",
   "library": "user",
   "name": "PD Dynamic Brushes",
-  "note": "02_Vendor_Packs/pd-dynamic-brushes.md",
+  "note": "04_My_Brushes/pd-dynamic-brushes.md",
   "pack": "trendy-stamps",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_4ddf8c11a6fb",
   "set_slug": "pd-dynamic-brushes",
   "title": "PD Dynamic Brushes"

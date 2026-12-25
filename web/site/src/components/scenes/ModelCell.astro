@@ -1,0 +1,45 @@
+---
+// One model on the library sheet: cut out on paper, else its picture, or a typeset slate. Then what the data says about it.
+import LatePicture from './LatePicture.astro';
+import { pick, srcset } from './data';
+import { round } from './models';
+import type { Model } from './models';
+interface Props { model: Model; /** On the first screen: fetched at once. */ first?: boolean }
+const { model: m, first = false } = Astro.props;
+const img = m.cut ?? (m.thumb ? pick(m.thumb, 480) : null);
+const set = m.cut ? m.cut.srcset : m.thumb ? srcset(m.thumb, 720) : undefined;
+const SIZES = '(max-width: 620px) 46vw, (max-width: 900px) 31vw, (max-width: 1200px) 23vw, 18vw';
+const what = m.description || `${m.kind === 'character' ? 'Character' : 'Prop'}. ${m.group}.`;
+const alt = `${m.name}, a ${m.kind} model.`;
+---
+<li class="contact__frame sc-model" id={m.slug} data-find={[m.name, m.kind, m.group, m.description].filter(Boolean).join(' ').toLowerCase()}>
+  {img ? (
+    <div class:list={['frame', { 'sc-cut': m.cut }]}>
+      {first
+        ? <img src={img.src} srcset={set} sizes={SIZES} width={img.w} height={img.h} alt={alt} decoding="async" />
+        : <LatePicture src={img.src} srcset={set} sizes={SIZES} width={img.w} height={img.h} alt={alt} />}
+    </div>
+  ) : (
+    <div class="frame sc-slate" aria-hidden="true">
+      <span class="sc-slate__no">{m.no}</span>
+      <span class="sc-slate__t">{m.name}. No picture yet.</span>
+    </div>
+  )}
+  <div class="contact__edge"><b>{m.no}</b>{' '}<h4>{m.name}</h4></div>
+  <p class="sc-model__what">{what}</p>
+  <dl class="sc-model__facts">
+    {m.triangles && <div><dt>Triangles, about</dt><dd>{round(m.triangles)}</dd></div>}
+    {m.joints && <div><dt>Joints</dt><dd>{m.joints}</dd></div>}
+    {m.moves.length > 0 && <div><dt>Moves</dt><dd>{m.moves.join(', ')}</dd></div>}
+    {m.licence && (
+      <div>
+        <dt>Source</dt>
+        <dd><a href={m.licence.entryHref} rel="noopener">{m.licence.entry ? `${m.licence.entry}, SCP Foundation` : 'SCP Foundation'}</a></dd>
+      </div>
+      <div>
+        <dt>Licence</dt>
+        <dd><a href={m.licence.licenceHref} rel="license noopener">CC BY-SA 3.0</a></dd>
+      </div>
+    )}
+  </dl>
+</li>

@@ -1,0 +1,15 @@
+---
+// The share cards on one page, for a person to look at before a publish.
+import '../../../styles/tools.css';
+import Base from '../../../layouts/Base.astro';
+import { CARDS, CARD_SIZE, cardPath } from '../../../components/site';
+---
+<Base title="Share cards" description="The pictures a shared link shows." section="Lab" scene="00" noindex>
+  <div class="pagehead"><h1 class="display">Share cards</h1></div>
+  {CARDS.map((c) => (
+    <section class="t-block">
+      <h2 class="t-h">{c.key} <a class="lbl" href={`/lab/cards/${c.key}/`}>As drawn</a></h2>
+      <img src={cardPath(c.key)} width={CARD_SIZE.width} height={CARD_SIZE.height} alt={c.alt} loading="lazy" />
+    </section>
+  ))}
+</Base>

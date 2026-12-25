@@ -1,0 +1,28 @@
+---
+// A call-sheet table for tabular facts: a caption bar, optional column heads,
+// and rows whose first cell is the row's name.
+interface Props {
+  caption: string;
+  head?: string[];
+  rows: (string | number)[][];
+  /** Show the second column in display type (for counts). */
+  big?: boolean;
+}
+const { caption, head, rows, big = false } = Astro.props;
+---
+<table class="sheet">
+  <caption>{caption}</caption>
+  {head && (
+    <thead>
+      <tr>{head.map((h) => <th scope="col">{h}</th>)}</tr>
+    </thead>
+  )}
+  <tbody>
+    {rows.map((r) => (
+      <tr>
+        <th scope="row">{r[0]}</th>
+        {r.slice(1).map((c, i) => <td class={big && i === 0 ? 'sheet__num' : undefined}>{c}</td>)}
+      </tr>
+    ))}
+  </tbody>
+</table>

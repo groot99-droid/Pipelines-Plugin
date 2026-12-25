@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "delivery.schema.json",
+  "title": "delivery.json v1",
+  "description": "The scene delivery file as it arrives. Tolerant on purpose: extra fields are allowed and ignored, a still may be a plain address, and the older field name 'looked' is accepted for 'looked_at'. take-delivery.mjs adds the checks a schema cannot make (all catalogue scenes present, no local path, ready needs a look time).",
+  "type": "object",
+  "required": ["version", "generated", "scenes"],
+  "properties": {
+    "version": { "const": 1 },
+    "generated": { "type": "string", "format": "date-time" },
+    "scenes": { "type": "array", "items": { "$ref": "#/$defs/scene" } }
+  },
+  "$defs": {
+    "address": { "type": "string", "pattern": "^https://[^\\s\\\\]+$" },
+    "relPath": {
+      "description": "Relative to room-3d/refine_out. Forward slashes, no drive letter, no leading slash, no '..'.",
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+    },
+    "when": { "type": ["string", "null"], "format": "date-time" },
+    "file": {
+      "type": "object",
+      "required": ["url", "bytes"],
+      "properties": {
+        "url": { "$ref": "#/$defs/address" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "still": {
+      "oneOf": [
+        { "$ref": "#/$defs/address" },
+        {
+          "type": "object",
+          "required": ["url"],
+          "properties": {
+            "url": { "$ref": "#/$defs/address" },
+            "camera": { "type": "string", "minLength": 1 },
+            "path": { "$ref": "#/$defs/relPath" },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "bytes": { "type": "integer", "minimum": 1 },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        }
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "required": ["id", "project", "family", "scene", "tier", "status", "stills"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(esc|lot|wdi|itn)/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)?$" },
+        "project": { "enum": ["esc", "lot", "wdi", "itn"] },
+        "family": { "type": "string", "minLength": 1 },
+        "scene": { "type": "string", "minLength": 1 },
+        "title": { "type": ["string", "null"] },
+        "tier": { "enum": [0, 1, 2, 3] },
+        "status": { "enum": ["ready", "needs work"] },
+        "looked_at": { "$ref": "#/$defs/when" },
+        "looked": { "type": ["string", "null"] },
+        "updated": { "$ref": "#/$defs/when" },
+        "stills": { "type": "array", "items": { "$ref": "#/$defs/still" } },
+        "clip": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/file" }] },
+        "walk": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/file" }] },
+        "note": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+/* Design tokens. Every colour pair that carries text is checked by web/mockups/contrast.mjs. */
+:root {
+  /* Paper and ink: the call sheet. */
+  --paper: #efeadd;
+  --paper-2: #e2dbc9;
+  --paper-3: #d3cab5;
+  --ink: #14120e;
+  --ink-2: #4a453b;
+  --hair: #a69f8d;
+
+  /* One signal colour per project, named after spike tape. Each has a tape
+     colour (a background, with ink text on it) and a darker ink for text on paper. */
+  --sig-scenes: #ff5a1f;
+  --sig-scenes-ink: #a03307;
+  --sig-esc: #ff5fa2;
+  --sig-esc-ink: #a8124f;
+  --sig-lot: #f2c80f;
+  --sig-lot-ink: #6e5800;
+  --sig-wdi: #5b9bff;
+  --sig-wdi-ink: #1848b8;
+  --sig-intern: #25c685;
+  --sig-intern-ink: #08643f;
+  --sig-tools: #a58bff;
+  --sig-tools-ink: #5330c9;
+}
+
+:root {
+  /* Type: a condensed variable display face against a small monospace. */
+  --display: 'Anybody Variable', 'Haettenschweiler', 'Arial Narrow', Impact, sans-serif;
+  --mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  --t-micro: 0.6875rem;
+  --t-small: 0.75rem;
+  --t-name: var(--t-micro);   /* the name of a scene, a film set or a model under its picture */
+  --t-body: 0.875rem;
+  --t-lead: 1rem;
+  --t-row: clamp(2.5rem, 5.4vw, 5.25rem);
+  --t-head: clamp(3.25rem, 9.2vw, 9.5rem);
+  --w-display: 56%;   /* width axis of the display face: 50 is its narrowest */
+  --w-mono: 82%;
+
+  /* Hard grid: twelve columns, no gutters, cells share their rules. */
+  --cols: 12;
+  --margin: clamp(0.75rem, 1.9vw, 1.75rem);
+  --rule-w: 2px;
+  --hair-w: 1px;
+
+  /* A strip of paper tape, cut by hand at both ends: for "clip-path". */
+  --tape-cut: polygon(0 0, 100% 0, calc(100% - 3px) 21%, 100% 38%, calc(100% - 2px) 57%, 100% 76%, calc(100% - 3px) 100%, 3px 100%, 0 82%, 2px 63%, 0 44%, 3px 20%);
+
+  /* Spacing steps. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2.5rem;
+  --s-7: 4rem;
+  --s-8: 6.5rem;
+}
+
+/* On a phone those names are read at arm's length. The numbers, labels and stamps around them keep their size. */
+@media (max-width: 900px) { :root { --t-name: 0.8125rem; } }
+
+/* One look: ink on paper, with a grain. There is no dark theme, and no dark colour here for a background to use.
+   Three grounds carry the grain. Each is a whole "background" value (a colour and a picture), so write
+   "background: var(--panel)", never "background-color".
+     --slip   plain paper: the page, and every label that lies over a picture
+     --panel  shaded paper: a block, a bar, a slate with no picture
+     --well   darker paper: what is behind a picture, a film or the 3D view until it is there
+   The grain is one small noise tile drawn by the browser, no request. The loading cover has it too. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --slip: var(--paper) var(--grain);
+  --panel: var(--paper-2) var(--grain);
+  --well: var(--paper-3) var(--grain);
+
+  /* What parts read. --bg-2 is a ground like the three above. */
+  --bg: var(--paper);
+  --bg-2: var(--panel);
+  --fg: var(--ink);
+  --fg-2: var(--ink-2);
+  --line: var(--ink);
+  --hairline: var(--hair);
+
+  /* The focus ring of a control that lies on a picture: paper outside, ink inside, so one of them always shows. */
+  --ring-paper: 3px solid var(--paper);
+  --ring-ink: 0 0 0 2px var(--ink);
+}
+@media print { :root { --grain: none; } }
+
+/* Signal colours. --tape is a background (a section with several projects gets stripes);
+   --sig-text is the same project's colour as text on paper. */
+.sig-scenes { --tape: var(--sig-scenes); --sig-text: var(--sig-scenes-ink); }
+.sig-esc { --tape: var(--sig-esc); --sig-text: var(--sig-esc-ink); }
+.sig-lot { --tape: var(--sig-lot); --sig-text: var(--sig-lot-ink); }
+.sig-wdi { --tape: var(--sig-wdi); --sig-text: var(--sig-wdi-ink); }
+.sig-intern { --tape: var(--sig-intern); --sig-text: var(--sig-intern-ink); }
+.sig-tools { --tape: var(--sig-tools); --sig-text: var(--sig-tools-ink); }
+.sig-games {
+  --tape: linear-gradient(90deg, var(--sig-lot) 0 33.4%, var(--sig-wdi) 33.4% 66.7%, var(--sig-intern) 66.7%);
+  --sig-text: var(--fg);
+}
+/* No colour of its own: plain brown paper tape. Ink tape would make thick black bars. */
+.sig-work, .sig-none { --tape: var(--hair); --sig-text: var(--fg); }

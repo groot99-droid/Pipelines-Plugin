@@ -1,0 +1,12 @@
+---
+// The home page: "On set", with the Ten Bells as a live set. A still first; the
+// live set comes after, where a graphics card can draw it. The earlier home page
+// is kept at /lab/fallback/.
+import Base from '../layouts/Base.astro';
+import HomeSetLive from '../components/home/HomeSetLive.astro';
+import { HOME_LIVE } from '../components/sets';
+import { ABOUT, SITE } from '../components/site';
+---
+<Base title={SITE.title} description={ABOUT} section="Home" scene="00">
+  <HomeSetLive set={HOME_LIVE} />
+</Base>

@@ -2,7 +2,7 @@
 title: "Brush Library - Index"
 type: index
 template: vault-index/1
-generated_fingerprint: "sha256:16:ba1edccf33986864"
+generated_fingerprint: "sha256:16:52834b6456e8473e"
 tags: [index]
 ---
 
@@ -74,7 +74,7 @@ MOC: [[01_Procreate_Defaults/_index|Procreate Defaults index]]
 - [[01_Procreate_Defaults/p2-water|Water (Procreate 2)]]: 8 brushes · Savage Interactive (Procreate) · M220 · stamp/stroke
 - [[01_Procreate_Defaults/p5-water|Water (Procreate 5)]]: 8 brushes · Savage Interactive (Procreate) · M220 · stamp/stroke
 
-### Vendor Packs (21 notes, 564 brushes)
+### Vendor Packs (9 notes, 214 brushes)
 
 MOC: [[02_Vendor_Packs/_index|Vendor Packs index]]
 
@@ -82,35 +82,36 @@ MOC: [[02_Vendor_Packs/_index|Vendor Packs index]]
 - [[02_Vendor_Packs/autumn-flow|Autumn Flow]]: 25 brushes · Gray Cat Graphics · E4 · stroke
 - [[02_Vendor_Packs/autumn-stamps|Autumn Stamps]]: 22 brushes · Gray Cat Graphics · E4 · stamp
 - [[02_Vendor_Packs/brushup-paint-pens|BrushUp- Paint Pens]]: 8 brushes · BrushUp · E2 · stroke
-- [[02_Vendor_Packs/everything-watercolour|Everything Watercolour]]: 69 brushes · everything-watercolour · E4 · stroke
 - [[02_Vendor_Packs/forest-tales|Forest Tales]]: 25 brushes · Bocadebra · E3 · stroke
 - [[02_Vendor_Packs/ftoon-canvas-x|FTOON - Canvas X]]: 25 brushes · Frankentoon · E2 · stroke
 - [[02_Vendor_Packs/grain-shaders|Grain Shaders]]: 38 brushes · True Grit Texture Supply · E3 · stroke
 - [[02_Vendor_Packs/igb-vintage-ink-kit|IGB Vintage Ink Kit]]: 6 brushes · Ink Gang Boss · E3 · stroke
-- [[02_Vendor_Packs/monoliners|Monoliners]]: 6 brushes · monoliners · E3 · stroke
-- [[02_Vendor_Packs/painterly-pack|Painterly Pack]]: 17 brushes · painterly-pack · E3 · stroke
-- [[02_Vendor_Packs/pattern|Pattern]]: 28 brushes · pattern · E1/E1b/E1c · stroke
-- [[02_Vendor_Packs/pd-dynamic-brushes|PD Dynamic Brushes]]: 8 brushes · trendy-stamps · E4 · stroke
-- [[02_Vendor_Packs/pd-floral-stamps|PD Floral Stamps]]: 20 brushes · trendy-stamps · E3 · stamp
-- [[02_Vendor_Packs/pd-polygonal-stamps|PD Polygonal Stamps]]: 25 brushes · trendy-stamps · E3 · stamp
-- [[02_Vendor_Packs/pd-watercolor-strokes|PD Watercolor Strokes]]: 109 brushes · trendy-stamps · E4 · stamp
 - [[02_Vendor_Packs/rsco-dry-brush-pack|RSCo Dry Brush Pack]]: 15 brushes · RetroSupply Co. · E3 · stroke
-- [[02_Vendor_Packs/sargents-oils|Sargent’s Oils]]: 14 brushes · sargents-oils · E3 · stroke
-- [[02_Vendor_Packs/starter-kit|Starter Kit]]: 16 brushes · starter-kit · E2 · stroke
-- [[02_Vendor_Packs/texturetown|TextureTown]]: 21 brushes · texturetown · E3 · stroke
-- [[02_Vendor_Packs/urban-sketching|Urban Sketching]]: 17 brushes · urban-sketching · E4 · stroke
 
-### Loose Brushes (3 notes, 33 brushes)
+### Loose Brushes (2 notes, 30 brushes)
 
 MOC: [[03_Loose/_index|Loose Brushes index]]
 
 - [[03_Loose/insecto-charcoal-loose|Charcoal Set - Procreate Brushes (loose brushes)]]: 9 brushes · Insecto · E0 · stroke
-- [[03_Loose/monoliners-loose|Monoliners Procreate Brush Set (loose brushes)]]: 6 brushes · monoliners · E3 · stroke
 - [[03_Loose/frankentoon-nautika-loose|Nautika - Brush Pack for Procreate (loose brushes)]]: 21 brushes · Frankentoon · E1b · stroke
 
-### My Brushes (0 notes, 0 brushes)
+### My Brushes (13 notes, 353 brushes)
 
 MOC: [[04_My_Brushes/_index|My Brushes index]]
+
+- [[04_My_Brushes/everything-watercolour|Everything Watercolour]]: 69 brushes · everything-watercolour · E4 · stroke
+- [[04_My_Brushes/monoliners|Monoliners]]: 6 brushes · monoliners · E3 · stroke
+- [[04_My_Brushes/monoliners-loose|Monoliners Procreate Brush Set (loose brushes)]]: 6 brushes · monoliners · E3 · stroke
+- [[04_My_Brushes/painterly-pack|Painterly Pack]]: 17 brushes · painterly-pack · E3 · stroke
+- [[04_My_Brushes/pattern|Pattern]]: 28 brushes · pattern · E1/E1b/E1c · stroke
+- [[04_My_Brushes/pd-dynamic-brushes|PD Dynamic Brushes]]: 8 brushes · trendy-stamps · E4 · stroke
+- [[04_My_Brushes/pd-floral-stamps|PD Floral Stamps]]: 20 brushes · trendy-stamps · E3 · stamp
+- [[04_My_Brushes/pd-polygonal-stamps|PD Polygonal Stamps]]: 25 brushes · trendy-stamps · E3 · stamp
+- [[04_My_Brushes/pd-watercolor-strokes|PD Watercolor Strokes]]: 109 brushes · trendy-stamps · E4 · stamp
+- [[04_My_Brushes/sargents-oils|Sargent’s Oils]]: 14 brushes · sargents-oils · E3 · stroke
+- [[04_My_Brushes/starter-kit|Starter Kit]]: 16 brushes · starter-kit · E2 · stroke
+- [[04_My_Brushes/texturetown|TextureTown]]: 21 brushes · texturetown · E3 · stroke
+- [[04_My_Brushes/urban-sketching|Urban Sketching]]: 17 brushes · urban-sketching · E4 · stroke
 
 ## Format eras
 

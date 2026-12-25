@@ -22,9 +22,9 @@
   "kind": "set",
   "library": "user",
   "name": "Painterly Pack",
-  "note": "02_Vendor_Packs/painterly-pack.md",
+  "note": "04_My_Brushes/painterly-pack.md",
   "pack": "painterly-pack",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_bec4ae4f7da2",
   "set_slug": "painterly-pack",
   "title": "Painterly Pack"

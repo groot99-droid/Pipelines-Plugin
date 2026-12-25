@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "note": "Scenes whose Blender file is not offered, with the reason. Read by web/scripts/take-blends.mjs and by the scene pages.",
+  "hold": [
+    {
+      "id": "wdi/pal_gallows",
+      "reason": "a font packed in the file needs the owner's decision"
+    },
+    {
+      "id": "wdi/pal_guild",
+      "reason": "a font packed in the file needs the owner's decision"
+    },
+    {
+      "id": "wdi/pal_abbey",
+      "reason": "a font packed in the file needs the owner's decision"
+    }
+  ]
+}

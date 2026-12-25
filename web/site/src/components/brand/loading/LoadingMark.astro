@@ -1,0 +1,54 @@
+---
+// The mark that says "wait": the melting logo on a short beat, with no buttons (it is gone soon).
+//   kind="cover"   large, with the studio's name, straight on the paper of the cover
+//   kind="set"     modest, without the name, on a strip of paper over a still, with the progress words under it.
+//                  set-wait.js shows it, changes the words, stops it and takes it away.
+// With reduced motion it stays the first logo. With scripts off, too.
+import MorphLogo from '../MorphLogo.astro';
+import { BEAT } from './times.js';
+import { COVER_WIDTH, DENSITY, sizesFor } from './cover-pictures.js';
+
+interface Props {
+  kind: 'cover' | 'set';
+  id?: string;
+  /** Not there until set-wait.js shows it. Without this it is there, and changing, from the start. */
+  hidden?: boolean;
+  /** kind="set": the words before there is any progress. */
+  words?: string;
+}
+const { kind, id, hidden = false, words } = Astro.props;
+const cover = kind === 'cover';
+const width = cover ? COVER_WIDTH : 'clamp(190px, 20vw, 300px)';
+---
+<div id={id} class:list={['lmark', `lmark--${kind}`]} style={`--mark:${width}`} data-loading-mark hidden={hidden}>
+  <MorphLogo
+    name={cover}
+    hold={BEAT.hold}
+    duration={BEAT.duration}
+    controls="none"
+    start={hidden ? 'signal' : 'near'}
+    priority={cover}
+    density={DENSITY}
+    sizes={sizesFor(width)}
+    alt=""
+    script={!cover}
+  />
+  {words && <p class="lmark__words" data-words>{words}</p>}
+</div>
+
+<style is:global>
+  /* The lab's set pages have no other stylesheet of the site, so nothing here counts on one but tokens.css. */
+  .lmark { width: var(--mark); }
+  .lmark figure, .lmark p { margin: 0; }
+  .lmark[hidden] { display: none; }
+  .lmark--set {
+    box-sizing: content-box; padding: var(--s-3) var(--s-4); background: var(--slip); color: var(--ink);
+    clip-path: var(--tape-cut); pointer-events: none; transition: opacity 0.3s linear;
+  }
+  .lmark--set[data-leaving] { opacity: 0; }
+  .lmark__words {
+    padding-top: var(--s-2); text-align: center; font-size: max(11px, var(--t-micro)); line-height: 1.4; letter-spacing: 0.08em;
+    text-transform: uppercase; font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) { .lmark--set { transition: none; } }
+</style>

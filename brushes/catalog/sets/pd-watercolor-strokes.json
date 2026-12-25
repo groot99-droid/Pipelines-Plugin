@@ -114,9 +114,9 @@
   "kind": "set",
   "library": "user",
   "name": "PD Watercolor Strokes",
-  "note": "02_Vendor_Packs/pd-watercolor-strokes.md",
+  "note": "04_My_Brushes/pd-watercolor-strokes.md",
   "pack": "trendy-stamps",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_efb37a7937bb",
   "set_slug": "pd-watercolor-strokes",
   "title": "PD Watercolor Strokes"

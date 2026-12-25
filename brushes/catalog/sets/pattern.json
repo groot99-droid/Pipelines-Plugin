@@ -33,9 +33,9 @@
   "kind": "set",
   "library": "user",
   "name": "Pattern",
-  "note": "02_Vendor_Packs/pattern.md",
+  "note": "04_My_Brushes/pattern.md",
   "pack": "pattern",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_b4a5c79d1eda",
   "set_slug": "pattern",
   "title": "Pattern"

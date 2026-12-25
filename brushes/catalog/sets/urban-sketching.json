@@ -22,9 +22,9 @@
   "kind": "set",
   "library": "user",
   "name": "Urban Sketching",
-  "note": "02_Vendor_Packs/urban-sketching.md",
+  "note": "04_My_Brushes/urban-sketching.md",
   "pack": "urban-sketching",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_7346e6a5cb46",
   "set_slug": "urban-sketching",
   "title": "Urban Sketching"

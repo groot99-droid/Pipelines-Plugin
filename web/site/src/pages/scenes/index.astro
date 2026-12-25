@@ -1,0 +1,137 @@
+---
+// The Scenes front: the film sets as a contact sheet, then each project with its best few scenes and the way to
+// all of them. Every count is worked out from the data.
+import '../../styles/scenes.css';
+import Base from '../../layouts/Base.astro';
+import Stamp from '../../components/Stamp.astro';
+import SceneCell from '../../components/scenes/SceneCell.astro';
+import LatePicture from '../../components/scenes/LatePicture.astro';
+import { FILM_SETS, PROJECTS, TOTAL, pick, srcset } from '../../components/scenes/data';
+import { READY_WITH_BLEND } from '../../components/scenes/blends';
+import { MODELS, MODEL_KINDS } from '../../components/scenes/models';
+import { FROM, KIND_LINE, TOTAL as ASSETS } from '../../components/scenes/library.ts';
+
+const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
+const ready = TOTAL.ready;
+const readyLine = ready === 0 ? 'None of them is ready yet' : ready === TOTAL.total ? 'All of them are ready' : ready === 1 ? '1 is ready' : `${ready} are ready`;
+const { cover, slate } = TOTAL;
+// A part with nothing in it is left out, so the line never says "0 show one still".
+const coverPart = cover > 0 ? `${cover} ${cover === 1 ? 'shows' : 'show'} one still while the scene is rebuilt` : '';
+const slatePart = slate > 0 ? `${slate} ${slate === 1 ? 'is a title slate' : 'are title slates'}, still in production with no picture yet` : '';
+const lede = `${many(TOTAL.total, 'scene', 'scenes')} in ${many(PROJECTS.length, 'project', 'projects')}, each built in code. ${[readyLine, coverPart, slatePart].filter(Boolean).join('; ')}.`;
+const blendLine = READY_WITH_BLEND > 0 ? ` ${READY_WITH_BLEND} ${READY_WITH_BLEND === 1 ? 'scene offers its Blender file' : 'scenes offer their Blender file'} on ${READY_WITH_BLEND === 1 ? 'its page' : 'their pages'}.` : '';
+const setsDone = FILM_SETS.filter((s) => s.status === 'Finished').length;
+const setsLine =
+  setsDone === FILM_SETS.length
+    ? `The ${many(FILM_SETS.length, 'film set', 'film sets')} below ${FILM_SETS.length === 1 ? 'is' : 'are'} finished.`
+    : `Of the ${many(FILM_SETS.length, 'film set', 'film sets')} below, ${setsDone} ${setsDone === 1 ? 'is' : 'are'} finished.`;
+const modelsLine = `${MODEL_KINDS.map((k) => many(k.models.length, k.one.toLowerCase(), k.name.toLowerCase())).join(' and ')} made for the film sets.`;
+const SET_SIZES = '(max-width: 620px) 50vw, (max-width: 900px) 33vw, 20vw';
+---
+<Base
+  title="Scenes"
+  description={`${lede} ${setsLine}`}
+  section="Scenes"
+  scene="01"
+  sig="sig-scenes"
+  current="scenes"
+>
+  <div class="pagehead sig-scenes sc-head">
+    <h1 class="display"><span class="fx-squeeze" style="display:block">Scenes</span></h1>
+    <div class="pagehead__meta">
+      <p class="lede">{lede} {setsLine}{blendLine}</p>
+    </div>
+    <nav class="sc-jump" aria-label="Jump to a part of this page" style={`--n:${PROJECTS.length + 2}`}>
+      <ol>
+        <li class="sig-scenes"><a href="#sets"><span>Film sets</span>{' '}<b>{FILM_SETS.length}</b></a></li>
+        {PROJECTS.map((p) => (
+          <li class={p.sig}><a href={`#${p.code}`}><span>{p.name}</span>{' '}<b>{p.count.total}</b></a></li>
+        ))}
+        <li class="sig-scenes"><a href="#library"><span>Asset library</span>{' '}<b>{ASSETS.toLocaleString('en-GB')}</b></a></li>
+      </ol>
+    </nav>
+  </div>
+
+  <figure class="contact sc-panel sc-sets sig-scenes" id="sets">
+    <figcaption class="contact__head">
+      <span class="lbl">Roll 01 / <strong>Film sets</strong></span>
+      <span class="lbl">{setsDone === FILM_SETS.length ? `${setsDone} finished` : `${setsDone} of ${FILM_SETS.length} finished`}. A frame opens its set.</span>
+    </figcaption>
+    <ol class="contact__strip">
+      {FILM_SETS.map((s, i) => {
+        const img = s.hero ? pick(s.hero, 480) : null;
+        return (
+          <li class="contact__frame sc-set">
+            <a href={s.href}>
+              <div class="frame">
+                {img && s.hero && (i < 5
+                  ? <img src={img.src} srcset={srcset(s.hero, 960)} sizes={SET_SIZES} width={img.w} height={img.h} alt="" loading="eager" decoding="async" />
+                  : <LatePicture src={img.src} srcset={srcset(s.hero, 960)} sizes={SET_SIZES} width={img.w} height={img.h} alt="" />
+                )}
+              </div>
+              <div class="contact__edge"><b>{s.no}</b>{' '}<span>{s.name}</span></div>{' '}
+              <span class="lbl sc-set__story">{s.story}</span>
+            </a>
+            <Stamp status={s.stamp} />
+          </li>
+        );
+      })}
+    </ol>
+  </figure>
+
+  <a class="sc-lib sig-scenes" href="/scenes/models/">
+    <span class="sc-lib__no fx-cut">{MODELS.length}</span>
+    <span class="sc-lib__name display fx-rack-in">Models</span>
+    <span class="sc-lib__what">{modelsLine}</span>
+    <span class="sc-lib__go">Open the model library</span>
+  </a>
+  <a class="sc-lib sig-scenes" id="library" href="/scenes/library/">
+    <span class="sc-lib__no fx-cut">{ASSETS.toLocaleString('en-GB')}</span>
+    <span class="sc-lib__name display fx-rack-in">Asset library</span>
+    <span class="sc-lib__what">{KIND_LINE.slice(0, -1).join(', ')} and {KIND_LINE.at(-1)} behind the scenes. {FROM.polyhaven.toLocaleString('en-GB')} are from Poly Haven.</span>
+    <span class="sc-lib__go">Search the asset library</span>
+  </a>
+
+  {PROJECTS.map((p, pi) => (
+    <section class:list={['sc-proj', p.sig]} id={p.code} aria-labelledby={`${p.code}-h`}>
+      <div class="sc-proj__head">
+        <div class="sc-proj__name">
+          <span class="lbl">Project {String(pi + 1).padStart(2, '0')} / {p.code.toUpperCase()}</span>
+          <h2 id={`${p.code}-h`} class="display fx-rack-in">{p.name}</h2>
+        </div>
+        <div class="sc-proj__what">
+          <p>
+            {many(p.count.total, 'scene', 'scenes')} in {many(p.families.length, 'family', 'families')}.
+            {p.count.slate > 0 && ` ${p.count.ready} ready, ${many(p.count.slate, 'title slate', 'title slates')}.`}
+          </p>
+          <a class="sc-top" href="#main">Back to the top</a>
+        </div>
+        <nav class="sc-proj__fams" aria-label={`Families of ${p.name}`}>
+          <span class="lbl">Families</span>
+          <ul>
+            {p.families.map((f) => <li><a href={`${p.href}#${f.id}`}>{f.name}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+      <ol class="sc-best">
+        {p.leads.map((s) => <SceneCell scene={s} lead />)}
+      </ol>
+      <a class="sc-more" href={p.href}>
+        <span class="display fx-rack-in">All {many(p.count.total, 'scene', 'scenes')}</span>
+        <span class="sc-more__go">Open every scene of {p.name}</span>
+      </a>
+    </section>
+  ))}
+</Base>
+
+<script>
+  // A link from the days when every scene was on this page: a family is on its project's page now.
+  import { oldFamilyLink } from '../../components/scenes/old-links.js';
+  const codes = [...document.querySelectorAll<HTMLElement>('.sc-proj')].map((p) => p.id);
+  const forward = () => {
+    const to = oldFamilyLink(location.hash, codes);
+    if (to) location.replace(to);
+  };
+  forward();
+  window.addEventListener('hashchange', forward);
+</script>

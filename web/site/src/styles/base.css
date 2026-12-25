@@ -1,0 +1,62 @@
+/* Reset, page frame and plain text. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--slip);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-stretch: var(--w-mono);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; display: block; }
+main:focus { outline: none; }
+body { position: relative; }
+img, video { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, figure, ol, ul, dl, dd { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+::selection { background: var(--fg); color: var(--bg); }
+
+.skip {
+  position: absolute; left: var(--margin); top: -4rem; z-index: 50;
+  background: var(--fg); color: var(--bg); padding: 0.6rem 0.9rem;
+  font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.skip:focus { top: 0.5rem; outline-color: var(--bg); outline-offset: -5px; }
+
+.wrap { padding-inline: var(--margin); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Display type: always condensed, always capitals. */
+.display {
+  font-family: var(--display);
+  font-stretch: var(--w-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: 0.012em;
+}
+/* Small labels. */
+.lbl {
+  font-size: var(--t-micro);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--fg-2);
+}
+.lede { font-size: var(--t-lead); line-height: 1.55; max-width: 46ch; }
+.note { color: var(--fg-2); max-width: 60ch; }
+
+/* The hard grid. Children place themselves with --at and --span. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.grid > * { grid-column: var(--at, auto) / span var(--span, 12); min-width: 0; }

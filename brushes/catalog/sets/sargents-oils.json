@@ -19,9 +19,9 @@
   "kind": "set",
   "library": "user",
   "name": "Sargent’s Oils",
-  "note": "02_Vendor_Packs/sargents-oils.md",
+  "note": "04_My_Brushes/sargents-oils.md",
   "pack": "sargents-oils",
-  "pack_kind": "vendor",
+  "pack_kind": "mine",
   "set_id": "s_b7a45075bc6a",
   "set_slug": "sargents-oils",
   "title": "Sargent’s Oils"

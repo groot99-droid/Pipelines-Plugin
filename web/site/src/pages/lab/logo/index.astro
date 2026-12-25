@@ -1,0 +1,67 @@
+---
+// The morphing logo, large, as it is in the header of every page, and as the loading screen.
+import '../../../styles/tools.css';
+import Base from '../../../layouts/Base.astro';
+import MorphLogo from '../../../components/brand/MorphLogo.astro';
+import HeaderLogo from '../../../components/brand/HeaderLogo.astro';
+import LoadingMark from '../../../components/brand/loading/LoadingMark.astro';
+
+const drivers = Object.keys(import.meta.glob('../../../components/brand/morph/drivers/*.js'))
+  .map((path) => path.match(/([^/]+)\.js$/)![1])
+  .sort((a, b) => Number(b === 'melt') - Number(a === 'melt') || a.localeCompare(b));
+---
+<Base title="Morphing logo" description="A test page for the studio's changing logo." section="Lab" scene="00" noindex>
+  <div class="pagehead"><h1 class="display">Morphing logo</h1></div>
+  <section class="t-block">
+    <p class="note">A test page: the studio's logo changing through its six designs: large, as it is in the header of every page, and as the loading screen, with each way of changing to choose from. The pictures have no background.</p>
+    <ul class="ways">
+      {drivers.map((name) => <li><a href={`?morph=${name}`} data-way={name}>{name}</a></li>)}
+    </ul>
+    <div class="large"><MorphLogo priority sizes="(min-width: 960px) 900px, 96vw" /></div>
+  </section>
+  <section class="t-block">
+    <h2 class="t-h">In the header</h2>
+    <p class="note">One change every five seconds. The small button stops it.</p>
+    <div class="heads">
+      <div class="cell"><HeaderLogo id="lab-paper" /></div>
+    </div>
+  </section>
+  <section class="t-block">
+    <h2 class="t-h">Loading screen</h2>
+    <p class="note">It covers the first page of a visit until that page has loaded, for at least one change. The address of any page takes <code>?loading=show</code> to see it again, and <code>?loading=off</code> to leave it out. The smaller one lies over a 3D set while it loads.</p>
+    <p class="play"><button type="button" id="play-cover" hidden>Play the loading screen</button></p>
+    <div class="waits"><LoadingMark kind="set" words="Loading the live set, 42%" /></div>
+  </section>
+</Base>
+
+<script>
+  import { boot } from '../../../components/brand/morph/boot.js';
+  const button = document.getElementById('play-cover')!;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const logo = (window as any).__cover.play();
+    if (logo) boot(logo).catch(() => {});
+  });
+</script>
+
+{/* This page only: ?morph=<name> picks the driver. It runs before the logo's own script, which is a module. */}
+<script is:inline>
+  (() => {
+    const asked = new URLSearchParams(location.search).get('morph');
+    const logos = document.querySelectorAll('[data-morph-logo]');
+    if (asked) logos.forEach((l) => { l.dataset.driver = asked; });
+    document.querySelector(`[data-way="${CSS.escape(logos[0].dataset.driver)}"]`)?.setAttribute('aria-current', 'true');
+  })();
+</script>
+
+<style>
+  .ways { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-block: var(--s-4) var(--s-5); }
+  .ways a { display: inline-block; padding-block: 6px; text-transform: uppercase; font-size: var(--t-small); letter-spacing: 0.09em; }
+  .ways a[aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
+  .large { max-width: 900px; }
+  .heads { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-4); }
+  .cell { width: 260px; max-width: 100%; border: var(--rule-w) solid var(--line); }
+  .play button { font: inherit; padding: 0.6em 1em; margin-top: var(--s-3); color: var(--fg); background: var(--bg); border: var(--rule-w) solid var(--line); border-radius: 0; cursor: pointer; }
+  .play button:hover { background: var(--fg); color: var(--bg); }
+  .waits { display: grid; place-items: center; padding: var(--s-5); margin-top: var(--s-4); background: var(--well); }
+</style>

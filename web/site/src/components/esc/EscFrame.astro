@@ -1,0 +1,31 @@
+---
+// One key-art frame read from the media base, with its frame number.
+// With no picture it is a title slate, as on the rest of the site.
+import { mediaUrl, type EscArt } from './esc';
+interface Props {
+  art: EscArt | null;
+  no?: string;
+  slate?: string;
+  eager?: boolean;
+  /** How wide the frame is shown, for the browser's choice between the two sizes. */
+  sizes: string;
+}
+const { art, no, slate = 'Slate only. No picture yet.', eager = false, sizes } = Astro.props;
+---
+{art ? (
+  <div class="frame">
+    <img
+      src={mediaUrl(art.tile.src)}
+      srcset={`${mediaUrl(art.small.src)} ${art.small.width}w, ${mediaUrl(art.tile.src)} ${art.tile.width}w`}
+      sizes={sizes}
+      width={art.tile.width}
+      height={art.tile.height}
+      alt={art.alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+    {no && <span class="frame__no" aria-hidden="true">{no}</span>}
+  </div>
+) : (
+  <div class="frame frame--slate"><span>{slate}</span></div>
+)}

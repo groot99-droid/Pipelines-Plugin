@@ -1,0 +1,110 @@
+---
+// One page per tool, all from web/site/src/data/tools/tools.json.
+import Base from '../../layouts/Base.astro';
+import Stamp from '../../components/Stamp.astro';
+import Command from '../../components/tools/Command.astro';
+import Example from '../../components/tools/Example.astro';
+import { TOOLS, FORMS, EXAMPLES, repoLink, guideLink } from '../../components/tools/tools';
+import type { Tool } from '../../components/tools/tools';
+import '../../styles/tools.css';
+
+export function getStaticPaths() {
+  return TOOLS.map((tool, i) => ({
+    params: { slug: tool.slug },
+    props: { tool, prev: TOOLS[i - 1] ?? null, next: TOOLS[i + 1] ?? null },
+  }));
+}
+interface Props { tool: Tool; prev: Tool | null; next: Tool | null }
+const { tool, prev, next } = Astro.props;
+const example = EXAMPLES[tool.slug];
+// Where a tool opens in the browser, installing it is a second way, not the way in.
+const opens = tool.form === 'browser' || tool.form === 'elsewhere';
+---
+<Base title={tool.name} description={tool.line} section="Tools" scene={`04/${tool.no}`} sig="sig-tools" current="tools">
+  <div class="pagehead sig-tools">
+    <p class="lbl" style="padding-bottom: var(--s-3)"><a href="/tools/">Tools</a> / Tool {tool.no} of {TOOLS.length}</p>
+    <h1 class="display t-title"><span style="display:block">{tool.name}</span></h1>
+    <div class="pagehead__meta">
+      <Stamp status={tool.status} />
+      <p class="lede">{tool.line}</p>
+    </div>
+    {tool.live && (
+      <p class="tool__live">
+        {tool.live.map((l) => <a class="t-go" href={l.href}>{l.label} <span aria-hidden="true">&rarr;</span></a>)}
+        {tool.form === 'elsewhere' && <span class="tool__away">Opens on another site, with a look of its own.</span>}
+      </p>
+    )}
+  </div>
+
+  <div class="tool sig-tools">
+    <aside class="tool__side" aria-label="Facts">
+      <table class="sheet">
+        <caption>Tool {tool.no} / facts</caption>
+        <tbody>
+          <tr><th scope="row">Form</th><td><span class={`t-form t-form--${tool.form}`}>{FORMS[tool.form]}</span><span class="t-hint">{tool.formNote}</span></td></tr>
+          <tr><th scope="row">You need</th><td>{tool.needs}</td></tr>
+          <tr><th scope="row">Status</th><td>{tool.status}</td></tr>
+          <tr><th scope="row">Version</th><td>{tool.version}</td></tr>
+          <tr><th scope="row">Licence</th><td>{tool.licence}</td></tr>
+          <tr><th scope="row">Code</th><td><a class="t-link" href={repoLink(tool.folder)}>{tool.folder}/</a> in the public repository</td></tr>
+          {tool.guide && <tr><th scope="row">Longer guide</th><td><a class="t-link" href={guideLink(tool.guide)}>{tool.name} guide</a> on the tool docs pages</td></tr>}
+        </tbody>
+      </table>
+      {tool.notes.length > 0 && (
+        <div class="tool__notes">
+          <h2 class="lbl" style="padding-bottom: var(--s-2)">Said plainly</h2>
+          <ul class="t-list">{tool.notes.map((n) => <li>{n}</li>)}</ul>
+        </div>
+      )}
+    </aside>
+
+    <div class="tool__main">
+      <section class="t-block" aria-labelledby="install-h">
+        <h2 id="install-h" class="t-h">{!opens ? 'Install' : tool.form === 'browser' ? 'Install the full tool' : 'Run your own copy'} <span class="lbl">01{opens && ' / optional'}</span></h2>
+        <p class="t-text" style="padding-bottom: var(--s-3)">{tool.install.text}</p>
+        {tool.install.code.map((c) => <Command code={c} />)}
+      </section>
+
+      <section class="t-block" aria-labelledby="jobs-h">
+        <h2 id="jobs-h" class="t-h">Common jobs <span class="lbl">02</span></h2>
+        {tool.stages && (
+          <ol class="t-stages" aria-label="Stages">{tool.stages.map((s) => <li>{s}</li>)}</ol>
+        )}
+        <table class="sheet t-jobs t-stack">
+          <caption>{tool.jobs.length} jobs</caption>
+          <thead><tr><th scope="col">Job</th><th scope="col">How</th></tr></thead>
+          <tbody>
+            {tool.jobs.map((j) => (
+              <tr>
+                <th scope="row">{j.what}</th>
+                <td>{j.code ? <Command code={j.code} /> : j.text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="t-block" aria-labelledby="out-h">
+        <h2 id="out-h" class="t-h">What comes out <span class="lbl">03</span></h2>
+        <p class="t-text">{tool.out}</p>
+      </section>
+
+      {example && (
+        <section class="t-block" aria-labelledby="example-h">
+          <h2 id="example-h" class="t-h">Example <span class="lbl">04</span></h2>
+          <Example example={example} />
+        </section>
+      )}
+    </div>
+  </div>
+
+  <nav class="t-pager" aria-label="Other tools">
+    {prev ? <a href={`/tools/${prev.slug}/`}><span class="lbl">Tool {prev.no}</span><strong>{prev.name}</strong></a> : <a href="/tools/"><span class="lbl">Back</span><strong>All tools</strong></a>}
+    {next ? <a href={`/tools/${next.slug}/`}><span class="lbl">Tool {next.no}</span><strong>{next.name}</strong></a> : <a href="/tools/"><span class="lbl">Back</span><strong>All tools</strong></a>}
+  </nav>
+  <p class="vh" role="status" id="copy-status"></p>
+</Base>
+<script>
+  import { wireCopy } from '../../tools/copy.js';
+  wireCopy(document, document.getElementById('copy-status'));
+</script>
