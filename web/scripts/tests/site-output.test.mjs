@@ -243,6 +243,12 @@ test('links to the repository: none opens a folder with files of Procreate or of
   assert.deepEqual([...seen].sort(), own.sort(), 'the brush page links each of the studio\'s own packs');
 });
 
+test('the brush pages say "the studio", as the rest of the site does', { skip }, () => {
+  for (const p of ['tools/brushes/index.html', 'tools/brushes/search/index.html']) assert.doesNotMatch(read(p), /\bowner(?:'|&#39;|’)s\b/, p);
+  // The page writes some of its lines itself. Comments may say what they like.
+  assert.doesNotMatch(readFileSync(join(SRC, 'tools', 'brushes', 'page.js'), 'utf8').replace(/^\s*(?:\/\/|\/?\*).*$/gm, ''), /owner's/);
+});
+
 test('names of scenes, film sets and models are 13px on a phone, and the small type around them stays', () => {
   const css = (f) => readFileSync(join(SRC, 'styles', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css('tokens.css'), /@media \(max-width: 900px\) \{ :root \{ --t-name: 0\.8125rem; \} \}/);

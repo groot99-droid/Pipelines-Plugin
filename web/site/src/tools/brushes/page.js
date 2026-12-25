@@ -102,7 +102,7 @@ async function putOnBench(id, { byVisitor = false, name = '', from = '' } = {}) 
 function showStandin(parts) {
   const line = $('bench-standin');
   line.hidden = !parts.length;
-  line.textContent = `The ${parts.join(' and the ')} of this brush ${parts.length > 1 ? 'are' : 'is'} not the owner's to publish, so a made one stands in here.`;
+  line.textContent = `The ${parts.join(' and the ')} of this brush ${parts.length > 1 ? 'are' : 'is'} not the studio's to publish, so a made one stands in here.`;
 }
 function benchFailed() {
   bench.classList.remove('is-live');

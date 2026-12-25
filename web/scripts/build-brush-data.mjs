@@ -38,7 +38,7 @@ for (const p of sources.packs ?? []) {
 }
 const CREDIT = {
   procreate: { credit: 'Procreate', licence: null }, // sources.json records none
-  own: { credit: "The owner's own pack", licence: 'CC0' },
+  own: { credit: "The studio's own pack", licence: 'CC0' },
   seller: { credit: null, licence: null },
 };
 

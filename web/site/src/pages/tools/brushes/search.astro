@@ -12,7 +12,7 @@ import '../../../styles/tools.css';
 // What the engine has no entry for shows its stroke picture, and is not counted as live.
 const live: Record<string, { standin?: string[] }> = engine.brushes;
 const still = data.brushes.filter((b) => data.packs[data.sets[b.s].pack].shown === 'live' && !live[b.i]).map((b) => b.i);
-// A brush with a shape or a grain that is not the owner's to publish draws with a made one, and its card says so.
+// A brush with a shape or a grain that is not the studio's to publish draws with a made one, and its card says so.
 const made = Object.entries(live).filter(([, b]) => b.standin).map(([id, b]) => `${id}:${b.standin!.join('+')}`);
 const index = markMade(markStill(data, still), made.join(' '));
 
@@ -163,7 +163,7 @@ const ownPacks = packsSorted.filter((p) => p.kind === 'own').map((p) => ({ name:
         </div>
         <div id="b-live-part">
           <h3 class="b-part b-js"><b data-title>{title}</b> <span data-hint>{hint}</span></h3>
-          <noscript><h3 class="b-part">Stroke pictures <span>The owner's own brushes</span></h3></noscript>
+          <noscript><h3 class="b-part">Stroke pictures <span>The studio's own brushes</span></h3></noscript>
           <ol class="b-grid" id="b-live"><Fragment set:html={first.map((b, i) => cardHtml(index, b, i + 1, b.p ? pictureOf(b.i) : '')).join('')} /></ol>
         </div>
         <noscript>
@@ -172,7 +172,7 @@ const ownPacks = packsSorted.filter((p) => p.kind === 'own').map((p) => ({ name:
         </noscript>
         <div id="b-names-part" hidden>
           <h3 class="b-part">By name only</h3>
-          <p class="b-why" data-why="procreate">{packsOf('procreate')} older packs by Procreate. They are not the owner's to publish, so they are listed by name, with no picture and no live brush.</p>
+          <p class="b-why" data-why="procreate">{packsOf('procreate')} older packs by Procreate. They are not the studio's to publish, so they are listed by name, with no picture and no live brush.</p>
           <p class="b-why" data-why="seller">Sold by the sellers named. They are listed by name only.</p>
           <ol class="b-rows" id="b-names"></ol>
         </div>
@@ -207,7 +207,7 @@ const ownPacks = packsSorted.filter((p) => p.kind === 'own').map((p) => ({ name:
   </section>
 
   <section class="t-block sig-tools" aria-labelledby="packs-h">
-    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} of the owner's own / {c.packsByNameOnly} by name only</span></h2>
+    <h2 id="packs-h" class="t-h">The packs <span class="lbl">{c.packsWithPictures} of the studio's own / {c.packsByNameOnly} by name only</span></h2>
     <table class="sheet t-stack b-packs">
       <caption>{c.packs} packs</caption>
       <thead><tr><th scope="col">Pack</th><th scope="col">Brushes</th><th scope="col">Sets</th><th scope="col">Credit</th><th scope="col">Shown as</th></tr></thead>
