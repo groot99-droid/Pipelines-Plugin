@@ -44,6 +44,7 @@
 .t-cmd { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
 .t-cmd + .t-cmd { margin-top: 6px; }
 .t-cmd .t-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.t-cmd code span { display: inline-block; max-width: 100%; }
 .t-cmd__copy {
   min-width: 5.6rem; margin: 0; padding: 0 10px; border: var(--hair-w) solid var(--line); border-left: 0; border-radius: 0; background: var(--paper); color: var(--ink);
   font: inherit; font-size: var(--t-micro); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
@@ -449,9 +450,14 @@
   .tsheet td.tsheet__status { grid-column: 3; grid-row: 1; padding: 0 10px 0 0; font-size: 0.85em; }
   .tsheet td.tsheet__what, .tsheet td.tsheet__form { grid-column: 1 / -1; padding: 5px 10px 0; font-size: var(--t-small); line-height: 1.4; }
   .tsheet td[data-l]::before { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .tsheet td.tsheet__form::before { content: none; }
+  .tsheet__needs::before { content: 'You need: '; color: var(--fg); }
   .tsheet__form .t-form { margin-right: 0.8em; }
   .tsheet__needs { display: inline; padding: 0; color: var(--fg-2); font-size: var(--t-micro); }
-  .tsheet__live { position: relative; z-index: 1; display: table; padding-block: 12px 8px; margin-bottom: 0; }
+  .tsheet__live { position: relative; z-index: 1; width: fit-content; padding-block: 12px 8px; margin-bottom: 0; }
+  /* The copy button lies under its command, which then has the whole width. */
+  .t-cmd { grid-template-columns: minmax(0, 1fr); }
+  .t-cmd__copy { min-height: 2.6rem; border: var(--hair-w) solid var(--line); border-top: 0; }
   .sheet.tsheet .tsheet__group { padding: 0; }
   .sheet.tsheet tbody .tsheet__group th { padding: 12px 10px 9px; border: 0; }
   .t-rowline--img { grid-template-columns: repeat(2, minmax(0, 1fr)); }

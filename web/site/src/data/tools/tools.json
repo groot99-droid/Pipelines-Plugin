@@ -358,7 +358,7 @@
       "line": "Makes one thing at a time through six checked stages and leaves a note that says how it was made.",
       "form": "docs",
       "group": "plan",
-      "needs": "Claude Code and Python 3",
+      "needs": "Claude Code and Python 3. Some jobs use paid services",
       "formNote": "It runs on the maker's own machine and calls paid services, so it is described here and not hosted.",
       "status": "in production",
       "version": "None",

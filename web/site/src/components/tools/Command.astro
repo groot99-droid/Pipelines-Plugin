@@ -2,8 +2,10 @@
 // A command in its box, with a button that copies it. The button shows only when scripts are on (copy.js).
 interface Props { code: string }
 const { code } = Astro.props;
+// Each word of the command stands whole, so a line never ends in the middle of an option such as --lint.
+const words = code.split(' ');
 ---
 <div class="t-cmd">
-  <pre class="t-code" tabindex="0"><code>{code}</code></pre>
+  <pre class="t-code" tabindex="0"><code>{words.map((w, i) => <Fragment>{i > 0 && ' '}<span>{w}</span></Fragment>)}</code></pre>
   <button type="button" class="t-cmd__copy" data-copy aria-label={`Copy: ${code}`} hidden>Copy</button>
 </div>

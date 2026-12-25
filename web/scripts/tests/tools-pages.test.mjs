@@ -62,6 +62,16 @@ test('tool pages: no empty film frame, and a copy button on every command', { sk
   }
 });
 
+test('tool pages: a command is printed word by word and copies as it was written', { skip }, () => {
+  const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&(quot|#34);/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  for (const t of tools) {
+    const want = [...t.install.code, ...t.jobs.map((j) => j.code), examples[t.slug]?.code].filter(Boolean);
+    const boxes = [...html(t.slug).matchAll(/class="t-cmd"[\s\S]*?<code[^>]*>([\s\S]*?)<\/code>/g)].map((m) => m[1]);
+    assert.deepEqual(boxes.map(plain), want, t.slug);
+    boxes.forEach((b, i) => assert.equal((b.match(/<span/g) || []).length, want[i].split(' ').length, want[i]));
+  }
+});
+
 test('the museum page speaks only of the museum a visitor opens', { skip }, () => {
   const manifest = readJson(join(ROOT, 'writing-museum', 'data', 'museum-manifest.json'));
   const rooms = manifest.rooms.filter((r) => r.kind === 'gallery');
