@@ -109,6 +109,12 @@ test('find field: accents and apostrophes do not matter, every word counts, in a
   assert.ok(finds(findKey('The Abbey of the Crust L\'Abbaye de la Croûte'), 'labbaye croute'));
 });
 
+test('find field: the words are kept with the page in the history, and again after a jump to a family', () => {
+  const page = readFileSync(join(WEB, 'site', 'src', 'pages', 'scenes', '[project]', 'index.astro'), 'utf8');
+  assert.match(page, /history\.replaceState\(\{ \.\.\.history\.state, find: typed \}/);
+  assert.match(page, /addEventListener\('hashchange', run\)/, 'a family link makes a new step, and Back returns to that one');
+});
+
 test('captions keep to one spelling', () => {
   const said = [...Object.values(keep), ...Object.values(readJson(join(DATA, 'sets-keep.json')).sets)].flat().map(([, caption]) => caption);
   for (const c of said) assert.doesNotMatch(c, /\b(gray|checkered|checkerboard|color(ed)?|recital program)\b/i, c);

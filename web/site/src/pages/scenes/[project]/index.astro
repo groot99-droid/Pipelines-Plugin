@@ -99,6 +99,7 @@ const lede = [
     input.addEventListener('input', run);
     form.addEventListener('submit', (e) => e.preventDefault());
     form.addEventListener('reset', () => { input.value = ''; run(); input.focus(); });
+    window.addEventListener('hashchange', run); // a family link is a new step in the history, so the words go with it
     input.value ||= history.state?.find ?? '';
     if (input.value) run();
   }
