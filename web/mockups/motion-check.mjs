@@ -1,9 +1,11 @@
 // Looks at the scroll movement on one real page of each kind in the built site, at 1280x800 and 375x812, and fails when
 //   - a moving element does not change enough to be noticed while at least half of it is on the screen
-//   - a line out of focus is cut off by a box that clips it
+//   - a heading or a name is soft or faint at any place the page can stop at: every stop of a pass down the whole page
+//   - a line that slides goes further than a quarter of its letters' height (10px for small type), or not at all
+//   - a line that slides is cut off by a box that clips it or by the edge of the screen, or rests over the cell beside it
 //   - the first view is not the same as with motion switched off
-//   - a moving element is soft or faint in the middle of the screen, or still soft anywhere on the screen when the page has come to its end
-//   - an element reached by a jump link, the skip link or the keyboard is not sharp at once
+//   - a line that slides in is not in its place in the middle of the screen
+//   - an element reached by a jump link, the skip link or the keyboard is not in its place at once
 //   - anything moves with "reduce motion" set, or in print
 //   - the page scrolls sideways, at any point
 //   - the layout shifts more, while scrolling, than it does with motion switched off
@@ -39,7 +41,7 @@ const PAGES = {
   library: ['/scenes/library/', ['fx-squeeze', 'fx-rack-in']],
   esc: ['/esc-zine99/', ['fx-pan', 'fx-rack-in', 'fx-cut'], '.esc-row:nth-child(4)'],
   games: ['/games/', ['fx-jump', 'fx-rack-in', 'fx-cut']],
-  work: ['/work/', ['fx-pan', 'fx-rack-out', 'fx-rack-in', 'fx-cut']],
+  work: ['/work/', ['fx-pan', 'fx-rack-in', 'fx-cut']],
   tools: ['/tools/', ['fx-pull', 'door__leaf', 'door__knob', 't-h', 'fx-rack-in']],
   tool: ['/tools/graphic-design/', ['t-title', 't-h']],
   preflight: ['/tools/graphic-design/preflight/', ['t-title', 't-h']],
@@ -69,6 +71,22 @@ const helpers = () => {
     const c = getComputedStyle(e);
     return { blur: parseFloat(/blur\(([\d.e-]+)/.exec(c.filter)?.[1] ?? 0), opacity: +c.opacity, move: c.transform, weight: c.fontWeight, stretch: c.fontStretch };
   };
+  // How far a line stands from its place, sideways. The set title has two: it slides in, and its h1 slides out.
+  window.__off = (e) => m(getComputedStyle(e).transform)[4];
+  const SLIDES = ['fx-rack', 'fx-rack-in', 'fx-rack-out', 't-h'];
+  window.__slides = (e) => window.__kind(e).some((k) => SLIDES.includes(k));
+  // Soft or faint, by its own styles or by those of anything it lies in.
+  window.__soft = (e) => {
+    for (let p = e; p && p.tagName !== 'MAIN'; p = p.parentElement) {
+      const c = getComputedStyle(p);
+      if (/blur\((?!0px)/.test(c.filter) || +c.opacity < 1) return `${c.filter}, opacity ${c.opacity}`;
+    }
+    return '';
+  };
+  // Everything on the screen now that must be readable: each heading, and each line of text that moves.
+  const lines = [...new Set([...document.querySelectorAll('main :is(h1, h2, h3, h4)'), ...window.__fx.filter((e) => e.textContent.trim())])];
+  window.__softNow = () => lines.filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 1; })
+    .map((e) => [e, window.__soft(e)]).filter(([, s]) => s).map(([e, s]) => `"${e.textContent.trim().slice(0, 30)}" (${s})`);
   window.__kind = (e) => {
     const own = [...e.classList].filter((c) => /^(fx-|door__|t-h$)/.test(c) && c !== 'fx-late');
     return own.length ? own : e.closest('.t-title') ? ['t-title'] : ['?'];
@@ -81,17 +99,26 @@ const helpers = () => {
     const r = box ? box.getBoundingClientRect() : letters(e);
     return Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / Math.min(r.height, innerHeight);
   };
-  // The letters, against every box around them that clips. The soft edge of a blur reaches about twice its radius.
+  // The letters of a line that slides, against the screen, every box around them that clips and the cells beside their own.
   window.__cutOff = (e) => {
-    const blur = window.__look(e).blur;
-    if (blur < 0.5 || !e.textContent.trim()) return null;
+    const off = window.__off(e);
+    if (!window.__slides(e) || Math.abs(off) < 0.5 || !e.textContent.trim()) return null;
     const t = letters(e);
+    if (t.left < -0.5 || t.right > document.documentElement.clientWidth + 0.5) return `the screen, ${off.toFixed(0)}px from its place`;
     for (let p = e.parentElement; p && p.tagName !== 'MAIN'; p = p.parentElement) {
-      const c = getComputedStyle(p);
-      if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
-      const b = p.getBoundingClientRect(), more = c.overflowX === 'clip' ? parseFloat(c.overflowClipMargin) || 0 : 0;
-      const room = Math.min(t.left - b.left, t.top - b.top, b.right - t.right, b.bottom - t.bottom) + more;
-      if (room < 2 * blur) return `${p.tagName.toLowerCase()}.${p.className} leaves ${room.toFixed(0)}px for a blur of ${blur.toFixed(1)}px`;
+      const c = getComputedStyle(p), b = p.getBoundingClientRect();
+      if (/^(grid|flex)$/.test(getComputedStyle(p.parentElement).display)) {
+        for (const other of p.parentElement.children) {
+          const o = other.getBoundingClientRect();
+          if (other === p || !o.width || o.bottom <= t.top || o.top >= t.bottom) continue;
+          const over = o.left >= b.right - 1 ? t.right - o.left : o.right <= b.left + 1 ? o.right - t.left : 0;
+          if (over > 0.5) return `${other.tagName.toLowerCase()}.${other.className} beside it, by ${over.toFixed(0)}px, ${off.toFixed(0)}px from its place`;
+        }
+      }
+      if (c.overflowX === 'visible') continue;
+      const more = c.overflowX === 'clip' ? parseFloat(c.overflowClipMargin) || 0 : 0;
+      const room = Math.min(t.left - b.left, b.right - t.right) + more;
+      if (room < -0.5) return `${p.tagName.toLowerCase()}.${p.className}, by ${(-room).toFixed(0)}px, ${off.toFixed(0)}px from its place`;
     }
     return null;
   };
@@ -99,8 +126,7 @@ const helpers = () => {
   const m = (t) => (t === 'none' ? [1, 0, 0, 1, 0, 0] : t.match(/-?[\d.e-]+/g).map(Number));
   const span = (looks, f) => { const v = looks.map(f); return Math.max(...v) - Math.min(...v); };
   const ENOUGH = {
-    'fx-rack': (l) => span(l, (x) => x.blur) >= 1, 'fx-rack-in': (l) => span(l, (x) => x.blur) >= 1, 't-h': (l) => span(l, (x) => x.blur) >= 0.8,
-    'fx-rack-out': (l) => span(l, (x) => x.blur) >= 1.5,
+    ...Object.fromEntries(SLIDES.map((k) => [k, (l) => span(l, (x) => m(x.move)[4]) >= 6])),
     'fx-cut': (l) => span(l, (x) => +x.weight) >= 200, 'fx-jump': (l) => span(l, (x) => +x.weight) >= 200,
     'fx-squeeze': (l) => span(l, (x) => parseFloat(x.stretch)) >= 15 || span(l, (x) => m(x.move)[0]) >= 0.2,
     'fx-pull': (l) => span(l, (x) => m(x.move)[0]) >= 0.12, 't-title': (l) => span(l, (x) => m(x.move)[0]) >= 0.12,
@@ -161,6 +187,7 @@ for (const [wide, high] of sizes) {
       const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       const pass = Math.min(end, 9000);
       let sideways = 0;
+      const soft = new Map();
       for (let y = 0; y <= pass; y += Math.max(60, pass / 60)) {
         sideways = Math.max(sideways, await page.evaluate((v) => {
           scrollTo(60, v);
@@ -169,7 +196,9 @@ for (const [wide, high] of sizes) {
           return Math.max(x, document.documentElement.scrollWidth - document.documentElement.clientWidth);
         }, y));
         await still(page);
+        for (const s of await page.evaluate(() => window.__softNow())) if (!soft.has(s)) soft.set(s, Math.round(y));
       }
+      for (const [s, y] of soft) fail(where, `${s} is not sharp when the page stops at ${y}px${motion ? '' : ' (motion reduced)'}`);
       if (sideways) fail(where, `the page scrolls ${sideways}px sideways${motion ? '' : ' (motion reduced)'}`);
       seen[motion].cls = await page.evaluate(() => window.__cls);
 
@@ -193,7 +222,8 @@ for (const [wide, high] of sizes) {
           // On Work, Games and ESC-zine99 the row decides, from where its words start.
           const row = e.matches('.works-row__no, .works-row__name, .esc-row__no, .esc-row__name') && e.closest('.works-row, .esc-row');
           const start = row ? row.getBoundingClientRect().top + 14 : at;
-          const looks = new Set(); const onScreen = []; let cut = null; let soft = ''; let faint = 1;
+          const entry = getComputedStyle(e).animationName.includes('fx-e');
+          const looks = new Set(); const onScreen = []; let cut = null; let away = ''; let soft = ''; let far = 0;
           const ys = [0, 0.03, 0.06, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6].map((f) => f * innerHeight);
           for (const f of [1.02, 0.97, 0.92, 0.86, 0.8, 0.74, 0.6, 0.45, 0.3, 0.2, 0.1, 0.02]) ys.push(at - f * innerHeight);
           for (const y of ys.filter((v) => v >= 0 && v <= max)) {
@@ -202,15 +232,16 @@ for (const [wide, high] of sizes) {
             looks.add(JSON.stringify(l));
             if (window.__seen(e) >= 0.5) { onScreen.push(l); cut ??= window.__cutOff(e); }
             const middle = (r.top + Math.min(r.bottom, r.top + innerHeight)) / 2 / innerHeight;
-            if (r.bottom > 0 && r.top < innerHeight) faint = Math.min(faint, l.opacity);
-            if (middle > 0.33 && middle < 0.67 && (l.blur > 0.6 || l.opacity < 0.9)) soft = `blur ${l.blur.toFixed(1)}px, opacity ${l.opacity.toFixed(2)} at ${Math.round(middle * 100)}% of the screen`;
+            if (r.bottom > 0 && r.top < innerHeight) soft ||= window.__soft(e);
+            const off = window.__slides(e) ? Math.abs(window.__off(e)) : 0;
+            far = Math.max(far, off);
+            if (entry && middle > 0.33 && middle < 0.67 && off > 1) away = `${off.toFixed(0)}px off at ${Math.round(middle * 100)}% of the screen`;
           }
-          const entry = getComputedStyle(e).animationName.includes('fx-e');
-          out.push({ kinds: window.__kind(e), text: e.textContent.trim().slice(0, 30), looks: looks.size, noticed: window.__noticed(window.__kind(e), onScreen), cut, soft, faint, wasThere: entry && start < innerHeight });
+          const most = Math.max(10, parseFloat(getComputedStyle(e).fontSize) / 4) + 0.5;
+          out.push({ kinds: window.__kind(e), text: e.textContent.trim().slice(0, 30), looks: looks.size, noticed: window.__noticed(window.__kind(e), onScreen), cut, away, soft, far: far > most ? far : 0, wasThere: entry && start < innerHeight });
         }
         scrollTo(0, max); await frame();
-        const stuck = window.__fx.filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight - 40 && window.__seen(e) >= 0.9 && window.__look(e).blur > 0.4; }).map((e) => e.textContent.trim().slice(0, 30));
-        return { out, stuck };
+        return { out, end: window.__softNow() };
       });
       const there = new Set(report.out.flatMap((r) => r.kinds));
       for (const k of expected) if (!there.has(k)) fail(where, `no ${k} on the page`);
@@ -218,12 +249,13 @@ for (const [wide, high] of sizes) {
         const what = `${r.kinds.join(' ')} "${r.text}"`;
         if (r.looks < 2 && !r.wasThere) fail(where, `${what} never moves`);
         else if (!r.noticed && !r.wasThere) fail(where, `${what} moves, but not enough to be noticed while it is on the screen`);
-        if (r.cut) fail(where, `${what} is cut off while it is soft: ${r.cut}`);
+        if (r.cut) fail(where, `${what} is cut off, or over the edge, by ${r.cut}`);
+        if (r.far) fail(where, `${what} slides ${r.far.toFixed(0)}px, too far to rest at`);
         if (r.looks > 1 && r.wasThere) fail(where, `${what} was in the first view and moves after all`);
-        if (r.soft) fail(where, `${what} is not sharp in the middle: ${r.soft}`);
-        if (r.faint < 0.595) fail(where, `${what} goes down to opacity ${r.faint}`);
+        if (r.away) fail(where, `${what} is not in its place in the middle: ${r.away}`);
+        if (r.soft) fail(where, `${what} is not sharp while it moves: ${r.soft}`);
       }
-      for (const s of report.stuck) fail(where, `"${s}" is still soft at the end of the page`);
+      for (const s of report.end) fail(where, `${s} is not sharp at the end of the page`);
       const moved = report.out.filter((r) => r.looks > 1).length;
 
       // The keyboard: a link at the foot of the screen, and the name beside it.
@@ -234,19 +266,19 @@ for (const [wide, high] of sizes) {
         const link = box && (box.matches('a') ? box : box.querySelector('a'));
         if (!link) return null;
         scrollTo(0, scrollY + e.getBoundingClientRect().top - innerHeight * 0.95); await frame();
-        const before = window.__look(e).blur;
+        const before = window.__off(e);
         link.focus({ preventScroll: true, focusVisible: true }); await frame();
-        const after = window.__look(e);
+        const after = window.__off(e), soft = window.__soft(e);
         document.activeElement.blur();
-        return { before, after: after.blur, opacity: after.opacity };
+        return { before, after, soft };
       });
-      if (focus && (focus.after > 0 || focus.opacity < 1)) fail(where, `a row reached by the keyboard is not sharp (${JSON.stringify(focus)})`);
+      if (focus && (focus.after !== 0 || focus.soft)) fail(where, `a row reached by the keyboard is not in its place (${JSON.stringify(focus)})`);
 
-      // The skip link: the title it lands on, and everything else on the screen, is sharp.
+      // The skip link: every line on the screen that slides, the title it lands on too, is in its place.
       await page.evaluate(() => { scrollTo(0, 300); location.hash = '#main'; });
       await still(page);
-      const landed = await page.evaluate(() => window.__fx.filter((e) => window.__seen(e) > 0 && (window.__look(e).blur > 0 || window.__look(e).opacity < 1)).map((e) => e.textContent.trim().slice(0, 30)));
-      for (const t of landed) fail(where, `"${t}" is soft after the skip link`);
+      const landed = await page.evaluate(() => window.__fx.filter((e) => window.__seen(e) > 0 && (window.__soft(e) || (window.__slides(e) && window.__off(e) !== 0))).map((e) => e.textContent.trim().slice(0, 30)));
+      for (const t of landed) fail(where, `"${t}" is not in its place after the skip link`);
 
       if (jump) {
         const hash = jump.startsWith('#') ? jump : `#${await page.locator(jump).getAttribute('id')}`;
@@ -254,9 +286,9 @@ for (const [wide, high] of sizes) {
         await still(page);
         const l = await page.evaluate((h) => {
           const t = document.querySelector(h);
-          return window.__fx.filter((e) => t === e || t.contains(e)).slice(0, 2).map((e) => window.__look(e));
+          return window.__fx.filter((e) => t === e || t.contains(e)).slice(0, 2).map((e) => ({ off: window.__slides(e) ? window.__off(e) : 0, soft: window.__soft(e) }));
         }, hash);
-        if (!l.length || l.some((x) => x.blur > 0 || x.opacity < 1)) fail(where, `${hash} is not sharp after the jump`);
+        if (!l.length || l.some((x) => x.off !== 0 || x.soft)) fail(where, `${hash} is not in its place after the jump`);
       }
 
       await page.emulateMedia({ media: 'print' });

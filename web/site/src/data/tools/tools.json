@@ -223,7 +223,7 @@
       "status": "in production",
       "version": "None yet",
       "licence": "No licence file in its folder: all rights reserved. The brush packs have their own terms, listed on the credits page.",
-      "folder": "brushes",
+      "folder": "brushes/pipeline",
       "guide": "docs/brushes.html",
       "live": [{ "label": "Search the brush library", "href": "/tools/brushes/search/" }],
       "install": {

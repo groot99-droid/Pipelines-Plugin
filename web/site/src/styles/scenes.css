@@ -31,7 +31,7 @@
 @media (min-width: 901px) { .sc-sets .contact__strip { --frames: 5; } }
 .sc-set { position: relative; }
 .sc-set a { display: block; text-decoration: none; }
-.sc-set .contact__edge span { color: var(--fg); }
+.sc-set .contact__edge span { color: var(--fg); font-size: var(--t-name); }
 .sc-set__story { display: block; padding-top: 2px; color: var(--fg-2); text-transform: none; letter-spacing: 0.02em; }
 .sc-set a:hover .contact__edge span, .sc-set a:focus-visible .contact__edge span { text-decoration: underline; text-decoration-thickness: 2px; }
 .sc-set .stamp, .sc-cell .stamp {
@@ -87,6 +87,7 @@
 .sc-cell .frame { display: block; }
 .sc-cell .sc-slate { display: flex; }
 .sc-cell__edge { display: block; padding-top: 5px; font-size: var(--t-micro); line-height: 1.35; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.sc-cell__edge span { font-size: var(--t-name); }
 .sc-cell__edge b { display: block; font-weight: 600; letter-spacing: 0.08em; color: var(--sig-text); font-variant-numeric: tabular-nums; }
 a.sc-cell__a:hover .sc-cell__edge span, a.sc-cell__a:focus-visible .sc-cell__edge span { text-decoration: underline; text-decoration-thickness: 2px; }
 a.sc-cell__a:focus-visible { outline-offset: 2px; }
@@ -295,7 +296,7 @@ a.sc-cell__a:focus-visible { outline-offset: 2px; }
 .sc-roll .contact__strip { row-gap: var(--s-5); }
 .sc-model { scroll-margin-top: 1rem; min-width: 0; }
 .sc-model:target .frame { outline: 3px solid var(--sig-scenes-ink); }
-.sc-model .contact__edge h4 { margin: 0; font: inherit; color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
+.sc-model .contact__edge h4 { margin: 0; font: inherit; font-size: var(--t-name); color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
 .sc-model__what, .sc-model__facts { padding-right: 8px; }
 .sc-model__what { padding-top: 4px; font-size: var(--t-small); line-height: 1.45; color: var(--fg-2); }
 .sc-model__facts { padding-top: 4px; font-size: var(--t-micro); line-height: 1.5; }

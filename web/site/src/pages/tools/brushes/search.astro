@@ -54,6 +54,9 @@ const packsSorted = [...index.packs].sort((a, b) => order.indexOf(a.kind) - orde
 const stillIn = (p: { id: string }) => index.brushes.filter((b) => still.includes(b.i) && index.packs[index.sets[b.s].pack].id === p.id).length;
 const shownAs = (p: { id: string, shown: string, brushes: number }) => (p.shown !== 'live' ? 'By name' : [`${p.brushes - stillIn(p)} live`, stillIn(p) && `${stillIn(p)} as a picture`].filter(Boolean).join(', '));
 const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).length;
+// The repository links on this page go to the folders of the studio's own packs and to no other: the folders beside them
+// hold files of Procreate and of the sellers. A pack's id is the name of its folder.
+const ownPacks = packsSorted.filter((p) => p.kind === 'own').map((p) => ({ name: p.name, href: repoLink(`brushes/library/user/${p.id}`) }));
 ---
 <Base title="Brush library" description={`${line} No brush file can be downloaded here.`} section="Tools" scene="04/09" sig="sig-tools" current="tools">
   {/* With scripts off nothing here can move or search, so no control is shown. */}
@@ -191,9 +194,11 @@ const packsOf = (kind: string) => index.packs.filter((p) => p.kind === kind).len
     <div>
       <h2 id="get-h" class="t-h">Getting a brush <span class="lbl">No downloads here</span></h2>
       <p class="t-text">
-        The live brushes are from the owner's own packs. They are in the{' '}
-        <a class="t-link" href={repoLink('brushes')}>public repository</a>. The seller packs are sold by the sellers named below and are listed here by name only.
+        The live brushes are from the studio's own packs. Each pack is a folder in the public repository. The seller packs are sold by the sellers named below and are listed here by name only.
       </p>
+      <ul class="b-own" aria-label="The studio's own packs in the public repository">
+        {ownPacks.map((p) => <li><a class="t-link" href={p.href}>{p.name}</a></li>)}
+      </ul>
     </div>
     <div>
       <h2 class="t-h">The Procreate bundle <span class="lbl">{packsOf('procreate')} packs / {kinds.procreate} brushes</span></h2>

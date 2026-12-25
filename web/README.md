@@ -78,8 +78,9 @@ The share cards are pictures, so their counts do not change by themselves. When 
 The pages are built on Railway by Railpack, from `web/site`.
 
 - `site/Staticfile` turns off the fall back to the home page for unknown addresses.
-- `site/Caddyfile` is Railpack's own server file with two changes: an unknown address answers 404 with the site's 404
-  page, and a referrer rule is set.
+- `site/Caddyfile` is Railpack's own server file with three changes: an unknown address answers 404 with the site's 404
+  page, a referrer rule is set, and browsers keep the files in `/_astro/` for a year (their names change with their
+  content) and ask again for everything else.
 
 **Staging is checked by what a page contains, never by its status alone.** With the host's own settings every address
 answers 200 with the home page, so a 200 proves nothing. Ask for the page and look for words only that page has. Then

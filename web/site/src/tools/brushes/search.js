@@ -20,17 +20,33 @@ export function markMade(index, list) {
   return index;
 }
 
-/** Adds to each brush the lower-case text the search reads: name, set, pack, seller, facet words. */
+/**
+ * Lower case, with the British spellings turned into the American ones: colour and color are one word here, and so are
+ * grey and gray. The maker's own spelling stays on the card; only what the search compares is folded.
+ */
+export const fold = (t) => t.toLowerCase().replace(/colour/g, 'color').replace(/grey/g, 'gray');
+
+/** Adds to each brush the text the search reads, folded: name, set, pack, seller, facet words. */
 export function prepare(index) {
   for (const b of index.brushes) {
     const set = index.sets[b.s];
     const pack = index.packs[set.pack];
-    b.name = b.n.toLowerCase();
-    b.setText = set.title.toLowerCase();
-    b.packText = `${pack.name} ${pack.seller ?? ''}`.toLowerCase();
-    b.facetText = b.f.map((i) => index.facets[i].word).join(' ');
+    b.name = fold(b.n);
+    b.setText = fold(set.title);
+    b.packText = fold(`${pack.name} ${pack.seller ?? ''}`);
+    b.facetText = fold(b.f.map((i) => index.facets[i].word).join(' '));
   }
   return index;
+}
+
+/** How well one word fits a brush, 0 when it is nowhere in it. */
+function rank(b, w) {
+  if (b.name.startsWith(w)) return 8;
+  if (b.name.includes(' ' + w)) return 6;
+  if (b.name.includes(w)) return 4;
+  if (b.setText.includes(w)) return 3;
+  if (b.packText.includes(w)) return 2;
+  return b.facetText.includes(w) ? 1 : 0;
 }
 
 /**
@@ -42,7 +58,7 @@ export function prepare(index) {
  * facet words. Ties keep the index order.
  */
 export function search(index, { q = '', facets = [], kind = '', pack: only = null } = {}) {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = fold(q).split(/\s+/).filter(Boolean).map((w) => w.replace(/colou$/, 'colo')); // still being typed
   const names = [...new Set(facets.map((f) => index.facets[f].group))];
   const groups = names.map((n) => facets.filter((f) => index.facets[f].group === n));
   const out = [];
@@ -53,13 +69,7 @@ export function search(index, { q = '', facets = [], kind = '', pack: only = nul
     for (const g of groups) if (!g.some((f) => b.f.includes(f))) return;
     let score = 0;
     for (const w of words) {
-      let s = 0;
-      if (b.name.startsWith(w)) s = 8;
-      else if (b.name.includes(' ' + w)) s = 6;
-      else if (b.name.includes(w)) s = 4;
-      else if (b.setText.includes(w)) s = 3;
-      else if (b.packText.includes(w)) s = 2;
-      else if (b.facetText.includes(w)) s = 1;
+      const s = rank(b, w);
       if (!s) return;
       score += s;
     }
@@ -131,7 +141,7 @@ export function fromLine(set, pack) {
 }
 
 // Facet words that say nothing to a visitor, in plain words.
-const PLAIN = { azimuth: 'pen direction', randomised: 'random turn', scatter: 'scattered turn', streamline: 'steadied line' };
+const PLAIN = { azimuth: 'pen direction', randomised: 'random turn', scatter: 'scattered turn', streamline: 'steadied line', 'color-dynamics': 'colour dynamics' };
 
 /** A facet word without its group, for a chip: "spacing-tight" in the group Spacing reads "tight". */
 export function chipLabel(facet) {

@@ -47,6 +47,22 @@ test('brush search: live brushes first, with or without words', () => {
   assert.equal(splitLine({ own: 2, live: 2, procreate: 0, seller: 1 }), '2 live, 1 from sellers');
 });
 
+test('brush search: British and American spelling find the same brushes', () => {
+  const ix = prepare(structuredClone(index));
+  const ids = (q) => search(ix, { q }).map((b) => b.i);
+  for (const [british, american] of [['watercolour', 'watercolor'], ['Watercolour Wash', 'watercolor wash'], ['colour', 'color'], ['coloured', 'colored'], ['grey', 'gray'], ['watercolou', 'watercolo']]) {
+    assert.ok(ids(american).length > 0, american);
+    assert.deepEqual(ids(british), ids(american), `${british} / ${american}`);
+  }
+  // Whatever is written on a brush, a set or a pack finds it, as it is written.
+  const either = index.brushes.filter((b) => /watercolou?r/i.test(`${b.n} ${index.sets[b.s].title} ${packOf(b).name}`));
+  assert.ok(either.every((b) => ids('watercolour').includes(b.i)));
+  assert.ok(either.some((b) => /watercolour/i.test(b.n + index.sets[b.s].title)) && either.some((b) => /watercolor/i.test(b.n + index.sets[b.s].title)));
+  // The names on the cards stay the makers' own.
+  assert.deepEqual(ix.brushes.map((b) => b.n), index.brushes.map((b) => b.n));
+  assert.equal(chipLabel(index.facets.find((f) => f.word === 'color-dynamics')), 'colour dynamics');
+});
+
 test('brush search: two filters of one group give either, and filters of two groups give both', () => {
   const ix = prepare(structuredClone(index));
   const f = (word) => index.facets.findIndex((x) => x.word === word);

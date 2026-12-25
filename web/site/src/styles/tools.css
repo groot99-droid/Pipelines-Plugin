@@ -320,6 +320,7 @@
 .b-pager .t-btn:disabled { cursor: default; background: none; color: var(--ink-2); border-style: dashed; border-color: var(--ink-2); }
 .b-none { padding: var(--s-6) 0; display: grid; justify-items: start; gap: var(--s-4); font-size: var(--t-lead); color: var(--fg); }
 .b-none[hidden] { display: none; }
+.b-own { display: flex; flex-wrap: wrap; gap: 8px 1.4em; margin-top: var(--s-2); }
 .b-end { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
 
 /* Movement: chips press, and new results settle in. Both are finished and readable without it. */
